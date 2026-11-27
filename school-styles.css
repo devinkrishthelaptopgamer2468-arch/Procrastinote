@@ -11548,6 +11548,13 @@ body.external-pip-body .pip-header {
     cursor: pointer;
 }
 
+.cursor-switch small {
+    display: block;
+    font-weight: 500;
+    font-size: 0.8rem;
+    color: var(--text-2);
+}
+
 .rewards-switch input {
     width: 20px;
     height: 20px;

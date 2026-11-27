@@ -7,7 +7,7 @@ window.PROCRASTINOTE_UPDATES = [
         id: 'week-2026-11-23',
         date: '2026-11-27',
         title: 'This week: messages fixed',
-        text: '"Message me on Friends" (in About me) now really reaches me. Before, those messages went to an old address I don\'t use, so if you sent me one and never got a reply, please send it again! Also fixed: someone who messaged you for the first time could disappear from your Friends list right after opening Procrastinote. Now everyone who messages you stays there.'
+        text: '"Message me on Friends" (in About me) now really reaches me. Before, those messages went to an old address I don\'t use, so if you sent me one and never got a reply, please send it again! Also fixed: someone who messaged you for the first time could disappear from your Friends list right after opening Procrastinote. Now everyone who messages you stays there. On an Xbox, the mouse pointer should no longer disappear. If it still does, open procrastinote.vercel.app/#normal-cursor once on the Xbox, or turn on Settings > Look and feel > Normal mouse pointer on this device.'
     },
     {
         date: '2026-11-16',

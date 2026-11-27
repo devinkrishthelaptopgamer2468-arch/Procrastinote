@@ -38,9 +38,28 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="school-styles.css">
     <!-- The Xbox browser can't draw the site's picture cursors (pen.svg, hand.svg), so the mouse
-         pointer disappeared there. On Xbox, use the normal system cursors instead. -->
+         pointer disappeared there. Those devices use the normal system cursors instead. The new Edge on
+         Xbox doesn't always say "Xbox" in its user agent, so there are three more ways to switch,
+         all remembered on this device only:
+           - a game controller is used on the page (an Xbox, a TV box)
+           - opening the site with #normal-cursor at the end of the address (#fancy-cursor undoes it)
+           - Settings > Look and feel > Normal mouse pointer on this device (school-app.js) -->
     <script>
-        if (/Xbox/i.test(navigator.userAgent)) document.documentElement.classList.add('system-cursor');
+        (function () {
+            var KEY = 'procrastinote_system_cursor';
+            var root = document.documentElement;
+            function useSystemCursor(remember) {
+                root.classList.add('system-cursor');
+                if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) { /* not remembered */ } }
+            }
+            try {
+                if (/[#&]normal-cursor/.test(location.hash)) localStorage.setItem(KEY, '1');
+                if (/[#&]fancy-cursor/.test(location.hash)) localStorage.removeItem(KEY);
+                if (localStorage.getItem(KEY) === '1') root.classList.add('system-cursor');
+            } catch (e) { /* storage blocked */ }
+            if (/Xbox/i.test(navigator.userAgent)) useSystemCursor(false);
+            window.addEventListener('gamepadconnected', function () { useSystemCursor(true); });
+        })();
     </script>
     <!-- Old browsers (for example old versions of Mi Browser) can't run Procrastinote's code or the
          Supabase library, which used to leave an empty page. This check is written in old-style
@@ -848,6 +867,11 @@
                                 <span class="theme-option-text"><strong>Exam Mode</strong><small>Quiet and plain, with your next exam at the top</small></span>
                             </button>
                         </div>
+                        <!-- For devices where the drawn pen and hand pointers don't show (like an Xbox) -->
+                        <label class="rewards-switch cursor-switch" for="system-cursor-toggle">
+                            <input type="checkbox" id="system-cursor-toggle">
+                            <span>Normal mouse pointer on this device <small>Turn on if the pointer disappears, like on an Xbox</small></span>
+                        </label>
                     </div>
                 </div>
                 </section>

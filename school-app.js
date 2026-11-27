@@ -1917,7 +1917,20 @@ function showSetupSaved(stepId) {
     note._timer = setTimeout(() => note.classList.remove('just-saved'), 1600);
 }
 
+// Settings > Look and feel: the normal system pointer instead of the drawn pen and hand, on this
+// device only (for an Xbox, where the drawn ones don't show; see the script at the top of index.html)
+const SYSTEM_CURSOR_KEY = 'procrastinote_system_cursor';
+document.getElementById('system-cursor-toggle')?.addEventListener('change', (e) => {
+    document.documentElement.classList.toggle('system-cursor', e.target.checked);
+    try {
+        if (e.target.checked) localStorage.setItem(SYSTEM_CURSOR_KEY, '1');
+        else localStorage.removeItem(SYSTEM_CURSOR_KEY);
+    } catch (err) { /* only for this visit */ }
+});
+
 function renderSettings() {
+    const cursorToggle = document.getElementById('system-cursor-toggle');
+    if (cursorToggle) cursorToggle.checked = document.documentElement.classList.contains('system-cursor');
     const rewardsToggle = document.getElementById('rewards-toggle');
     if (rewardsToggle) rewardsToggle.checked = !appState.settings?.rewardsOff;
     const rewardsSummary = document.getElementById('rewards-summary');
