@@ -6909,7 +6909,7 @@ body.external-pip-body .pip-header {
 
 .cls-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
@@ -6989,6 +6989,40 @@ body.external-pip-body .pip-header {
     font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
     font-size: 1.15rem;
     letter-spacing: 0.14em;
+}
+
+/* In the class header: the code is a small box on the right, not a whole row */
+.cls-head .cls-code {
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+}
+
+.cls-head .cls-code-value {
+    margin-right: 0.2rem;
+    font-size: 1rem;
+}
+
+.cls-head .cls-code .btn-sm {
+    padding: 0.35rem 0.6rem;
+}
+
+.cls-head h3 .cls-chip {
+    margin-left: 0.5rem;
+}
+
+/* A second section inside a tab (Class dates under Homework, Activity groups under People) */
+.cls-pane-heading {
+    margin: 1.75rem 0 0.6rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+    font-size: 1.02rem;
+    font-weight: 800;
+}
+
+/* Only the site owner sees "+ Create a class" (.btn's display used to override hidden) */
+.classes-sidebar .btn[hidden] {
+    display: none;
 }
 
 .cls-banner {
@@ -7185,8 +7219,9 @@ body.external-pip-body .pip-header {
 .cls-chat {
     display: flex;
     flex-direction: column;
-    height: min(560px, calc(100vh - 380px));
-    min-height: 360px;
+    /* Fits above the dock, so the message box is on screen without scrolling */
+    height: min(600px, calc(100vh - 510px));
+    min-height: 340px;
     border: 1px solid var(--hairline);
     border-radius: var(--radius);
     overflow: hidden;
@@ -11314,6 +11349,33 @@ body.external-pip-body .pip-header {
 
 .themes-card .theme-options {
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+/* Phones: two small tiles per row (colours on top, then the name) instead of eight long rows */
+@media (max-width: 600px) {
+    .themes-card .theme-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .themes-card .theme-option {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.65rem 0.7rem;
+    }
+
+    .themes-card .theme-swatch i {
+        width: 22px;
+        height: 22px;
+    }
+
+    .themes-card .theme-option-text small {
+        display: none;
+    }
+
+    .themes-card .theme-tag {
+        margin-top: 0.2rem;
+    }
 }
 
 .theme-tag {
