@@ -915,7 +915,7 @@
         if (!sel) return { key: '', tab: '', order: -2 };
         if (sel.kind === 'inbox') return { key: 'inbox', tab: '', order: -1 };
         const key = keyOf(sel.kind, sel.id);
-        return { key, tab: state.tabs[key] || (sel.kind === 'class' ? 'chats' : 'chat'), order: listOrder(sel) };
+        return { key, tab: sel.kind === 'class' ? classTab(state.tabs[key]) : (state.tabs[key] || 'chat'), order: listOrder(sel) };
     }
 
     function animateDetail(detail, before, now) {
@@ -938,12 +938,11 @@
         let html = `
             <header class="cls-head">
                 <div class="cls-head-main">
-                    <h3>${escapeHTML(cls.name)}</h3>
+                    <h3>${escapeHTML(cls.name)}${roleChip(cls.myRole)}${statusChip(cls.status)}</h3>
                     <p class="cls-head-sub">${escapeHTML(cls.school || SCHOOL_NAME)} · ${peopleCount(people)}</p>
                 </div>
-                <div class="cls-head-chips">${roleChip(cls.myRole)}${statusChip(cls.status)}</div>
-            </header>
-            ${codeHtml('class', cls, admin)}`;
+                ${codeHtml('class', cls, admin)}
+            </header>`;
 
         if (cls.status !== 'approved') {
             html += cls.status === 'pending'
@@ -955,19 +954,25 @@
             return html;
         }
 
-        const tabs = [['chats', 'Chats'], ['homework', 'Homework'], ['occasions', 'Occasions'], ['timetable', 'Timetable'], ['files', 'Files'], ['board', 'Lost & found'], ['people', 'People'], ['activities', 'Activities']];
-        const tab = state.tabs[key] || 'chats';
+        // Six tabs: class dates (occasions) sit with Homework, activity groups with People
+        const tabs = [['chats', 'Chats'], ['homework', 'Homework'], ['timetable', 'Timetable'], ['files', 'Files'], ['board', 'Lost & found'], ['people', 'People']];
+        const tab = classTab(state.tabs[key]);
         html += tabsHtml(key, tabs, tab);
         let pane = '';
         if (tab === 'chats') pane = classChatsHtml(cls);
-        else if (tab === 'homework') pane = homeworkHtml(cls);
-        else if (tab === 'occasions') pane = occasionsHtml(cls);
+        else if (tab === 'homework') pane = homeworkHtml(cls) + `<h4 class="cls-pane-heading">Class dates</h4>${occasionsHtml(cls)}`;
         else if (tab === 'timetable') pane = timetableHtml(cls);
         else if (tab === 'files') pane = filesHtml('class', cls, admin);
         else if (tab === 'board') pane = boardHtml(cls);
-        else if (tab === 'people') pane = peopleHtml('class', cls);
-        else if (tab === 'activities') pane = classActivitiesHtml(cls);
+        else if (tab === 'people') pane = peopleHtml('class', cls, `<h4 class="cls-pane-heading">Activity groups</h4>${classActivitiesHtml(cls)}`);
         return `${html}<div class="cls-pane">${pane}</div>`;
+    }
+
+    // Old tab names (saved before the tabs were merged, or from notifications) open the tab they're in now
+    function classTab(tab) {
+        if (tab === 'occasions') return 'homework';
+        if (tab === 'activities') return 'people';
+        return tab || 'chats';
     }
 
     function activityHtml(activity) {
@@ -979,12 +984,11 @@
         let html = `
             <header class="cls-head">
                 <div class="cls-head-main">
-                    <h3>${escapeHTML(activity.name)}</h3>
+                    <h3>${escapeHTML(activity.name)}${activity.owner_id === myId() ? '<span class="cls-chip">Started by you</span>' : ''}${statusChip(activity.status)}</h3>
                     <p class="cls-head-sub">${size.label} group · ${people} of ${size.max} people${homeClass ? ` · from ${escapeHTML(homeClass.name)}` : ''}</p>
                 </div>
-                <div class="cls-head-chips">${activity.owner_id === myId() ? '<span class="cls-chip">Started by you</span>' : ''}${statusChip(activity.status)}</div>
-            </header>
-            ${codeHtml('activity', activity, manager)}`;
+                ${codeHtml('activity', activity, manager)}
+            </header>`;
 
         if (activity.status !== 'approved') {
             html += activity.status === 'pending'
@@ -1013,7 +1017,7 @@
         if (!sel || sel.kind === 'inbox') return null;
         const key = keyOf(sel.kind, sel.id);
         if (sel.kind === 'class') {
-            if ((state.tabs[key] || 'chats') !== 'chats') return null;
+            if (classTab(state.tabs[key]) !== 'chats') return null;
             const chats = chatsFor('class', sel.id);
             const chosen = chats.find(c => c.id === state.activeChat[key]);
             return (chosen || chats[0])?.id || null;
@@ -1761,7 +1765,8 @@
         });
     }
 
-    function peopleHtml(kind, group) {
+    // extra: more sections shown above the Leave / Delete buttons (the class's activity groups)
+    function peopleHtml(kind, group, extra = '') {
         const members = memberList(kind, group.id);
         const me = myId();
         const myRole = kind === 'class' ? group.myRole : (group.owner_id === me ? 'owner' : 'member');
@@ -1809,7 +1814,7 @@
                     ${buttons.length ? `<span class="cls-row-actions">${buttons.join('')}</span>` : ''}
                 </li>`;
         });
-        html += '</ul><div class="cls-actions">';
+        html += `</ul>${extra}<div class="cls-actions">`;
         if (myRole === 'owner' || homeAdmin || isSiteOwner()) {
             html += `<button type="button" class="btn danger-btn btn-sm" data-act="delete-group" data-kind="${kind}">Delete ${kind === 'class' ? 'class' : 'activity group'}</button>`;
         }

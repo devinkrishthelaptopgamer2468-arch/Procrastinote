@@ -4,10 +4,16 @@
 // date: YYYY-MM-DD    title: a few words    text: one or two short sentences
 window.PROCRASTINOTE_UPDATES = [
     {
+        id: 'week-2026-12-07',
+        date: '2026-12-07',
+        title: 'This week: note folders, plus a tidier dashboard, Classes and Zen',
+        text: 'The dashboard is now in order of what you need first. At the top, Get ready shows your uniform, the books to pack and the books to leave at home, all in one place, next to what\'s due soon. Below that are your upcoming exams and today\'s study plan, and Your progress is now one short strip at the bottom. No more empty gaps, and less scrolling on phones. Classes has fewer tabs: class dates like Sports Day are now under Homework, and activity groups are under People. The class code is a small box at the top, so the chat has more room and the message box fits on screen. In Settings on phones, the themes are two small tiles per row instead of one long list. New in the Notebook: folders. Tap + Folder to make one (like Physics or English), then pick a folder for a note from the toolbar, or select a few notes and move them all at once. Search still looks through every folder, and deleting a folder keeps its notes. In Zen, the timer and sounds cards are now the same height, and the volume warning is a short line under the slider.'
+    },
+    {
         id: 'week-2026-11-23',
         date: '2026-11-27',
         title: 'This week: messages fixed',
-        text: '"Message me on Friends" (in About me) now really reaches me. Before, those messages went to an old address I don\'t use, so if you sent me one and never got a reply, please send it again! Also fixed: someone who messaged you for the first time could disappear from your Friends list right after opening Procrastinote. Now everyone who messages you stays there.'
+        text: '"Message me on Friends" (in About me) now really reaches me. Before, those messages went to an old address I don\'t use, so if you sent me one and never got a reply, please send it again! Also fixed: someone who messaged you for the first time could disappear from your Friends list right after opening Procrastinote. Now everyone who messages you stays there. On an Xbox, the mouse pointer should no longer disappear. If it still does, open procrastinote.vercel.app/#normal-cursor once on the Xbox, or turn on Settings > Look and feel > Normal mouse pointer on this device.'
     },
     {
         date: '2026-11-16',

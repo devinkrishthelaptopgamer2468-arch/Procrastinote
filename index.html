@@ -38,9 +38,28 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="school-styles.css">
     <!-- The Xbox browser can't draw the site's picture cursors (pen.svg, hand.svg), so the mouse
-         pointer disappeared there. On Xbox, use the normal system cursors instead. -->
+         pointer disappeared there. Those devices use the normal system cursors instead. The new Edge on
+         Xbox doesn't always say "Xbox" in its user agent, so there are three more ways to switch,
+         all remembered on this device only:
+           - a game controller is used on the page (an Xbox, a TV box)
+           - opening the site with #normal-cursor at the end of the address (#fancy-cursor undoes it)
+           - Settings > Look and feel > Normal mouse pointer on this device (school-app.js) -->
     <script>
-        if (/Xbox/i.test(navigator.userAgent)) document.documentElement.classList.add('system-cursor');
+        (function () {
+            var KEY = 'procrastinote_system_cursor';
+            var root = document.documentElement;
+            function useSystemCursor(remember) {
+                root.classList.add('system-cursor');
+                if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) { /* not remembered */ } }
+            }
+            try {
+                if (/[#&]normal-cursor/.test(location.hash)) localStorage.setItem(KEY, '1');
+                if (/[#&]fancy-cursor/.test(location.hash)) localStorage.removeItem(KEY);
+                if (localStorage.getItem(KEY) === '1') root.classList.add('system-cursor');
+            } catch (e) { /* storage blocked */ }
+            if (/Xbox/i.test(navigator.userAgent)) useSystemCursor(false);
+            window.addEventListener('gamepadconnected', function () { useSystemCursor(true); });
+        })();
     </script>
     <!-- Old browsers (for example old versions of Mi Browser) can't run Procrastinote's code or the
          Supabase library, which used to leave an empty page. This check is written in old-style
@@ -508,24 +527,34 @@
                         <ol id="onboarding-list" class="onboarding-list"></ol>
                     </div>
 
-                    <!-- Your progress: level and XP, the study streak, this week's goals and personal bests
-                         (school-app.js "Rewards"). Hidden when switched off in Settings. -->
-                    <div class="card tile progress-card" id="progress-card" hidden>
-                        <div class="card-title-wrap">
-                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6 .9-4.4 4.3 1 6L12 16.9 6.7 19.7l1-6L3.3 9.4l6-.9z"/></svg></span>
-                            <h3>Your progress</h3>
-                        </div>
-                        <div class="progress-body"></div>
-                    </div>
+                    <!-- The dashboard, in order of what you need first:
+                         1. Get ready (uniform + books) and Due soon
+                         2. Upcoming exams and Today's study plan
+                         3. Your progress, as one wide strip
+                         On phones it's one column in this same order (the study plan moves above exams). -->
 
-                    <div class="card tile uniform-card">
+                    <!-- Get ready: everything for the next school day in one place -->
+                    <div class="card tile ready-card">
                         <div class="card-title-wrap">
-                            <span class="tile-icon tint-indigo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5 4 6l1.8 4.2L8 9.5V20h8V9.5l2.2.7L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg></span>
-                            <h3>Uniform</h3>
+                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v9.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18.5z"/><path d="M9 4.6V4a3 3 0 0 1 6 0v.6M9 13h6v3.5H9z"/></svg></span>
+                            <h3>Get ready</h3>
                         </div>
-                        <p id="dash-uniform" class="primary-text">Regular Uniform</p>
-                        <p class="tile-foot" id="dash-uniform-foot">For your next school day</p>
-                        <button type="button" id="dash-uniform-setup" class="btn secondary-btn btn-sm dash-empty-action" hidden>Set your uniforms</button>
+                        <div class="ready-body">
+                            <div class="ready-uniform uniform-card">
+                                <h4><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 6l1.8 4.2L8 9.5V20h8V9.5l2.2.7L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg> Uniform</h4>
+                                <p id="dash-uniform" class="primary-text">Regular Uniform</p>
+                                <p class="tile-foot" id="dash-uniform-foot">For your next school day</p>
+                                <button type="button" id="dash-uniform-setup" class="btn secondary-btn btn-sm dash-empty-action" hidden>Set your uniforms</button>
+                            </div>
+                            <div class="pack-list">
+                                <h4>Pack these</h4>
+                                <ul id="dash-pack-list"></ul>
+                            </div>
+                            <div class="leave-list">
+                                <h4>Leave at home</h4>
+                                <ul id="dash-leave-list"></ul>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="card tile homework-card">
@@ -535,6 +564,17 @@
                         </div>
                         <ul id="dash-homework-list"></ul>
                         <p id="dash-streak" class="homework-streak"></p>
+                    </div>
+
+                    <!-- Upcoming exams: just the next few, each with a ring that fills up as the day
+                         gets closer. Exams are added and changed on the Exams page. -->
+                    <div class="card tile exams-card">
+                        <div class="card-title-wrap">
+                            <span class="tile-icon tint-rose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v4.5L5.5 17A2.5 2.5 0 0 0 7.7 20.5h8.6a2.5 2.5 0 0 0 2.2-3.5L14 7.5V3"/><path d="M7.5 14h9"/></svg></span>
+                            <h3>Upcoming exams</h3>
+                            <button type="button" id="dash-exams-open" class="study-halfday-btn exams-see-all">Open Exams page</button>
+                        </div>
+                        <ul id="dash-exam-list" class="exam-list"></ul>
                     </div>
 
                     <div class="card tile study-plan-card">
@@ -549,32 +589,14 @@
                         <ul id="dash-study-list" class="study-plan-list"></ul>
                     </div>
 
-                    <div class="card tile backpack-card">
+                    <!-- Your progress: level and XP, the study streak, this week's goals and personal bests
+                         (school-app.js "Rewards"). Hidden when switched off in Settings. -->
+                    <div class="card tile progress-card" id="progress-card" hidden>
                         <div class="card-title-wrap">
-                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v9.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18.5z"/><path d="M9 4.6V4a3 3 0 0 1 6 0v.6M9 13h6v3.5H9z"/></svg></span>
-                            <h3>Backpack</h3>
+                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6 .9-4.4 4.3 1 6L12 16.9 6.7 19.7l1-6L3.3 9.4l6-.9z"/></svg></span>
+                            <h3>Your progress</h3>
                         </div>
-                        <div class="checklist-grid">
-                            <div class="pack-list">
-                                <h4>Pack these</h4>
-                                <ul id="dash-pack-list"></ul>
-                            </div>
-                            <div class="leave-list">
-                                <h4>Leave at home</h4>
-                                <ul id="dash-leave-list"></ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Upcoming exams: just the next few, each with a ring that fills up as the day
-                         gets closer. Exams are added and changed on the Exams page. -->
-                    <div class="card tile exams-card">
-                        <div class="card-title-wrap">
-                            <span class="tile-icon tint-rose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v4.5L5.5 17A2.5 2.5 0 0 0 7.7 20.5h8.6a2.5 2.5 0 0 0 2.2-3.5L14 7.5V3"/><path d="M7.5 14h9"/></svg></span>
-                            <h3>Upcoming exams</h3>
-                            <button type="button" id="dash-exams-open" class="study-halfday-btn exams-see-all">Open Exams page</button>
-                        </div>
-                        <ul id="dash-exam-list" class="exam-list"></ul>
+                        <div class="progress-body"></div>
                     </div>
                 </div>
             </section>
@@ -848,6 +870,11 @@
                                 <span class="theme-option-text"><strong>Exam Mode</strong><small>Quiet and plain, with your next exam at the top</small></span>
                             </button>
                         </div>
+                        <!-- For devices where the drawn pen and hand pointers don't show (like an Xbox) -->
+                        <label class="rewards-switch cursor-switch" for="system-cursor-toggle">
+                            <input type="checkbox" id="system-cursor-toggle">
+                            <span>Normal mouse pointer on this device <small>Turn on if the pointer disappears, like on an Xbox</small></span>
+                        </label>
                     </div>
                 </div>
                 </section>
@@ -1321,11 +1348,6 @@
                             </button>
                         </div>
 
-                        <div id="tone-warning" class="tone-warning" role="note">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                            <p><strong>Keep the volume low.</strong> Loud tones can damage your hearing. Headphones are not recommended for the 852 Hz tone.</p>
-                        </div>
-
                         <div class="music-player-ui">
                             <div class="player-info">
                                 <!-- Paper theme only: the player is a cassette; its reels turn while a sound plays -->
@@ -1348,6 +1370,11 @@
                                 <label for="music-volume">Volume</label>
                                 <input type="range" id="music-volume" min="0" max="100" value="50">
                             </div>
+                            <!-- 852 Hz only, right by the volume it's about (the chip at the top covers headphones) -->
+                            <p id="tone-warning" class="tone-warning" role="note">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                                <span><strong>Keep it low.</strong> Loud tones can hurt your ears.</span>
+                            </p>
                         </div>
                     </div>
 
@@ -1440,7 +1467,18 @@
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                             New note
                         </button>
-                        <input type="search" id="notebook-search" class="nb-search" placeholder="Search notes" aria-label="Search notes">
+                        <input type="search" id="notebook-search" class="nb-search" placeholder="Search all notes" aria-label="Search all notes">
+                        <!-- Folders: All notes, each folder, + Folder (filled by renderNoteFolders) -->
+                        <div id="nb-folders" class="nb-folders" aria-label="Folders"></div>
+                        <form id="nb-folder-form" class="nb-folder-form" hidden>
+                            <input type="text" id="nb-folder-name" maxlength="30" placeholder="Folder name, e.g. Physics" aria-label="Folder name" autocomplete="off">
+                            <button type="submit" class="btn primary-btn btn-sm" id="nb-folder-save">Add</button>
+                            <button type="button" class="btn ghost-btn btn-sm" id="nb-folder-cancel">Cancel</button>
+                        </form>
+                        <div id="nb-folder-tools" class="nb-folder-tools" hidden>
+                            <button type="button" id="nb-folder-rename" class="btn ghost-btn btn-sm">Rename folder</button>
+                            <button type="button" id="nb-folder-delete" class="btn ghost-btn btn-sm nb-folder-danger">Delete folder</button>
+                        </div>
                         <!-- Only while "Select" is on: tick notes to export or delete them together -->
                         <div id="notebook-bulk-bar" class="bulk-bar" hidden>
                             <label class="bulk-select-label">
@@ -1448,6 +1486,7 @@
                                 <span id="nb-selected-count">0 selected</span>
                             </label>
                             <div class="bulk-buttons-container">
+                                <select id="nb-bulk-move" class="nb-bulk-move" aria-label="Move the ticked notes to a folder" title="Move the ticked notes to a folder"></select>
                                 <button type="button" id="btn-bulk-download" class="btn bulk-action-btn" title="Download the ticked notes as a text file">Download</button>
                                 <button type="button" id="btn-bulk-delete" class="btn bulk-action-btn bulk-danger" title="Delete the ticked notes">Delete</button>
                             </div>
@@ -1541,6 +1580,11 @@
                                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 9.5h8M8 12h8M8 14.5h5"/></svg>
                                     Get text from a photo or PDF
                                 </button>
+                                <!-- Which folder this note is in (end of the row, so the title keeps its room) -->
+                                <label class="nb-folder-pick" title="Folder for this note">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>
+                                    <select id="notebook-folder-select" aria-label="Folder for this note"></select>
+                                </label>
                                 <input type="file" id="notebook-image-file" accept="image/*" hidden>
                                 <input type="file" id="notebook-scan-file" accept="image/*,application/pdf,.pdf" hidden>
                             </div>

@@ -2693,9 +2693,15 @@ button.notif-item:hover {
     }
 }
 
+/* Dashboard layout, in order of what you need first (no gaps):
+     Get ready (2 wide) | Due soon
+     Upcoming exams (2) | Today's study plan
+     Your progress (full width strip)
+   "dense" lets the study plan fill the space beside the exams on narrower screens. */
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row dense;
     gap: 1.25rem;
 }
 
@@ -2703,18 +2709,102 @@ button.notif-item:hover {
     margin: 0;
 }
 
-.study-plan-card {
-    grid-row: span 2;
+.dashboard-grid .onboarding-card,
+.dashboard-grid .progress-card {
+    grid-column: 1 / -1;
 }
 
-.backpack-card {
+.dashboard-grid .ready-card,
+.dashboard-grid .exams-card {
     grid-column: span 2;
 }
 
-/* Exam countdown: a ring per exam that fills up as the day gets closer */
-.exams-card {
-    grid-column: 1 / -1;
+/* Get ready: uniform, then what to pack, then what to leave at home */
+.ready-body {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+    align-items: start;
 }
+
+.ready-uniform {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius);
+    background: var(--inset);
+}
+
+.ready-uniform h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.ready-uniform .primary-text {
+    font-size: 1.35rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.ready-uniform .dash-empty-action {
+    margin-top: 0.6rem;
+}
+
+/* Books as small chips that wrap, so a long day doesn't make a tall list */
+.ready-card .pack-list ul,
+.ready-card .leave-list ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.ready-card .pack-list li,
+.ready-card .leave-list li {
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    gap: 0.45rem;
+}
+
+.ready-card .pack-list li.empty-state,
+.ready-card .leave-list li.empty-state {
+    flex-basis: 100%;
+    border-radius: 11px;
+}
+
+.ready-card .pack-list li:has(> .dash-empty-action) {
+    padding: 0;
+    background: none;
+}
+
+.ready-card .pack-list li:has(> .dash-empty-action)::before {
+    display: none;
+}
+
+.tile-foot:empty {
+    display: none;
+}
+
+/* Your progress as a wide strip: level and streak | this week | personal bests */
+.progress-card .progress-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.progress-card .prog-col > .prog-section-head:first-child {
+    margin-top: 0;
+}
+
+.progress-card .prog-col-bests .prog-bests {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.progress-card .prog-streak {
+    margin-top: 0.85rem;
+}
+
+/* Exam countdown: a ring per exam that fills up as the day gets closer */
 
 .tint-rose { background: var(--danger-soft); color: var(--danger); }
 
@@ -4368,21 +4458,29 @@ li.completing .done-check {
     color: var(--amber-text);
 }
 
+/* One short line under the volume, only for the 852 Hz tone */
 .tone-warning {
     display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    margin: 0.9rem 0 0.2rem;
-    padding: 0.7rem 0.85rem;
-    border-radius: 14px;
-    background: var(--amber-soft);
+    align-items: center;
+    gap: 0.45rem;
+    margin: -0.4rem 0 0;
     color: var(--amber-text);
-    font-size: 0.82rem;
-    line-height: 1.45;
+    font-size: 0.8rem;
+    line-height: 1.4;
 }
-.tone-warning svg { flex-shrink: 0; margin-top: 0.1rem; }
-.tone-warning p { margin: 0; }
+.tone-warning svg { flex-shrink: 0; }
 .tone-warning[hidden] { display: none; }
+
+/* Timer and Zen sounds are the same height; the player sits at the bottom of its card */
+.zen-layout > .timer-card,
+.zen-layout > .music-card {
+    align-self: stretch;
+}
+
+.music-card .music-player-ui {
+    margin-top: auto;
+    padding-top: 1.25rem;
+}
 
 .noise-grid {
     display: grid;
@@ -4933,6 +5031,144 @@ li.completing .done-check {
 
 .notebook-list-item {
     cursor: pointer;
+}
+
+/* ---------- Notebook folders ---------- */
+.nb-folders {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.nb-folder-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    padding: 0.32rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--inset);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.nb-folder-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nb-folder-chip small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    opacity: 0.7;
+}
+
+.nb-folder-chip svg {
+    flex-shrink: 0;
+}
+
+.nb-folder-chip:hover {
+    color: var(--text);
+    border-color: var(--accent-ring);
+}
+
+.nb-folder-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.nb-folder-add {
+    border-style: dashed;
+    background: transparent;
+    color: var(--accent);
+}
+
+.nb-folder-form {
+    display: flex;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.nb-folder-form[hidden],
+.nb-folder-tools[hidden] {
+    display: none;
+}
+
+.nb-folder-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.7rem;
+    border-radius: 10px;
+}
+
+.nb-folder-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: -0.35rem 0 0.6rem;
+}
+
+.nb-folder-tools .btn {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.78rem;
+}
+
+.btn.nb-folder-danger {
+    color: var(--danger);
+}
+
+/* "Physics" under a note in All notes */
+.nb-item-folder {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+/* The open note's folder, at the end of the toolbar */
+.nb-folder-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0 0 0 auto;
+    padding: 0 0.2rem 0 0.55rem;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    background: var(--inset);
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+.nb-folder-pick select,
+.nb-bulk-move {
+    max-width: 150px;
+    padding: 0.38rem 0.3rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+.nb-bulk-move {
+    max-width: 120px;
+    padding: 0.28rem 0.4rem;
+    border-radius: 8px;
+    background: var(--surface-solid);
+    border: 1px solid var(--hairline);
+    font-size: 0.75rem;
 }
 
 .nb-item-click-target {
@@ -6819,7 +7055,7 @@ body.external-pip-body .pip-header {
 
 .cls-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
@@ -6899,6 +7135,40 @@ body.external-pip-body .pip-header {
     font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
     font-size: 1.15rem;
     letter-spacing: 0.14em;
+}
+
+/* In the class header: the code is a small box on the right, not a whole row */
+.cls-head .cls-code {
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+}
+
+.cls-head .cls-code-value {
+    margin-right: 0.2rem;
+    font-size: 1rem;
+}
+
+.cls-head .cls-code .btn-sm {
+    padding: 0.35rem 0.6rem;
+}
+
+.cls-head h3 .cls-chip {
+    margin-left: 0.5rem;
+}
+
+/* A second section inside a tab (Class dates under Homework, Activity groups under People) */
+.cls-pane-heading {
+    margin: 1.75rem 0 0.6rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+    font-size: 1.02rem;
+    font-weight: 800;
+}
+
+/* Only the site owner sees "+ Create a class" (.btn's display used to override hidden) */
+.classes-sidebar .btn[hidden] {
+    display: none;
 }
 
 .cls-banner {
@@ -7095,8 +7365,9 @@ body.external-pip-body .pip-header {
 .cls-chat {
     display: flex;
     flex-direction: column;
-    height: min(560px, calc(100vh - 380px));
-    min-height: 360px;
+    /* Fits above the dock, so the message box is on screen without scrolling */
+    height: min(600px, calc(100vh - 510px));
+    min-height: 340px;
     border: 1px solid var(--hairline);
     border-radius: var(--radius);
     overflow: hidden;
@@ -8024,12 +8295,16 @@ body.external-pip-body .pip-header {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .study-plan-card {
-        grid-row: auto;
+    .progress-card .progress-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .backpack-card {
-        grid-column: auto;
+    .progress-card .prog-col-bests {
+        grid-column: 1 / -1;
+    }
+
+    .progress-card .prog-col-bests .prog-bests {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .calendar-layout {
@@ -8307,8 +8582,53 @@ body.external-pip-body .pip-header {
         gap: 1rem;
     }
 
-    .backpack-card {
+    /* "span 2" would add a squashed second column here */
+    .dashboard-grid .ready-card,
+    .dashboard-grid .exams-card {
         grid-column: auto;
+    }
+
+    .ready-body,
+    .progress-card .progress-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    .ready-uniform {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.2rem 0.6rem;
+    }
+
+    .ready-uniform h4 {
+        flex-basis: 100%;
+        margin-bottom: 0.2rem;
+    }
+
+    .ready-uniform .tile-foot {
+        margin: 0;
+    }
+
+    .progress-card .prog-col-bests {
+        grid-column: auto;
+    }
+
+    .progress-card .prog-col-bests .prog-bests {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* One column: today's study plan comes before exams further away */
+    .dashboard-grid .study-plan-card {
+        order: 1;
+    }
+
+    .dashboard-grid .exams-card {
+        order: 2;
+    }
+
+    .dashboard-grid .progress-card {
+        order: 3;
     }
 
     .checklist-grid {
@@ -9789,6 +10109,25 @@ body.external-pip-body .pip-header {
     border-top: 4px solid #3E4F6E;
 }
 
+/* Exams sit on top here, so the study plan and progress share the last row */
+@media (min-width: 1101px) {
+    [data-skin="exam"] .dashboard-grid .progress-card {
+        grid-column: span 2;
+    }
+
+    [data-skin="exam"] .progress-card .progress-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-skin="exam"] .progress-card .prog-col-bests {
+        grid-column: 1 / -1;
+    }
+
+    [data-skin="exam"] .progress-card .prog-col-bests .prog-bests {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
 /* Card titles read like section headings on a question paper */
 [data-skin="exam"] .card-title-wrap h3 {
     font-size: 0.85rem;
@@ -10434,7 +10773,7 @@ body.external-pip-body .pip-header {
 }
 
 /* A few dashboard tiles get their own soft colour, like the design */
-[data-skin="blossom"] .uniform-card {
+[data-skin="blossom"] .ready-uniform {
     --text: #2E2257;
     --text-2: #4F4380;
     --inset: rgba(255, 255, 255, 0.6);
@@ -11158,6 +11497,33 @@ body.external-pip-body .pip-header {
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 }
 
+/* Phones: two small tiles per row (colours on top, then the name) instead of eight long rows */
+@media (max-width: 600px) {
+    .themes-card .theme-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .themes-card .theme-option {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.65rem 0.7rem;
+    }
+
+    .themes-card .theme-swatch i {
+        width: 22px;
+        height: 22px;
+    }
+
+    .themes-card .theme-option-text small {
+        display: none;
+    }
+
+    .themes-card .theme-tag {
+        margin-top: 0.2rem;
+    }
+}
+
 .theme-tag {
     align-self: flex-start;
     margin-top: 0.3rem;
@@ -11351,12 +11717,6 @@ body.external-pip-body .pip-header {
     --confetti-4: #19B89A;
 }
 
-@media (min-width: 901px) {
-    .dashboard-grid .progress-card {
-        grid-column: span 2;
-    }
-}
-
 .prog-level {
     display: flex;
     align-items: center;
@@ -11546,6 +11906,13 @@ body.external-pip-body .pip-header {
     margin-top: 1rem;
     font-weight: 600;
     cursor: pointer;
+}
+
+.cursor-switch small {
+    display: block;
+    font-weight: 500;
+    font-size: 0.8rem;
+    color: var(--text-2);
 }
 
 .rewards-switch input {
