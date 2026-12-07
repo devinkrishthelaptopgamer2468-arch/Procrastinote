@@ -2916,7 +2916,9 @@ function renderProgress() {
     const streakText = streak.days === 0
         ? 'Study for 10 minutes or finish a homework to start a streak.'
         : `<strong>${streak.days}-day study streak</strong>`;
+    // Three groups, side by side on a computer (a wide strip at the bottom of the dashboard)
     card.querySelector('.progress-body').innerHTML = `
+        <div class="prog-col prog-col-main">
         <div class="prog-level">
             <span class="prog-badge" aria-hidden="true">${lvl.level}</span>
             <div class="prog-level-text">
@@ -2927,6 +2929,8 @@ function renderProgress() {
         </div>
         <p class="prog-streak"><span aria-hidden="true">🔥</span> ${streakText}
             <small>${streak.restUsedThisWeek ? 'Rest day used this week, no worries.' : 'Missing one day a week is fine: your streak stays.'}</small></p>
+        </div>
+        <div class="prog-col prog-col-goals">
         <div class="prog-section-head"><h4>This week</h4><span>${done} of ${goals.length} · new goals every Monday</span></div>
         <ul class="prog-goals">${goals.map(g => {
             const complete = g.value >= g.goal;
@@ -2937,8 +2941,11 @@ function renderProgress() {
                 <span class="prog-goal-bar" aria-hidden="true"><i style="width:${Math.round(shown / g.goal * 100)}%"></i></span>
             </li>`;
         }).join('')}</ul>
+        </div>
+        <div class="prog-col prog-col-bests">
         <div class="prog-section-head"><h4>Personal bests</h4></div>
-        <dl class="prog-bests">${personalBests(r, streak.days).map(b => `<div><dt>${b.label}</dt><dd>${b.value}</dd></div>`).join('')}</dl>`;
+        <dl class="prog-bests">${personalBests(r, streak.days).map(b => `<div><dt>${b.label}</dt><dd>${b.value}</dd></div>`).join('')}</dl>
+        </div>`;
 }
 
 // Settings: the rewards can be switched off (they keep counting quietly, in case they come back on)

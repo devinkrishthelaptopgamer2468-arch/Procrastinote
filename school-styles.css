@@ -2693,9 +2693,15 @@ button.notif-item:hover {
     }
 }
 
+/* Dashboard layout, in order of what you need first (no gaps):
+     Get ready (2 wide) | Due soon
+     Upcoming exams (2) | Today's study plan
+     Your progress (full width strip)
+   "dense" lets the study plan fill the space beside the exams on narrower screens. */
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row dense;
     gap: 1.25rem;
 }
 
@@ -2703,18 +2709,102 @@ button.notif-item:hover {
     margin: 0;
 }
 
-.study-plan-card {
-    grid-row: span 2;
+.dashboard-grid .onboarding-card,
+.dashboard-grid .progress-card {
+    grid-column: 1 / -1;
 }
 
-.backpack-card {
+.dashboard-grid .ready-card,
+.dashboard-grid .exams-card {
     grid-column: span 2;
 }
 
-/* Exam countdown: a ring per exam that fills up as the day gets closer */
-.exams-card {
-    grid-column: 1 / -1;
+/* Get ready: uniform, then what to pack, then what to leave at home */
+.ready-body {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+    align-items: start;
 }
+
+.ready-uniform {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius);
+    background: var(--inset);
+}
+
+.ready-uniform h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.ready-uniform .primary-text {
+    font-size: 1.35rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.ready-uniform .dash-empty-action {
+    margin-top: 0.6rem;
+}
+
+/* Books as small chips that wrap, so a long day doesn't make a tall list */
+.ready-card .pack-list ul,
+.ready-card .leave-list ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.ready-card .pack-list li,
+.ready-card .leave-list li {
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    gap: 0.45rem;
+}
+
+.ready-card .pack-list li.empty-state,
+.ready-card .leave-list li.empty-state {
+    flex-basis: 100%;
+    border-radius: 11px;
+}
+
+.ready-card .pack-list li:has(> .dash-empty-action) {
+    padding: 0;
+    background: none;
+}
+
+.ready-card .pack-list li:has(> .dash-empty-action)::before {
+    display: none;
+}
+
+.tile-foot:empty {
+    display: none;
+}
+
+/* Your progress as a wide strip: level and streak | this week | personal bests */
+.progress-card .progress-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.progress-card .prog-col > .prog-section-head:first-child {
+    margin-top: 0;
+}
+
+.progress-card .prog-col-bests .prog-bests {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.progress-card .prog-streak {
+    margin-top: 0.85rem;
+}
+
+/* Exam countdown: a ring per exam that fills up as the day gets closer */
 
 .tint-rose { background: var(--danger-soft); color: var(--danger); }
 
@@ -8024,12 +8114,16 @@ body.external-pip-body .pip-header {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .study-plan-card {
-        grid-row: auto;
+    .progress-card .progress-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .backpack-card {
-        grid-column: auto;
+    .progress-card .prog-col-bests {
+        grid-column: 1 / -1;
+    }
+
+    .progress-card .prog-col-bests .prog-bests {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .calendar-layout {
@@ -8307,8 +8401,53 @@ body.external-pip-body .pip-header {
         gap: 1rem;
     }
 
-    .backpack-card {
+    /* "span 2" would add a squashed second column here */
+    .dashboard-grid .ready-card,
+    .dashboard-grid .exams-card {
         grid-column: auto;
+    }
+
+    .ready-body,
+    .progress-card .progress-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    .ready-uniform {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.2rem 0.6rem;
+    }
+
+    .ready-uniform h4 {
+        flex-basis: 100%;
+        margin-bottom: 0.2rem;
+    }
+
+    .ready-uniform .tile-foot {
+        margin: 0;
+    }
+
+    .progress-card .prog-col-bests {
+        grid-column: auto;
+    }
+
+    .progress-card .prog-col-bests .prog-bests {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* One column: today's study plan comes before exams further away */
+    .dashboard-grid .study-plan-card {
+        order: 1;
+    }
+
+    .dashboard-grid .exams-card {
+        order: 2;
+    }
+
+    .dashboard-grid .progress-card {
+        order: 3;
     }
 
     .checklist-grid {
@@ -9789,6 +9928,25 @@ body.external-pip-body .pip-header {
     border-top: 4px solid #3E4F6E;
 }
 
+/* Exams sit on top here, so the study plan and progress share the last row */
+@media (min-width: 1101px) {
+    [data-skin="exam"] .dashboard-grid .progress-card {
+        grid-column: span 2;
+    }
+
+    [data-skin="exam"] .progress-card .progress-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-skin="exam"] .progress-card .prog-col-bests {
+        grid-column: 1 / -1;
+    }
+
+    [data-skin="exam"] .progress-card .prog-col-bests .prog-bests {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
 /* Card titles read like section headings on a question paper */
 [data-skin="exam"] .card-title-wrap h3 {
     font-size: 0.85rem;
@@ -10434,7 +10592,7 @@ body.external-pip-body .pip-header {
 }
 
 /* A few dashboard tiles get their own soft colour, like the design */
-[data-skin="blossom"] .uniform-card {
+[data-skin="blossom"] .ready-uniform {
     --text: #2E2257;
     --text-2: #4F4380;
     --inset: rgba(255, 255, 255, 0.6);
@@ -11349,12 +11507,6 @@ body.external-pip-body .pip-header {
     --confetti-2: #6D3DF5;
     --confetti-3: #FF5C9A;
     --confetti-4: #19B89A;
-}
-
-@media (min-width: 901px) {
-    .dashboard-grid .progress-card {
-        grid-column: span 2;
-    }
 }
 
 .prog-level {

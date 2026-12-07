@@ -4,6 +4,12 @@
 // date: YYYY-MM-DD    title: a few words    text: one or two short sentences
 window.PROCRASTINOTE_UPDATES = [
     {
+        id: 'week-2026-12-07',
+        date: '2026-12-07',
+        title: 'This week: a tidier dashboard',
+        text: 'The dashboard is now in order of what you need first. At the top, Get ready shows your uniform, the books to pack and the books to leave at home, all in one place, next to what\'s due soon. Below that are your upcoming exams and today\'s study plan, and Your progress is now one short strip at the bottom. No more empty gaps, and less scrolling on phones.'
+    },
+    {
         id: 'week-2026-11-23',
         date: '2026-11-27',
         title: 'This week: messages fixed',

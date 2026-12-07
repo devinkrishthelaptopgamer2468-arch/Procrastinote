@@ -527,24 +527,34 @@
                         <ol id="onboarding-list" class="onboarding-list"></ol>
                     </div>
 
-                    <!-- Your progress: level and XP, the study streak, this week's goals and personal bests
-                         (school-app.js "Rewards"). Hidden when switched off in Settings. -->
-                    <div class="card tile progress-card" id="progress-card" hidden>
-                        <div class="card-title-wrap">
-                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6 .9-4.4 4.3 1 6L12 16.9 6.7 19.7l1-6L3.3 9.4l6-.9z"/></svg></span>
-                            <h3>Your progress</h3>
-                        </div>
-                        <div class="progress-body"></div>
-                    </div>
+                    <!-- The dashboard, in order of what you need first:
+                         1. Get ready (uniform + books) and Due soon
+                         2. Upcoming exams and Today's study plan
+                         3. Your progress, as one wide strip
+                         On phones it's one column in this same order (the study plan moves above exams). -->
 
-                    <div class="card tile uniform-card">
+                    <!-- Get ready: everything for the next school day in one place -->
+                    <div class="card tile ready-card">
                         <div class="card-title-wrap">
-                            <span class="tile-icon tint-indigo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5 4 6l1.8 4.2L8 9.5V20h8V9.5l2.2.7L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg></span>
-                            <h3>Uniform</h3>
+                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v9.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18.5z"/><path d="M9 4.6V4a3 3 0 0 1 6 0v.6M9 13h6v3.5H9z"/></svg></span>
+                            <h3>Get ready</h3>
                         </div>
-                        <p id="dash-uniform" class="primary-text">Regular Uniform</p>
-                        <p class="tile-foot" id="dash-uniform-foot">For your next school day</p>
-                        <button type="button" id="dash-uniform-setup" class="btn secondary-btn btn-sm dash-empty-action" hidden>Set your uniforms</button>
+                        <div class="ready-body">
+                            <div class="ready-uniform uniform-card">
+                                <h4><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 6l1.8 4.2L8 9.5V20h8V9.5l2.2.7L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z"/></svg> Uniform</h4>
+                                <p id="dash-uniform" class="primary-text">Regular Uniform</p>
+                                <p class="tile-foot" id="dash-uniform-foot">For your next school day</p>
+                                <button type="button" id="dash-uniform-setup" class="btn secondary-btn btn-sm dash-empty-action" hidden>Set your uniforms</button>
+                            </div>
+                            <div class="pack-list">
+                                <h4>Pack these</h4>
+                                <ul id="dash-pack-list"></ul>
+                            </div>
+                            <div class="leave-list">
+                                <h4>Leave at home</h4>
+                                <ul id="dash-leave-list"></ul>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="card tile homework-card">
@@ -554,6 +564,17 @@
                         </div>
                         <ul id="dash-homework-list"></ul>
                         <p id="dash-streak" class="homework-streak"></p>
+                    </div>
+
+                    <!-- Upcoming exams: just the next few, each with a ring that fills up as the day
+                         gets closer. Exams are added and changed on the Exams page. -->
+                    <div class="card tile exams-card">
+                        <div class="card-title-wrap">
+                            <span class="tile-icon tint-rose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v4.5L5.5 17A2.5 2.5 0 0 0 7.7 20.5h8.6a2.5 2.5 0 0 0 2.2-3.5L14 7.5V3"/><path d="M7.5 14h9"/></svg></span>
+                            <h3>Upcoming exams</h3>
+                            <button type="button" id="dash-exams-open" class="study-halfday-btn exams-see-all">Open Exams page</button>
+                        </div>
+                        <ul id="dash-exam-list" class="exam-list"></ul>
                     </div>
 
                     <div class="card tile study-plan-card">
@@ -568,32 +589,14 @@
                         <ul id="dash-study-list" class="study-plan-list"></ul>
                     </div>
 
-                    <div class="card tile backpack-card">
+                    <!-- Your progress: level and XP, the study streak, this week's goals and personal bests
+                         (school-app.js "Rewards"). Hidden when switched off in Settings. -->
+                    <div class="card tile progress-card" id="progress-card" hidden>
                         <div class="card-title-wrap">
-                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v9.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18.5z"/><path d="M9 4.6V4a3 3 0 0 1 6 0v.6M9 13h6v3.5H9z"/></svg></span>
-                            <h3>Backpack</h3>
+                            <span class="tile-icon tint-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6 .9-4.4 4.3 1 6L12 16.9 6.7 19.7l1-6L3.3 9.4l6-.9z"/></svg></span>
+                            <h3>Your progress</h3>
                         </div>
-                        <div class="checklist-grid">
-                            <div class="pack-list">
-                                <h4>Pack these</h4>
-                                <ul id="dash-pack-list"></ul>
-                            </div>
-                            <div class="leave-list">
-                                <h4>Leave at home</h4>
-                                <ul id="dash-leave-list"></ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Upcoming exams: just the next few, each with a ring that fills up as the day
-                         gets closer. Exams are added and changed on the Exams page. -->
-                    <div class="card tile exams-card">
-                        <div class="card-title-wrap">
-                            <span class="tile-icon tint-rose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v4.5L5.5 17A2.5 2.5 0 0 0 7.7 20.5h8.6a2.5 2.5 0 0 0 2.2-3.5L14 7.5V3"/><path d="M7.5 14h9"/></svg></span>
-                            <h3>Upcoming exams</h3>
-                            <button type="button" id="dash-exams-open" class="study-halfday-btn exams-see-all">Open Exams page</button>
-                        </div>
-                        <ul id="dash-exam-list" class="exam-list"></ul>
+                        <div class="progress-body"></div>
                     </div>
                 </div>
             </section>
