@@ -4458,21 +4458,29 @@ li.completing .done-check {
     color: var(--amber-text);
 }
 
+/* One short line under the volume, only for the 852 Hz tone */
 .tone-warning {
     display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    margin: 0.9rem 0 0.2rem;
-    padding: 0.7rem 0.85rem;
-    border-radius: 14px;
-    background: var(--amber-soft);
+    align-items: center;
+    gap: 0.45rem;
+    margin: -0.4rem 0 0;
     color: var(--amber-text);
-    font-size: 0.82rem;
-    line-height: 1.45;
+    font-size: 0.8rem;
+    line-height: 1.4;
 }
-.tone-warning svg { flex-shrink: 0; margin-top: 0.1rem; }
-.tone-warning p { margin: 0; }
+.tone-warning svg { flex-shrink: 0; }
 .tone-warning[hidden] { display: none; }
+
+/* Timer and Zen sounds are the same height; the player sits at the bottom of its card */
+.zen-layout > .timer-card,
+.zen-layout > .music-card {
+    align-self: stretch;
+}
+
+.music-card .music-player-ui {
+    margin-top: auto;
+    padding-top: 1.25rem;
+}
 
 .noise-grid {
     display: grid;
@@ -5023,6 +5031,144 @@ li.completing .done-check {
 
 .notebook-list-item {
     cursor: pointer;
+}
+
+/* ---------- Notebook folders ---------- */
+.nb-folders {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.nb-folder-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    padding: 0.32rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--inset);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.nb-folder-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nb-folder-chip small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    opacity: 0.7;
+}
+
+.nb-folder-chip svg {
+    flex-shrink: 0;
+}
+
+.nb-folder-chip:hover {
+    color: var(--text);
+    border-color: var(--accent-ring);
+}
+
+.nb-folder-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.nb-folder-add {
+    border-style: dashed;
+    background: transparent;
+    color: var(--accent);
+}
+
+.nb-folder-form {
+    display: flex;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.nb-folder-form[hidden],
+.nb-folder-tools[hidden] {
+    display: none;
+}
+
+.nb-folder-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.7rem;
+    border-radius: 10px;
+}
+
+.nb-folder-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: -0.35rem 0 0.6rem;
+}
+
+.nb-folder-tools .btn {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.78rem;
+}
+
+.btn.nb-folder-danger {
+    color: var(--danger);
+}
+
+/* "Physics" under a note in All notes */
+.nb-item-folder {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+/* The open note's folder, at the end of the toolbar */
+.nb-folder-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0 0 0 auto;
+    padding: 0 0.2rem 0 0.55rem;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    background: var(--inset);
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+.nb-folder-pick select,
+.nb-bulk-move {
+    max-width: 150px;
+    padding: 0.38rem 0.3rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+.nb-bulk-move {
+    max-width: 120px;
+    padding: 0.28rem 0.4rem;
+    border-radius: 8px;
+    background: var(--surface-solid);
+    border: 1px solid var(--hairline);
+    font-size: 0.75rem;
 }
 
 .nb-item-click-target {

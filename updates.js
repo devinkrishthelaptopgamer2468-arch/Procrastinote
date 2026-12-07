@@ -6,8 +6,8 @@ window.PROCRASTINOTE_UPDATES = [
     {
         id: 'week-2026-12-07',
         date: '2026-12-07',
-        title: 'This week: tidier dashboard, Classes and Settings',
-        text: 'The dashboard is now in order of what you need first. At the top, Get ready shows your uniform, the books to pack and the books to leave at home, all in one place, next to what\'s due soon. Below that are your upcoming exams and today\'s study plan, and Your progress is now one short strip at the bottom. No more empty gaps, and less scrolling on phones. Classes has fewer tabs: class dates like Sports Day are now under Homework, and activity groups are under People. The class code is a small box at the top, so the chat has more room and the message box fits on screen. In Settings on phones, the themes are two small tiles per row instead of one long list.'
+        title: 'This week: note folders, plus a tidier dashboard, Classes and Zen',
+        text: 'The dashboard is now in order of what you need first. At the top, Get ready shows your uniform, the books to pack and the books to leave at home, all in one place, next to what\'s due soon. Below that are your upcoming exams and today\'s study plan, and Your progress is now one short strip at the bottom. No more empty gaps, and less scrolling on phones. Classes has fewer tabs: class dates like Sports Day are now under Homework, and activity groups are under People. The class code is a small box at the top, so the chat has more room and the message box fits on screen. In Settings on phones, the themes are two small tiles per row instead of one long list. New in the Notebook: folders. Tap + Folder to make one (like Physics or English), then pick a folder for a note from the toolbar, or select a few notes and move them all at once. Search still looks through every folder, and deleting a folder keeps its notes. In Zen, the timer and sounds cards are now the same height, and the volume warning is a short line under the slider.'
     },
     {
         id: 'week-2026-11-23',

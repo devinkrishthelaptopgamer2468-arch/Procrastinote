@@ -93,7 +93,7 @@ const cloud = (function createCloudClient() {
 })();
 
 // Planner sync state (see "Planner sync" near the friends chat code)
-const PLANNER_SYNC_FIELDS = ['settings', 'notebooks', 'activeNotebookId', 'uniforms', 'timetable', 'homeTimetable',
+const PLANNER_SYNC_FIELDS = ['settings', 'notebooks', 'noteFolders', 'activeNotebookId', 'uniforms', 'timetable', 'homeTimetable',
     'homeSchedule', 'homework', 'friendsList', 'holidays', 'halfdayDates', 'occasions', 'exams', 'streak', 'marks', 'focusLog',
     'classFollow', 'classTimetableImported', 'classHomeworkAdded', 'notifSeen', 'rewards'];
 let swRegistration = null;    // the notification helper (sw.js), see "Phone notifications"
@@ -112,7 +112,8 @@ let defaultState = {
         theme: 'system' // follow the device until the person picks light or dark
     },
     user: null, // Holds profile info
-    notebooks: [], // e.g. [{id, title, content, images: []}]
+    notebooks: [], // e.g. [{id, title, content, images: [], folderId}] (folderId: one of noteFolders, or none)
+    noteFolders: [], // e.g. [{id: 'nf_1', name: 'Physics'}] (Notebook folders)
     activeNotebookId: null, // To remember the last opened note
     uniforms: {}, // e.g., { "1": "Regular", "2": "PE" }
     timetable: {}, // e.g., { "1": ["Math", "English"], "2": ["Science"] }
@@ -163,6 +164,7 @@ function saveState() {
             data: {
                 settings: appState.settings,
                 notebooks: appState.notebooks,
+                noteFolders: appState.noteFolders || [],
                 activeNotebookId: appState.activeNotebookId,
                 uniforms: appState.uniforms,
                 timetable: appState.timetable,
@@ -3430,7 +3432,8 @@ function updateBulkActionsBar() {
             selectedCountEl.innerText = `${selectedNotebookIds.size} selected`;
         }
         if (selectAllCheckbox) {
-            selectAllCheckbox.checked = (selectedNotebookIds.size === appState.notebooks.length && appState.notebooks.length > 0);
+            const shownIds = shownNoteIds || [];
+            selectAllCheckbox.checked = shownIds.length > 0 && shownIds.every(id => selectedNotebookIds.has(id));
         }
         if (bulkButtonsContainer) {
             if (selectedNotebookIds.size > 0) {
@@ -3640,6 +3643,212 @@ document.getElementById('btn-notes-list')?.addEventListener('click', () => {
 });
 window.matchMedia('(max-width: 900px)').addEventListener?.('change', () => renderNotebooks()); // turning a tablet
 
+// --- Notebook folders ---
+// appState.noteFolders = [{ id, name }]; a note's folderId says which folder it's in (none = no folder).
+// The folder picked on the left is remembered on this device. Deleting a folder keeps its notes.
+// (var and function declarations: renderNotebooks can run before this part of the file loads)
+var noteFolderView;            // 'all', 'none' or a folder id; read from this device on first use
+function loadNoteFolderView() {
+    if (noteFolderView === undefined) {
+        try { noteFolderView = localStorage.getItem('pn-notes-folder') || 'all'; } catch (e) { noteFolderView = 'all'; }
+    }
+    return noteFolderView;
+}
+var noteFolderFormMode = null; // 'new' or 'rename' while the folder name box is open
+var shownNoteIds = [];         // the notes in the list right now (Select all ticks these)
+
+function noteFolders() {
+    if (!Array.isArray(appState.noteFolders)) appState.noteFolders = [];
+    return appState.noteFolders;
+}
+
+function findNoteFolder(id) {
+    return noteFolders().find(f => f.id === id) || null;
+}
+
+// A note whose folder was deleted (maybe on another device) counts as having no folder
+function noteFolderOf(nb) {
+    return nb.folderId && findNoteFolder(nb.folderId) ? nb.folderId : '';
+}
+
+function setNoteFolderView(id) {
+    noteFolderView = id;
+    try { localStorage.setItem('pn-notes-folder', id); } catch (e) { /* private mode */ }
+}
+
+var folderIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+
+function folderOptionsHtml(selected, firstLabel) {
+    const sorted = noteFolders().slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    return `<option value="">${escapeHTML(firstLabel)}</option>` +
+        sorted.map(f => `<option value="${escapeHTML(f.id)}" ${f.id === selected ? 'selected' : ''}>${escapeHTML(f.name)}</option>`).join('') +
+        '<option value="__new">+ New folder...</option>';
+}
+
+function renderNoteFolders() {
+    const bar = document.getElementById('nb-folders');
+    if (!bar) return;
+    loadNoteFolderView();
+    const notes = appState.notebooks || [];
+    if (noteFolderView !== 'all' && noteFolderView !== 'none' && !findNoteFolder(noteFolderView)) setNoteFolderView('all');
+    const count = id => notes.filter(nb => noteFolderOf(nb) === id).length;
+    const chip = (id, label, n, icon = '') => `
+        <button type="button" class="nb-folder-chip ${noteFolderView === id ? 'active' : ''}" data-folder="${escapeHTML(id)}" aria-pressed="${noteFolderView === id}">
+            ${icon}<span>${escapeHTML(label)}</span><small>${n}</small>
+        </button>`;
+    const sorted = noteFolders().slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    let html = chip('all', 'All notes', notes.length);
+    sorted.forEach(f => { html += chip(f.id, f.name, count(f.id), folderIcon); });
+    // "No folder" only matters once there are folders
+    if (sorted.length && count('')) html += chip('none', 'No folder', count(''));
+    html += '<button type="button" class="nb-folder-chip nb-folder-add" data-folder-new>+ Folder</button>';
+    bar.innerHTML = html;
+
+    const tools = document.getElementById('nb-folder-tools');
+    if (tools) tools.hidden = !findNoteFolder(noteFolderView) || !!noteFolderFormMode;
+
+    // The open note's folder picker, and "Move to" while selecting
+    const picker = document.getElementById('notebook-folder-select');
+    const note = activeNote();
+    if (picker && note) picker.innerHTML = folderOptionsHtml(noteFolderOf(note), 'No folder');
+    const move = document.getElementById('nb-bulk-move');
+    if (move) move.innerHTML = '<option value="" selected disabled>Move to...</option>' +
+        folderOptionsHtml('', 'No folder').replace('<option value="">', '<option value="__none">');
+}
+
+function openNoteFolderForm(mode) {
+    noteFolderFormMode = mode;
+    const form = document.getElementById('nb-folder-form');
+    const input = document.getElementById('nb-folder-name');
+    if (!form || !input) return;
+    form.hidden = false;
+    input.value = mode === 'rename' ? (findNoteFolder(noteFolderView)?.name || '') : '';
+    document.getElementById('nb-folder-save').innerText = mode === 'rename' ? 'Rename' : 'Add';
+    renderNoteFolders();
+    input.focus();
+    input.select();
+}
+
+function closeNoteFolderForm() {
+    noteFolderFormMode = null;
+    const form = document.getElementById('nb-folder-form');
+    if (form) form.hidden = true;
+    renderNoteFolders();
+}
+
+// Makes a folder (or finds one with the same name) and returns its id
+function addNoteFolder(name) {
+    const clean = name.replace(/\s+/g, ' ').trim().slice(0, 30);
+    if (!clean) return null;
+    const same = noteFolders().find(f => f.name.toLowerCase() === clean.toLowerCase());
+    if (same) return same.id;
+    const id = 'nf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    noteFolders().push({ id, name: clean });
+    return id;
+}
+
+// After "+ New folder..." in a folder menu: ask for the name (a small box, not the browser's prompt)
+var pendingFolderMove = null; // note ids to put in the new folder once it's made
+function newFolderThenMove(noteIds) {
+    pendingFolderMove = noteIds;
+    openNoteFolderForm('new');
+}
+
+function moveNotesToFolder(noteIds, folderId) {
+    const ids = new Set(noteIds);
+    (appState.notebooks || []).forEach(nb => {
+        if (!ids.has(nb.id)) return;
+        if (folderId) nb.folderId = folderId;
+        else delete nb.folderId;
+    });
+}
+
+document.getElementById('nb-folders')?.addEventListener('click', (e) => {
+    if (e.target.closest('[data-folder-new]')) {
+        pendingFolderMove = null;
+        openNoteFolderForm('new');
+        return;
+    }
+    const chip = e.target.closest('[data-folder]');
+    if (!chip) return;
+    setNoteFolderView(chip.dataset.folder);
+    if (noteFolderFormMode === 'rename') closeNoteFolderForm();
+    renderNotebooks();
+});
+
+document.getElementById('nb-folder-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('nb-folder-name').value;
+    if (!name.trim()) return;
+    if (noteFolderFormMode === 'rename') {
+        const folder = findNoteFolder(noteFolderView);
+        if (folder) folder.name = name.replace(/\s+/g, ' ').trim().slice(0, 30);
+    } else {
+        const id = addNoteFolder(name);
+        if (id && pendingFolderMove) {
+            moveNotesToFolder(pendingFolderMove, id);
+            if (notebookSelecting) { notebookSelecting = false; selectedNotebookIds.clear(); }
+        } else if (id) {
+            setNoteFolderView(id); // a new empty folder: open it
+        }
+    }
+    pendingFolderMove = null;
+    noteFolderFormMode = null;
+    document.getElementById('nb-folder-form').hidden = true;
+    saveState();
+});
+
+document.getElementById('nb-folder-cancel')?.addEventListener('click', () => {
+    pendingFolderMove = null;
+    closeNoteFolderForm();
+    renderNotebooks(); // put the folder pickers back to the note's real folder
+});
+
+document.getElementById('nb-folder-name')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('nb-folder-cancel')?.click();
+});
+
+document.getElementById('nb-folder-rename')?.addEventListener('click', () => openNoteFolderForm('rename'));
+
+document.getElementById('nb-folder-delete')?.addEventListener('click', () => {
+    const folder = findNoteFolder(noteFolderView);
+    if (!folder) return;
+    const inIt = (appState.notebooks || []).filter(nb => noteFolderOf(nb) === folder.id);
+    const notesText = inIt.length ? ` Its ${inIt.length === 1 ? 'note stays' : `${inIt.length} notes stay`}, with no folder.` : '';
+    showConfirm(`Delete the folder "${folder.name}"?${notesText}`, () => {
+        moveNotesToFolder(inIt.map(nb => nb.id), '');
+        appState.noteFolders = noteFolders().filter(f => f.id !== folder.id);
+        setNoteFolderView('all');
+        saveState();
+    });
+});
+
+document.getElementById('notebook-folder-select')?.addEventListener('change', (e) => {
+    const note = activeNote();
+    if (!note) return;
+    if (e.target.value === '__new') {
+        newFolderThenMove([note.id]);
+        return;
+    }
+    moveNotesToFolder([note.id], e.target.value);
+    saveState();
+});
+
+document.getElementById('nb-bulk-move')?.addEventListener('change', (e) => {
+    const value = e.target.value;
+    const ids = [...selectedNotebookIds];
+    e.target.value = '';
+    if (!ids.length) return;
+    if (value === '__new') {
+        newFolderThenMove(ids);
+        return;
+    }
+    moveNotesToFolder(ids, value === '__none' ? '' : value);
+    notebookSelecting = false;
+    selectedNotebookIds.clear();
+    saveState();
+});
+
 function renderNotebooks() {
     const listEl = document.getElementById('notebook-list');
     const emptyState = document.getElementById('notebook-empty-state');
@@ -3659,11 +3868,15 @@ function renderNotebooks() {
         if (!validIds.has(id)) selectedNotebookIds.delete(id);
     });
 
-    // Search: by title or anything written in the note
+    // Search: by title or anything written in the note, in every folder.
+    // Otherwise: the notes in the folder picked on the left.
+    renderNoteFolders();
     const search = (document.getElementById('notebook-search')?.value || '').trim().toLowerCase();
+    const inView = nb => noteFolderView === 'all' || noteFolderOf(nb) === (noteFolderView === 'none' ? '' : noteFolderView);
     const shown = search
         ? appState.notebooks.filter(nb => `${nb.title || ''}\n${nb.content || ''}`.toLowerCase().includes(search))
-        : appState.notebooks;
+        : appState.notebooks.filter(inView);
+    shownNoteIds = shown.map(nb => nb.id);
     document.querySelector('.notebook-sidebar')?.classList.toggle('selecting', notebookSelecting);
 
     shown.forEach(nb => {
@@ -3672,12 +3885,16 @@ function renderNotebooks() {
 
         const isChecked = selectedNotebookIds.has(nb.id);
         const preview = (nb.content || '').replace(/\s+/g, ' ').trim();
+        // In All notes and search results, show which folder each note is in
+        const folder = (search || noteFolderView === 'all') ? findNoteFolder(noteFolderOf(nb)) : null;
+        const folderTag = folder ? `<span class="nb-item-folder">${folderIcon}${escapeHTML(folder.name)}</span>` : '';
 
         li.innerHTML = `
             ${notebookSelecting ? `<input type="checkbox" class="nb-item-checkbox" data-id="${nb.id}" aria-label="Select ${escapeHTML(nb.title || 'Untitled note')}" ${isChecked ? 'checked' : ''}>` : ''}
             <div class="nb-item-click-target">
                 <h4>${escapeHTML(nb.title || 'Untitled note')}</h4>
                 <p>${preview ? escapeHTML(preview.substring(0, 60)) : 'Empty note'}</p>
+                ${folderTag}
             </div>
         `;
 
@@ -3708,6 +3925,10 @@ function renderNotebooks() {
     });
     if (search && shown.length === 0) {
         listEl.innerHTML = '<li class="empty-state">No notes match your search.</li>';
+    } else if (!search && shown.length === 0 && appState.notebooks.length > 0) {
+        listEl.innerHTML = noteFolderView === 'none'
+            ? '<li class="empty-state">Every note is in a folder.</li>'
+            : '<li class="empty-state">No notes in this folder yet. Press New note to write one here, or open a note and pick this folder at the top.</li>';
     }
 
     updateBulkActionsBar();
@@ -3762,12 +3983,10 @@ function renderNotebooks() {
 document.getElementById('btn-new-notebook')?.addEventListener('click', () => {
     if (!appState.notebooks) appState.notebooks = [];
     const newId = 'nb_' + Date.now();
-    appState.notebooks.unshift({
-        id: newId,
-        title: '',
-        content: '',
-        images: []
-    });
+    const note = { id: newId, title: '', content: '', images: [] };
+    // Made while looking at a folder: the note goes in that folder
+    if (findNoteFolder(loadNoteFolderView())) note.folderId = noteFolderView;
+    appState.notebooks.unshift(note);
     appState.activeNotebookId = newId;
     notebookSelecting = false;
     const search = document.getElementById('notebook-search');
@@ -3800,9 +4019,7 @@ document.getElementById('btn-fullscreen-notebook')?.addEventListener('click', ()
 // Select All notes
 document.getElementById('nb-select-all')?.addEventListener('change', (e) => {
     if (e.target.checked) {
-        if (appState.notebooks) {
-            appState.notebooks.forEach(nb => selectedNotebookIds.add(nb.id));
-        }
+        shownNoteIds.forEach(id => selectedNotebookIds.add(id)); // the notes in the list (this folder or search)
     } else {
         selectedNotebookIds.clear();
     }
