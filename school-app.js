@@ -2086,7 +2086,118 @@ function renderTimetable() {
         const ed = document.getElementById('home-study-everyday');
         if (ed) ed.value = ht.everyday || '';
     }
+    renderTimetableOverview();
 }
+
+// --- Timetable at a glance ---
+// Once any Day Order has subjects, the School tab opens on a read-only table of the whole cycle,
+// with the next school day's column picked out. The setup steps show only while editing.
+// (var and function declarations: renderTimetable can run before later parts of this file load.)
+var ttEditing = false;
+
+function timetableDayHasSubjects(key) {
+    return (appState.timetable[key] || []).some(s => s && s.trim());
+}
+
+function renderTimetableOverview() {
+    const card = document.getElementById('tt-overview');
+    const view = document.getElementById('school-timetable-view');
+    const table = document.getElementById('tt-week');
+    if (!card || !view || !table) return;
+
+    const keys = setupDayKeys().filter(k => k !== 'half' || timetableDayHasSubjects('half'));
+    const hasAny = keys.some(timetableDayHasSubjects);
+    if (!hasAny) ttEditing = false;
+    card.hidden = !hasAny;
+    view.classList.toggle('tt-has-overview', hasAny);
+    view.classList.toggle('tt-editing', hasAny && ttEditing);
+
+    const toggle = document.getElementById('tt-edit-toggle');
+    if (toggle) {
+        toggle.textContent = ttEditing ? 'Done' : 'Edit timetable';
+        toggle.classList.toggle('primary-btn', ttEditing);
+        toggle.classList.toggle('secondary-btn', !ttEditing);
+    }
+    document.getElementById('tt-week-wrap').hidden = ttEditing;
+    document.getElementById('tt-overview-title').textContent = ttEditing ? 'Editing your timetable' : 'Your timetable';
+    if (!hasAny) return;
+
+    // The next school day (today until 8 AM), as on the dashboard
+    const planning = getPlanningDay();
+    const nextKey = dayKey(getDayOrderForDate(planning.date));
+    const tomorrow = new Date();
+    tomorrow.setHours(0, 0, 0, 0);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextTag = planning.isToday ? 'Today'
+        : planning.date.getTime() === tomorrow.getTime() ? 'Tomorrow'
+        : planning.date.toLocaleDateString(undefined, { weekday: 'long' });
+    document.getElementById('tt-overview-sub').textContent = ttEditing
+        ? 'Changes save by themselves. Press Done when you have finished.'
+        : `${nextTag}: ${dayOrderLabel(getDayOrderForDate(planning.date))}`;
+    if (ttEditing) return;
+
+    let periods = 0;
+    keys.forEach(k => {
+        (appState.timetable[k] || []).forEach((s, i) => { if (s && s.trim()) periods = Math.max(periods, i + 1); });
+    });
+
+    const colClass = k => (String(k) === String(nextKey) ? ' class="is-next"' : '');
+    let html = '<thead><tr><th class="tt-week-corner" scope="col"><span class="visually-hidden">Period</span></th>';
+    keys.forEach(k => {
+        const uniform = appState.uniforms[k];
+        html += `<th scope="col"${colClass(k)}>
+            <span class="tt-week-day">${k === 'half' ? 'Half day' : `Day ${k}`}</span>
+            ${String(k) === String(nextKey) ? `<span class="tt-week-tag">${escapeHTML(nextTag)}</span>` : ''}
+            ${uniform ? `<span class="tt-week-uniform">${escapeHTML(uniform)}</span>` : ''}
+        </th>`;
+    });
+    html += '</tr></thead><tbody>';
+    for (let p = 0; p < periods; p++) {
+        html += `<tr><th scope="row" class="tt-week-period">${p + 1}</th>`;
+        keys.forEach(k => {
+            const subject = ((appState.timetable[k] || [])[p] || '').trim();
+            const cls = [String(k) === String(nextKey) ? 'is-next' : '', subject ? '' : 'is-free'].filter(Boolean).join(' ');
+            html += `<td${cls ? ` class="${cls}"` : ''}>${subject ? escapeHTML(subject) : '<span aria-label="Free period">–</span>'}</td>`;
+        });
+        html += '</tr>';
+    }
+    table.innerHTML = html + '</tbody>';
+
+    scrollTimetableToNext();
+}
+
+// On narrow screens, start the table at the next school day's column (also once the page opens:
+// while the Timetable page is hidden the table has no size yet)
+function scrollTimetableToNext() {
+    const wrap = document.getElementById('tt-week-wrap');
+    const nextHead = wrap?.querySelector('thead th.is-next');
+    const corner = wrap?.querySelector('.tt-week-corner');
+    if (wrap && nextHead && wrap.scrollWidth > wrap.clientWidth) {
+        wrap.scrollLeft = Math.max(0, nextHead.offsetLeft - (corner ? corner.offsetWidth : 0));
+    }
+}
+
+if (window.ResizeObserver && document.getElementById('tt-week-wrap')) {
+    var ttWeekWasHidden = true;
+    new ResizeObserver(entries => {
+        const visible = entries[0].contentRect.width > 0;
+        if (visible && ttWeekWasHidden) scrollTimetableToNext();
+        ttWeekWasHidden = !visible;
+    }).observe(document.getElementById('tt-week-wrap'));
+}
+
+document.getElementById('tt-edit-done')?.addEventListener('click', () => {
+    ttEditing = false;
+    renderTimetableOverview();
+    document.getElementById('tt-overview')?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+});
+
+document.getElementById('tt-edit-toggle')?.addEventListener('click', () => {
+    ttEditing = !ttEditing;
+    renderTimetableOverview();
+    if (ttEditing) document.getElementById('setup-step-school')?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    else document.getElementById('tt-overview')?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+});
 
 // --- Fill in the Day Order schedule from a photo or PDF of the timetable ---
 // The picture is read like an exam timetable (the PDF's own text, or OCR), then the AI helper
@@ -2448,29 +2559,112 @@ function renderHomework() {
     const list = document.getElementById('active-homework-list');
     list.innerHTML = '';
 
-    // Sort by date mostly
+    // Soonest first (completeHomework uses these positions)
     appState.homework.sort((a, b) => parseDay(a.date) - parseDay(b.date));
 
+    const countEl = document.getElementById('hw-count');
+    if (countEl) {
+        countEl.textContent = appState.homework.length;
+        countEl.hidden = appState.homework.length === 0;
+    }
+
+    // Subject filter, once there are two or more subjects
+    const subjects = [...new Set(appState.homework.map(hw => hw.subject).filter(Boolean))].sort();
+    if (hwSubjectFilter !== 'all' && !subjects.includes(hwSubjectFilter)) hwSubjectFilter = 'all';
+    const filterEl = document.getElementById('hw-filter');
+    if (filterEl) {
+        filterEl.hidden = subjects.length < 2;
+        filterEl.innerHTML = ['all', ...subjects].map(s => {
+            const n = s === 'all' ? appState.homework.length : appState.homework.filter(hw => hw.subject === s).length;
+            return `<button type="button" class="hw-filter-chip${s === hwSubjectFilter ? ' active' : ''}" data-subject="${escapeHTML(s)}" aria-pressed="${s === hwSubjectFilter}">
+                ${s === 'all' ? 'All' : `<span class="hw-dot" style="--hw-hue:${subjectHue(s)}"></span>${escapeHTML(s)}`} <small>${n}</small></button>`;
+        }).join('');
+    }
+
     if (appState.homework.length === 0) {
-        list.innerHTML = '<li class="empty-state">No active homework!</li>';
+        list.innerHTML = '<li class="empty-state">Nothing to hand in. When you get homework, add it here and it shows up on your dashboard too.</li>';
         return;
     }
 
+    // Grouped by when it's due
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const groups = [
+        { key: 'overdue', label: 'Overdue', items: [] },
+        { key: 'today', label: 'Due today', items: [] },
+        { key: 'tomorrow', label: 'Due tomorrow', items: [] },
+        { key: 'week', label: 'Next 7 days', items: [] },
+        { key: 'later', label: 'Later', items: [] }
+    ];
     appState.homework.forEach((hw, index) => {
-        list.innerHTML += `
-            <li style="animation-delay: ${Math.min(index, 8) * 40}ms">
+        if (hwSubjectFilter !== 'all' && hw.subject !== hwSubjectFilter) return;
+        const due = parseDay(hw.date);
+        const days = Math.round((due - today) / 86400000);
+        const group = isNaN(days) ? groups[4] : days < 0 ? groups[0] : days === 0 ? groups[1] : days === 1 ? groups[2] : days <= 7 ? groups[3] : groups[4];
+        group.items.push({ hw, index, days, due });
+    });
+
+    let html = '';
+    let shown = 0;
+    groups.forEach(group => {
+        if (!group.items.length) return;
+        html += `<li class="hw-group-head hw-group-${group.key}"><span>${group.label}</span><small>${group.items.length}</small></li>`;
+        group.items.forEach(({ hw, index, days, due }) => {
+            const dateText = isNaN(days) ? '' : due.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+            const when = isNaN(days) ? 'No date'
+                : days < 0 ? `Was due ${dateText} · ${-days} day${days === -1 ? '' : 's'} late`
+                : days === 0 ? 'Today'
+                : days === 1 ? `Tomorrow · ${dateText}`
+                : `${dateText} · in ${days} days`;
+            html += `
+            <li class="hw-item${days < 0 ? ' hw-overdue' : ''}" style="animation-delay: ${Math.min(shown++, 8) * 40}ms; --hw-hue:${subjectHue(hw.subject)}">
                 <div class="hw-info">
                     <strong>${escapeHTML(hw.task)}</strong>
-                    <span>${escapeHTML(hw.subject)} · Due ${parseDay(hw.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                    <span><b class="hw-subject"><i class="hw-dot"></i>${escapeHTML(hw.subject || 'No subject')}</b>${hw.classId ? '<em class="hw-from-class">From your class</em>' : ''} · ${escapeHTML(when)}</span>
                 </div>
-                <button class="done-btn" onclick="completeHomework(${index}, this)">
+                <button class="done-btn" onclick="completeHomework(${index}, this)" aria-label="Mark ${escapeHTML(hw.task)} as done">
                     <span class="done-circle"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="done-check" d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-                    Done
+                    <span class="done-label">Done</span>
                 </button>
-            </li>
-        `;
+            </li>`;
+        });
     });
+    list.innerHTML = html;
 }
+
+// Homework subject filter ('all' or a subject name) and each subject's colour
+var hwSubjectFilter = 'all';
+
+var SUBJECT_HUES = [230, 345, 28, 160, 275, 48, 195, 5, 125, 305, 210, 85];
+
+function subjectHue(subject) {
+    // Subjects from the list take turns through the colours, so common ones never match
+    const known = SUBJECT_LIST.indexOf(subject);
+    if (known !== -1) return SUBJECT_HUES[known % SUBJECT_HUES.length];
+    let h = 0;
+    for (const ch of String(subject || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return SUBJECT_HUES[h % SUBJECT_HUES.length];
+}
+
+document.getElementById('hw-filter')?.addEventListener('click', e => {
+    const chip = e.target.closest('.hw-filter-chip');
+    if (!chip) return;
+    hwSubjectFilter = chip.dataset.subject || 'all';
+    renderHomework();
+});
+
+// Quick due dates under the date box
+document.getElementById('hw-date-chips')?.addEventListener('click', e => {
+    const chip = e.target.closest('button[data-days]');
+    if (!chip) return;
+    const date = new Date();
+    date.setDate(date.getDate() + parseInt(chip.dataset.days, 10));
+    document.getElementById('hw-deadline').value = formatDateString(date);
+    document.querySelectorAll('#hw-date-chips button').forEach(b => b.classList.toggle('active', b === chip));
+});
+document.getElementById('hw-deadline')?.addEventListener('input', () => {
+    document.querySelectorAll('#hw-date-chips button').forEach(b => b.classList.remove('active'));
+});
 
 // If the page stays open past 8 AM, switch the dashboard from today to the next school day by itself
 let dashboardSwitchTimer = null;
@@ -3210,11 +3404,39 @@ function renderHomeSchedule(filter = 'all') {
 
     // Sort by start time
     const sorted = [...filtered].sort((a, b) => (a.start || '').localeCompare(b.start || ''));
-    const daycatLabels = { weekday: 'Weekday', weekend: 'Weekend', halfday: 'Half-day' };
     const acttypeLabels = { study: 'Study Session', homework: 'Homework Time', revision: 'Revision', break: 'Break' };
     const acttypeColors = { study: '#3b82f6', homework: '#8b5cf6', revision: '#10b981', break: '#f59e0b' };
 
-    sorted.forEach(item => {
+    // "All": grouped by kind of day, each with its total study time
+    const minutesOf = item => {
+        const [sh, sm] = (item.start || '').split(':').map(Number);
+        const [eh, em] = (item.end || '').split(':').map(Number);
+        const mins = (eh * 60 + em) - (sh * 60 + sm);
+        return isNaN(mins) || mins < 0 ? 0 : mins;
+    };
+    const groupOrder = filter === 'all' ? ['weekday', 'weekend', 'halfday'] : [filter];
+    const groupNames = { weekday: 'Weekdays', weekend: 'Weekends', halfday: 'Half-days' };
+    const ordered = [];
+    groupOrder.forEach(cat => {
+        const items = sorted.filter(item => item.daycat === cat);
+        if (!items.length) return;
+        const study = items.filter(item => item.acttype !== 'break').reduce((sum, item) => sum + minutesOf(item), 0);
+        const hours = Math.floor(study / 60);
+        const studyText = study ? `${hours ? `${hours} h ` : ''}${study % 60 ? `${study % 60} min` : ''}`.trim() + ' of work' : '';
+        ordered.push({ head: groupNames[cat] || cat, studyText });
+        items.forEach(item => ordered.push(item));
+    });
+    // Anything with an unknown kind of day goes last
+    sorted.filter(item => !groupOrder.includes(item.daycat) && filter === 'all').forEach(item => ordered.push(item));
+
+    ordered.forEach(item => {
+        if (item.head) {
+            const head = document.createElement('div');
+            head.className = 'schedule-group-head';
+            head.innerHTML = `<span>${escapeHTML(item.head)}</span>${item.studyText ? `<small>${escapeHTML(item.studyText)}</small>` : ''}`;
+            listEl.appendChild(head);
+            return;
+        }
         const div = document.createElement('div');
         div.className = 'schedule-item';
         const color = acttypeColors[item.acttype] || '#3b82f6';
@@ -3226,7 +3448,6 @@ function renderHomeSchedule(filter = 'all') {
                 <div class="schedule-item-subject">${escapeHTML(item.subject || 'General')}</div>
                 <div class="schedule-item-badges">
                     <span class="schedule-badge" style="background: ${color}22; color: ${color};">${escapeHTML(acttypeLabels[item.acttype] || item.acttype)}</span>
-                    <span class="schedule-badge" style="background: rgba(100,116,139,0.1); color: var(--text-secondary);">${escapeHTML(daycatLabels[item.daycat] || item.daycat)}</span>
                 </div>
             </div>
             <button class="schedule-delete-btn" onclick="deleteScheduleItem('${item.id}')" title="Remove">
@@ -3380,7 +3601,8 @@ document.getElementById('homework-form').addEventListener('submit', (e) => {
         displaySub.classList.remove('has-value');
     }
     document.getElementById('hw-deadline').value = '';
-    
+    document.querySelectorAll('#hw-date-chips button').forEach(b => b.classList.remove('active'));
+
     saveState();
 });
 

@@ -622,6 +622,24 @@
 
                 <!-- Three steps, in the order you need them. Everything saves as soon as it's picked. -->
                 <div id="school-timetable-view">
+                    <!-- Once the timetable has subjects: the whole cycle at a glance. The three
+                         setup steps below only show while "Edit timetable" is on. -->
+                    <div class="card tt-overview" id="tt-overview" hidden>
+                        <div class="tt-overview-head">
+                            <div class="card-title-wrap">
+                                <span class="tile-icon tint-indigo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v11M15 9.5v11"/></svg></span>
+                                <div>
+                                    <h3 id="tt-overview-title">Your timetable</h3>
+                                    <p class="setup-step-hint" id="tt-overview-sub"></p>
+                                </div>
+                            </div>
+                            <button type="button" id="tt-edit-toggle" class="btn secondary-btn btn-sm">Edit timetable</button>
+                        </div>
+                        <div class="tt-week-wrap" id="tt-week-wrap">
+                            <table class="tt-week" id="tt-week"></table>
+                        </div>
+                    </div>
+
                         <div class="card setup-step" id="setup-step-school">
                             <div class="setup-step-head">
                                 <span class="setup-step-num">1</span>
@@ -688,6 +706,9 @@
                         </div>
                         <div id="uniform-setup-container"></div>
                         <p class="autosave-note">Saves by itself</p>
+                    </div>
+                    <div class="tt-edit-done-row">
+                        <button type="button" id="tt-edit-done" class="btn primary-btn">Done editing</button>
                     </div>
                 </div>
 
@@ -1139,13 +1160,22 @@
                             <div class="form-group">
                                 <label for="hw-deadline">Due date</label>
                                 <input type="date" id="hw-deadline">
+                                <div class="hw-date-chips" id="hw-date-chips">
+                                    <button type="button" data-days="1">Tomorrow</button>
+                                    <button type="button" data-days="2">In 2 days</button>
+                                    <button type="button" data-days="7">In a week</button>
+                                </div>
+                                <p class="hw-date-hint">Leave it empty for the next school day.</p>
                             </div>
                             <button type="submit" class="btn primary-btn btn-block">Add homework</button>
                         </form>
                     </div>
 
                     <div class="card list-homework">
-                        <h3>Active homework</h3>
+                        <div class="hw-list-head">
+                            <h3>To do <span class="hw-count" id="hw-count" hidden></span></h3>
+                            <div class="hw-filter" id="hw-filter" role="group" aria-label="Show homework for" hidden></div>
+                        </div>
                         <ul id="active-homework-list" class="interactive-list"></ul>
                     </div>
                 </div>
