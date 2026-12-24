@@ -2086,7 +2086,118 @@ function renderTimetable() {
         const ed = document.getElementById('home-study-everyday');
         if (ed) ed.value = ht.everyday || '';
     }
+    renderTimetableOverview();
 }
+
+// --- Timetable at a glance ---
+// Once any Day Order has subjects, the School tab opens on a read-only table of the whole cycle,
+// with the next school day's column picked out. The setup steps show only while editing.
+// (var and function declarations: renderTimetable can run before later parts of this file load.)
+var ttEditing = false;
+
+function timetableDayHasSubjects(key) {
+    return (appState.timetable[key] || []).some(s => s && s.trim());
+}
+
+function renderTimetableOverview() {
+    const card = document.getElementById('tt-overview');
+    const view = document.getElementById('school-timetable-view');
+    const table = document.getElementById('tt-week');
+    if (!card || !view || !table) return;
+
+    const keys = setupDayKeys().filter(k => k !== 'half' || timetableDayHasSubjects('half'));
+    const hasAny = keys.some(timetableDayHasSubjects);
+    if (!hasAny) ttEditing = false;
+    card.hidden = !hasAny;
+    view.classList.toggle('tt-has-overview', hasAny);
+    view.classList.toggle('tt-editing', hasAny && ttEditing);
+
+    const toggle = document.getElementById('tt-edit-toggle');
+    if (toggle) {
+        toggle.textContent = ttEditing ? 'Done' : 'Edit timetable';
+        toggle.classList.toggle('primary-btn', ttEditing);
+        toggle.classList.toggle('secondary-btn', !ttEditing);
+    }
+    document.getElementById('tt-week-wrap').hidden = ttEditing;
+    document.getElementById('tt-overview-title').textContent = ttEditing ? 'Editing your timetable' : 'Your timetable';
+    if (!hasAny) return;
+
+    // The next school day (today until 8 AM), as on the dashboard
+    const planning = getPlanningDay();
+    const nextKey = dayKey(getDayOrderForDate(planning.date));
+    const tomorrow = new Date();
+    tomorrow.setHours(0, 0, 0, 0);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextTag = planning.isToday ? 'Today'
+        : planning.date.getTime() === tomorrow.getTime() ? 'Tomorrow'
+        : planning.date.toLocaleDateString(undefined, { weekday: 'long' });
+    document.getElementById('tt-overview-sub').textContent = ttEditing
+        ? 'Changes save by themselves. Press Done when you have finished.'
+        : `${nextTag}: ${dayOrderLabel(getDayOrderForDate(planning.date))}`;
+    if (ttEditing) return;
+
+    let periods = 0;
+    keys.forEach(k => {
+        (appState.timetable[k] || []).forEach((s, i) => { if (s && s.trim()) periods = Math.max(periods, i + 1); });
+    });
+
+    const colClass = k => (String(k) === String(nextKey) ? ' class="is-next"' : '');
+    let html = '<thead><tr><th class="tt-week-corner" scope="col"><span class="visually-hidden">Period</span></th>';
+    keys.forEach(k => {
+        const uniform = appState.uniforms[k];
+        html += `<th scope="col"${colClass(k)}>
+            <span class="tt-week-day">${k === 'half' ? 'Half day' : `Day ${k}`}</span>
+            ${String(k) === String(nextKey) ? `<span class="tt-week-tag">${escapeHTML(nextTag)}</span>` : ''}
+            ${uniform ? `<span class="tt-week-uniform">${escapeHTML(uniform)}</span>` : ''}
+        </th>`;
+    });
+    html += '</tr></thead><tbody>';
+    for (let p = 0; p < periods; p++) {
+        html += `<tr><th scope="row" class="tt-week-period">${p + 1}</th>`;
+        keys.forEach(k => {
+            const subject = ((appState.timetable[k] || [])[p] || '').trim();
+            const cls = [String(k) === String(nextKey) ? 'is-next' : '', subject ? '' : 'is-free'].filter(Boolean).join(' ');
+            html += `<td${cls ? ` class="${cls}"` : ''}>${subject ? escapeHTML(subject) : '<span aria-label="Free period">–</span>'}</td>`;
+        });
+        html += '</tr>';
+    }
+    table.innerHTML = html + '</tbody>';
+
+    scrollTimetableToNext();
+}
+
+// On narrow screens, start the table at the next school day's column (also once the page opens:
+// while the Timetable page is hidden the table has no size yet)
+function scrollTimetableToNext() {
+    const wrap = document.getElementById('tt-week-wrap');
+    const nextHead = wrap?.querySelector('thead th.is-next');
+    const corner = wrap?.querySelector('.tt-week-corner');
+    if (wrap && nextHead && wrap.scrollWidth > wrap.clientWidth) {
+        wrap.scrollLeft = Math.max(0, nextHead.offsetLeft - (corner ? corner.offsetWidth : 0));
+    }
+}
+
+if (window.ResizeObserver && document.getElementById('tt-week-wrap')) {
+    var ttWeekWasHidden = true;
+    new ResizeObserver(entries => {
+        const visible = entries[0].contentRect.width > 0;
+        if (visible && ttWeekWasHidden) scrollTimetableToNext();
+        ttWeekWasHidden = !visible;
+    }).observe(document.getElementById('tt-week-wrap'));
+}
+
+document.getElementById('tt-edit-done')?.addEventListener('click', () => {
+    ttEditing = false;
+    renderTimetableOverview();
+    document.getElementById('tt-overview')?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+});
+
+document.getElementById('tt-edit-toggle')?.addEventListener('click', () => {
+    ttEditing = !ttEditing;
+    renderTimetableOverview();
+    if (ttEditing) document.getElementById('setup-step-school')?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    else document.getElementById('tt-overview')?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+});
 
 // --- Fill in the Day Order schedule from a photo or PDF of the timetable ---
 // The picture is read like an exam timetable (the PDF's own text, or OCR), then the AI helper
@@ -2448,29 +2559,112 @@ function renderHomework() {
     const list = document.getElementById('active-homework-list');
     list.innerHTML = '';
 
-    // Sort by date mostly
+    // Soonest first (completeHomework uses these positions)
     appState.homework.sort((a, b) => parseDay(a.date) - parseDay(b.date));
 
+    const countEl = document.getElementById('hw-count');
+    if (countEl) {
+        countEl.textContent = appState.homework.length;
+        countEl.hidden = appState.homework.length === 0;
+    }
+
+    // Subject filter, once there are two or more subjects
+    const subjects = [...new Set(appState.homework.map(hw => hw.subject).filter(Boolean))].sort();
+    if (hwSubjectFilter !== 'all' && !subjects.includes(hwSubjectFilter)) hwSubjectFilter = 'all';
+    const filterEl = document.getElementById('hw-filter');
+    if (filterEl) {
+        filterEl.hidden = subjects.length < 2;
+        filterEl.innerHTML = ['all', ...subjects].map(s => {
+            const n = s === 'all' ? appState.homework.length : appState.homework.filter(hw => hw.subject === s).length;
+            return `<button type="button" class="hw-filter-chip${s === hwSubjectFilter ? ' active' : ''}" data-subject="${escapeHTML(s)}" aria-pressed="${s === hwSubjectFilter}">
+                ${s === 'all' ? 'All' : `<span class="hw-dot" style="--hw-hue:${subjectHue(s)}"></span>${escapeHTML(s)}`} <small>${n}</small></button>`;
+        }).join('');
+    }
+
     if (appState.homework.length === 0) {
-        list.innerHTML = '<li class="empty-state">No active homework!</li>';
+        list.innerHTML = '<li class="empty-state">Nothing to hand in. When you get homework, add it here and it shows up on your dashboard too.</li>';
         return;
     }
 
+    // Grouped by when it's due
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const groups = [
+        { key: 'overdue', label: 'Overdue', items: [] },
+        { key: 'today', label: 'Due today', items: [] },
+        { key: 'tomorrow', label: 'Due tomorrow', items: [] },
+        { key: 'week', label: 'Next 7 days', items: [] },
+        { key: 'later', label: 'Later', items: [] }
+    ];
     appState.homework.forEach((hw, index) => {
-        list.innerHTML += `
-            <li style="animation-delay: ${Math.min(index, 8) * 40}ms">
+        if (hwSubjectFilter !== 'all' && hw.subject !== hwSubjectFilter) return;
+        const due = parseDay(hw.date);
+        const days = Math.round((due - today) / 86400000);
+        const group = isNaN(days) ? groups[4] : days < 0 ? groups[0] : days === 0 ? groups[1] : days === 1 ? groups[2] : days <= 7 ? groups[3] : groups[4];
+        group.items.push({ hw, index, days, due });
+    });
+
+    let html = '';
+    let shown = 0;
+    groups.forEach(group => {
+        if (!group.items.length) return;
+        html += `<li class="hw-group-head hw-group-${group.key}"><span>${group.label}</span><small>${group.items.length}</small></li>`;
+        group.items.forEach(({ hw, index, days, due }) => {
+            const dateText = isNaN(days) ? '' : due.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+            const when = isNaN(days) ? 'No date'
+                : days < 0 ? `Was due ${dateText} · ${-days} day${days === -1 ? '' : 's'} late`
+                : days === 0 ? 'Today'
+                : days === 1 ? `Tomorrow · ${dateText}`
+                : `${dateText} · in ${days} days`;
+            html += `
+            <li class="hw-item${days < 0 ? ' hw-overdue' : ''}" style="animation-delay: ${Math.min(shown++, 8) * 40}ms; --hw-hue:${subjectHue(hw.subject)}">
                 <div class="hw-info">
                     <strong>${escapeHTML(hw.task)}</strong>
-                    <span>${escapeHTML(hw.subject)} · Due ${parseDay(hw.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                    <span><b class="hw-subject"><i class="hw-dot"></i>${escapeHTML(hw.subject || 'No subject')}</b>${hw.classId ? '<em class="hw-from-class">From your class</em>' : ''} · ${escapeHTML(when)}</span>
                 </div>
-                <button class="done-btn" onclick="completeHomework(${index}, this)">
+                <button class="done-btn" onclick="completeHomework(${index}, this)" aria-label="Mark ${escapeHTML(hw.task)} as done">
                     <span class="done-circle"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="done-check" d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-                    Done
+                    <span class="done-label">Done</span>
                 </button>
-            </li>
-        `;
+            </li>`;
+        });
     });
+    list.innerHTML = html;
 }
+
+// Homework subject filter ('all' or a subject name) and each subject's colour
+var hwSubjectFilter = 'all';
+
+var SUBJECT_HUES = [230, 345, 28, 160, 275, 48, 195, 5, 125, 305, 210, 85];
+
+function subjectHue(subject) {
+    // Subjects from the list take turns through the colours, so common ones never match
+    const known = SUBJECT_LIST.indexOf(subject);
+    if (known !== -1) return SUBJECT_HUES[known % SUBJECT_HUES.length];
+    let h = 0;
+    for (const ch of String(subject || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return SUBJECT_HUES[h % SUBJECT_HUES.length];
+}
+
+document.getElementById('hw-filter')?.addEventListener('click', e => {
+    const chip = e.target.closest('.hw-filter-chip');
+    if (!chip) return;
+    hwSubjectFilter = chip.dataset.subject || 'all';
+    renderHomework();
+});
+
+// Quick due dates under the date box
+document.getElementById('hw-date-chips')?.addEventListener('click', e => {
+    const chip = e.target.closest('button[data-days]');
+    if (!chip) return;
+    const date = new Date();
+    date.setDate(date.getDate() + parseInt(chip.dataset.days, 10));
+    document.getElementById('hw-deadline').value = formatDateString(date);
+    document.querySelectorAll('#hw-date-chips button').forEach(b => b.classList.toggle('active', b === chip));
+});
+document.getElementById('hw-deadline')?.addEventListener('input', () => {
+    document.querySelectorAll('#hw-date-chips button').forEach(b => b.classList.remove('active'));
+});
 
 // If the page stays open past 8 AM, switch the dashboard from today to the next school day by itself
 let dashboardSwitchTimer = null;
@@ -3210,11 +3404,39 @@ function renderHomeSchedule(filter = 'all') {
 
     // Sort by start time
     const sorted = [...filtered].sort((a, b) => (a.start || '').localeCompare(b.start || ''));
-    const daycatLabels = { weekday: 'Weekday', weekend: 'Weekend', halfday: 'Half-day' };
     const acttypeLabels = { study: 'Study Session', homework: 'Homework Time', revision: 'Revision', break: 'Break' };
     const acttypeColors = { study: '#3b82f6', homework: '#8b5cf6', revision: '#10b981', break: '#f59e0b' };
 
-    sorted.forEach(item => {
+    // "All": grouped by kind of day, each with its total study time
+    const minutesOf = item => {
+        const [sh, sm] = (item.start || '').split(':').map(Number);
+        const [eh, em] = (item.end || '').split(':').map(Number);
+        const mins = (eh * 60 + em) - (sh * 60 + sm);
+        return isNaN(mins) || mins < 0 ? 0 : mins;
+    };
+    const groupOrder = filter === 'all' ? ['weekday', 'weekend', 'halfday'] : [filter];
+    const groupNames = { weekday: 'Weekdays', weekend: 'Weekends', halfday: 'Half-days' };
+    const ordered = [];
+    groupOrder.forEach(cat => {
+        const items = sorted.filter(item => item.daycat === cat);
+        if (!items.length) return;
+        const study = items.filter(item => item.acttype !== 'break').reduce((sum, item) => sum + minutesOf(item), 0);
+        const hours = Math.floor(study / 60);
+        const studyText = study ? `${hours ? `${hours} h ` : ''}${study % 60 ? `${study % 60} min` : ''}`.trim() + ' of work' : '';
+        ordered.push({ head: groupNames[cat] || cat, studyText });
+        items.forEach(item => ordered.push(item));
+    });
+    // Anything with an unknown kind of day goes last
+    sorted.filter(item => !groupOrder.includes(item.daycat) && filter === 'all').forEach(item => ordered.push(item));
+
+    ordered.forEach(item => {
+        if (item.head) {
+            const head = document.createElement('div');
+            head.className = 'schedule-group-head';
+            head.innerHTML = `<span>${escapeHTML(item.head)}</span>${item.studyText ? `<small>${escapeHTML(item.studyText)}</small>` : ''}`;
+            listEl.appendChild(head);
+            return;
+        }
         const div = document.createElement('div');
         div.className = 'schedule-item';
         const color = acttypeColors[item.acttype] || '#3b82f6';
@@ -3226,7 +3448,6 @@ function renderHomeSchedule(filter = 'all') {
                 <div class="schedule-item-subject">${escapeHTML(item.subject || 'General')}</div>
                 <div class="schedule-item-badges">
                     <span class="schedule-badge" style="background: ${color}22; color: ${color};">${escapeHTML(acttypeLabels[item.acttype] || item.acttype)}</span>
-                    <span class="schedule-badge" style="background: rgba(100,116,139,0.1); color: var(--text-secondary);">${escapeHTML(daycatLabels[item.daycat] || item.daycat)}</span>
                 </div>
             </div>
             <button class="schedule-delete-btn" onclick="deleteScheduleItem('${item.id}')" title="Remove">
@@ -3380,7 +3601,8 @@ document.getElementById('homework-form').addEventListener('submit', (e) => {
         displaySub.classList.remove('has-value');
     }
     document.getElementById('hw-deadline').value = '';
-    
+    document.querySelectorAll('#hw-date-chips button').forEach(b => b.classList.remove('active'));
+
     saveState();
 });
 
@@ -6231,6 +6453,7 @@ let beatTimeoutId = null;
 let birdTimeoutId = null;
 let dropTimeoutId = null;
 let currentSound = 'tone852';
+let soundTopFilter = null; // takes off the highest highs; how much depends on the sound (see SOUND_TOP)
 let scopeAnalyser = null; // listens to the sound so the 852 Hz background waves follow it (see startToneWaves)
 
 const musicToggleBtn = document.getElementById('music-toggle');
@@ -6245,9 +6468,9 @@ function getAudioCtx() {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         masterGain = audioCtx.createGain();
         masterGain.gain.value = (document.getElementById('music-volume')?.value || 50) / 100;
-        const soften = audioCtx.createBiquadFilter();
+        const soften = soundTopFilter = audioCtx.createBiquadFilter();
         soften.type = 'lowpass';
-        soften.frequency.value = 5500;
+        soften.frequency.value = SOUND_TOP.default;
         soften.Q.value = 0.5;
         const limiter = audioCtx.createDynamicsCompressor();
         limiter.threshold.value = -18;
@@ -6267,40 +6490,109 @@ function getAudioCtx() {
     return audioCtx;
 }
 
-function createNoiseBuffer(ctx, type) {
-    const bufSize = ctx.sampleRate * 3;
-    const buf = ctx.createBuffer(2, bufSize, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        if (type === 'white') {
-            for (let i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
-        } else if (type === 'brown') {
-            let last = 0;
-            for (let i = 0; i < bufSize; i++) {
-                const w = Math.random() * 2 - 1;
-                d[i] = (last + 0.02 * w) / 1.02;
-                last = d[i];
-                d[i] *= 3.5;
-            }
-        } else { // pink
-            let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-            for (let i = 0; i < bufSize; i++) {
-                const w = Math.random() * 2 - 1;
-                b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
-                b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
-                b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
-                d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
-            }
-        }
-    }
-    return buf;
+// Where each sound's highs are rounded off (Hz). Rain and sea need their highs to sound like water
+// instead of static; the tone and the forest birds stay softer.
+const SOUND_TOP = { default: 5500, rain: 12000, ocean: 10500 };
+
+// Noise and drops take a moment to work out, so each is made once and reused
+const soundBuffers = new Map();
+function cachedSound(ctx, name, make) {
+    const key = `${name}@${ctx.sampleRate}`;
+    if (!soundBuffers.has(key)) soundBuffers.set(key, make());
+    return soundBuffers.get(key);
 }
 
+// Looping noise. A little extra is made and blended into the start, so the loop has no jump in it
+// (a jump is a faint thump each time round), and it's long enough that you don't hear it repeat.
+function createNoiseBuffer(ctx, type, seconds = 11) {
+    return cachedSound(ctx, `${type}${seconds}`, () => {
+        const size = Math.round(ctx.sampleRate * seconds);
+        const blend = Math.round(ctx.sampleRate * 0.5);
+        const buf = ctx.createBuffer(2, size, ctx.sampleRate);
+        const raw = new Float32Array(size + blend);
+        for (let ch = 0; ch < 2; ch++) {
+            if (type === 'white') {
+                for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
+            } else if (type === 'brown') {
+                let last = 0;
+                for (let i = 0; i < raw.length; i++) {
+                    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+                    raw[i] = last * 3.5;
+                }
+            } else { // pink
+                let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+                for (let i = 0; i < raw.length; i++) {
+                    const w = Math.random() * 2 - 1;
+                    b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+                    b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+                    b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+                    raw[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
+                }
+            }
+            const d = buf.getChannelData(ch);
+            d.set(raw.subarray(0, size));
+            for (let i = 0; i < blend; i++) {
+                const x = (i / blend) * Math.PI / 2;
+                d[i] = raw[i] * Math.sin(x) + raw[size + i] * Math.cos(x);
+            }
+        }
+        return buf;
+    });
+}
+
+// Thousands of tiny separate splashes, each with its own pitch, size and place from left to right.
+// Mostly faint ones and a few clear ones, which is what makes it rain (or sea foam) and not hiss.
+// low/high: pitches in Hz. ring: how long a splash lasts, in ms. Always the same overall loudness.
+function createDropsBuffer(ctx, name, { seconds, perSecond, low, high, ring }) {
+    return cachedSound(ctx, name, () => {
+        const rate = ctx.sampleRate;
+        const size = Math.round(rate * seconds);
+        const buf = ctx.createBuffer(2, size, rate);
+        const left = buf.getChannelData(0);
+        const right = buf.getChannelData(1);
+        const noise = Float32Array.from({ length: 4096 }, () => Math.random() * 2 - 1);
+        for (let n = Math.round(seconds * perSecond); n > 0; n--) {
+            const at = Math.floor(Math.random() * size);
+            const level = 0.06 + Math.pow(Math.random(), 7);
+            const fall = rate * (ring / 1000) * (0.5 + Math.random());
+            const step = 2 * Math.PI * low * Math.pow(high / low, Math.random()) / rate;
+            const place = Math.random() * Math.PI / 2;
+            const toLeft = Math.cos(place) * level;
+            const toRight = Math.sin(place) * level;
+            const length = Math.round(fall * 5);
+            const start = rate * 0.0004; // a very short start, so a drop is crisp but doesn't click
+            // The ringing pitch and the fade are worked out from the step before, which is several
+            // times faster than sin() and exp() for each of the million steps (it matters on phones)
+            const turn = 2 * Math.cos(step);
+            const fade = Math.exp(-1 / fall);
+            let ringNow = 0, ringBefore = -Math.sin(step), strength = 1;
+            let grain = Math.floor(Math.random() * 4096);
+            for (let i = 0; i < length; i++) {
+                const v = (i < start ? i / start : 1) * strength * (ringNow * 0.55 + noise[grain++ & 4095] * 0.45);
+                const ringNext = turn * ringNow - ringBefore;
+                ringBefore = ringNow; ringNow = ringNext;
+                strength *= fade;
+                const spot = at + i < size ? at + i : at + i - size; // drops at the end carry on at the start: no gap in the loop
+                left[spot] += v * toLeft;
+                right[spot] += v * toRight;
+            }
+        }
+        let sum = 0;
+        for (let i = 0; i < size; i++) sum += left[i] * left[i] + right[i] * right[i];
+        const scale = 0.1 / Math.sqrt(sum / (size * 2));
+        for (let i = 0; i < size; i++) { left[i] *= scale; right[i] *= scale; }
+        return buf;
+    });
+}
 // A looping noise through a filter, into the current sound's fader. Returns its filter and
 // volume so they can be slowly moved (gusts of wind, waves).
 function makeNoise(ctx, type, filterType, freq, q, gain) {
+    return loopSound(ctx, createNoiseBuffer(ctx, type), filterType, freq, q, gain);
+}
+
+function loopSound(ctx, buffer, filterType, freq, q, gain) {
     const src = ctx.createBufferSource();
-    src.buffer = createNoiseBuffer(ctx, type);
+    src.buffer = buffer;
     src.loop = true;
     const flt = ctx.createBiquadFilter();
     flt.type = filterType;
@@ -6309,7 +6601,7 @@ function makeNoise(ctx, type, filterType, freq, q, gain) {
     const g = ctx.createGain();
     g.gain.value = gain;
     src.connect(flt); flt.connect(g); g.connect(soundBus);
-    src.start();
+    src.start(0, Math.random() * buffer.duration); // layers of the same noise don't line up
     activeNodes.push(src);
     return { src, filter: flt, gain: g };
 }
@@ -6396,38 +6688,42 @@ function startRain(ctx) {
     startDistantThunder(ctx);
 }
 
-// Soft, steady rain: pink noise with the hiss taken off, a low rumble, gently heavier and
-// lighter, and now and then a quiet drop close by, left or right
+// Steady rain in three layers: clear drops nearby, a softer wash of rain further off, and a little
+// low rumble. It gets gently heavier and lighter, and now and then a drop plinks into a puddle.
 function startSoftRain(ctx) {
-    const body = makeNoise(ctx, 'pink', 'lowpass', 1400, 0.5, 0.32);
-    makeNoise(ctx, 'brown', 'lowpass', 160, null, 0.22);
-    slowSwell(ctx, body.gain.gain, 0.05, 0.06);
+    const near = loopSound(ctx, createDropsBuffer(ctx, 'rain', { seconds: 17, perSecond: 700, low: 900, high: 6500, ring: 2 }),
+        'highpass', 500, 0.5, 0.27);
+    const far = makeNoise(ctx, 'pink', 'lowpass', 2400, 0.4, 0.26);
+    makeNoise(ctx, 'brown', 'lowpass', 160, null, 0.08);
+    slowSwell(ctx, near.gain.gain, 0.043, 0.05);
+    slowSwell(ctx, far.gain.gain, 0.027, 0.04);
     const bus = soundBus;
-    const dropSound = createNoiseBuffer(ctx, 'white');
     function drop() {
         if (soundBus !== bus) return; // switched to another sound
-        if (ctx.state === 'running') { // while paused, don't pile up drops to play all at once
-            const t = ctx.currentTime + 0.01;
-            const src = ctx.createBufferSource();
-            src.buffer = dropSound;
-            const tone = ctx.createBiquadFilter();
-            tone.type = 'bandpass';
-            tone.frequency.value = 1500 + Math.random() * 1500;
-            tone.Q.value = 3;
-            const g = ctx.createGain();
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(0.03 + Math.random() * 0.04, t + 0.005);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-            const pan = ctx.createStereoPanner();
-            pan.pan.value = Math.random() * 1.6 - 0.8;
-            src.connect(tone); tone.connect(g); g.connect(pan); pan.connect(bus);
-            src.start(t, Math.random() * 2, 0.08);
-        }
-        dropTimeoutId = setTimeout(drop, 60 + Math.random() * 260);
+        // While paused, don't pile up drops to play all at once
+        if (ctx.state === 'running') puddleDrop(ctx, bus, ctx.currentTime + 0.01);
+        dropTimeoutId = setTimeout(drop, 350 + Math.random() * 1500);
     }
     drop();
 }
 
+// One drop falling into a puddle: the little air bubble it makes rings with a quick rise in pitch
+function puddleDrop(ctx, bus, t) {
+    const pitch = 700 + Math.random() * 900;
+    const lasts = 0.05 + Math.random() * 0.05;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(pitch, t);
+    o.frequency.exponentialRampToValueAtTime(pitch * (1.3 + Math.random() * 0.4), t + lasts);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.01 + Math.random() * 0.02, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + lasts);
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = Math.random() * 1.6 - 0.8;
+    o.connect(g); g.connect(pan); pan.connect(bus);
+    o.start(t); o.stop(t + lasts + 0.02);
+}
 // Soft music under the rain: a slow loop of four warm chords (Am, F, C, G), about 9 seconds each,
 // fading into the next, with a bass note and a few slow, soft bell notes on top. It sits above
 // the rain's low rumble: a first try was all below 70 Hz, which laptop speakers and earbuds
@@ -6589,19 +6885,77 @@ function startForest(ctx) {
     birdTimeoutId = setTimeout(bird, 1500);
 }
 
-// Slow waves, about 13 seconds each, that swell, brighten a little as they break and draw back,
-// over a deep, quiet rumble. A second, slower swell keeps the waves from all sounding the same.
+// The sea: a quiet, steady surf far off and a deep rumble, with separate waves rolling in on top.
+// No two waves are the same size, length or place, and the next starts as the last one's foam fades.
 function startOcean(ctx) {
-    makeNoise(ctx, 'brown', 'lowpass', 180, null, 0.3);
-    const wave = makeNoise(ctx, 'pink', 'lowpass', 600, 0.4, 0.14);
-    const waves = slowSwell(ctx, wave.gain.gain, 0.075, 0.12);
-    const brighten = ctx.createGain();
-    brighten.gain.value = 350;
-    waves.connect(brighten); brighten.connect(wave.filter.frequency);
-    activeNodes.push(brighten);
-    slowSwell(ctx, wave.gain.gain, 0.031, 0.03);
+    makeNoise(ctx, 'brown', 'lowpass', 170, null, 0.06);
+    const surf = makeNoise(ctx, 'pink', 'lowpass', 1100, 0.4, 0.13);
+    slowSwell(ctx, surf.gain.gain, 0.05, 0.03);
+    const bus = soundBus;
+    function wave() {
+        if (soundBus !== bus) return; // switched to another sound
+        let next = 1;
+        if (ctx.state === 'running') next = oceanWave(ctx, bus, ctx.currentTime + 0.05);
+        dropTimeoutId = setTimeout(wave, next * 1000);
+    }
+    wave();
 }
 
+// One wave starting at time t: it swells up, breaks with a bright rush, then its foam fizzes away
+// up the beach. Returns how many seconds later the next wave should start.
+function oceanWave(ctx, bus, t) {
+    const size = 0.65 + Math.random() * 0.35;
+    const rise = 3.4 + Math.random() * 1.4;
+    const crest = t + rise;
+    const end = crest + 6.5 + Math.random() * 1.5;
+    const side = Math.random() * 0.9 - 0.45;
+    const layer = (buffer, filterType, from, to) => {
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const tone = ctx.createBiquadFilter();
+        tone.type = filterType;
+        tone.Q.value = 0.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, from);
+        const pan = ctx.createStereoPanner(); // the wave travels a little along the beach
+        pan.pan.setValueAtTime(side, from);
+        pan.pan.linearRampToValueAtTime(-side * 0.6, to);
+        src.connect(tone); tone.connect(g); g.connect(pan); pan.connect(bus);
+        src.start(from, Math.random() * buffer.duration);
+        src.stop(to + 0.05);
+        return { tone: tone.frequency, level: g.gain };
+    };
+    const pink = createNoiseBuffer(ctx, 'pink');
+
+    // The body of the wave: low and far, then opening up as it reaches you
+    const swell = layer(pink, 'lowpass', t, end);
+    swell.tone.setValueAtTime(260, t);
+    swell.tone.exponentialRampToValueAtTime(1700, crest);
+    swell.tone.exponentialRampToValueAtTime(320, end);
+    swell.level.exponentialRampToValueAtTime(0.09 * size, t + rise * 0.5);
+    swell.level.exponentialRampToValueAtTime(0.6 * size, crest);
+    swell.level.exponentialRampToValueAtTime(0.0001, end);
+
+    // The break: a bright rush that arrives over a second and softens as it spreads out
+    const crash = layer(pink, 'lowpass', crest - 1.1, crest + 4);
+    crash.tone.setValueAtTime(1200, crest - 1.1);
+    crash.tone.exponentialRampToValueAtTime(8000, crest + 0.15);
+    crash.tone.exponentialRampToValueAtTime(1400, crest + 4);
+    crash.level.exponentialRampToValueAtTime(0.48 * size, crest + 0.15);
+    crash.level.exponentialRampToValueAtTime(0.0001, crest + 4);
+
+    // The foam: thousands of tiny bubbles popping as the water slides back
+    const fizz = createDropsBuffer(ctx, 'foam', { seconds: 13, perSecond: 2600, low: 2500, high: 11000, ring: 0.7 });
+    const foam = layer(fizz, 'highpass', crest - 0.3, end);
+    foam.tone.setValueAtTime(1800, crest - 0.3);
+    foam.tone.linearRampToValueAtTime(3200, end);
+    foam.level.exponentialRampToValueAtTime(0.38 * size, crest + 0.9);
+    foam.level.exponentialRampToValueAtTime(0.09 * size, crest + 3.5);
+    foam.level.exponentialRampToValueAtTime(0.0001, end);
+
+    return rise + 4 + Math.random() * 3;
+}
 // --- Dynamic Zen Background Animations ---
 let bgAnimationInterval = null;
 
@@ -6757,6 +7111,7 @@ function startSound(soundKey) {
     const ctx = getAudioCtx();
     stopAllNodes();
     soundBus = newSoundBus(ctx);
+    soundTopFilter.frequency.setTargetAtTime(SOUND_TOP[soundKey] || SOUND_TOP.default, ctx.currentTime, 0.2);
     // Keep the buttons, track name and warning in step (sounds can also start from the AI assistant)
     currentSound = soundKey;
     const btn = document.querySelector(`.noise-btn[data-sound="${soundKey}"]`);
