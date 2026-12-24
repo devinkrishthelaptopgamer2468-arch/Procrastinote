@@ -6453,6 +6453,7 @@ let beatTimeoutId = null;
 let birdTimeoutId = null;
 let dropTimeoutId = null;
 let currentSound = 'tone852';
+let soundTopFilter = null; // takes off the highest highs; how much depends on the sound (see SOUND_TOP)
 let scopeAnalyser = null; // listens to the sound so the 852 Hz background waves follow it (see startToneWaves)
 
 const musicToggleBtn = document.getElementById('music-toggle');
@@ -6467,9 +6468,9 @@ function getAudioCtx() {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         masterGain = audioCtx.createGain();
         masterGain.gain.value = (document.getElementById('music-volume')?.value || 50) / 100;
-        const soften = audioCtx.createBiquadFilter();
+        const soften = soundTopFilter = audioCtx.createBiquadFilter();
         soften.type = 'lowpass';
-        soften.frequency.value = 5500;
+        soften.frequency.value = SOUND_TOP.default;
         soften.Q.value = 0.5;
         const limiter = audioCtx.createDynamicsCompressor();
         limiter.threshold.value = -18;
@@ -6489,40 +6490,109 @@ function getAudioCtx() {
     return audioCtx;
 }
 
-function createNoiseBuffer(ctx, type) {
-    const bufSize = ctx.sampleRate * 3;
-    const buf = ctx.createBuffer(2, bufSize, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        if (type === 'white') {
-            for (let i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
-        } else if (type === 'brown') {
-            let last = 0;
-            for (let i = 0; i < bufSize; i++) {
-                const w = Math.random() * 2 - 1;
-                d[i] = (last + 0.02 * w) / 1.02;
-                last = d[i];
-                d[i] *= 3.5;
-            }
-        } else { // pink
-            let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-            for (let i = 0; i < bufSize; i++) {
-                const w = Math.random() * 2 - 1;
-                b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
-                b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
-                b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
-                d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
-            }
-        }
-    }
-    return buf;
+// Where each sound's highs are rounded off (Hz). Rain and sea need their highs to sound like water
+// instead of static; the tone and the forest birds stay softer.
+const SOUND_TOP = { default: 5500, rain: 12000, ocean: 10500 };
+
+// Noise and drops take a moment to work out, so each is made once and reused
+const soundBuffers = new Map();
+function cachedSound(ctx, name, make) {
+    const key = `${name}@${ctx.sampleRate}`;
+    if (!soundBuffers.has(key)) soundBuffers.set(key, make());
+    return soundBuffers.get(key);
 }
 
+// Looping noise. A little extra is made and blended into the start, so the loop has no jump in it
+// (a jump is a faint thump each time round), and it's long enough that you don't hear it repeat.
+function createNoiseBuffer(ctx, type, seconds = 11) {
+    return cachedSound(ctx, `${type}${seconds}`, () => {
+        const size = Math.round(ctx.sampleRate * seconds);
+        const blend = Math.round(ctx.sampleRate * 0.5);
+        const buf = ctx.createBuffer(2, size, ctx.sampleRate);
+        const raw = new Float32Array(size + blend);
+        for (let ch = 0; ch < 2; ch++) {
+            if (type === 'white') {
+                for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
+            } else if (type === 'brown') {
+                let last = 0;
+                for (let i = 0; i < raw.length; i++) {
+                    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+                    raw[i] = last * 3.5;
+                }
+            } else { // pink
+                let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+                for (let i = 0; i < raw.length; i++) {
+                    const w = Math.random() * 2 - 1;
+                    b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+                    b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+                    b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+                    raw[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
+                }
+            }
+            const d = buf.getChannelData(ch);
+            d.set(raw.subarray(0, size));
+            for (let i = 0; i < blend; i++) {
+                const x = (i / blend) * Math.PI / 2;
+                d[i] = raw[i] * Math.sin(x) + raw[size + i] * Math.cos(x);
+            }
+        }
+        return buf;
+    });
+}
+
+// Thousands of tiny separate splashes, each with its own pitch, size and place from left to right.
+// Mostly faint ones and a few clear ones, which is what makes it rain (or sea foam) and not hiss.
+// low/high: pitches in Hz. ring: how long a splash lasts, in ms. Always the same overall loudness.
+function createDropsBuffer(ctx, name, { seconds, perSecond, low, high, ring }) {
+    return cachedSound(ctx, name, () => {
+        const rate = ctx.sampleRate;
+        const size = Math.round(rate * seconds);
+        const buf = ctx.createBuffer(2, size, rate);
+        const left = buf.getChannelData(0);
+        const right = buf.getChannelData(1);
+        const noise = Float32Array.from({ length: 4096 }, () => Math.random() * 2 - 1);
+        for (let n = Math.round(seconds * perSecond); n > 0; n--) {
+            const at = Math.floor(Math.random() * size);
+            const level = 0.06 + Math.pow(Math.random(), 7);
+            const fall = rate * (ring / 1000) * (0.5 + Math.random());
+            const step = 2 * Math.PI * low * Math.pow(high / low, Math.random()) / rate;
+            const place = Math.random() * Math.PI / 2;
+            const toLeft = Math.cos(place) * level;
+            const toRight = Math.sin(place) * level;
+            const length = Math.round(fall * 5);
+            const start = rate * 0.0004; // a very short start, so a drop is crisp but doesn't click
+            // The ringing pitch and the fade are worked out from the step before, which is several
+            // times faster than sin() and exp() for each of the million steps (it matters on phones)
+            const turn = 2 * Math.cos(step);
+            const fade = Math.exp(-1 / fall);
+            let ringNow = 0, ringBefore = -Math.sin(step), strength = 1;
+            let grain = Math.floor(Math.random() * 4096);
+            for (let i = 0; i < length; i++) {
+                const v = (i < start ? i / start : 1) * strength * (ringNow * 0.55 + noise[grain++ & 4095] * 0.45);
+                const ringNext = turn * ringNow - ringBefore;
+                ringBefore = ringNow; ringNow = ringNext;
+                strength *= fade;
+                const spot = at + i < size ? at + i : at + i - size; // drops at the end carry on at the start: no gap in the loop
+                left[spot] += v * toLeft;
+                right[spot] += v * toRight;
+            }
+        }
+        let sum = 0;
+        for (let i = 0; i < size; i++) sum += left[i] * left[i] + right[i] * right[i];
+        const scale = 0.1 / Math.sqrt(sum / (size * 2));
+        for (let i = 0; i < size; i++) { left[i] *= scale; right[i] *= scale; }
+        return buf;
+    });
+}
 // A looping noise through a filter, into the current sound's fader. Returns its filter and
 // volume so they can be slowly moved (gusts of wind, waves).
 function makeNoise(ctx, type, filterType, freq, q, gain) {
+    return loopSound(ctx, createNoiseBuffer(ctx, type), filterType, freq, q, gain);
+}
+
+function loopSound(ctx, buffer, filterType, freq, q, gain) {
     const src = ctx.createBufferSource();
-    src.buffer = createNoiseBuffer(ctx, type);
+    src.buffer = buffer;
     src.loop = true;
     const flt = ctx.createBiquadFilter();
     flt.type = filterType;
@@ -6531,7 +6601,7 @@ function makeNoise(ctx, type, filterType, freq, q, gain) {
     const g = ctx.createGain();
     g.gain.value = gain;
     src.connect(flt); flt.connect(g); g.connect(soundBus);
-    src.start();
+    src.start(0, Math.random() * buffer.duration); // layers of the same noise don't line up
     activeNodes.push(src);
     return { src, filter: flt, gain: g };
 }
@@ -6618,38 +6688,42 @@ function startRain(ctx) {
     startDistantThunder(ctx);
 }
 
-// Soft, steady rain: pink noise with the hiss taken off, a low rumble, gently heavier and
-// lighter, and now and then a quiet drop close by, left or right
+// Steady rain in three layers: clear drops nearby, a softer wash of rain further off, and a little
+// low rumble. It gets gently heavier and lighter, and now and then a drop plinks into a puddle.
 function startSoftRain(ctx) {
-    const body = makeNoise(ctx, 'pink', 'lowpass', 1400, 0.5, 0.32);
-    makeNoise(ctx, 'brown', 'lowpass', 160, null, 0.22);
-    slowSwell(ctx, body.gain.gain, 0.05, 0.06);
+    const near = loopSound(ctx, createDropsBuffer(ctx, 'rain', { seconds: 17, perSecond: 700, low: 900, high: 6500, ring: 2 }),
+        'highpass', 500, 0.5, 0.27);
+    const far = makeNoise(ctx, 'pink', 'lowpass', 2400, 0.4, 0.26);
+    makeNoise(ctx, 'brown', 'lowpass', 160, null, 0.08);
+    slowSwell(ctx, near.gain.gain, 0.043, 0.05);
+    slowSwell(ctx, far.gain.gain, 0.027, 0.04);
     const bus = soundBus;
-    const dropSound = createNoiseBuffer(ctx, 'white');
     function drop() {
         if (soundBus !== bus) return; // switched to another sound
-        if (ctx.state === 'running') { // while paused, don't pile up drops to play all at once
-            const t = ctx.currentTime + 0.01;
-            const src = ctx.createBufferSource();
-            src.buffer = dropSound;
-            const tone = ctx.createBiquadFilter();
-            tone.type = 'bandpass';
-            tone.frequency.value = 1500 + Math.random() * 1500;
-            tone.Q.value = 3;
-            const g = ctx.createGain();
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(0.03 + Math.random() * 0.04, t + 0.005);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-            const pan = ctx.createStereoPanner();
-            pan.pan.value = Math.random() * 1.6 - 0.8;
-            src.connect(tone); tone.connect(g); g.connect(pan); pan.connect(bus);
-            src.start(t, Math.random() * 2, 0.08);
-        }
-        dropTimeoutId = setTimeout(drop, 60 + Math.random() * 260);
+        // While paused, don't pile up drops to play all at once
+        if (ctx.state === 'running') puddleDrop(ctx, bus, ctx.currentTime + 0.01);
+        dropTimeoutId = setTimeout(drop, 350 + Math.random() * 1500);
     }
     drop();
 }
 
+// One drop falling into a puddle: the little air bubble it makes rings with a quick rise in pitch
+function puddleDrop(ctx, bus, t) {
+    const pitch = 700 + Math.random() * 900;
+    const lasts = 0.05 + Math.random() * 0.05;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(pitch, t);
+    o.frequency.exponentialRampToValueAtTime(pitch * (1.3 + Math.random() * 0.4), t + lasts);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.01 + Math.random() * 0.02, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + lasts);
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = Math.random() * 1.6 - 0.8;
+    o.connect(g); g.connect(pan); pan.connect(bus);
+    o.start(t); o.stop(t + lasts + 0.02);
+}
 // Soft music under the rain: a slow loop of four warm chords (Am, F, C, G), about 9 seconds each,
 // fading into the next, with a bass note and a few slow, soft bell notes on top. It sits above
 // the rain's low rumble: a first try was all below 70 Hz, which laptop speakers and earbuds
@@ -6811,19 +6885,77 @@ function startForest(ctx) {
     birdTimeoutId = setTimeout(bird, 1500);
 }
 
-// Slow waves, about 13 seconds each, that swell, brighten a little as they break and draw back,
-// over a deep, quiet rumble. A second, slower swell keeps the waves from all sounding the same.
+// The sea: a quiet, steady surf far off and a deep rumble, with separate waves rolling in on top.
+// No two waves are the same size, length or place, and the next starts as the last one's foam fades.
 function startOcean(ctx) {
-    makeNoise(ctx, 'brown', 'lowpass', 180, null, 0.3);
-    const wave = makeNoise(ctx, 'pink', 'lowpass', 600, 0.4, 0.14);
-    const waves = slowSwell(ctx, wave.gain.gain, 0.075, 0.12);
-    const brighten = ctx.createGain();
-    brighten.gain.value = 350;
-    waves.connect(brighten); brighten.connect(wave.filter.frequency);
-    activeNodes.push(brighten);
-    slowSwell(ctx, wave.gain.gain, 0.031, 0.03);
+    makeNoise(ctx, 'brown', 'lowpass', 170, null, 0.06);
+    const surf = makeNoise(ctx, 'pink', 'lowpass', 1100, 0.4, 0.13);
+    slowSwell(ctx, surf.gain.gain, 0.05, 0.03);
+    const bus = soundBus;
+    function wave() {
+        if (soundBus !== bus) return; // switched to another sound
+        let next = 1;
+        if (ctx.state === 'running') next = oceanWave(ctx, bus, ctx.currentTime + 0.05);
+        dropTimeoutId = setTimeout(wave, next * 1000);
+    }
+    wave();
 }
 
+// One wave starting at time t: it swells up, breaks with a bright rush, then its foam fizzes away
+// up the beach. Returns how many seconds later the next wave should start.
+function oceanWave(ctx, bus, t) {
+    const size = 0.65 + Math.random() * 0.35;
+    const rise = 3.4 + Math.random() * 1.4;
+    const crest = t + rise;
+    const end = crest + 6.5 + Math.random() * 1.5;
+    const side = Math.random() * 0.9 - 0.45;
+    const layer = (buffer, filterType, from, to) => {
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const tone = ctx.createBiquadFilter();
+        tone.type = filterType;
+        tone.Q.value = 0.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, from);
+        const pan = ctx.createStereoPanner(); // the wave travels a little along the beach
+        pan.pan.setValueAtTime(side, from);
+        pan.pan.linearRampToValueAtTime(-side * 0.6, to);
+        src.connect(tone); tone.connect(g); g.connect(pan); pan.connect(bus);
+        src.start(from, Math.random() * buffer.duration);
+        src.stop(to + 0.05);
+        return { tone: tone.frequency, level: g.gain };
+    };
+    const pink = createNoiseBuffer(ctx, 'pink');
+
+    // The body of the wave: low and far, then opening up as it reaches you
+    const swell = layer(pink, 'lowpass', t, end);
+    swell.tone.setValueAtTime(260, t);
+    swell.tone.exponentialRampToValueAtTime(1700, crest);
+    swell.tone.exponentialRampToValueAtTime(320, end);
+    swell.level.exponentialRampToValueAtTime(0.09 * size, t + rise * 0.5);
+    swell.level.exponentialRampToValueAtTime(0.6 * size, crest);
+    swell.level.exponentialRampToValueAtTime(0.0001, end);
+
+    // The break: a bright rush that arrives over a second and softens as it spreads out
+    const crash = layer(pink, 'lowpass', crest - 1.1, crest + 4);
+    crash.tone.setValueAtTime(1200, crest - 1.1);
+    crash.tone.exponentialRampToValueAtTime(8000, crest + 0.15);
+    crash.tone.exponentialRampToValueAtTime(1400, crest + 4);
+    crash.level.exponentialRampToValueAtTime(0.48 * size, crest + 0.15);
+    crash.level.exponentialRampToValueAtTime(0.0001, crest + 4);
+
+    // The foam: thousands of tiny bubbles popping as the water slides back
+    const fizz = createDropsBuffer(ctx, 'foam', { seconds: 13, perSecond: 2600, low: 2500, high: 11000, ring: 0.7 });
+    const foam = layer(fizz, 'highpass', crest - 0.3, end);
+    foam.tone.setValueAtTime(1800, crest - 0.3);
+    foam.tone.linearRampToValueAtTime(3200, end);
+    foam.level.exponentialRampToValueAtTime(0.38 * size, crest + 0.9);
+    foam.level.exponentialRampToValueAtTime(0.09 * size, crest + 3.5);
+    foam.level.exponentialRampToValueAtTime(0.0001, end);
+
+    return rise + 4 + Math.random() * 3;
+}
 // --- Dynamic Zen Background Animations ---
 let bgAnimationInterval = null;
 
@@ -6979,6 +7111,7 @@ function startSound(soundKey) {
     const ctx = getAudioCtx();
     stopAllNodes();
     soundBus = newSoundBus(ctx);
+    soundTopFilter.frequency.setTargetAtTime(SOUND_TOP[soundKey] || SOUND_TOP.default, ctx.currentTime, 0.2);
     // Keep the buttons, track name and warning in step (sounds can also start from the AI assistant)
     currentSound = soundKey;
     const btn = document.querySelector(`.noise-btn[data-sound="${soundKey}"]`);

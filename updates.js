@@ -4,6 +4,12 @@
 // date: YYYY-MM-DD    title: a few words    text: one or two short sentences
 window.PROCRASTINOTE_UPDATES = [
     {
+        id: 'week-2026-12-21',
+        date: '2026-12-24',
+        title: 'This week: better rain and ocean sounds',
+        text: 'Rain and Ocean Waves in Zen mode were rebuilt from scratch. Rain is now made of thousands of separate drops, clear ones nearby and softer rain further away, with the odd drop landing in a puddle. The ocean now has real waves that roll in, break and fizz away, each one a little different.'
+    },
+    {
         id: 'week-2026-12-07',
         date: '2026-12-07',
         title: 'This week: note folders, plus a tidier dashboard, Timetable and Homework',
