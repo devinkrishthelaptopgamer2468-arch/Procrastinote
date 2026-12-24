@@ -6492,7 +6492,7 @@ function getAudioCtx() {
 
 // Where each sound's highs are rounded off (Hz). Rain and sea need their highs to sound like water
 // instead of static; the tone and the forest birds stay softer.
-const SOUND_TOP = { default: 5500, rain: 6500, ocean: 10500 };
+const SOUND_TOP = { default: 5500, rain: 16000, ocean: 10500 };
 
 // Noise and drops take a moment to work out, so each is made once and reused
 const soundBuffers = new Map();
@@ -6690,7 +6690,7 @@ function startRain(ctx) {
 
 // sounds/rain.mp3 is "Light Rain Distant Thunder July 5th 2016" by kvgarlic (freesound.org/s/349454,
 // via Wikimedia Commons), CC0: free to use. It's only downloaded (3 MB) the first time rain is played.
-const RAIN_RATE = 32000;   // samples a second: plenty for rain this soft, and a third less memory
+const RAIN_RATE = 44100;   // samples a second: full quality, so the drops stay clear
 let rainRecording = null;  // promise of the cleaned-up recording
 
 function loadRainRecording() {
@@ -6704,7 +6704,7 @@ function loadRainRecording() {
     return rainRecording;
 }
 
-// Makes the recording calm and loopable: takes off wind rumble and hiss, evens out the thumps of
+// Makes the recording calm and loopable: takes off wind rumble and a little hiss, evens out the thumps of
 // drops hitting the microphone, and blends the end into the start
 async function calmRain(recording) {
     const from = 8, seconds = 96, blend = 4; // the first seconds are busier than the rest
@@ -6717,14 +6717,15 @@ async function calmRain(recording) {
         f.type = type; f.frequency.value = freq; f.gain.value = gain; f.Q.value = 0.5;
         return f;
     };
-    [filter('highpass', 160), filter('highshelf', 1800, -9), filter('lowpass', 6000)]
+    [filter('highpass', 120), filter('highshelf', 5000, -4)]
         .reduce((last, f) => last.connect(f), src).connect(ctx.destination);
     src.start(0, from);
     const clean = await ctx.startRendering();
     const channels = [clean.getChannelData(0), clean.getChannelData(1)];
 
-    // Loudest point in each 5 ms; anything well above the usual gets turned down, just around it
-    const block = RAIN_RATE / 200;
+    // Loudest point in each 5 ms. Only real thumps, far above the usual, get turned down: ordinary
+    // drops are left alone, because squashing them makes the rain sound dull
+    const block = Math.round(RAIN_RATE / 200);
     const peaks = new Float32Array(Math.floor(total / block));
     channels.forEach(d => {
         for (let i = 0; i < peaks.length * block; i++) {
@@ -6734,7 +6735,7 @@ async function calmRain(recording) {
         }
     });
     const usual = Float32Array.from(peaks).sort()[Math.floor(peaks.length / 2)];
-    const turn = peaks.map(p => Math.min(1, usual * 2 / (p || 1)));
+    const turn = peaks.map(p => Math.min(1, usual * 4 / (p || 1)));
     const smooth = turn.map((_, b) => Math.min(...turn.subarray(Math.max(0, b - 2), b + 3)));
 
     const size = total - blend * RAIN_RATE;
