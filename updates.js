@@ -7,7 +7,7 @@ window.PROCRASTINOTE_UPDATES = [
         id: 'week-2026-12-21',
         date: '2026-12-24',
         title: 'This week: better rain and ocean sounds',
-        text: 'Rain and Ocean Waves in Zen mode were rebuilt from scratch. Rain is now a soft shower made of thousands of separate, gentle drops, with the odd drop landing in a puddle. The ocean now has real waves that roll in, break and fizz away, each one a little different.'
+        text: 'Rain and Ocean Waves in Zen mode are new. Rain is now a real recording of light rain in a forest, with the thunder gone and the music kept far in the background. The ocean now has real waves that roll in, break and fizz away, each one a little different.'
     },
     {
         id: 'week-2026-12-07',

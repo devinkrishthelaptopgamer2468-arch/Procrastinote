@@ -6492,7 +6492,7 @@ function getAudioCtx() {
 
 // Where each sound's highs are rounded off (Hz). Rain and sea need their highs to sound like water
 // instead of static; the tone and the forest birds stay softer.
-const SOUND_TOP = { default: 5500, rain: 4500, ocean: 10500 };
+const SOUND_TOP = { default: 5500, rain: 6500, ocean: 10500 };
 
 // Noise and drops take a moment to work out, so each is made once and reused
 const soundBuffers = new Map();
@@ -6682,13 +6682,102 @@ function updateToneWarning() {
     }
 }
 
-// Rain Sounds: soft rain, a low faraway roll of thunder now and then, and soft, slow music underneath
+// Rain Sounds: a real recording of light rain in a forest, with very quiet, slow music underneath
 function startRain(ctx) {
-    startSoftRain(ctx);
+    startRealRain(ctx);
     startMusicBed(ctx);
-    startDistantThunder(ctx);
 }
 
+// sounds/rain.mp3 is "Light Rain Distant Thunder July 5th 2016" by kvgarlic (freesound.org/s/349454,
+// via Wikimedia Commons), CC0: free to use. It's only downloaded (3 MB) the first time rain is played.
+const RAIN_RATE = 32000;   // samples a second: plenty for rain this soft, and a third less memory
+let rainRecording = null;  // promise of the cleaned-up recording
+
+function loadRainRecording() {
+    if (!rainRecording) {
+        rainRecording = fetch('sounds/rain.mp3')
+            .then(res => { if (!res.ok) throw new Error(`rain.mp3: ${res.status}`); return res.arrayBuffer(); })
+            .then(data => new OfflineAudioContext(2, 1, RAIN_RATE).decodeAudioData(data))
+            .then(calmRain);
+        rainRecording.catch(() => { rainRecording = null; }); // try again next time
+    }
+    return rainRecording;
+}
+
+// Makes the recording calm and loopable: takes off wind rumble and hiss, evens out the thumps of
+// drops hitting the microphone, and blends the end into the start
+async function calmRain(recording) {
+    const from = 8, seconds = 96, blend = 4; // the first seconds are busier than the rest
+    const total = Math.min(recording.length - from * RAIN_RATE, (seconds + blend) * RAIN_RATE);
+    const ctx = new OfflineAudioContext(2, total, RAIN_RATE);
+    const src = ctx.createBufferSource();
+    src.buffer = recording;
+    const filter = (type, freq, gain = 0) => {
+        const f = ctx.createBiquadFilter();
+        f.type = type; f.frequency.value = freq; f.gain.value = gain; f.Q.value = 0.5;
+        return f;
+    };
+    [filter('highpass', 160), filter('highshelf', 1800, -9), filter('lowpass', 6000)]
+        .reduce((last, f) => last.connect(f), src).connect(ctx.destination);
+    src.start(0, from);
+    const clean = await ctx.startRendering();
+    const channels = [clean.getChannelData(0), clean.getChannelData(1)];
+
+    // Loudest point in each 5 ms; anything well above the usual gets turned down, just around it
+    const block = RAIN_RATE / 200;
+    const peaks = new Float32Array(Math.floor(total / block));
+    channels.forEach(d => {
+        for (let i = 0; i < peaks.length * block; i++) {
+            const b = Math.floor(i / block);
+            const v = Math.abs(d[i]);
+            if (v > peaks[b]) peaks[b] = v;
+        }
+    });
+    const usual = Float32Array.from(peaks).sort()[Math.floor(peaks.length / 2)];
+    const turn = peaks.map(p => Math.min(1, usual * 2 / (p || 1)));
+    const smooth = turn.map((_, b) => Math.min(...turn.subarray(Math.max(0, b - 2), b + 3)));
+
+    const size = total - blend * RAIN_RATE;
+    const out = new AudioBuffer({ numberOfChannels: 2, length: size, sampleRate: RAIN_RATE });
+    let sum = 0;
+    const loops = channels.map(d => {
+        for (let i = 0; i < d.length; i++) {
+            const b = Math.min(smooth.length - 1, Math.floor(i / block));
+            const next = smooth[Math.min(smooth.length - 1, b + 1)];
+            d[i] *= smooth[b] + (next - smooth[b]) * Math.min(1, (i - b * block) / block);
+        }
+        const loop = d.slice(0, size);
+        for (let i = 0; i < blend * RAIN_RATE; i++) {
+            const x = (i / (blend * RAIN_RATE)) * Math.PI / 2;
+            loop[i] = d[i] * Math.sin(x) + d[size + i] * Math.cos(x);
+        }
+        for (let i = 0; i < size; i++) sum += loop[i] * loop[i];
+        return loop;
+    });
+    const scale = 0.045 / Math.sqrt(sum / (size * 2)); // a set, quiet level
+    loops.forEach((loop, ch) => out.copyToChannel(loop.map(v => v * scale), ch));
+    return out;
+}
+
+function startRealRain(ctx) {
+    const bus = soundBus;
+    loadRainRecording().then(rain => {
+        if (soundBus !== bus) return; // switched to another sound while it loaded
+        const src = ctx.createBufferSource();
+        src.buffer = rain;
+        src.loop = true;
+        const fade = ctx.createGain(); // its own fade in, in case it took a while to download
+        fade.gain.setValueAtTime(0, ctx.currentTime);
+        fade.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5);
+        src.connect(fade); fade.connect(bus);
+        src.start(0, Math.random() * rain.duration);
+        activeNodes.push(src, fade);
+    }).catch(() => {
+        if (soundBus === bus) startSoftRain(ctx); // no connection: the generated rain still works
+    });
+}
+
+// Backup rain for when the recording can't be downloaded, made on the spot.
 // Steady rain in three layers: clear drops nearby, a softer wash of rain further off, and a little
 // low rumble. It gets gently heavier and lighter, and now and then a drop plinks into a puddle.
 function startSoftRain(ctx) {
@@ -6740,7 +6829,7 @@ const MUSIC_CHORDS = [
 function startMusicBed(ctx) {
     const bus = soundBus;
     const music = ctx.createGain();
-    music.gain.value = 1;
+    music.gain.value = 0.35; // far in the background: the rain comes first
     const warm = ctx.createBiquadFilter(); // rounds off the top, so it stays soft
     warm.type = 'lowpass';
     warm.frequency.value = 2200;
@@ -6802,38 +6891,6 @@ function startMusicBed(ctx) {
         beatTimeoutId = setTimeout(chord, length * 1000);
     }
     chord();
-}
-
-// A low, faraway roll of thunder every 25 to 60 seconds (the first after 10 to 20): it rolls in
-// slowly over a second and fades over about 6, with no sharp crack
-function startDistantThunder(ctx) {
-    const bus = soundBus;
-    const rumble = createNoiseBuffer(ctx, 'brown');
-    function thunder() {
-        if (soundBus !== bus) return;
-        if (ctx.state === 'running') {
-            const t = ctx.currentTime + 0.05;
-            const src = ctx.createBufferSource();
-            src.buffer = rumble;
-            src.loop = true;
-            const tone = ctx.createBiquadFilter();
-            tone.type = 'lowpass';
-            tone.frequency.setValueAtTime(260, t);
-            tone.frequency.exponentialRampToValueAtTime(90, t + 6);
-            const g = ctx.createGain();
-            const level = 0.25 + Math.random() * 0.2;
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(level, t + 1.2);
-            g.gain.exponentialRampToValueAtTime(level * 0.6, t + 3);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 7);
-            const pan = ctx.createStereoPanner();
-            pan.pan.value = Math.random() * 1.2 - 0.6;
-            src.connect(tone); tone.connect(g); g.connect(pan); pan.connect(bus);
-            src.start(t); src.stop(t + 7.2);
-        }
-        birdTimeoutId = setTimeout(thunder, 25000 + Math.random() * 35000);
-    }
-    birdTimeoutId = setTimeout(thunder, 10000 + Math.random() * 10000);
 }
 
 // A quiet forest: wind that gusts through the trees, leaves that rustle, and the odd distant bird
