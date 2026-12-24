@@ -6492,7 +6492,7 @@ function getAudioCtx() {
 
 // Where each sound's highs are rounded off (Hz). Rain and sea need their highs to sound like water
 // instead of static; the tone and the forest birds stay softer.
-const SOUND_TOP = { default: 5500, rain: 12000, ocean: 10500 };
+const SOUND_TOP = { default: 5500, rain: 4500, ocean: 10500 };
 
 // Noise and drops take a moment to work out, so each is made once and reused
 const soundBuffers = new Map();
@@ -6542,8 +6542,9 @@ function createNoiseBuffer(ctx, type, seconds = 11) {
 
 // Thousands of tiny separate splashes, each with its own pitch, size and place from left to right.
 // Mostly faint ones and a few clear ones, which is what makes it rain (or sea foam) and not hiss.
-// low/high: pitches in Hz. ring: how long a splash lasts, in ms. Always the same overall loudness.
-function createDropsBuffer(ctx, name, { seconds, perSecond, low, high, ring }) {
+// low/high: pitches in Hz. ring: how long a splash lasts, in ms. attack: how gently it starts, in ms.
+// contrast: higher means fewer, sharper drops standing out. Always the same overall loudness.
+function createDropsBuffer(ctx, name, { seconds, perSecond, low, high, ring, attack = 0.4, contrast = 7 }) {
     return cachedSound(ctx, name, () => {
         const rate = ctx.sampleRate;
         const size = Math.round(rate * seconds);
@@ -6553,14 +6554,14 @@ function createDropsBuffer(ctx, name, { seconds, perSecond, low, high, ring }) {
         const noise = Float32Array.from({ length: 4096 }, () => Math.random() * 2 - 1);
         for (let n = Math.round(seconds * perSecond); n > 0; n--) {
             const at = Math.floor(Math.random() * size);
-            const level = 0.06 + Math.pow(Math.random(), 7);
+            const level = 0.06 + Math.pow(Math.random(), contrast);
             const fall = rate * (ring / 1000) * (0.5 + Math.random());
             const step = 2 * Math.PI * low * Math.pow(high / low, Math.random()) / rate;
             const place = Math.random() * Math.PI / 2;
             const toLeft = Math.cos(place) * level;
             const toRight = Math.sin(place) * level;
             const length = Math.round(fall * 5);
-            const start = rate * 0.0004; // a very short start, so a drop is crisp but doesn't click
+            const start = rate * attack / 1000; // a short start, so a drop doesn't click
             // The ringing pitch and the fade are worked out from the step before, which is several
             // times faster than sin() and exp() for each of the million steps (it matters on phones)
             const turn = 2 * Math.cos(step);
@@ -6691,11 +6692,11 @@ function startRain(ctx) {
 // Steady rain in three layers: clear drops nearby, a softer wash of rain further off, and a little
 // low rumble. It gets gently heavier and lighter, and now and then a drop plinks into a puddle.
 function startSoftRain(ctx) {
-    const near = loopSound(ctx, createDropsBuffer(ctx, 'rain', { seconds: 17, perSecond: 700, low: 900, high: 6500, ring: 2 }),
-        'highpass', 500, 0.5, 0.27);
-    const far = makeNoise(ctx, 'pink', 'lowpass', 2400, 0.4, 0.26);
+    const near = loopSound(ctx, createDropsBuffer(ctx, 'rain', { seconds: 17, perSecond: 1100, low: 450, high: 2600, ring: 3, attack: 1.5, contrast: 4 }),
+        'highpass', 250, 0.5, 0.17);
+    const far = makeNoise(ctx, 'pink', 'lowpass', 1500, 0.4, 0.3);
     makeNoise(ctx, 'brown', 'lowpass', 160, null, 0.08);
-    slowSwell(ctx, near.gain.gain, 0.043, 0.05);
+    slowSwell(ctx, near.gain.gain, 0.043, 0.03);
     slowSwell(ctx, far.gain.gain, 0.027, 0.04);
     const bus = soundBus;
     function drop() {
@@ -6709,7 +6710,7 @@ function startSoftRain(ctx) {
 
 // One drop falling into a puddle: the little air bubble it makes rings with a quick rise in pitch
 function puddleDrop(ctx, bus, t) {
-    const pitch = 700 + Math.random() * 900;
+    const pitch = 420 + Math.random() * 480;
     const lasts = 0.05 + Math.random() * 0.05;
     const o = ctx.createOscillator();
     o.type = 'sine';
@@ -6717,7 +6718,7 @@ function puddleDrop(ctx, bus, t) {
     o.frequency.exponentialRampToValueAtTime(pitch * (1.3 + Math.random() * 0.4), t + lasts);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.01 + Math.random() * 0.02, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.006 + Math.random() * 0.01, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + lasts);
     const pan = ctx.createStereoPanner();
     pan.pan.value = Math.random() * 1.6 - 0.8;
