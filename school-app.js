@@ -6492,7 +6492,7 @@ function getAudioCtx() {
 
 // Where each sound's highs are rounded off (Hz). Rain and sea need their highs to sound like water
 // instead of static; the tone and the forest birds stay softer.
-const SOUND_TOP = { default: 5500, rain: 16000, ocean: 10500 };
+const SOUND_TOP = { default: 5500, rain: 16000, ocean: 3200 };
 
 // Noise and drops take a moment to work out, so each is made once and reused
 const soundBuffers = new Map();
@@ -6960,7 +6960,7 @@ function startOcean(ctx) {
     wave();
 }
 
-// One wave starting at time t: it swells up, breaks with a bright rush, then its foam fizzes away
+// One wave starting at time t: it swells up, breaks with a deep rush, then its foam washes away
 // up the beach. Returns how many seconds later the next wave should start.
 function oceanWave(ctx, bus, t) {
     const size = 0.65 + Math.random() * 0.35;
@@ -6990,27 +6990,28 @@ function oceanWave(ctx, bus, t) {
     // The body of the wave: low and far, then opening up as it reaches you
     const swell = layer(pink, 'lowpass', t, end);
     swell.tone.setValueAtTime(260, t);
-    swell.tone.exponentialRampToValueAtTime(1700, crest);
+    swell.tone.exponentialRampToValueAtTime(750, crest);
     swell.tone.exponentialRampToValueAtTime(320, end);
     swell.level.exponentialRampToValueAtTime(0.09 * size, t + rise * 0.5);
     swell.level.exponentialRampToValueAtTime(0.6 * size, crest);
     swell.level.exponentialRampToValueAtTime(0.0001, end);
 
-    // The break: a bright rush that arrives over a second and softens as it spreads out
+    // The break: a deep, full rush. Its tone hardly moves, because opening it up a lot sounds like
+    // the pitch climbing
     const crash = layer(pink, 'lowpass', crest - 1.1, crest + 4);
-    crash.tone.setValueAtTime(1200, crest - 1.1);
-    crash.tone.exponentialRampToValueAtTime(8000, crest + 0.15);
-    crash.tone.exponentialRampToValueAtTime(1400, crest + 4);
+    crash.tone.setValueAtTime(900, crest - 1.1);
+    crash.tone.exponentialRampToValueAtTime(1300, crest + 0.15);
+    crash.tone.exponentialRampToValueAtTime(600, crest + 4);
     crash.level.exponentialRampToValueAtTime(0.48 * size, crest + 0.15);
     crash.level.exponentialRampToValueAtTime(0.0001, crest + 4);
 
     // The foam: thousands of tiny bubbles popping as the water slides back
-    const fizz = createDropsBuffer(ctx, 'foam', { seconds: 13, perSecond: 2600, low: 2500, high: 11000, ring: 0.7 });
-    const foam = layer(fizz, 'highpass', crest - 0.3, end);
-    foam.tone.setValueAtTime(1800, crest - 0.3);
-    foam.tone.linearRampToValueAtTime(3200, end);
-    foam.level.exponentialRampToValueAtTime(0.38 * size, crest + 0.9);
-    foam.level.exponentialRampToValueAtTime(0.09 * size, crest + 3.5);
+    const fizz = createDropsBuffer(ctx, 'foam', { seconds: 13, perSecond: 2600, low: 700, high: 2600, ring: 1.6, attack: 1, contrast: 4 });
+    const foam = layer(fizz, 'lowpass', crest - 0.3, end);
+    foam.tone.setValueAtTime(2400, crest - 0.3);
+    foam.tone.linearRampToValueAtTime(1000, end);
+    foam.level.exponentialRampToValueAtTime(0.13 * size, crest + 0.9);
+    foam.level.exponentialRampToValueAtTime(0.045 * size, crest + 3.5);
     foam.level.exponentialRampToValueAtTime(0.0001, end);
 
     return rise + 4 + Math.random() * 3;
