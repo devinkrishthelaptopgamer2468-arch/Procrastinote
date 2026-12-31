@@ -218,8 +218,10 @@ window.LEARN_TOPICS = [
         sources: 'The stories are retold in our own words from the NCERT Class 10 books, First Flight and Footprints without Feet. Read the real chapters too. These are practice questions, not real board questions.',
         files: [
             'learn/english/f1.js', 'learn/english/f2.js', 'learn/english/f3.js',
-            'learn/english/v1.js', // the poems
-            'learn/english/s1.js', 'learn/english/s2.js', 'learn/english/s3.js'
+            'learn/english/f4.js', 'learn/english/f5.js', 'learn/english/f6.js', 'learn/english/f7.js', 'learn/english/f8.js', 'learn/english/f9.js',
+            'learn/english/v1.js', 'learn/english/v2.js', // the poems
+            'learn/english/s1.js', 'learn/english/s2.js', 'learn/english/s3.js',
+            'learn/english/s4.js', 'learn/english/s5.js', 'learn/english/s6.js', 'learn/english/s7.js', 'learn/english/s8.js', 'learn/english/s9.js'
         ],
         essentials: [
             '**Answer in this order**: point, proof from the story, what it shows.',
@@ -240,14 +242,31 @@ window.LEARN_TOPICS = [
             { id: 'f1', title: 'A Letter to God', short: 'A Letter to God', part: 'First Flight', note: 'Know Lencho\'s faith, and the irony at the end.' },
             { id: 'f2', title: 'Nelson Mandela: Long Walk to Freedom', short: 'Nelson Mandela', part: 'First Flight', note: 'Learn courage, twin obligations, and how his idea of freedom grew.' },
             { id: 'f3', title: 'Two Stories about Flying', short: 'Stories about Flying', part: 'First Flight', note: 'Two short stories. Know what made each of them brave.' },
+            { id: 'f4', title: 'From the Diary of Anne Frank', short: 'Anne Frank', part: 'First Flight', note: 'Why she writes, and how a poem won over Mr Keesing.' },
+            { id: 'f5', title: 'Glimpses of India', short: 'Glimpses of India', part: 'First Flight', note: 'Three places: Goa for bread, Coorg for coffee, Assam for tea.' },
+            { id: 'f6', title: 'Mijbil the Otter', short: 'Mijbil the Otter', part: 'First Flight', note: 'Mij in Basra, on the plane, and in London.' },
+            { id: 'f7', title: 'Madam Rides the Bus', short: 'Madam Rides the Bus', part: 'First Flight', note: 'Valli\'s careful plan, and what the cow taught her.' },
+            { id: 'f8', title: 'The Sermon at Benares', short: 'Sermon at Benares', part: 'First Flight', note: 'Kisa Gotami, the mustard seed, and what the Buddha taught.' },
+            { id: 'f9', title: 'The Proposal', short: 'The Proposal', part: 'First Flight', note: 'Know the two quarrels and what makes the play funny.' },
             { id: 'v1', title: 'Dust of Snow', short: 'Dust of Snow', part: 'Poems', note: 'Eight lines. Know the crow, the hemlock and "rued".' },
             { id: 'v2', title: 'Fire and Ice', short: 'Fire and Ice', part: 'Poems', note: 'Fire is desire, ice is hatred.' },
             { id: 'v3', title: 'A Tiger in the Zoo', short: 'A Tiger in the Zoo', part: 'Poems', note: 'Compare the cage with the jungle.' },
             { id: 'v4', title: 'How to Tell Wild Animals', short: 'Wild Animals', part: 'Poems', note: 'Match each animal with how you know it.' },
             { id: 'v5', title: 'The Ball Poem', short: 'The Ball Poem', part: 'Poems', note: 'What the ball stands for, and what the boy learns.' },
+            { id: 'v6', title: 'Amanda!', short: 'Amanda!', part: 'Poems', note: 'Three daydreams, and what each one shows.' },
+            { id: 'v7', title: 'The Trees', short: 'The Trees', part: 'Poems', note: 'Two similes and two meanings to learn.' },
+            { id: 'v8', title: 'Fog', short: 'Fog', part: 'Poems', note: 'Six lines, one metaphor: the fog is a cat.' },
+            { id: 'v9', title: 'The Tale of Custard the Dragon', short: 'Custard the Dragon', part: 'Poems', note: 'Who boasts, and who is really brave.' },
+            { id: 'v10', title: 'For Anne Gregory', short: 'For Anne Gregory', part: 'Poems', note: 'Looks or the person inside?' },
             { id: 's1', title: 'A Triumph of Surgery', short: 'A Triumph of Surgery', part: 'Footprints', note: 'Know what the vet did, and why the title is ironic.' },
             { id: 's2', title: 'The Thief\'s Story', short: 'The Thief\'s Story', part: 'Footprints', note: 'Why Hari goes back, and what the wet note means.' },
-            { id: 's3', title: 'The Midnight Visitor', short: 'The Midnight Visitor', part: 'Footprints', note: 'The two lies that saved Ausable.' }
+            { id: 's3', title: 'The Midnight Visitor', short: 'The Midnight Visitor', part: 'Footprints', note: 'The two lies that saved Ausable.' },
+            { id: 's4', title: 'A Question of Trust', short: 'A Question of Trust', part: 'Footprints', note: 'How a thief was tricked by another thief.' },
+            { id: 's5', title: 'Footprints without Feet', short: 'Footprints without Feet', part: 'Footprints', note: 'Griffin: brilliant scientist, lawless man.' },
+            { id: 's6', title: 'The Making of a Scientist', short: 'Making of a Scientist', part: 'Footprints', note: 'The qualities, the people who helped, and the gold spots.' },
+            { id: 's7', title: 'The Necklace', short: 'The Necklace', part: 'Footprints', note: 'Vanity, honesty, and the irony at the end.' },
+            { id: 's8', title: 'Bholi', short: 'Bholi', part: 'Footprints', note: 'How a teacher changed her, and why she refused to marry.' },
+            { id: 's9', title: 'The Book That Saved the Earth', short: 'The Book That Saved Earth', part: 'Footprints', note: 'Match each rhyme with what Think-Tank thought.' }
         ]
     }
 ];

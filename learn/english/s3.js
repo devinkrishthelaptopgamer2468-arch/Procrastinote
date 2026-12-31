@@ -52,7 +52,7 @@ LearnAdd('english', {
             max: { like: 'man', skin: '#E9D2BC', top: '#1F2130', low: '#1F2130', hair: '#1F2130', hat: 'tophat', tache: '#1F2130', hold: 'gun', size: 0.95 },
             henry: { like: 'man', skin: '#F2C9A0', top: '#fff', low: '#2B2A3A', tie: '#2B2A3A', hold: 'tea', voice: 1 }
         },
-        cover: { at: 'room', sky: 'dark', ausable: '30 happy', max: '68 angry point left' },
+        cover: { at: 'room', sky: 'late', ausable: '30 happy', max: '68 angry point left' },
         steps: [
             {
                 title: 'Not much of a spy',
@@ -69,7 +69,7 @@ LearnAdd('english', {
                 title: 'A man with a gun',
                 say: ['**Max** is waiting in the room with a pistol. He wants the report.'],
                 see: { kind: 'toon', shots: [
-                    ['Ausable opened the door of his room, on the sixth floor, and switched on the light.', { at: 'room', ausable: '22 happy in-left', fowler: '10 plain in-left', max: '70 sly left' }],
+                    ['Ausable opened the door of his room, on the sixth floor, and switched on the light.', { at: 'room', sky: 'late', ausable: '22 happy in-left', fowler: '10 plain in-left', max: '70 sly left' }],
                     ['A man stood there, holding a pistol.', { max: '66 angry point left', fowler: '10 scared up', ausable: '26 shock' }],
                     ['ausable: Max! I thought you were in Berlin.', { ausable: '26 plain' }],
                     ['max: I want the report about the new missiles. It will be safer with me.', { max: '62 sly point left' }],
@@ -81,7 +81,7 @@ LearnAdd('english', {
                 title: 'The balcony story',
                 say: ['Ausable stays calm and grumbles about a **balcony** that anyone can climb onto. Max believes him.'],
                 see: { kind: 'toon', shots: [
-                    ['Ausable didn\'t panic. He only looked annoyed.', { at: 'room', ausable: '30 angry sit', max: '66 plain point left', fowler: '10 scared sit' }],
+                    ['Ausable didn\'t panic. He only looked annoyed.', { at: 'room', sky: 'late', ausable: '30 angry sit', max: '66 plain point left', fowler: '10 scared sit' }],
                     ['ausable: That awful balcony! It\'s the second time someone has got in that way.', { ausable: '30 angry hips' }],
                     ['max: Balcony? I used a passkey. I didn\'t know about any balcony.', { max: '66 think plain left' }],
                     ['ausable: It belongs to the next flat, and runs under my window. They promised to block it.', { ausable: '30 angry point' }],
@@ -93,7 +93,7 @@ LearnAdd('english', {
                 title: 'A knock at the door',
                 say: ['Someone knocks. Ausable says it is the **police**. Max climbs out of the window and drops.'],
                 see: { kind: 'toon', shots: [
-                    ['Suddenly, there was a knock at the door. Fowler jumped.', { at: 'room', ausable: '34 happy', max: '64 shock left', fowler: '12 shock up' }],
+                    ['Suddenly, there was a knock at the door. Fowler jumped.', { at: 'room', sky: 'late', ausable: '34 happy', max: '64 shock left', fowler: '12 shock up' }],
                     ['ausable: That will be the police. I asked them to check on me.', { ausable: '34 sly' }],
                     ['max: Send them away! I\'ll wait on the balcony. Or I\'ll shoot!', { max: '40 angry y=-40 point' }],
                     ['He swung one leg over the window, then the other. And he let go.', { max: '20 scared y=-130 up', ausable: '50 plain left', fowler: '70 scared left' }],
@@ -105,7 +105,7 @@ LearnAdd('english', {
                 title: 'No police, no balcony',
                 say: ['It was only the **waiter**. And there had **never been a balcony**.'],
                 see: { kind: 'toon', shots: [
-                    ['The door opened. It was a waiter, with a bottle and two glasses.', { at: 'room', ausable: '46 happy', fowler: '70 scared', henry: '18 happy in-left' }],
+                    ['The door opened. It was a waiter, with a bottle and two glasses.', { at: 'room', sky: 'late', ausable: '46 happy', fowler: '70 scared', henry: '18 happy in-left' }],
                     ['henry: Here is the drink you ordered, sir.', { henry: '26 happy' }],
                     ['fowler: But... the police?', { fowler: '68 shock left' }],
                     ['ausable: There were no police. Only Henry.', { ausable: '46 sly' }],

@@ -44,7 +44,8 @@
     const gear = (x, y, r, c) => `<g transform="translate(${x} ${y})"><g class="tn-spin">${many(8, i => box(-r * 0.17, -r * 1.22, r * 0.34, r * 0.5, c, 3, `transform="rotate(${i * 45})"`))}${dot(0, 0, r, c)}${dot(0, 0, r * 0.42, '#fff', 'opacity=".55"')}</g></g>`;
     const inside = (wall, floor, trim = '#fff') => box(-400, -400, 1600, 900, wall) + box(-400, 326, 1600, 600, floor) + box(-400, 318, 1600, 11, trim, 0, 'opacity=".55"');
     const frame = (x, y, w, h, c = '#BDE7FF', inner = '') => box(x - 7, y - 7, w + 14, h + 14, '#A36B45', 5) + box(x, y, w, h, c, 2) + inner;
-    const pane = (x, y) => frame(x, y, 110, 100, '#AEE3FF', dot(x + 84, y + 24, 13, '#FFD23F') + oval(x + 40, y + 98, 40, 26, '#7CC576') + box(x + 52, y, 6, 100, '#A36B45') + box(x, y + 47, 110, 6, '#A36B45'));
+    let late = false; // windows show the night when the scene's sky is 'dark' or 'late' ('late' leaves the lights on)
+    const pane = (x, y) => frame(x, y, 110, 100, late ? '#2B3566' : '#AEE3FF', dot(x + 84, y + 24, 13, late ? '#FFF2C2' : '#FFD23F') + (late ? dot(x + 20, y + 20, 2, '#fff') + dot(x + 38, y + 34, 2, '#fff') + dot(x + 66, y + 14, 2, '#fff') : '') + oval(x + 40, y + 98, 40, 26, late ? '#3E5B5E' : '#7CC576') + box(x + 52, y, 6, 100, '#A36B45') + box(x, y + 47, 110, 6, '#A36B45'));
     const table = (x, y, w, c = '#B9774A') => box(x - w / 2, y, w, 15, c, 5) + box(x - w / 2 + 12, y + 14, 12, 66, '#8E5633') + box(x + w / 2 - 24, y + 14, 12, 66, '#8E5633');
     const shelf = (x, y, w, rows = 3) => box(x, y, w, rows * 54 + 8, '#9C6440', 5) + many(rows, r => box(x + 7, y + 7 + r * 54, w - 14, 46, '#6E4529', 2) + many(Math.floor((w - 20) / 15), i => box(x + 11 + i * 15, y + 14 + r * 54 + (i * 7 + r * 5) % 11, 11, 39 - (i * 7 + r * 5) % 11, ['#E5484D', '#5B8DEF', '#FFD23F', '#3DB88B', '#B07BE0'][(i + r * 2) % 5], 1)));
     const lamp = (x, y = 0) => line(`M${x} -20 V${y + 46}`, INK, 3) + path(`M${x - 28} ${y + 70} Q${x} ${y + 22} ${x + 28} ${y + 70}Z`, '#FFB84D') + oval(x, y + 72, 20, 6, '#FFF6CF');
@@ -103,6 +104,9 @@
         zoo: () => inside('#A9BBA7', '#C2B08D') + tree(130, 330, 0.9) + bars,
         ruins: () => air('#F2B48C', '#F9D9B8') + many(5, i => box(70 + i * 150, 190 + (i % 2) * 60, 40, 160 - (i % 2) * 60, '#D8C3A0', 4)) + box(60, 176, 210, 20, '#C6AE87', 4) + ground('#C6A06A', 344),
         board: () => box(-400, -400, 1600, 900, '#5667C9') + oval(400, 150, 560, 300, '#6B7CE0') + ground('#4756B0', 372, '#5667C9'),
+        bath: () => inside('#CFEDF2', '#9CC6CF') + many(5, r => many(11, i => box(i * 76 - 16, 10 + r * 62, 70, 56, '#DDF5F8', 4))) + line('M610 250 V200 q0 -20 24 -20 h20 v16', '#8D94A3', 9) + box(330, 262, 330, 100, '#fff', 40) + oval(495, 270, 152, 13, '#8FD2FF') + box(360, 354, 24, 18, '#8D94A3', 6) + box(606, 354, 24, 18, '#8D94A3', 6),
+        cabin: () => box(-400, -400, 1600, 900, '#E6ECF5') + many(6, i => box(30 + i * 134, 80, 72, 100, late ? '#2B3566' : '#9BDCFF', 34, 'stroke="#B4BECB" stroke-width="8"') + (late ? '' : oval(66 + i * 134, 162, 26, 10, '#fff'))) + box(-400, 24, 1600, 22, '#C2CCDA') + box(-400, 340, 1600, 400, '#7C88A3') + many(6, i => box(6 + i * 140, 232, 104, 124, '#3D6FE5', 16) + box(20 + i * 140, 232, 76, 30, '#fff', 10)),
+        teagarden: () => air() + sun() + cloud(240, 70) + path('M-400 300 L120 140 L330 260 L560 120 L800 250 L1200 300Z', '#8FB98A') + ground('#5FA45A', 280) + many(5, r => many(10, i => oval(i * 96 - 20 + (r % 2) * 46, 306 + r * 34, 44, 20, ['#3F8A4B', '#4B9A55'][r % 2]) + oval(i * 96 - 26 + (r % 2) * 46, 299 + r * 34, 24, 8, '#7CC576'))) + tree(120, 310, 0.8) + tree(660, 306, 0.9),
         kitchen: () => inside('#FFF0C9', '#D09B66') + box(40, 50, 210, 100, '#E99A8B', 6) + box(48, 58, 94, 84, '#D9796A', 5) + box(148, 58, 94, 84, '#D9796A', 5) + pane(340, 70) + box(480, 250, 280, 84, '#C98E5E', 5) + box(470, 238, 300, 16, '#EADFC8', 4) + put(570, 238, 1, box(-34, -40, 68, 40, '#8D94A3', 6) + smoke(0, -50, '#E8EDF3'))
     };
     const WEATHER = {
@@ -110,6 +114,7 @@
         hail: () => `<g class="tn-rain hail">${many(46, i => dot((i * 83) % 820, (i * 57) % 460 - 40, 6, '#fff'))}</g>`,
         snow: () => `<g class="tn-rain slow">${many(46, i => dot((i * 83) % 820, (i * 57) % 460 - 40, 4, '#fff'))}</g>`,
         dark: () => box(-400, -400, 1600, 900, '#141B45', 0, 'opacity=".5"'),
+        late: () => '',
         fog: () => many(4, i => oval(100 + i * 210, 250 + (i % 2) * 80, 260, 50, '#fff', `opacity=".5" class="tn-cloud" style="animation-delay:-${i * 4}s"`)),
         fire: () => many(9, i => put(20 + i * 96, 440, 1.3 + (i % 3) * 0.3, path('M-24 0 Q-34 -40 -8 -74 Q-6 -44 8 -56 Q30 -30 22 0Z', '#FF7A3C') + path('M-12 0 Q-14 -24 0 -40 Q14 -20 11 0Z', '#FFD23F'), 'tn-fire')),
         party: () => many(40, i => `<rect class="tn-paper" x="${(i * 83) % 820}" y="-20" width="9" height="15" fill="${['#FF7A59', '#FFD23F', '#6CC36A', '#5B8DEF', '#FF7AA2'][i % 5]}" style="animation-delay:-${(i * 0.37) % 4}s"></rect>`)
@@ -162,6 +167,16 @@
         flagpole: () => flag(-30, 0, '#FF9A3C', 1),
         skull: () => dot(0, -48, 34, '#F3F6FB') + box(-18, -24, 36, 22, '#F3F6FB', 5) + dot(-13, -48, 9, INK) + dot(13, -48, 9, INK) + line('M-7 -16 v12 M7 -16 v12', INK, 3),
         ice: () => path('M-40 0 L-52 -58 L-10 -92 L42 -70 L48 0Z', '#C9EEFF') + path('M-30 -8 L-36 -50 L-8 -74 L-4 -10Z', '#fff', 'opacity=".6"'),
+        butterfly: () => put(0, -60, 1, path('M0 0 Q-30 -54 -58 -34 Q-62 -4 0 6Z M0 0 Q30 -54 58 -34 Q62 -4 0 6Z M0 6 Q-40 8 -36 34 Q-14 44 0 10Z M0 6 Q40 8 36 34 Q14 44 0 10Z', '#F08A2C', ` stroke="${INK}" stroke-width="5"`) + dot(-46, -26, 3.5, '#fff') + dot(46, -26, 3.5, '#fff') + dot(-28, 28, 3, '#fff') + dot(28, 28, 3, '#fff') + line('M0 -12 V26', INK, 6) + line('M0 -12 q-6 -14 -14 -16 M0 -12 q6 -14 14 -16', INK, 2.5), 'tn-bob'),
+        feet: () => [[-60, 0], [-22, -14], [18, 0], [58, -14]].map(([x, y]) => oval(x, y, 13, 7, '#6E4529') + many(4, i => dot(x + 16 + (i % 2) * 2, y - 7 + i * 4.6, 2.6, '#6E4529'))).join(''),
+        bread: () => path('M-50 0 Q-62 -40 -24 -44 Q0 -58 26 -44 Q62 -40 50 0Z', '#E0A050', 'stroke="#A8742E" stroke-width="4"') + line('M-24 -34 l10 18 M-2 -40 l10 20 M20 -36 l10 18', '#A8742E', 5),
+        mirror: () => oval(0, -84, 30, 38, '#FFD23F') + oval(0, -84, 23, 31, '#CDEEFF') + line('M-10 -96 l12 -12 M-10 -78 l22 -22', '#fff', 4) + box(-5, -48, 10, 46, '#C99A2E', 4),
+        chair: () => box(-32, -110, 10, 110, '#8E5633', 3) + box(24, -56, 10, 56, '#8E5633', 3) + box(-34, -62, 70, 12, '#B9774A', 4) + box(-32, -108, 10, 50, '#B9774A', 3) + box(-34, -100, 12, 8, '#6E4529'),
+        fire: () => line('M-40 -6 L40 -2 M-40 -2 L40 -8', '#6E4529', 11) + put(0, -8, 1.3, path('M-24 0 Q-34 -40 -8 -74 Q-6 -44 8 -56 Q30 -30 22 0Z', '#FF7A3C') + path('M-12 0 Q-14 -24 0 -40 Q14 -20 11 0Z', '#FFD23F'), 'tn-fire'),
+        garland: () => many(15, i => dot(Math.cos(i * 0.419) * 38, -46 + Math.sin(i * 0.419) * 42, 9, i % 2 ? '#FF9A3C' : '#FFD23F')),
+        pupa: () => line('M0 -112 V-96', '#8A5A3C', 6) + path('M-24 -84 Q0 -106 24 -84 Q32 -40 0 -4 Q-32 -40 -24 -84Z', '#7CC98A', 'stroke="#3F9E5A" stroke-width="4"') + many(6, i => dot(-20 + i * 8, -78, 3.4, '#FFD23F')) + many(4, i => dot(-9 + i * 6, -24 + (i % 2) * 5, 3, '#FFD23F')),
+        telephone: () => path('M-36 0 L-26 -40 H26 L36 0Z', INK) + dot(0, -20, 13, '#F3F6FB') + dot(0, -20, 5, INK) + path('M-48 -52 Q0 -76 48 -52 L44 -38 H24 L20 -50 H-20 L-24 -38 H-44Z', INK),
+        moon: () => dot(0, -50, 46, '#FFF2C2') + dot(-12, -62, 8, '#EADDA0') + dot(14, -38, 11, '#EADDA0') + dot(16, -68, 5, '#EADDA0'),
         snake: () => line('M-60 -8 q16 -26 32 0 t32 0 t32 -8', '#5DA45B', 13) + dot(42, -22, 11, '#5DA45B') + dot(45, -25, 2.5, INK) + line('M52 -20 h12', '#E5484D', 3)
     };
 
@@ -203,9 +218,9 @@
             ${box(-23, -108, 46, 62, top, 15)}${long ? path(`M-23 -84 H23 L36 ${o.robe ? -8 : -26} Q0 ${o.robe ? 0 : -16} -36 ${o.robe ? -8 : -26}Z`, o.dress || o.robe) : box(-22, -58, 44, 14, low, 6)}
             ${o.sash ? path('M-22 -102 L4 -108 L24 -56 L6 -48Z', o.sash) : ''}${o.tie ? path('M-5 -106 H5 L7 -78 L0 -70 L-7 -78Z', o.tie) : ''}${o.apron ? box(-16, -88, 32, 46, o.apron, 5) : ''}
             ${arm(-23)}${arm(23)}
-            <g class="tn-head">${box(-7, -114, 14, 12, skin)}${dot(-31, -134, 6, skin)}${dot(31, -134, 6, skin)}${dot(0, -138, 31, skin)}
+            ${o.headless ? '</g>' : `<g class="tn-head"><g transform="translate(0 -108) scale(${o.big || 1}) translate(0 108)">${box(-7, -114, 14, 12, skin)}${dot(-31, -134, 6, skin)}${dot(31, -134, 6, skin)}${dot(0, -138, 31, skin)}
             ${o.beard ? path('M-29 -134 Q-28 -98 0 -96 Q28 -98 29 -134 Q18 -122 0 -127 Q-18 -122 -29 -134Z', o.beard) : ''}${FACE}${o.tache ? path('M-15 -124 Q-6 -133 0 -127 Q6 -133 15 -124 Q5 -121 0 -124 Q-5 -121 -15 -124Z', o.tache) : ''}
-            ${HAIR[style](hair)}${o.bindi ? dot(0, -151, 2.6, '#D9483B') : ''}${o.glasses ? `<g fill="none" stroke="${INK}" stroke-width="2.6">${dot(-11, -139, 9, 'none')}${dot(11, -139, 9, 'none')}${line('M-2 -139 H2', INK, 2.6)}</g>` : ''}${o.hat ? HATS[o.hat]() : ''}</g></g>`;
+            ${HAIR[style](hair)}${o.bindi ? dot(0, -151, 2.6, '#D9483B') : ''}${o.glasses ? `<g fill="none" stroke="${INK}" stroke-width="2.6">${dot(-11, -139, 9, 'none')}${dot(11, -139, 9, 'none')}${line('M-2 -139 H2', INK, 2.6)}</g>` : ''}${o.hat ? HATS[o.hat]() : ''}</g></g></g>`}`;
     }
 
     // ---------- Animals ----------
@@ -295,6 +310,7 @@
             quiet();
             if (shot.at && shot.at !== place) {
                 place = shot.at;
+                late = /dark|late/.test(shot.sky || '');
                 $('.tn-place').innerHTML = `<g class="tn-new">${(PLACES[place] || PLACES.board)()}</g>`;
                 Object.keys(people).forEach(id => { if (!(id in shot)) { people[id].el.remove(); delete people[id]; } });
                 if (!shot.things) shot = { ...shot, things: [] };
@@ -340,6 +356,7 @@
     }
 
     const still = (shot, cast) => {
+        late = /dark|late/.test(shot.sky || '');
         const people = Object.entries(shot).filter(([k]) => !['at', 'sky', 'crowd', 'things', 'title'].includes(k)).map(([id, text]) => {
             const o = specOf(id, cast), mood = text.split(' ').filter(w => MOODS.includes(w)).pop() || 'happy', pose = text.split(' ').find(w => POSES.includes(w)) || 'stand', x = Number(text.match(/(?:^|\s)(-?\d+)/)?.[1] ?? 50), y = Number(text.match(/y=(-?\d+)/)?.[1] || 0);
             return `<g transform="translate(${x * 8} ${412 + y}) scale(${(o.size || (o.small ? 0.78 : 1)) * 1.3})"><g class="tn-who m-${mood} p-${pose} ${/left/.test(text) ? 'left' : ''} ${o.kind || 'person'}"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${drawOf(o).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g></g>`;
