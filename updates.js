@@ -4,6 +4,12 @@
 // date: YYYY-MM-DD    title: a few words    text: one or two short sentences
 window.PROCRASTINOTE_UPDATES = [
     {
+        id: 'week-2026-12-28',
+        date: '2026-12-31',
+        title: 'This week: a Notebook that uses your whole screen',
+        text: 'The Notebook now fills the window, with your folders, your notes and the open note side by side. Notes show when you last changed them, newest first, or you can sort them A to Z. The list keeps your place when you open a note, and the up and down arrow keys move through it. Full screen has its own button now and really covers the whole screen. Press Esc to leave it.'
+    },
+    {
         id: 'week-2026-12-21',
         date: '2026-12-24',
         title: 'This week: better rain and ocean sounds',

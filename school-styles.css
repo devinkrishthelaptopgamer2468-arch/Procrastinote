@@ -5356,7 +5356,6 @@ li.completing .done-check {
     margin-bottom: 0.3rem;
     border-radius: 12px;
     border: 1px solid transparent;
-    animation: bubbleIn 0.35s var(--ease-out) both;
     transition: background-color 0.2s, border-color 0.2s;
 }
 
@@ -6133,6 +6132,292 @@ li.completing .done-check {
     padding: clamp(1.5rem, 4vw, 3rem) !important;
     box-shadow: none !important;
     animation: fadeIn 0.3s ease;
+}
+
+/* ---------- Notebook: folders | notes | the open note, using the whole window ---------- */
+/* Let go of the page once it has slid in, or "full screen" stays inside the page */
+#notebook.active-view {
+    animation-fill-mode: backwards;
+}
+
+.nb-find .nb-search {
+    border: 1px solid var(--field-border);
+    background: var(--field);
+    color: var(--text);
+    font-size: 0.92rem;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.nb-rail {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0.75rem;
+    min-height: 0;
+}
+
+.nb-rail-title {
+    padding: 0 0.5rem;
+}
+
+.nb-find {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.nb-find .nb-search {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.nb-find .nb-new-btn {
+    margin: 0;
+    padding: 0.55rem 0.8rem;
+    flex-shrink: 0;
+}
+
+.notebook-sidebar-head h3 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nb-list-tools {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.nb-list-tools .btn {
+    padding-inline: 0.5rem;
+}
+
+.nb-sort {
+    padding: 0.35rem 0.1rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nb-sort option {
+    background: var(--surface-solid);
+    color: var(--text);
+}
+
+.nb-item-click-target p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.nb-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-3);
+}
+
+.nb-item-meta .nb-item-folder {
+    margin: 0;
+    min-width: 0;
+}
+
+.nb-full-btn {
+    padding-inline: 0.6rem;
+}
+
+#notebook .shared-notes-section {
+    max-height: 32%;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+@media (min-width: 901px) {
+    /* The window is the page: no big heading, no width limit, and only the lists and the note scroll */
+    .app-container:has(#notebook.active-view) {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .content-area:has(#notebook.active-view) {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: 0;
+        padding: 4px 20px var(--nb-dock-room, 96px);
+    }
+
+    #notebook.active-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    #notebook > .view-header {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .notebook-layout {
+        flex: 1;
+        height: auto;
+        min-height: 400px;
+        gap: 0.75rem;
+        grid-template-columns: clamp(250px, 27vw, 330px) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "folders note" "notes note";
+    }
+
+    .nb-rail { grid-area: folders; }
+    .notebook-sidebar { grid-area: notes; min-height: 0; padding: 1rem; }
+    .notebook-editor { grid-area: note; padding: 1.1rem 1.5rem 0.9rem; }
+
+    .notebook-layout.list-hidden {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "note";
+    }
+
+    .notebook-layout.list-hidden .nb-rail {
+        display: none;
+    }
+
+    #notebook-active-view {
+        gap: 0.7rem;
+    }
+
+    .notebook-toolbar {
+        gap: 0.4rem;
+        padding: 0.4rem;
+    }
+
+    .notebook-title-row {
+        padding-bottom: 0.6rem;
+    }
+
+    #notebook-content {
+        min-height: 180px;
+    }
+
+    [data-skin="classic"] {
+        --nb-dock-room: 86px; /* its menu is down the side, but the AI button is in the corner */
+    }
+}
+
+/* Not wide enough for three columns: folders are one row you can swipe, above the notes */
+@media (max-width: 1359px) {
+    .nb-rail {
+        padding: 0.6rem 0.75rem;
+    }
+
+    .nb-rail-title {
+        display: none;
+    }
+
+    .nb-rail .nb-folders {
+        flex-wrap: nowrap;
+        margin: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .nb-rail .nb-folders::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nb-rail .nb-folder-chip {
+        flex-shrink: 0;
+    }
+
+    .nb-rail .nb-folder-tools {
+        margin: 0.4rem 0 0;
+    }
+
+    .nb-rail .nb-folder-form {
+        margin: 0.5rem 0 0;
+    }
+}
+
+/* Wide: folders get their own column, as a list with counts */
+@media (min-width: 1360px) {
+    .notebook-layout {
+        grid-template-columns: 200px clamp(280px, 21vw, 360px) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "folders notes note";
+    }
+
+    .nb-rail .nb-folders {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 2px;
+        min-height: 0;
+        margin-bottom: 0.5rem;
+        overflow-y: auto;
+    }
+
+    .nb-rail .nb-folder-chip {
+        flex-shrink: 0;
+        width: 100%;
+        padding: 0.55rem 0.65rem;
+        border-radius: 10px;
+        border-color: transparent;
+        background: transparent;
+        font-size: 0.88rem;
+        text-align: left;
+    }
+
+    .nb-rail .nb-folder-chip small {
+        margin-left: auto;
+    }
+
+    .nb-rail .nb-folder-chip:hover {
+        background: var(--inset-hover);
+    }
+
+    .nb-rail .nb-folder-chip.active {
+        background: var(--accent-soft);
+    }
+
+    .nb-rail .nb-folder-add {
+        color: var(--accent);
+    }
+
+    .nb-rail .nb-folder-form,
+    .nb-rail .nb-folder-tools {
+        flex-wrap: wrap;
+        margin: 0;
+    }
+
+    .nb-rail .nb-folder-form input {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 900px) {
+    .notebook-layout {
+        gap: 0.75rem;
+    }
+
+    .notebook-layout.has-open-note .nb-rail {
+        display: none;
+    }
 }
 
 /* ---------- Friends and chat ---------- */

@@ -3719,6 +3719,7 @@ function showNoteSaving() {
 
 // Add text to the end of the open note and show it
 function appendToNote(note, text) {
+    note.updatedAt = Date.now();
     note.content = (note.content || '').trimEnd() + (note.content ? '\n\n' : '') + text.trim() + '\n';
     const contentInput = document.getElementById('notebook-content');
     if (contentInput) contentInput.value = note.content;
@@ -3943,6 +3944,9 @@ function openNoteFolderForm(mode) {
     const form = document.getElementById('nb-folder-form');
     const input = document.getElementById('nb-folder-name');
     if (!form || !input) return;
+    // With the folders out of sight (phones, or the list hidden), ask for the name above the note instead
+    const railShown = !!document.querySelector('.nb-rail')?.offsetParent;
+    document.querySelector(railShown ? '#nb-folders' : '.notebook-toolbar')?.after(form);
     form.hidden = false;
     input.value = mode === 'rename' ? (findNoteFolder(noteFolderView)?.name || '') : '';
     document.getElementById('nb-folder-save').innerText = mode === 'rename' ? 'Rename' : 'Add';
@@ -4071,8 +4075,47 @@ document.getElementById('nb-bulk-move')?.addEventListener('change', (e) => {
     saveState();
 });
 
-function renderNotebooks() {
-    const listEl = document.getElementById('notebook-list');
+// When a note was last changed. Notes from before this was kept count from when they were made
+// (their id is "nb_" and that time).
+function noteEditedAt(nb) {
+    return nb.updatedAt || Number(/^nb_(\d{12,})/.exec(nb.id)?.[1]) || 0;
+}
+
+function noteSort() {
+    try { return localStorage.getItem('pn-notes-sort') === 'title' ? 'title' : 'edited'; } catch (e) { return 'edited'; }
+}
+
+function noteEditedText(nb) {
+    const at = noteEditedAt(nb);
+    if (!at) return '';
+    const day = new Date(at);
+    const today = new Date();
+    if (day.toDateString() === today.toDateString()) return day.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    if (day.toDateString() === yesterday.toDateString()) return 'Yesterday';
+    return day.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: day.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+}
+
+document.getElementById('nb-sort')?.addEventListener('change', (e) => {
+    try { localStorage.setItem('pn-notes-sort', e.target.value); } catch (err) { /* private mode */ }
+    renderNotebooks();
+    document.querySelector('.notebook-list-item.active')?.scrollIntoView({ block: 'nearest' });
+});
+
+// The notes list works with the keyboard: up and down move, Enter opens
+document.getElementById('notebook-list')?.addEventListener('keydown', (e) => {
+    const item = e.target.closest('.notebook-list-item');
+    if (!item || e.target !== item) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        (e.key === 'ArrowDown' ? item.nextElementSibling : item.previousElementSibling)?.focus();
+    }
+});
+
+function renderNotebooks() {    const listEl = document.getElementById('notebook-list');
     const emptyState = document.getElementById('notebook-empty-state');
     const activeView = document.getElementById('notebook-active-view');
     const titleInput = document.getElementById('notebook-title');
@@ -4080,6 +4123,9 @@ function renderNotebooks() {
     const galleryEl = document.getElementById('notebook-image-gallery');
 
     if (!listEl) return;
+    // The list is redrawn after every change: keep your place in it
+    const listScroll = listEl.scrollTop;
+    const focusedNote = document.activeElement?.closest?.('.notebook-list-item')?.dataset.note;
     listEl.innerHTML = '';
     
     if (!appState.notebooks) appState.notebooks = [];
@@ -4098,12 +4144,26 @@ function renderNotebooks() {
     const shown = search
         ? appState.notebooks.filter(nb => `${nb.title || ''}\n${nb.content || ''}`.toLowerCase().includes(search))
         : appState.notebooks.filter(inView);
+    const sortBy = noteSort();
+    const sortSelect = document.getElementById('nb-sort');
+    if (sortSelect) sortSelect.value = sortBy;
+    shown.sort((a, b) => sortBy === 'title'
+        ? (a.title || 'Untitled note').localeCompare(b.title || 'Untitled note', undefined, { numeric: true, sensitivity: 'base' })
+        : noteEditedAt(b) - noteEditedAt(a));
+    const listTitle = document.getElementById('nb-list-title');
+    if (listTitle) {
+        listTitle.innerText = search ? `${shown.length} found`
+            : noteFolderView === 'none' ? 'No folder' : findNoteFolder(noteFolderView)?.name || 'All notes';
+    }
     shownNoteIds = shown.map(nb => nb.id);
     document.querySelector('.notebook-sidebar')?.classList.toggle('selecting', notebookSelecting);
 
     shown.forEach(nb => {
         const li = document.createElement('li');
         li.className = 'notebook-list-item' + (appState.activeNotebookId === nb.id ? ' active' : '');
+        li.dataset.note = nb.id;
+        li.tabIndex = 0;
+        if (appState.activeNotebookId === nb.id) li.setAttribute('aria-current', 'true');
 
         const isChecked = selectedNotebookIds.has(nb.id);
         const preview = (nb.content || '').replace(/\s+/g, ' ').trim();
@@ -4115,8 +4175,8 @@ function renderNotebooks() {
             ${notebookSelecting ? `<input type="checkbox" class="nb-item-checkbox" data-id="${nb.id}" aria-label="Select ${escapeHTML(nb.title || 'Untitled note')}" ${isChecked ? 'checked' : ''}>` : ''}
             <div class="nb-item-click-target">
                 <h4>${escapeHTML(nb.title || 'Untitled note')}</h4>
-                <p>${preview ? escapeHTML(preview.substring(0, 60)) : 'Empty note'}</p>
-                ${folderTag}
+                <p>${preview ? escapeHTML(preview.substring(0, 160)) : 'Empty note'}</p>
+                <span class="nb-item-meta"><time>${escapeHTML(noteEditedText(nb))}</time>${folderTag}</span>
             </div>
         `;
 
@@ -4152,6 +4212,9 @@ function renderNotebooks() {
             ? '<li class="empty-state">Every note is in a folder.</li>'
             : '<li class="empty-state">No notes in this folder yet. Press New note to write one here, or open a note and pick this folder at the top.</li>';
     }
+
+    listEl.scrollTop = listScroll;
+    if (focusedNote) [...listEl.children].find(li => li.dataset.note === focusedNote)?.focus({ preventScroll: true });
 
     updateBulkActionsBar();
 
@@ -4197,7 +4260,7 @@ function renderNotebooks() {
         const none = appState.notebooks.length === 0;
         document.getElementById('notebook-empty-text').innerText = none
             ? 'No notes yet. Make your first one: type, add pictures, or get the text from a photo or PDF.'
-            : 'Pick a note on the left, or make a new one.';
+            : 'Pick a note from the list, or make a new one.';
     }
     if (typeof renderSharedNotes === 'function') renderSharedNotes();
 }
@@ -4205,7 +4268,7 @@ function renderNotebooks() {
 document.getElementById('btn-new-notebook')?.addEventListener('click', () => {
     if (!appState.notebooks) appState.notebooks = [];
     const newId = 'nb_' + Date.now();
-    const note = { id: newId, title: '', content: '', images: [] };
+    const note = { id: newId, title: '', content: '', images: [], updatedAt: Date.now() };
     // Made while looking at a folder: the note goes in that folder
     if (findNoteFolder(loadNoteFolderView())) note.folderId = noteFolderView;
     appState.notebooks.unshift(note);
@@ -4214,6 +4277,7 @@ document.getElementById('btn-new-notebook')?.addEventListener('click', () => {
     const search = document.getElementById('notebook-search');
     if (search) search.value = '';
     saveState();
+    document.getElementById('notebook-list').scrollTop = 0;
     document.getElementById('notebook-title')?.focus(); // type the title straight away
 });
 
@@ -4236,6 +4300,13 @@ document.getElementById('btn-fullscreen-notebook')?.addEventListener('click', ()
     }
     const label = document.getElementById('fullscreen-label');
     if (label) label.innerText = isFullscreen ? 'Exit full screen' : 'Full screen';
+    document.getElementById('btn-fullscreen-notebook').title = isFullscreen ? 'Exit full screen (Esc)' : 'Full screen';
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !document.querySelector('#notebook.active-view .notebook-editor.fullscreen')) return;
+    if (document.getElementById('custom-confirm-overlay')?.style.display === 'flex') return;
+    document.getElementById('btn-fullscreen-notebook')?.click();
 });
 
 // Select All notes
@@ -4343,6 +4414,7 @@ document.getElementById('notebook-title')?.addEventListener('input', (e) => {
     const activeNb = appState.notebooks.find(n => n.id === appState.activeNotebookId);
     if (activeNb) {
         activeNb.title = e.target.value;
+        activeNb.updatedAt = Date.now();
         showNoteSaving();
         saveState();
     }
@@ -4352,6 +4424,7 @@ document.getElementById('notebook-content')?.addEventListener('input', (e) => {
     const activeNb = appState.notebooks.find(n => n.id === appState.activeNotebookId);
     if (activeNb) {
         activeNb.content = e.target.value;
+        activeNb.updatedAt = Date.now();
         showNoteSaving();
         updateNoteWordCount(activeNb.content);
         saveState();
