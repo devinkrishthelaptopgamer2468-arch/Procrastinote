@@ -36,20 +36,25 @@ window.LEARN_TOPICS = [
     {
         id: 'science',
         title: 'Science',
-        about: 'CBSE Class 10. Chapters 1 to 8 so far.',
+        about: 'CBSE Class 10, all 13 chapters.',
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 Science textbook, in our own words. These are practice questions, not real board questions.',
         files: [
             'learn/science/pictures.css', 'learn/science/pictures.js', 'learn/science/1.js', 'learn/science/2.js', 'learn/science/3.js',
-            'learn/science/4.js', 'learn/science/5.js', 'learn/science/6.js', 'learn/science/7.js', 'learn/science/8.js'
+            'learn/science/4.js', 'learn/science/5.js', 'learn/science/6.js', 'learn/science/7.js', 'learn/science/8.js',
+            'learn/science/9.js', 'learn/science/10.js', 'learn/science/11.js', 'learn/science/12.js', 'learn/science/13.js'
         ],
         essentials: [
             '**Balancing equations**: change the big numbers in front, never the small ones inside a formula.',
-            '**Types of reaction**: combination, decomposition, displacement, double displacement, redox.',
-            '**Oxidation** = gain of oxygen or loss of hydrogen. **Reduction** = the opposite.',
             '**Three gas tests**: hydrogen pops, carbon dioxide turns lime water milky, oxygen makes a flame burn brighter.',
             '**pH**: below 7 acidic, 7 neutral, above 7 basic. Lower pH means more H⁺ ions.',
-            '**Formulas and uses**: bleaching powder, baking soda, washing soda, gypsum, Plaster of Paris.'
+            '**Activity series**: a metal pushes out any metal below it. It also decides how the metal is extracted.',
+            '**Heart**: right side to the lungs, left side to the body. **Nephron**: filter, then take back what is useful.',
+            '**Crosses**: Tt × Tt gives 3 : 1 in looks and 1 : 2 : 1 in genes. Two traits give 9 : 3 : 3 : 1.',
+            '**Mirror**: 1/v + 1/u = 1/f, m = −v/u. **Lens**: 1/v − 1/u = 1/f, m = v/u. u is always negative.',
+            '**Electricity**: V = IR, P = VI = I²R = V²/R, H = I²Rt. Series: add R. Parallel: add 1/R.',
+            '**Hands**: right hand for the direction of a field, left hand for the direction of a force.',
+            '**Energy** drops to about 10% at each step of a food chain.'
         ],
         paper: {
             tips: ['**Balance every equation** and show the state symbols when the question asks for them.', 'Write about **one clear point for each mark**.'],
@@ -63,14 +68,19 @@ window.LEARN_TOPICS = [
             }
         },
         units: [
-            { id: '1', title: 'Chemical Reactions and Equations', short: '1. Reactions', note: 'Balancing and naming the type of reaction come up most.' },
-            { id: '2', title: 'Acids, Bases and Salts', short: '2. Acids', note: 'pH, and the salts made from common salt, are asked again and again.' },
+            { id: '1', title: 'Chemical Reactions and Equations', short: '1. Reactions', note: 'Start with balancing and naming the type of reaction.' },
+            { id: '2', title: 'Acids, Bases and Salts', short: '2. Acids', note: 'Know pH, and the salts made from common salt, really well.' },
             { id: '3', title: 'Metals and Non-metals', short: '3. Metals', note: 'The activity series explains almost everything here.' },
-            { id: '4', title: 'Carbon and its Compounds', short: '4. Carbon', note: 'Naming, the ethanol reactions and how soap cleans are asked most.' },
+            { id: '4', title: 'Carbon and its Compounds', short: '4. Carbon', note: 'Focus on naming, the ethanol reactions and how soap cleans.' },
             { id: '5', title: 'Life Processes', short: '5. Life processes', note: 'A big chapter. Digestion, the heart and the nephron give the long answers.' },
-            { id: '6', title: 'Control and Coordination', short: '6. Control', note: 'The reflex arc, brain parts and hormones come up every year.' },
+            { id: '6', title: 'Control and Coordination', short: '6. Control', note: 'Learn the reflex arc, the brain parts and the hormones first.' },
             { id: '7', title: 'How do Organisms Reproduce?', short: '7. Reproduction', note: 'Learn the flower, both human systems and contraception.' },
-            { id: '8', title: 'Heredity', short: '8. Heredity', note: 'Short and scoring. Practise the crosses until they are automatic.' }
+            { id: '8', title: 'Heredity', short: '8. Heredity', note: 'Short and scoring. Practise the crosses until they are automatic.' },
+            { id: '9', title: 'Light: Reflection and Refraction', short: '9. Light', note: 'Lots of sums. Get the signs right and they are easy marks.' },
+            { id: '10', title: 'The Human Eye and the Colourful World', short: '10. The eye', note: 'Defects of vision, the prism, and why the sky is blue.' },
+            { id: '11', title: 'Electricity', short: '11. Electricity', note: 'Learn the formulas, then practise circuits and power sums.' },
+            { id: '12', title: 'Magnetic Effects of Electric Current', short: '12. Magnetism', note: 'Field patterns, the two hand rules and wiring at home.' },
+            { id: '13', title: 'Our Environment', short: '13. Environment', note: 'Short and easy. Know the 10% rule and the ozone layer.' }
         ]
     }
 ];

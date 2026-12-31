@@ -282,3 +282,8 @@
     stroke-width: 1.5;
     stroke-dasharray: 5 5;
 }
+
+.lv-arc {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+}

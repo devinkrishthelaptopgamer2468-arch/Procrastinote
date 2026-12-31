@@ -451,7 +451,7 @@
             ${captionHtml(spec.start)}`;
         const parts = [...el.querySelectorAll('.lv-layer')], button = el.querySelector('button');
         let shown = 0;
-        const name = () => { button.textContent = shown === parts.length ? 'Start again' : `Add the ${spec.items[shown].name.toLowerCase()}`; };
+        const name = () => { button.textContent = shown === parts.length ? 'Start again' : `Add the ${spec.items[shown].name.replace(/^./, c => c.toLowerCase())}`; };
         button.addEventListener('click', () => {
             button.classList.remove('lv-nudge');
             if (shown === parts.length) {

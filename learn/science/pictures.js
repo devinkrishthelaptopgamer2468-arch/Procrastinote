@@ -29,7 +29,7 @@
     // Signs follow the book: distances to the left of the mirror or lens are negative
     function rays(el, spec) {
         const f = spec.f || 10, mirror = spec.shape.includes('mirror'), concave = spec.shape.startsWith('concave');
-        const focal = mirror === concave ? -f : f; // concave mirror and concave lens: negative
+        const focal = concave ? -f : f; // both concave ones are negative, both convex ones positive
         const W = 480, H = 200, Y = 100, X = mirror ? 370 : 240, k = (mirror ? 330 : 215) / (f * 3.2), high = 34;
         const mark = (cm, name) => `<circle cx="${X + cm * k}" cy="${Y}" r="3.5"></circle><text x="${X + cm * k}" y="${Y + 18}">${name}</text>`;
         const bend = concave ? 1 : -1;
@@ -86,7 +86,8 @@
     const electrons = (path, n, amps) => amps ? Array.from({ length: n }, (_, i) =>
         `<circle class="lv-charge" r="4.5" style="offset-path:path('${path}');animation-duration:${Math.max(0.9, 9 / amps).toFixed(2)}s;animation-delay:-${(i / n * Math.max(0.9, 9 / amps)).toFixed(2)}s"></circle>`).join('') : '';
     const resistor = (x, y, name) => `<rect class="lv-resistor" x="${x - 34}" y="${y - 11}" width="68" height="22" rx="5"></rect><text x="${x}" y="${y}" dy="0.35em">${name}</text>`;
-    const battery = (x, y, name) => `<rect class="lv-gap" x="${x - 9}" y="${y - 20}" width="18" height="40"></rect><path class="lv-wire" d="M${x - 7} ${y - 18} V${y + 18} M${x + 7} ${y - 9} V${y + 9}"></path><text x="${x}" y="${y + 34}">${name}</text>`;
+    // The long line is +, on the right, so the electrons leave from the left and go round clockwise
+    const battery = (x, y, name) => `<rect class="lv-gap" x="${x - 9}" y="${y - 20}" width="18" height="40"></rect><path class="lv-wire" d="M${x - 7} ${y - 9} V${y + 9} M${x + 7} ${y - 18} V${y + 18}"></path><text x="${x}" y="${y + 34}">${name}</text>`;
     const tidy = n => String(Math.round(n * 100) / 100);
 
     function circuit(el, spec) {
@@ -277,16 +278,15 @@
     function prism(el) {
         el.innerHTML = `<svg class="lv-prism" viewBox="0 0 480 200" role="img" aria-label="Light going through a prism"></svg>${modes([['one', 'One prism'], ['two', 'Add a second, upside down']], 'Pick one')}${captionHtml('')}`;
         const show = how => {
-            const two = how === 'two';
+            const two = how === 'two', lean = 64 / 116; // how far each face leans, sideways per step down
             const fan = RAINBOW.map((c, i) => {
-                const t = i / 6, d = `animation-delay:${i * 90}ms`;
-                return two
-                    ? `<path class="lv-colour" style="stroke:${c};${d}" d="M112 ${106 + t * 4} L168 ${108 + t * 16} L292 ${92 + t * 40} L352 112"></path>`
-                    : `<path class="lv-colour" style="stroke:${c};${d}" d="M112 ${106 + t * 4} L168 ${108 + t * 16} L440 ${86 + t * 100}"></path>`;
+                const t = i / 6, y1 = 98 + t * 8, x1 = 140 + (y1 - 40) * lean, fall = two ? 0.12 + t * 0.14 : 0.09 + t * 0.24;
+                const x2 = two ? (220 + (y1 - fall * x1 - 48) * lean) / (1 - fall * lean) : 400; // where it meets the next prism
+                return `<path class="lv-colour" style="stroke:${c};animation-delay:${i * 90}ms" d="M103 99 L${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${(y1 + fall * (x2 - x1)).toFixed(1)}${two ? ' L313 112' : ''}"></path>`;
             }).join('');
             el.querySelector('svg').innerHTML = `
-                <path class="lv-lens" d="M140 40 L204 156 H76 Z"></path>${two ? '<path class="lv-lens" d="M322 164 L258 48 H386 Z"></path>' : ''}
-                <path class="lv-white" d="M0 150 L112 108"></path>${fan}${two ? '<path class="lv-white" d="M352 112 L470 150"></path>' : '<text x="452" y="82">red</text><text x="448" y="198">violet</text>'}`;
+                <path class="lv-lens" d="M140 40 L204 156 H76 Z"></path>${two ? '<path class="lv-lens" d="M284 164 L220 48 H348 Z"></path>' : ''}
+                <path class="lv-white" d="M0 132 L103 99"></path>${fan}${two ? '<path class="lv-white" d="M313 112 L460 65"></path>' : '<text x="424" y="122">red</text><text x="432" y="187">violet</text>'}`;
             say(el, two ? 'The upside-down prism bends every colour back, and they join into white light again. Newton did this to show that white light holds all the colours.'
                 : 'Each colour bends by a different amount. Red bends least and violet bends most, so white light spreads out. This is dispersion.');
         };
@@ -308,15 +308,20 @@
         const show = () => {
             const [, n1, n2] = now, i = Math.min(Number(slider.value), mirror ? 80 : n1 > n2 ? 40 : 75);
             slider.value = i;
-            const r = mirror ? i : Math.round(Math.asin(Math.sin(rad(i)) * n1 / n2) / Math.PI * 180), L = 95, x = 210, y = mirror ? 150 : 100, long = mirror ? 130 : L;
+            const r = mirror ? i : Math.round(Math.asin(Math.sin(rad(i)) * n1 / n2) / Math.PI * 180), L = 78, x = 210, y = mirror ? 150 : 100, long = mirror ? 112 : L;
             const from = [x - Math.sin(rad(i)) * long, y - Math.cos(rad(i)) * long], to = [x + Math.sin(rad(r)) * long, mirror ? y - Math.cos(rad(r)) * long : y + Math.cos(rad(r)) * long];
+            // The angle between a ray and the normal: a small arc, and its size written past the end of the ray
+            const corner = (deg, side, down) => {
+                const at = far => [x + side * Math.sin(rad(deg)) * far, y + down * Math.cos(rad(deg)) * far], [ax, ay] = at(30), [tx, ty] = at(long + 13);
+                return `<path class="lv-arc" d="M${x} ${y + down * 30} A30 30 0 0 ${side === down ? 0 : 1} ${ax.toFixed(1)} ${ay.toFixed(1)}"></path><text x="${(tx + side * 10).toFixed(1)}" y="${(ty + 4).toFixed(1)}">${deg}°</text>`;
+            };
             el.querySelector('svg').innerHTML = `
                 ${mirror ? `<path class="lv-glass" d="M60 ${y} H360"></path><path class="lv-axis" d="M70 ${y} l-10 12 M110 ${y} l-10 12 M150 ${y} l-10 12 M190 ${y} l-10 12 M230 ${y} l-10 12 M270 ${y} l-10 12 M310 ${y} l-10 12 M350 ${y} l-10 12"></path>`
                     : `<rect x="0" y="${n1 > n2 ? 0 : 100}" width="420" height="100" class="lv-medium"></rect><path class="lv-axis" d="M0 100 H420"></path>`}
-                <path class="lv-normal" d="M${x} 8 V${mirror ? y : 192}"></path><text x="${x + 26}" y="18">normal</text>
+                <path class="lv-normal" d="M${x} 8 V${mirror ? y : 192}"></path><text x="${mirror ? x : x + 26}" y="${mirror ? 182 : 18}">normal</text>
                 ${line(...from, x, y, 'lv-beam-in')}${line(x, y, ...to, 'lv-beam-out')}
                 ${mirror ? '' : line(x, y, x + Math.sin(rad(i)) * L, y + Math.cos(rad(i)) * L, 'lv-beam-back')}
-                <text x="${x - 24 - i * 0.3}" y="${y - 44}">${i}°</text><text x="${x + 24 + r * 0.3}" y="${mirror ? y - 44 : y + 54}">${r}°</text>`;
+                ${i ? corner(i, -1, -1) + corner(r, 1, mirror ? -1 : 1) : ''}`;
             el.querySelector('.lv-days span').textContent = `Angle of incidence ${i}°`;
             say(el, i === 0 ? (mirror ? 'Straight at the mirror, so it comes straight back.' : 'Straight along the normal: it slows down or speeds up, but doesn\'t bend.')
                 : mirror ? `It leaves at ${r}°, exactly the same angle, on the other side of the normal.`
