@@ -280,7 +280,7 @@
             await wait(500, me);
         }
         // Lines without a story of their own get a place and people that fit what they say
-        const front = lesson.cover, setting = { ...window.LearnToon.direct(title), ...(front && { shot: front, at: front.at, who: Object.keys(front).filter(k => !['at', 'sky', 'crowd', 'things'].includes(k)) }) };
+        const front = lesson.cover, setting = { ...window.LearnToon.direct(title), ...(front && { shot: front, at: front.at, who: Object.keys(front).filter(k => !['at', 'sky', 'crowd', 'things', 'write'].includes(k)) }) };
         let scene = null;
         const direct = (s, text) => {
             const next = window.LearnToon.direct(text, scene);

@@ -212,7 +212,7 @@ window.LEARN_TOPICS = [
     {
         id: 'english',
         title: 'English',
-        about: 'CBSE Class 10. First Flight and Footprints without Feet, as cartoons.',
+        about: 'CBSE Class 10. First Flight, Footprints without Feet, grammar and writing, as cartoons.',
         films: true,
         unitWord: 'chapter',
         sources: 'The stories are retold in our own words from the NCERT Class 10 books, First Flight and Footprints without Feet. Read the real chapters too. These are practice questions, not real board questions.',
@@ -221,18 +221,24 @@ window.LEARN_TOPICS = [
             'learn/english/f4.js', 'learn/english/f5.js', 'learn/english/f6.js', 'learn/english/f7.js', 'learn/english/f8.js', 'learn/english/f9.js',
             'learn/english/v1.js', 'learn/english/v2.js', // the poems
             'learn/english/s1.js', 'learn/english/s2.js', 'learn/english/s3.js',
-            'learn/english/s4.js', 'learn/english/s5.js', 'learn/english/s6.js', 'learn/english/s7.js', 'learn/english/s8.js', 'learn/english/s9.js'
+            'learn/english/s4.js', 'learn/english/s5.js', 'learn/english/s6.js', 'learn/english/s7.js', 'learn/english/s8.js', 'learn/english/s9.js',
+            'learn/english/w1.js', 'learn/english/w2.js' // grammar, and writing
         ],
         essentials: [
             '**Answer in this order**: point, proof from the story, what it shows.',
             '**Irony**: what happens is the opposite of what someone expects, like Lencho calling his helpers crooks.',
-            '**Know the writer** of every chapter and poem.'
+            '**Know the writer** of every chapter and poem.',
+            '**Poetic devices**: simile (like, as), metaphor, personification, alliteration, repetition.',
+            '**Formal letter**: address, date, receiver, greeting, subject, three short paragraphs, closing.',
+            '**Grammar**: look for the time word, and find the real subject.'
         ],
         paper: {
             tips: ['Give **proof from the story**: an event, or a few exact words.', 'Keep to the **word limit**. Long answers don\'t earn more.', 'Check **spelling, tense and punctuation** at the end.'],
             make: {
                 choice: 20,
                 written: [
+                    { title: 'Grammar', marks: 2, pick: 3, length: 'one or two lines each' },
+                    { title: 'Writing', marks: 5, pick: 2, length: '100 to 120 words each' },
                     { title: 'Short answers', marks: 3, pick: 6, length: '40 to 50 words each' },
                     { title: 'Long answers', marks: 6, pick: 2, length: '100 to 120 words each' }
                 ]
@@ -266,7 +272,15 @@ window.LEARN_TOPICS = [
             { id: 's6', title: 'The Making of a Scientist', short: 'Making of a Scientist', part: 'Footprints', note: 'The qualities, the people who helped, and the gold spots.' },
             { id: 's7', title: 'The Necklace', short: 'The Necklace', part: 'Footprints', note: 'Vanity, honesty, and the irony at the end.' },
             { id: 's8', title: 'Bholi', short: 'Bholi', part: 'Footprints', note: 'How a teacher changed her, and why she refused to marry.' },
-            { id: 's9', title: 'The Book That Saved the Earth', short: 'The Book That Saved Earth', part: 'Footprints', note: 'Match each rhyme with what Think-Tank thought.' }
+            { id: 's9', title: 'The Book That Saved the Earth', short: 'The Book That Saved Earth', part: 'Footprints', note: 'Match each rhyme with what Think-Tank thought.' },
+            { id: 'w1', title: 'Tenses', short: 'Tenses', part: 'Grammar and Writing', note: 'Look for the time word first.' },
+            { id: 'w2', title: 'Modals', short: 'Modals', part: 'Grammar and Writing', note: 'Can, may, must, should: what each one shows.' },
+            { id: 'w3', title: 'Subject and Verb', short: 'Subject and verb', part: 'Grammar and Writing', note: 'Find the real subject before you choose the verb.' },
+            { id: 'w4', title: 'Reported Speech', short: 'Reported speech', part: 'Grammar and Writing', note: 'Statements, questions, and commands.' },
+            { id: 'w5', title: 'Determiners', short: 'Determiners', part: 'Grammar and Writing', note: 'A, an, the, few, a few, much and many.' },
+            { id: 'w6', title: 'Formal Letters', short: 'Formal letters', part: 'Grammar and Writing', note: 'Learn the order. Follow the layout your teacher uses.' },
+            { id: 'w7', title: 'Analytical Paragraph', short: 'Analytical paragraph', part: 'Grammar and Writing', note: 'Introduce, overall, details, conclude.' },
+            { id: 'w8', title: 'Reading a Passage', short: 'Reading a passage', part: 'Grammar and Writing', note: 'Questions first, then clues.' }
         ]
     }
 ];

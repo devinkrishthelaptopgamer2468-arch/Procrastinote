@@ -36,7 +36,7 @@ LearnAdd('english', {
         ['How did they pay for the new necklace?', ['They sold their house', 'She got a job', 'With his father\'s money and loans', 'A friend paid'], 2, 'He had 18,000 francs and borrowed the rest.'],
         ['How did life change for ten years?', ['They became rich', 'They moved abroad', 'They separated', 'They lived in poverty and worked very hard'], 3, 'They sent away the maid and lived in an attic.'],
         ['What did Mme Forestier reveal?', ['Her necklace was false', 'She had found it', 'She had sold it', 'She knew all along'], 0, 'It wasn\'t worth more than five hundred francs.'],
-        ['The ending is an example of', ['a simile', 'irony', 'rhyme', 'a moral poem'], 1, 'They suffered ten years for something almost worthless.']
+        ['The ending of The Necklace is an example of', ['a simile', 'irony', 'rhyme', 'a moral poem'], 1, 'They suffered ten years for something almost worthless.']
     ],
     written: [
         [3, 'Why did Matilda throw away the invitation at first?', ['She had no good dress for the ball', 'She was ashamed of looking poor', 'She cried until her husband offered 400 francs']],

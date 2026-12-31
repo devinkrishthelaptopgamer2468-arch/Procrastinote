@@ -29,7 +29,7 @@ LearnAdd('english', {
         ['Flattery', 'Praise that isn\'t sincere']
     ],
     questions: [
-        ['Who tells the story?', ['The thief', 'Anil', 'A policeman', 'The writer\'s friend'], 0, 'The "I" in the story is Hari Singh.'],
+        ['Who tells the story in The Thief\'s Story?', ['The thief', 'Anil', 'A policeman', 'The writer\'s friend'], 0, 'The "I" in the story is Hari Singh.'],
         ['Where did Hari meet Anil?', ['At a station', 'At a wrestling match', 'In a hotel', 'In a school'], 1, 'He started with a little flattery about wrestling.'],
         ['What did Anil offer Hari at first?', ['A good salary', 'A bicycle', 'Food, if he could cook', 'A train ticket'], 2, 'Anil said he couldn\'t pay him.'],
         ['What did Hari really want from Anil\'s teaching?', ['Free books', 'A certificate', 'To become a wrestler', 'To write like an educated man'], 3, 'He thought there would be no limit to what he could do then.'],

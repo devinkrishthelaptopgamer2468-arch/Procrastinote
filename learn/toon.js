@@ -256,8 +256,20 @@
     const drawOf = o => (o.kind === 'beast' ? beast(o) : o.kind === 'bird' ? bird(o) : person(o));
 
     // ---------- The stage ----------
+    // A blackboard with words on it, for grammar. Each line can have **yellow** words, and start with "yes: " or "no: "
+    const NOT_PEOPLE = ['at', 'sky', 'crowd', 'things', 'title', 'write'];
+    const writing = lines => {
+        const h = 200 / Math.max(3, lines.length), size = Math.min(h * 0.58, 34, ...lines.map(l => (/^(yes|no): /.test(l) ? 430 : 490) / (l.replace(/^(yes|no): |\*\*/g, '').length * 0.54)));
+        return box(128, 14, 544, 224, '#8E5633', 8) + box(140, 26, 520, 200, '#2F6B57', 4) + lines.map((line, i) => {
+            const [, mark, words] = line.match(/^(?:(yes|no): )?([\s\S]*)$/), plain = words.replace(/\*\*/g, ''), y = 126 + (i - (lines.length - 1) / 2) * h;
+            const half = plain.length * size * 0.28, x = mark ? 418 : 400;
+            return (mark === 'yes' ? `<path d="M${x - half - 44} ${y - 2} l9 10 l17 -21" fill="none" stroke="#8CE0A0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : mark ? `<path d="M${x - half - 42} ${y - 10} l20 20 m0 -20 l-20 20" fill="none" stroke="#FF9C8F" stroke-width="6" stroke-linecap="round"/>` : '')
+                + `<text x="${x}" y="${y + size * 0.34}" text-anchor="middle" font-size="${size.toFixed(1)}" font-weight="600" fill="#F3FBF6">${words.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<tspan fill="#FFD86B">$1</tspan>')}</text>`;
+        }).join('');
+    };
+
     function stage(root, cast = {}) {
-        root.innerHTML = `<div class="tn"><svg class="tn-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="tn-place"></g><g class="tn-crowd"></g><g class="tn-things"></g><g class="tn-people"></g><g class="tn-weather"></g></svg><div class="tn-bubble" hidden></div></div>`;
+        root.innerHTML = `<div class="tn"><svg class="tn-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="tn-place"></g><g class="tn-write"></g><g class="tn-crowd"></g><g class="tn-things"></g><g class="tn-people"></g><g class="tn-weather"></g></svg><div class="tn-bubble" hidden></div></div>`;
         const box = root.firstElementChild, $ = s => box.querySelector(s), bubble = $('.tn-bubble');
         const people = {};
         let place = '', sky = '', things = '', crowd = '';
@@ -308,6 +320,7 @@
 
         function show(shot) {
             quiet();
+            $('.tn-write').innerHTML = shot.write ? `<g class="tn-new">${writing(shot.write)}</g>` : '';
             if (shot.at && shot.at !== place) {
                 place = shot.at;
                 late = /dark|late/.test(shot.sky || '');
@@ -329,7 +342,7 @@
                 things = JSON.stringify(shot.things);
                 $('.tn-things').innerHTML = shot.things.map(([name, x = 70, y = 0, s = 1, how = '']) => `<g transform="translate(${x * 8} ${412 + y}) scale(${s})"><g class="tn-thing ${how}">${THINGS[name] ? THINGS[name]() : ''}</g></g>`).join('');
             }
-            Object.entries(shot).forEach(([k, v]) => { if (!['at', 'sky', 'crowd', 'things', 'title'].includes(k)) act(k, v); });
+            Object.entries(shot).forEach(([k, v]) => { if (!NOT_PEOPLE.includes(k)) act(k, v); });
         }
 
         function quiet() {
@@ -357,11 +370,11 @@
 
     const still = (shot, cast) => {
         late = /dark|late/.test(shot.sky || '');
-        const people = Object.entries(shot).filter(([k]) => !['at', 'sky', 'crowd', 'things', 'title'].includes(k)).map(([id, text]) => {
+        const people = Object.entries(shot).filter(([k]) => !NOT_PEOPLE.includes(k)).map(([id, text]) => {
             const o = specOf(id, cast), mood = text.split(' ').filter(w => MOODS.includes(w)).pop() || 'happy', pose = text.split(' ').find(w => POSES.includes(w)) || 'stand', x = Number(text.match(/(?:^|\s)(-?\d+)/)?.[1] ?? 50), y = Number(text.match(/y=(-?\d+)/)?.[1] || 0);
             return `<g transform="translate(${x * 8} ${412 + y}) scale(${(o.size || (o.small ? 0.78 : 1)) * 1.3})"><g class="tn-who m-${mood} p-${pose} ${/left/.test(text) ? 'left' : ''} ${o.kind || 'person'}"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${drawOf(o).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g></g>`;
         }).join('');
-        return `<svg class="tn-svg tn-still" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(PLACES[shot.at] || PLACES.board)()}${(shot.things || []).map(([n, x = 70, y = 0, s = 1]) => put(x * 8, 412 + y, s, THINGS[n]?.() || '')).join('')}${people}${shot.sky ? shot.sky.split(' ').map(s => WEATHER[s]?.() || '').join('') : ''}</svg>`;
+        return `<svg class="tn-svg tn-still" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(PLACES[shot.at] || PLACES.board)()}${shot.write ? writing(shot.write) : ''}${(shot.things || []).map(([n, x = 70, y = 0, s = 1]) => put(x * 8, 412 + y, s, THINGS[n]?.() || '')).join('')}${people}${shot.sky ? shot.sky.split(' ').map(s => WEATHER[s]?.() || '').join('') : ''}</svg>`;
     };
 
     // ---------- Choosing a scene for a line by itself ----------

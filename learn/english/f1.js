@@ -39,7 +39,7 @@ LearnAdd('english', {
         ['How did Lencho feel when he saw the money?', ['Very surprised', 'Afraid', 'Not surprised at all', 'Ashamed'], 2, 'He was sure God would help. That is how strong his faith was.'],
         ['Why did Lencho get angry?', ['The letter was late', 'The money was fake', 'The postmaster laughed', 'There was less money than he had asked for'], 3, 'He believed God couldn\'t make a mistake, so someone must have stolen it.'],
         ['Whom did Lencho call crooks?', ['The post office employees', 'His sons', 'The other farmers', 'The traders'], 0, 'He thought they had taken 30 pesos.'],
-        ['The ending is an example of', ['rhyme', 'irony', 'alliteration', 'repetition'], 1, 'The kind people who gave the money are called thieves.'],
+        ['The ending of A Letter to God is an example of', ['rhyme', 'irony', 'alliteration', 'repetition'], 1, 'The kind people who gave the money are called thieves.'],
         ['Who signed the reply to Lencho\'s first letter?', ['Lencho\'s wife', 'The President', 'The postmaster, writing as God', 'A priest'], 2, 'The reply had only one word in it, as a signature: God.'],
         ['The story shows a conflict between humans and nature, and also between', ['two families', 'two countries', 'the rich and the poor', 'humans and other humans'], 3, 'Lencho suffers from the storm, and then distrusts the people who tried to help.']
     ],
