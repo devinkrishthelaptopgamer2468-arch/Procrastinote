@@ -402,7 +402,7 @@
     }
 
     function blocksHtml(blocks) {
-        let html = '', inList = false;
+        let html = '<section class="learn-block">', inList = false;
         const endList = () => { if (inList) html += '</ul>'; inList = false; };
         const text = value => ui.hidden
             ? keyWords(value).replace(/<b class="learn-key">/g, '<b class="learn-key" role="button" tabindex="0" aria-label="Hidden word, press to show">')
@@ -415,7 +415,7 @@
                 return;
             }
             endList();
-            if (b.heading) html += `<h4>${esc(b.heading)}</h4>`;
+            if (b.heading) html += `</section><section class="learn-block"><h4>${esc(b.heading)}</h4>`;
             else if (b.trap) html += `<p class="learn-note"><strong>Exam trap:</strong> ${text(b.trap)}</p>`;
             else if (b.remember) html += `<p class="learn-note"><strong>Remember:</strong> ${text(b.remember)}</p>`;
             else if (b.example) {
@@ -428,7 +428,7 @@
             }
         });
         endList();
-        return html;
+        return (html + '</section>').replace('<section class="learn-block"></section>', ''); // nothing came before the first heading
     }
 
     function overviewHtml(topic) {
@@ -449,10 +449,10 @@
                 <div><strong>${known} of ${topic.cards.length}</strong><span>cards known</span>${barHtml(known, topic.cards.length, 'Cards known')}</div>
                 <div><strong>${wrong}</strong><span>${wrong === 1 ? 'mistake' : 'mistakes'} to redo</span>${wrong ? '<button type="button" class="btn ghost-btn btn-sm" data-learn="mistakes">Redo them</button>' : ''}</div>
             </div>
-            <h4>${marks ? `What each ${word} is worth` : `What's in each ${word}`}</h4>
+            <div class="learn-overview"><div><h4>${marks ? `What each ${word} is worth` : `What's in each ${word}`}</h4>
             <div class="learn-table" tabindex="0"><table><tr><th scope="col">${word === 'unit' ? 'Unit' : 'Chapter'}</th>${marks ? '<th scope="col">Marks</th>' : ''}<th scope="col">Good to know</th></tr>
-                ${topic.units.map((u, i) => `${partAt(topic.units, i) ? `<tr class="learn-part-row"><th colspan="3">${esc(partAt(topic.units, i))}</th></tr>` : ''}<tr><td><button type="button" class="learn-link" data-learn="unit" data-id="${esc(u.id)}">${esc(u.title)}</button></td>${marks ? `<td>${u.marks}</td>` : ''}<td>${esc(u.note)}</td></tr>`).join('')}</table></div>
-            ${topic.essentials ? `<h4>Short on time? Learn these first</h4><ul class="learn-points">${topic.essentials.map(t => `<li>${bold(t)}</li>`).join('')}</ul>` : ''}
+                ${topic.units.map((u, i) => `${partAt(topic.units, i) ? `<tr class="learn-part-row"><th colspan="3">${esc(partAt(topic.units, i))}</th></tr>` : ''}<tr><td><button type="button" class="learn-link" data-learn="unit" data-id="${esc(u.id)}">${esc(u.title)}</button></td>${marks ? `<td>${u.marks}</td>` : ''}<td>${esc(u.note)}</td></tr>`).join('')}</table></div></div>
+            ${topic.essentials ? `<div><h4>Short on time? Learn these first</h4><ul class="learn-points">${topic.essentials.map(t => `<li>${bold(t)}</li>`).join('')}</ul></div>` : ''}</div>
             <p class="learn-muted learn-sources">${esc(topic.sources)}</p>`;
     }
 
@@ -562,7 +562,7 @@
         return `
             <h3 class="learn-title">Written questions</h3>
             <p class="learn-muted">Write your answer, or say it out loud. Then open the points and tick the ones you had. Answers here aren't saved.</p>
-            ${list.map(q => {
+            <div class="learn-list">${list.map(q => {
                 const id = questionId(q);
                 const open = ui.opened[id];
                 const ticked = q.points.filter((p, i) => ui.ticks[`${id}-${i}`]).length;
@@ -573,7 +573,7 @@
                     <button type="button" class="btn secondary-btn btn-sm" data-learn="points" data-id="${id}" aria-expanded="${!!open}">${open ? 'Hide the points' : 'Check my answer'}</button>
                     ${open ? pointsHtml(q, id, ui.ticks) + `<p class="learn-muted" data-ticked="${id}">You had ${ticked} of ${plural(q.points.length, 'point')}</p>` : ''}
                 </section>`;
-            }).join('')}`;
+            }).join('')}</div>`;
     }
 
     const pointsHtml = (q, id, ticks) => `<div class="learn-ticks">${q.points.map((p, i) =>
@@ -686,20 +686,20 @@
         let number = 0;
         const choice = choiceSections.map((section, s) => `
             <h4>Question ${++number}. ${esc(section.title)}: ${howMany(section)}${paper.done ? ` · ${choiceScore(topic, section, s)} out of ${section.pick}` : ''}</h4>
-            ${section.questions.map((text, i) => {
+            <div class="learn-list">${section.questions.map((text, i) => {
                 const q = paperQuestion(topic, text), id = `${s}-${i}`;
                 return `<section class="learn-written"><p class="learn-q">${ROMAN[i] || i + 1}. ${rich(q.q)}</p>
                     <div class="learn-options">${optionsHtml(q, paper.picked[id] ?? -1, paper.done, 'pick', id)}</div>
                     ${paper.done ? `<p class="learn-muted">${rich(q.why)}</p>` : ''}</section>`;
-            }).join('')}`).join('');
+            }).join('')}</div>`).join('');
         const written = !paper.full ? '' : writtenSections.map((section, s) => `
             <h4>${esc(section.title)}: ${howMany(section)}, ${esc(section.length)}</h4>
-            ${section.questions.map((q, i) => {
+            <div class="learn-list">${section.questions.map((q, i) => {
                 const id = `${s}-${i}`;
                 return `<section class="learn-written"><p class="learn-q">${++number}. ${rich(q.q)} <span class="learn-from">${plural(q.marks, 'mark')}</span></p>
                     <textarea rows="4" data-paper-answer="${id}" aria-label="Answer to question ${number}" placeholder="Your answer" ${paper.done ? 'readonly' : ''}>${esc(paper.answers[id] || '')}</textarea>
                     ${paper.done ? pointsHtml(q, id, paper.ticks) : ''}</section>`;
-            }).join('')}`).join('');
+            }).join('')}</div>`).join('');
         return `
             <div class="learn-paper-bar">
                 <strong id="learn-clock">${paper.done ? 'Your result' : ''}</strong>
