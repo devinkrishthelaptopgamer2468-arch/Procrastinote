@@ -1,6 +1,7 @@
 // --- Learn page ---
 // Ready-made topics to study, in two ways:
-// - Learn it: lessons that explain one idea at a time, with moving pictures (learn/visuals.js)
+// - Learn it: lessons that explain one idea at a time, with moving pictures (learn/visuals.js). In
+//   subjects with films: true, each one can also be watched like a video (learn/video.js)
 // - Exam prep: notes whose key words you can hide, flashcards, a quiz that remembers your
 //   mistakes, written questions you mark yourself, and a timed practice paper
 // learn-data.js lists the subjects. What's inside each one is in the learn folder and loads when you open it.
@@ -11,16 +12,22 @@
 
     const TOPICS = window.LEARN_TOPICS || [];
     const COMMON = ['learn/visuals.css', 'learn/visuals.js']; // needed by every subject
+    const FILMS = ['learn/video.css', 'learn/video-pictures.js', 'learn/video.js']; // and by the ones with videos
     const MINUTES_PER_MARK = 2.25; // as in the real papers: 80 marks in 3 hours
     const TABS = { notes: 'Notes', cards: 'Flashcards', quiz: 'Quiz', written: 'Written', paper: 'Practice paper' };
     const ALL_UNITS_QUIZ = 20; // questions in one round when no unit is picked
     const PAPER_KEY = 'procrastinote_learn_paper'; // a paper you're in the middle of, so a reload doesn't lose it
     const WAY_KEY = 'procrastinote_learn_way'; // 'lesson' or 'exam': how you studied last time on this device
+    const VIEW_KEY = 'procrastinote_learn_view'; // 'steps' if you'd rather do lessons step by step than watch them
     const SHARE_PREFIX = '📘 Study: '; // a class chat message starting with this gets an "Open in Learn" button
     const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 
     function savedWay() {
         try { return localStorage.getItem(WAY_KEY) === 'exam' ? 'exam' : 'lesson'; } catch (e) { return 'lesson'; }
+    }
+
+    function savedView() {
+        try { return localStorage.getItem(VIEW_KEY) === 'steps' ? 'steps' : 'video'; } catch (e) { return 'video'; }
     }
 
     const freshUi = () => ({
@@ -29,6 +36,8 @@
         unit: 'all',
         tab: 'notes',
         way: savedWay(),
+        view: savedView(), // 'video' or 'steps': how lessons open
+        film: null,       // { unit, at }: the part of the video you're on
         lesson: null,     // { unit, step }: where you are in a lesson
         move: '',         // 'next' or 'back': which side the next step slides in from
         hidden: false,    // key words in the notes are covered
@@ -43,6 +52,7 @@
     let drawnFrom = '';   // the saved progress the page was last drawn from
     let saveTimer = null;
     let clock = null;
+    let player = null;    // the video on the page
 
     // ---------- Small helpers ----------
     const root = () => document.getElementById('learn-root');
@@ -153,7 +163,7 @@
         if (topic.state === 'ready' || topic.state === 'loading') return;
         topic.state = 'loading';
         try {
-            await Promise.all([...COMMON, ...topic.files].map(loadFile));
+            await Promise.all([...COMMON, ...(topic.films ? FILMS : []), ...topic.files].map(loadFile));
             topic.state = 'ready';
         } catch (e) {
             topic.state = 'failed';
@@ -173,7 +183,7 @@
     // ---------- Progress ----------
     // appState.learn = { 'food-production:known:1x2y': 1, ... }: one flat list, so what you do on two
     // devices is merged item by item. Kinds: done (unit learned), known (card),
-    // wrong (question), step (lesson step finished).
+    // wrong (question), step (lesson step finished), seen (video watched to the end).
     function progress() {
         if (!appState.learn || typeof appState.learn !== 'object' || Array.isArray(appState.learn)) appState.learn = {};
         return appState.learn;
@@ -207,6 +217,8 @@
     // ---------- Drawing ----------
     function draw(focus) {
         const el = root();
+        player?.stop();
+        player = null;
         if (!el || !appState.user) return;
         // A redraw mustn't move the rows you've swiped along
         const rows = ['.learn-units', '.cls-tabs'];
@@ -227,6 +239,7 @@
             if (a && (a.left < r.left || a.right > r.right)) row.scrollLeft += a.left - r.left - (r.width - a.width) / 2;
         });
         mountStep(topic);
+        mountFilm(topic);
         ui.move = '';
         drawnFrom = JSON.stringify(progress());
         if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
@@ -277,22 +290,73 @@
     // ---------- Lessons ----------
     function lessonHtml(topic) {
         const unit = unitOf(topic, ui.unit);
-        return !unit ? lessonHomeHtml(topic) : lessonOf(topic, unit.id) ? stepHtml(topic, unit) : `
+        return !unit ? lessonHomeHtml(topic) : lessonOf(topic, unit.id) ? !topic.films ? stepHtml(topic, unit) : viewsHtml(unit) + (ui.view === 'video' ? filmHtml(topic, unit) : stepHtml(topic, unit)) : `
             <h3 class="learn-title">${esc(unit.title)}</h3>
             <p class="learn-muted">There's no lesson for this one yet, but Exam prep has its notes and questions.</p>
             <div class="learn-row"><button type="button" class="btn primary-btn" data-learn="way" data-id="exam">Open Exam prep</button></div>`;
     }
 
-    function lessonHomeHtml(topic) {
-        return `
-            <h3 class="learn-title">Understand it first</h3>
-            <p class="learn-muted">One small idea at a time, with something to try and a quick check. No marks, no clock.</p>
-            <div class="learn-lessons">${topic.units.filter(u => lessonOf(topic, u.id)).map(u => {
+    // ---------- Lessons as videos ----------
+    const lasts = seconds => `${Math.max(1, Math.round(seconds / 60))} min`;
+    const viewsHtml = unit => `
+        <div class="learn-views" role="group" aria-label="How to go through it">
+            <h3 class="learn-title">${esc(unit.title)}</h3>
+            ${[['video', 'Watch'], ['steps', 'Step by step']].map(([id, name]) => `<button type="button" class="learn-mode${ui.view === id ? ' active' : ''}" aria-pressed="${ui.view === id}" data-learn="view" data-id="${id}">${name}</button>`).join('')}
+        </div>`;
+
+    const filmHtml = (topic, unit) => `
+        <div class="learn-watch">
+            <div id="learn-film"></div>
+            <div class="learn-parts" role="group" aria-label="Parts of the video">${window.LearnVideo.scenes(lessonOf(topic, unit.id)).map((name, i) =>
+                `<button type="button" data-learn="film-part" data-id="${i}"><span>${i + 1}</span>${rich(name)}</button>`).join('')}</div>
+        </div>`;
+
+    function setView(view) {
+        ui.view = view;
+        try { localStorage.setItem(VIEW_KEY, view); } catch (e) { /* it just won't be remembered */ }
+    }
+
+    function mountFilm(topic) {
+        const el = document.getElementById('learn-film');
+        if (!topic || !el) return;
+        const unit = unitOf(topic, ui.unit), next = topic.units.slice(topic.units.indexOf(unit) + 1).find(u => lessonOf(topic, u.id));
+        if (ui.film?.unit !== unit.id) ui.film = { unit: unit.id, at: 0 };
+        const parts = [...root().querySelectorAll('.learn-parts button')];
+        const light = at => parts.forEach((b, i) => b.classList.toggle('active', i === at));
+        light(ui.film.at);
+        player = window.LearnVideo.mount(el, {
+            title: unit.title,
+            part: unit.part || topic.title,
+            lang: topic.lang,
+            lesson: lessonOf(topic, unit.id),
+            at: ui.film.at,
+            next: next?.title,
+            onScene(at) { ui.film.at = at; light(at); },
+            onEnd() {
+                ui.film.at = 0;
+                mark(topic, 'seen', unit.id, true);
+                drawnFrom = JSON.stringify(progress()); // the page already shows this, so saving needn't redraw it
+            },
+            onSteps() { setView('steps'); draw(); toTop(); },
+            onNext() { openUnit(next.id); }
+        });
+    }
+
+    function lessonHomeHtml(topic) {        return `
+            <h3 class="learn-title">${topic.films ? 'Watch, then try it yourself' : 'Understand it first'}</h3>
+            <p class="learn-muted">${topic.films ? 'Each chapter is a video that explains one small idea at a time. You can also do it step by step.' : 'One small idea at a time, with something to try and a quick check. No marks, no clock.'}</p>
+            <div class="learn-lessons">${topic.units.filter(u => lessonOf(topic, u.id)).map((u, i) => {
                 const total = lessonOf(topic, u.id).steps.length, done = stepsDone(topic, u.id);
-                return `<button type="button" class="learn-lesson" data-learn="unit" data-id="${esc(u.id)}">
+                if (!topic.films) return `<button type="button" class="learn-lesson" data-learn="unit" data-id="${esc(u.id)}">
                     <strong>${esc(u.title)}</strong>
                     ${barHtml(done, total, 'Steps done')}
                     <span>${done === total ? 'Finished. Go through it again' : done ? `${done} of ${total} steps done. Carry on` : `${total} short steps. Start`}</span>
+                </button>`;
+                return `<button type="button" class="learn-lesson film" data-learn="unit" data-id="${esc(u.id)}" style="--hue:${(215 + i * 47) % 360}">
+                    <span class="learn-thumb" aria-hidden="true"><em>${window.LearnVideo.cover(u.title, lessonOf(topic, u.id)).join(' ')}</em>${esc(u.short.replace(/^\d+\. /, ''))}<i>${lasts(window.LearnVideo.seconds(lessonOf(topic, u.id)))}</i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>
+                    <span class="learn-film-text"><strong>${esc(u.title)}</strong>
+                    ${barHtml(done, total, 'Steps done')}
+                    <span>${[has(topic, 'seen', u.id) ? 'Watched ✓' : '', done === total ? 'All steps done ✓' : `${done} of ${total} steps done`].filter(Boolean).join(' · ')}</span></span>
                 </button>`;
             }).join('')}</div>`;
     }
@@ -824,11 +888,14 @@
                 toTop();
                 break;
             case 'unit':
-                ui.unit = id;
-                ui.lesson = null; // picking a chapter opens its lesson where you left off
-                if (ui.quiz?.mistakes) ui.quiz = null;
-                draw(`.learn-units [data-id="${id}"]`);
-                showPaneStart();
+                openUnit(id);
+                break;
+            case 'view':
+                setView(id);
+                draw(`[data-learn="view"][data-id="${id}"]`);
+                break;
+            case 'film-part':
+                player?.jump(Number(id));
                 break;
             case 'share': {
                 const unit = unitOf(topic, ui.unit);
@@ -920,6 +987,14 @@
         }
     }
 
+    function openUnit(id) {
+        ui.unit = id;
+        ui.lesson = null; // picking a chapter opens its lesson where you left off
+        if (ui.quiz?.mistakes) ui.quiz = null;
+        draw(`.learn-units [data-id="${id}"]`);
+        showPaneStart();
+    }
+
     function toggleWord(word) {
         const shown = word.classList.toggle('shown');
         if (shown) word.removeAttribute('aria-label');
@@ -971,7 +1046,7 @@
     // Called after every save: redraw only if the progress changed somewhere else (another device)
     function refresh() {
         checkUser();
-        if (!isOpen() || saveTimer || JSON.stringify(progress()) === drawnFrom) return;
+        if (!isOpen() || saveTimer || player?.isPlaying() || JSON.stringify(progress()) === drawnFrom) return;
         if (ui.tab === 'paper' && topicNow()?.state === 'ready' && wayOf(topicNow()) === 'exam' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea')) return;
         draw();
     }

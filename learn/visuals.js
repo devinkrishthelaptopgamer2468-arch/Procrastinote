@@ -423,7 +423,8 @@
             busy = true;
             card.classList.remove('dealt', 'shake');
             const a = card.getBoundingClientRect(), b = basket.getBoundingClientRect();
-            card.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(0.35)`;
+            const size = el.getBoundingClientRect().width / el.offsetWidth || 1; // the video shows pictures bigger or smaller
+            card.style.transform = `translate(${(b.left + b.width / 2 - a.left - a.width / 2) / size}px, ${(b.top + b.height / 2 - a.top - a.height / 2) / size}px) scale(0.35)`;
             card.style.opacity = '0';
             say(el, `Yes. ${why || ''}`);
             setTimeout(() => {

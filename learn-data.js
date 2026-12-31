@@ -16,6 +16,7 @@
 // Maths in any of these: {3|4} is a fraction and √(x + 1) has its root over all of it.
 // Progress is saved by the question's, card's or step's own text, so rewording one makes it count as new.
 //
+// films: true lets you watch each lesson like a video (learn/video.js), made from the same steps.
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
 window.LEARN_TOPICS = [
@@ -145,6 +146,7 @@ window.LEARN_TOPICS = [
         id: 'social',
         title: 'Social Science',
         about: 'CBSE Class 10, all 22 chapters.',
+        films: true,
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 History, Geography, Political Science and Economics textbooks, in our own words. These are practice questions, not real board questions.',
         files: [
