@@ -91,6 +91,13 @@
     // ---------- Loading a subject ----------
     TOPICS.forEach(t => Object.assign(t, { state: 'new', cards: [], questions: [], written: [], lessons: {} }));
 
+    // A step's question can be written short: [question, options, answer, hint, why]
+    const readLesson = lesson => ({ ...lesson, steps: lesson.steps.map(s => {
+        if (!Array.isArray(s.ask)) return s;
+        const [q, options, answer, hint, why] = s.ask;
+        return { ...s, ask: { q, options, answer, hint, why } };
+    }) });
+
     // The files in the learn folder call this with what they hold (learn-data.js explains the two shapes)
     window.LearnAdd = (topicId, part) => {
         const topic = TOPICS.find(t => t.id === topicId);
@@ -101,13 +108,13 @@
             topic.cards.push(...part.cards.map(([term, meaning]) => ({ unit, term, meaning })));
             topic.questions.push(...part.questions.map(([q, options, answer, why, from = chapter]) => ({ unit, q, options, answer, why, from })));
             topic.written.push(...part.written.map(([marks, q, points, from = chapter]) => ({ unit, q, marks, points, from })));
-            if (part.lesson) topic.lessons[unit] = part.lesson;
+            if (part.lesson) topic.lessons[unit] = readLesson(part.lesson);
             return;
         }
         part.units?.forEach(u => Object.assign(unitOf(topic, u.id), u));
         ['cards', 'questions', 'written'].forEach(k => topic[k].push(...(part[k] || [])));
         ['essentials', 'paper'].forEach(k => { if (part[k]) topic[k] = part[k]; });
-        Object.assign(topic.lessons, part.lessons);
+        Object.entries(part.lessons || {}).forEach(([unit, lesson]) => { topic.lessons[unit] = readLesson(lesson); });
     };
 
     const files = {}; // address -> a promise that it has loaded

@@ -10,7 +10,7 @@
 //       questions: [question, [four options], which is right (0 to 3), why, where it's from (or leave out)]
 //       written:   [marks, question, [points], where it's from (or leave out)]
 //       lesson:    { steps, recap }, the Learn it lesson. A step has title, say (short paragraphs), see (a picture,
-//                  see learn/visuals.js) and ask { q, options, answer, hint (after a wrong try), why }
+//                  see learn/visuals.js) and ask [question, [four options], which is right, hint after a wrong try, why]
 //   });
 // Progress is saved by the question's, card's or step's own text, so rewording one makes it count as new.
 //
@@ -22,7 +22,7 @@ window.LEARN_TOPICS = [
         title: 'Food Production',
         about: 'CBSE Class 10, code 409. All six units, plus Employability Skills.',
         sources: 'Questions come from CBSE sample papers (2019-20, 2022-23, and 2024-25 to 2026-27), the Employability textbook, and extra practice. They are sample papers, not real board papers.',
-        files: ['learn/food-production.js'],
+        files: ['learn/food-production.js', 'learn/food-production-lessons.js'],
         units: [
             { id: '2', title: 'Methods of Cooking', short: 'Methods', marks: 9, note: 'Highest-weight unit, so learn it first.' },
             { id: '3', title: 'Vegetable and Fruit Cookery', short: 'Veg & fruit', marks: 8, note: 'Pigments and nutrient tips come up most.' },

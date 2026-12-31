@@ -70,6 +70,9 @@
     // atoms: [symbol, x, y, new x, new y, new symbol (if it changes)] on a 600 x 220 board, or an object with
     // { s, x, y, x2, y2, s2, r (size), k2 (new size, 2 = double), c, c2 (colours) }
     // energy: 'out' | 'in' shows heat leaving or arriving
+    const sizeOf = a => a.r || RADIUS[bare(a.s)] || 24;
+    // Letters as big as fit in the circle
+    const letters = a => Math.round(Math.max(8, Math.min(16, sizeOf(a) * 2.9 / Math.max(2, a.s.length, (a.s2 || '').length))));
     function scene(el, spec) {
         const atoms = spec.atoms.map(a => (Array.isArray(a) ? { s: a[0], x: a[1], y: a[2], x2: a[3], y2: a[4], s2: a[5] } : a));
         el.innerHTML = `
@@ -78,8 +81,8 @@
                 <circle class="lv-flash" cx="300" cy="110" r="30"></circle>
                 ${atoms.map((a, i) => `
                 <g class="lv-atom"><g class="lv-jiggle" style="animation-delay:-${(i * 0.37) % 2}s">
-                    <circle r="${a.r || RADIUS[bare(a.s)] || 24}"></circle>
-                    <text dy="0.35em"${a.s.length > 3 ? ' class="small"' : ''}>${escape(a.s)}</text>
+                    <circle r="${sizeOf(a)}"></circle>
+                    <text dy="0.35em" style="font-size:${letters(a)}px">${escape(a.s)}</text>
                 </g></g>`).join('')}
             </svg>
             <div class="lv-controls"><button type="button" class="btn secondary-btn btn-sm lv-nudge">${escape(spec.button)}</button></div>
