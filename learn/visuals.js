@@ -12,6 +12,7 @@
 //   layers  - build something up, part by part
 //   scale   - slide along a line of values or years and see what happens at each point
 //   cycle   - steps that go round in a ring
+//   worked  - a sum worked out one line at a time, with the reason for each line
 // The movement itself is CSS (visuals.css), and it stops for people who ask their device for less motion.
 (function () {
     'use strict';
@@ -27,13 +28,15 @@
     const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const escape = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const captionHtml = text => `<p class="lv-caption" role="status">${escape(text)}</p>`;
+    const rich = text => window.LearnText(text); // like escape, with fractions and roots (learn.js)
+    const captionHtml = text => `<p class="lv-caption" role="status">${rich(text)}</p>`;
 
     // New words slide in, so you notice they changed
     function say(el, text) {
         const caption = el.querySelector('.lv-caption');
-        if (caption.textContent === text) return;
-        caption.textContent = text;
+        if (caption.said === text || caption.textContent === text) return;
+        caption.said = text;
+        caption.innerHTML = rich(text);
         replay(caption, 'fresh');
     }
 
@@ -322,7 +325,7 @@
         el.innerHTML = `
             <div class="lv-flow">${spec.rows.map((r, n) => `
                 ${r.arrow !== undefined ? `<p class="lv-arrow"><i>↓</i> ${escape(r.arrow)}</p>` : r.start ? `<p class="lv-arrow lv-branch">${escape(r.start)} <i>↓</i></p>` : ''}
-                <div class="lv-row" style="--n:${n}">${r.items.map(o => `<button type="button" class="lv-box" aria-pressed="false" data-box="${i++}"><strong>${escape(o.name)}</strong>${o.formula ? `<span>${escape(o.formula)}</span>` : ''}</button>`).join('')}</div>`).join('')}</div>
+                <div class="lv-row" style="--n:${n}">${r.items.map(o => `<button type="button" class="lv-box" aria-pressed="false" data-box="${i++}"><strong>${rich(o.name)}</strong>${o.formula ? `<span>${rich(o.formula)}</span>` : ''}</button>`).join('')}</div>`).join('')}</div>
             ${captionHtml(spec.begin || 'Tap a box to see what it is used for.')}`;
         el.addEventListener('click', e => {
             const box = e.target.closest('[data-box]');
@@ -390,7 +393,7 @@
         el.innerHTML = `
             <div class="lv-card-space"><div class="lv-card"></div></div>
             <div class="lv-baskets" role="group" aria-label="Put it in">${spec.groups.map((g, i) =>
-                `<button type="button" class="lv-basket" data-group="${i}"><strong>${escape(g)}</strong><span></span></button>`).join('')}</div>
+                `<button type="button" class="lv-basket" data-group="${i}"><strong>${rich(g)}</strong><span></span></button>`).join('')}</div>
             ${captionHtml(spec.begin || 'Where does this one go? Tap a basket.')}`;
         const card = el.querySelector('.lv-card');
         let busy = false;
@@ -405,7 +408,7 @@
                 celebrate(el);
                 return;
             }
-            card.textContent = spec.items[left[0]][0];
+            card.innerHTML = `<span>${rich(spec.items[left[0]][0])}</span>`;
             replay(card, 'dealt');
         };
         el.addEventListener('click', e => {
@@ -424,7 +427,7 @@
             card.style.opacity = '0';
             say(el, `Yes. ${why || ''}`);
             setTimeout(() => {
-                basket.querySelector('span').insertAdjacentHTML('beforeend', `<i>${escape(name)}</i>`);
+                basket.querySelector('span').insertAdjacentHTML('beforeend', `<i>${rich(name)}</i>`);
                 replay(basket, 'bump');
                 left = left.slice(1);
                 deal();
@@ -570,7 +573,46 @@
         });
     }
 
-    const KINDS = { scene, tube, balance, ph, rust, flow, heat, sort, layers, scale, cycle };
+    // ---------- Working, one line at a time ----------
+    // q: the question, lines: [[what you write, why], ...]
+    function worked(el, spec) {
+        el.innerHTML = `
+            <p class="lv-task">${rich(spec.q)}</p>
+            <ol class="lv-working" aria-live="polite">${spec.lines.map(([line]) => `<li hidden>${rich(line)}</li>`).join('')}</ol>
+            <div class="lv-controls"><button type="button" class="btn secondary-btn btn-sm lv-nudge"></button></div>
+            ${captionHtml(spec.start || 'What would you write first? Think, then check.')}`;
+        const lines = [...el.querySelectorAll('.lv-working li')], button = el.querySelector('button');
+        let shown = 0;
+        const name = () => { button.textContent = !shown ? 'Show the first line' : shown === lines.length ? 'Start again' : 'Next line'; };
+        button.addEventListener('click', () => {
+            button.classList.remove('lv-nudge');
+            if (shown === lines.length) {
+                shown = 0;
+                lines.forEach(l => { l.hidden = true; });
+                say(el, spec.start || 'What would you write first? Think, then check.');
+            } else {
+                lines[shown].hidden = false;
+                say(el, spec.lines[shown][1]);
+                shown++;
+                if (shown === lines.length) celebrate(el);
+            }
+            name();
+        });
+        name();
+    }
+
+    // ---------- Shared with the other picture files ----------
+    // Buttons to pick one of: [[id, name], ...]
+    const modes = (list, name) => `<div class="lv-controls" role="group" aria-label="${escape(name)}">${list.map(([id, label]) =>
+        `<button type="button" class="learn-mode" aria-pressed="false" data-pick="${id}">${escape(label)}</button>`).join('')}</div>`;
+    const onPick = (el, show) => el.addEventListener('click', e => {
+        const b = e.target.closest('[data-pick]');
+        if (!b) return;
+        pick(el.querySelectorAll('[data-pick]'), b);
+        show(b.dataset.pick);
+    });
+
+    const KINDS = { scene, tube, balance, ph, rust, flow, heat, sort, layers, scale, cycle, worked };
     window.LearnVisuals = {
         mount(el, spec) {
             const box = document.createElement('div'); // a new box each time, so old listeners go with the old one
@@ -581,6 +623,6 @@
         add(name, draw) { KINDS[name] = draw; },
         has: name => !!KINDS[name],
         celebrate,
-        kit: { escape, captionHtml, say, replay, pick, calm, celebrate }
+        kit: { escape, rich, captionHtml, say, replay, pick, modes, onPick, calm, celebrate }
     };
 })();

@@ -4,7 +4,8 @@
 // To add a chapter, add it to its subject's units and files here, and make its file:
 //   LearnAdd('science', {
 //       id: '3',
-//       notes:     heading, point, trap, remember or table (first row = headings). **Bold** words are the key
+//       notes:     heading, point, trap, remember, table (first row = headings) or example (the question, with
+//                  steps and an answer behind "Show the working"). **Bold** words are the key
 //                  words that "Hide key words" covers up
 //       cards:     [front, back]
 //       questions: [question, [four options], which is right (0 to 3), why, where it's from (or leave out)]
@@ -12,6 +13,7 @@
 //       lesson:    { steps, recap }, the Learn it lesson. A step has title, say (short paragraphs), see (a picture,
 //                  see learn/visuals.js) and ask [question, [four options], which is right, hint after a wrong try, why]
 //   });
+// Maths in any of these: {3|4} is a fraction and √(x + 1) has its root over all of it.
 // Progress is saved by the question's, card's or step's own text, so rewording one makes it count as new.
 //
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
@@ -81,6 +83,38 @@ window.LEARN_TOPICS = [
             { id: '11', title: 'Electricity', short: '11. Electricity', note: 'Learn the formulas, then practise circuits and power sums.' },
             { id: '12', title: 'Magnetic Effects of Electric Current', short: '12. Magnetism', note: 'Field patterns, the two hand rules and wiring at home.' },
             { id: '13', title: 'Our Environment', short: '13. Environment', note: 'Short and easy. Know the 10% rule and the ozone layer.' }
+        ]
+    },
+    {
+        id: 'maths',
+        title: 'Maths',
+        about: 'CBSE Class 10. The first chapters are ready, and more are on the way.',
+        unitWord: 'chapter',
+        sources: 'Written to follow the NCERT Class 10 Mathematics chapters, in our own words and with our own numbers. These are practice questions, not real board questions.',
+        files: [
+            'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js'
+        ],
+        essentials: [
+            '**HCF × LCM** = product of the numbers, for two numbers only.',
+            '**Quadratic**: sum of zeroes = −{b|a}, product = {c|a}.',
+            '**Two lines**: different ratios of x and y cross once. All three ratios equal: the same line. Only the last different: parallel.'
+        ],
+        paper: {
+            tips: ['**Write every step.** Most marks are for the working, not the last line.', 'Draw a **labelled figure** for any question about shapes or heights.', 'Put your answer back into the question to **check it**, and write the unit.'],
+            make: {
+                choice: 20,
+                written: [
+                    { title: 'Short answers', marks: 2, pick: 5, length: 'show the working' },
+                    { title: 'Longer answers', marks: 3, pick: 6, length: 'show every step' },
+                    { title: 'Long answers', marks: 5, pick: 4, length: 'show every step' },
+                    { title: 'Case studies', marks: 4, pick: 3, length: 'answer every part' }
+                ]
+            }
+        },
+        units: [
+            { id: '1', title: 'Real Numbers', short: '1. Real numbers', note: 'Short and scoring. Learn one irrational proof really well.' },
+            { id: '2', title: 'Polynomials', short: '2. Polynomials', note: 'Sum and product of zeroes answer most questions here.' },
+            { id: '3', title: 'Pair of Linear Equations in Two Variables', short: '3. Linear equations', note: 'Practise the word problems. They carry the most marks.' }
         ]
     }
 ];

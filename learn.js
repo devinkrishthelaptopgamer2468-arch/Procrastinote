@@ -48,8 +48,20 @@
     const root = () => document.getElementById('learn-root');
     const isOpen = () => !!document.getElementById('learn')?.classList.contains('active-view');
     const esc = value => escapeHTML(value);
-    const bold = text => esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    const keyWords = text => esc(text).replace(/\*\*(.+?)\*\*/g, '<b class="learn-key">$1</b>');
+    // Words on the page can hold maths: {3|4} is a fraction, and √(x + 1) has its root over all of it
+    const ROOT = /√\(((?:[^()]|\([^()]*\))*)\)/g, FRACTION = /\{([^{}|]*)\|([^{}|]*)\}/g;
+    function rich(value) {
+        let html = esc(value).replace(ROOT, '<span class="learn-root">√<span>$1</span></span>'), before;
+        do { // the inside ones first
+            before = html;
+            html = html.replace(FRACTION, '<span class="learn-frac"><span>$1</span><span class="learn-over"> over </span><span>$2</span></span>');
+        } while (html !== before);
+        return html;
+    }
+    const plain = value => esc(value).replace(FRACTION, '$1 over $2'); // the same words for a label, which can't hold HTML
+    window.LearnText = rich;
+    const bold = text => rich(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const keyWords = text => rich(text).replace(/\*\*(.+?)\*\*/g, '<b class="learn-key">$1</b>');
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
     const unitWord = topic => topic.unitWord || 'unit'; // some topics call them chapters
     const half = n => Math.round(n * 2) / 2;
@@ -337,14 +349,14 @@
         const right = tried.includes(ask.answer);
         box.innerHTML = `
             <h4>Quick check</h4>
-            <p class="learn-q">${esc(ask.q)}</p>
+            <p class="learn-q">${rich(ask.q)}</p>
             <div class="learn-options">${ask.options.map((option, i) => {
                 const state = !tried.includes(i) ? '' : (i === ask.answer ? ' right' : ' wrong') + (i === tried[tried.length - 1] ? '' : ' old');
                 return `<button type="button" class="learn-option${state}" data-check="${i}" ${right || state ? 'disabled' : ''}>
-                    <span class="learn-letter">${'abcdef'[i]}</span><span>${esc(option)}</span>${state ? `<span class="learn-verdict">${i === ask.answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
+                    <span class="learn-letter">${'abcdef'[i]}</span><span>${rich(option)}</span>${state ? `<span class="learn-verdict">${i === ask.answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
             }).join('')}</div>
-            <div role="status">${right ? `<p class="learn-note"><strong>That's it.</strong> ${esc(ask.why)}</p>`
-                : tried.length ? `<p class="learn-note"><strong>Think about this:</strong> ${esc(ask.hint)} Then try again.</p>` : ''}</div>`;
+            <div role="status">${right ? `<p class="learn-note"><strong>That's it.</strong> ${rich(ask.why)}</p>`
+                : tried.length ? `<p class="learn-note"><strong>Think about this:</strong> ${rich(ask.hint)} Then try again.</p>` : ''}</div>`;
         const next = document.getElementById('learn-step-next');
         next.classList.toggle('primary-btn', right);
         next.classList.toggle('secondary-btn', !right);
@@ -402,9 +414,13 @@
             if (b.heading) html += `<h4>${esc(b.heading)}</h4>`;
             else if (b.trap) html += `<p class="learn-note"><strong>Exam trap:</strong> ${text(b.trap)}</p>`;
             else if (b.remember) html += `<p class="learn-note"><strong>Remember:</strong> ${text(b.remember)}</p>`;
+            else if (b.example) {
+                html += `<div class="learn-example"><p><strong>Example:</strong> ${bold(b.example)}</p>
+                    <details><summary>Show the working</summary><ol>${b.steps.map(s => `<li>${bold(s)}</li>`).join('')}</ol><p><strong>Answer:</strong> ${bold(b.answer)}</p></details></div>`;
+            }
             else if (b.table) {
                 html += `<div class="learn-table" tabindex="0"><table>${b.table.map((row, i) =>
-                    `<tr>${row.map(cell => (i ? `<td>${text(cell)}</td>` : `<th scope="col">${esc(cell)}</th>`)).join('')}</tr>`).join('')}</table></div>`;
+                    `<tr>${row.map(cell => (i ? `<td>${text(cell)}</td>` : `<th scope="col">${rich(cell)}</th>`)).join('')}</tr>`).join('')}</table></div>`;
             }
         });
         endList();
@@ -455,10 +471,10 @@
                 <button type="button" class="btn secondary-btn" data-learn="cards-again">Go through them again</button></div>`;
         }
         return `${top}
-            <button type="button" class="flashcard learn-card" data-learn="flip" aria-label="${esc(card.term)}. Tap to see the meaning">
+            <button type="button" class="flashcard learn-card" data-learn="flip" aria-label="${plain(card.term)}. Tap to see the meaning">
                 <span class="flashcard-inner">
-                    <span class="flashcard-face flashcard-front">${esc(card.term)}</span>
-                    <span class="flashcard-face flashcard-back" aria-hidden="true">${esc(card.meaning)}</span>
+                    <span class="flashcard-face flashcard-front"><span>${rich(card.term)}</span></span>
+                    <span class="flashcard-face flashcard-back" aria-hidden="true"><span>${rich(card.meaning)}</span></span>
                 </span>
             </button>
             <p class="flashcard-hint" id="learn-card-hint">Say the meaning, then tap the card to check.</p>
@@ -490,7 +506,7 @@
             const right = shown && i === q.answer;
             const wrong = shown && i === picked && i !== q.answer;
             return `<button type="button" class="learn-option${right ? ' right' : wrong ? ' wrong' : i === picked ? ' picked' : ''}" data-learn="${act}" data-id="${id}" data-option="${i}" ${shown ? 'disabled' : `aria-pressed="${i === picked}"`}>
-                <span class="learn-letter">${'abcdef'[i]}</span><span>${esc(option)}</span>${right ? '<span class="learn-verdict">✓ Right answer</span>' : wrong ? '<span class="learn-verdict">✗ Your answer</span>' : ''}</button>`;
+                <span class="learn-letter">${'abcdef'[i]}</span><span>${rich(option)}</span>${right ? '<span class="learn-verdict">✓ Right answer</span>' : wrong ? '<span class="learn-verdict">✗ Your answer</span>' : ''}</button>`;
         }).join('');
     }
 
@@ -519,10 +535,10 @@
         return `${modes}
             <p class="learn-muted">Question ${quiz.index + 1} of ${quiz.ids.length} · Score ${quiz.score}</p>
             ${barHtml(quiz.index + (answered ? 1 : 0), quiz.ids.length, 'Questions answered')}
-            <h3 class="learn-question">${esc(q.q)}</h3>
+            <h3 class="learn-question">${rich(q.q)}</h3>
             <p class="learn-from">${esc(q.from)}</p>
             <div class="learn-options">${optionsHtml(q, quiz.picked, answered, 'answer', '')}</div>
-            ${answered ? `<p class="learn-note" role="status"><strong>${quiz.picked === q.answer ? 'Correct.' : 'Not quite.'}</strong> ${esc(q.why)}</p>
+            ${answered ? `<p class="learn-note" role="status"><strong>${quiz.picked === q.answer ? 'Correct.' : 'Not quite.'}</strong> ${rich(q.why)}</p>
                 <div class="learn-row"><button type="button" class="btn primary-btn" id="learn-next" data-learn="next">${last ? 'See my score' : 'Next question'}</button></div>` : ''}`;
     }
 
@@ -547,9 +563,9 @@
                 const open = ui.opened[id];
                 const ticked = q.points.filter((p, i) => ui.ticks[`${id}-${i}`]).length;
                 return `<section class="learn-written">
-                    <h4>${esc(q.q)}</h4>
+                    <h4>${rich(q.q)}</h4>
                     <p class="learn-from">${plural(q.marks, 'mark')} · ${esc(q.from)}</p>
-                    <textarea rows="3" data-answer="${id}" aria-label="Your answer: ${esc(q.q)}" placeholder="Your answer">${esc(ui.answers[id] || '')}</textarea>
+                    <textarea rows="3" data-answer="${id}" aria-label="Your answer: ${plain(q.q)}" placeholder="Your answer">${esc(ui.answers[id] || '')}</textarea>
                     <button type="button" class="btn secondary-btn btn-sm" data-learn="points" data-id="${id}" aria-expanded="${!!open}">${open ? 'Hide the points' : 'Check my answer'}</button>
                     ${open ? pointsHtml(q, id, ui.ticks) + `<p class="learn-muted" data-ticked="${id}">You had ${ticked} of ${plural(q.points.length, 'point')}</p>` : ''}
                 </section>`;
@@ -665,15 +681,15 @@
             <h4>Question ${++number}. ${esc(section.title)}: ${howMany(section)}${paper.done ? ` · ${choiceScore(topic, section, s)} out of ${section.pick}` : ''}</h4>
             ${section.questions.map((text, i) => {
                 const q = paperQuestion(topic, text), id = `${s}-${i}`;
-                return `<section class="learn-written"><p class="learn-q">${ROMAN[i] || i + 1}. ${esc(q.q)}</p>
+                return `<section class="learn-written"><p class="learn-q">${ROMAN[i] || i + 1}. ${rich(q.q)}</p>
                     <div class="learn-options">${optionsHtml(q, paper.picked[id] ?? -1, paper.done, 'pick', id)}</div>
-                    ${paper.done ? `<p class="learn-muted">${esc(q.why)}</p>` : ''}</section>`;
+                    ${paper.done ? `<p class="learn-muted">${rich(q.why)}</p>` : ''}</section>`;
             }).join('')}`).join('');
         const written = !paper.full ? '' : writtenSections.map((section, s) => `
             <h4>${esc(section.title)}: ${howMany(section)}, ${esc(section.length)}</h4>
             ${section.questions.map((q, i) => {
                 const id = `${s}-${i}`;
-                return `<section class="learn-written"><p class="learn-q">${++number}. ${esc(q.q)} <span class="learn-from">${plural(q.marks, 'mark')}</span></p>
+                return `<section class="learn-written"><p class="learn-q">${++number}. ${rich(q.q)} <span class="learn-from">${plural(q.marks, 'mark')}</span></p>
                     <textarea rows="4" data-paper-answer="${id}" aria-label="Answer to question ${number}" placeholder="Your answer" ${paper.done ? 'readonly' : ''}>${esc(paper.answers[id] || '')}</textarea>
                     ${paper.done ? pointsHtml(q, id, paper.ticks) : ''}</section>`;
             }).join('')}`).join('');

@@ -1,0 +1,220 @@
+/* The Maths pictures (pictures.js). one = blue, two = orange, neither = the theme's own colour */
+.lv .lm {
+    max-width: 520px;
+}
+
+.lm path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lm text {
+    fill: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.lm text.big { font-size: 22px; }
+.lm text.small { font-size: 13px; }
+.lm text.tiny { font-size: 10px; font-weight: 600; fill: var(--text-2); }
+.lm text:is(.small, .tiny):not(.dark) { paint-order: stroke; stroke: var(--surface-solid); stroke-width: 3px; stroke-linejoin: round; }
+.lm text.start { text-anchor: start; }
+.lm text.one { fill: #4F8FF0; }
+.lm text.two { fill: #EE8327; }
+.lm text.dark { fill: #0F1728; }
+
+.lm-formula {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.lm-formula .one { color: #4F8FF0; }
+.lm-formula .two { color: #EE8327; }
+
+.lm .lm-grid { stroke: var(--hairline); stroke-width: 1; }
+.lm .lm-axis { stroke: var(--text-3); stroke-width: 1.8; }
+
+/* Lines draw themselves */
+.lm .lm-line {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+}
+
+.lm .lm-line.one { stroke: #4F8FF0; }
+.lm .lm-line.two { stroke: #EE8327; }
+.lm .lm-line.over { stroke-dasharray: 14 14; }
+
+.lv-lines .lm-line:not(.over) {
+    stroke-dasharray: 700;
+    animation: lm-draw 1s ease-out both;
+}
+
+.lv-lines .lm-line.two:not(.over) { animation-delay: 0.45s; }
+
+@keyframes lm-draw {
+    from { stroke-dashoffset: 700; }
+    to { stroke-dashoffset: 0; }
+}
+
+.lm .lm-curve {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+}
+
+.lm .lm-leg {
+    stroke: var(--text-3);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 6;
+    animation: lm-march 0.9s linear infinite;
+}
+
+.lm .lm-leg.one { stroke: #4F8FF0; }
+.lm .lm-leg.two { stroke: #EE8327; }
+
+@keyframes lm-march {
+    to { stroke-dashoffset: -12; }
+}
+
+.lm-dot {
+    fill: var(--accent);
+    stroke: var(--surface-solid);
+    stroke-width: 2;
+}
+
+.lm-dot.ping {
+    fill: #E5484D;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-ping 1.3s ease-in-out infinite;
+}
+
+.lm-dot.late { animation-delay: 1.2s; }
+
+@keyframes lm-ping {
+    50% { transform: scale(1.45); }
+}
+
+.lm-tick { fill: var(--text-2); }
+
+.lm .lm-shape {
+    fill: color-mix(in srgb, var(--accent) 12%, transparent);
+    stroke: var(--text-3);
+    stroke-width: 2.5;
+}
+
+.lm .lm-shape.two {
+    fill: color-mix(in srgb, #EE8327 16%, transparent);
+    stroke: #EE8327;
+}
+
+.lm .lm-arc { stroke: var(--text-2); stroke-width: 2.5; }
+.lm .lm-arc.one { stroke: #E5484D; }
+
+/* Primes */
+.lm-ring { stroke-width: 3; }
+.lm-ring.one { fill: rgba(79, 143, 240, 0.14); stroke: #4F8FF0; }
+.lm-ring.two { fill: rgba(238, 131, 39, 0.14); stroke: #EE8327; }
+
+.lm-prime {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes lm-pop {
+    from { transform: scale(0); }
+}
+
+/* Bars */
+.lm-bar {
+    fill: #7FB0F5;
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: lm-grow 0.45s ease-out both;
+    transition: opacity 0.3s;
+}
+
+.lm-bar.two { fill: #F6B26B; }
+.lm-bar.still { animation: none; }
+.lm-bar.dim { opacity: 0.3; }
+
+.lm-drop .lm-bar { animation: none; }
+
+.lm-drop {
+    animation: lm-drop 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+@keyframes lm-grow {
+    from { transform: scaleY(0); }
+}
+
+@keyframes lm-drop {
+    from { opacity: 0; transform: translateY(-70px); }
+}
+
+.lm-track { fill: var(--hairline-strong); }
+.lm-fill { fill: var(--accent); }
+.lm-fill.one { fill: #4F8FF0; }
+.lm-fill.two { fill: #EE8327; }
+
+.lm-tower { fill: #9AA9BF; stroke: #64748B; stroke-width: 2; }
+
+.lm .lm-look {
+    stroke: #E8B923;
+    stroke-dasharray: 12 8;
+    animation: lm-look 0.9s linear infinite;
+}
+
+@keyframes lm-look {
+    to { stroke-dashoffset: -20; }
+}
+
+.lm .lm-slice { fill: rgba(79, 143, 240, 0.45); }
+.lm .lm-slice.two { fill: rgba(154, 169, 191, 0.4); }
+
+/* Solids */
+.lm-part {
+    transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.lm .lm-part :is(path, ellipse) {
+    fill: #9CC4FF;
+    fill-opacity: 0.85;
+    stroke: #3B6FB8;
+    stroke-width: 2;
+}
+
+.lm .lm-part.two :is(path, ellipse) {
+    fill: #F9C68E;
+    stroke: #B9722A;
+}
+
+/* Averages */
+.lm-pointer { transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.lm .lm-pointer path { stroke: #E5484D; stroke-width: 3; }
+.lm .lm-pointer .tip { fill: #E5484D; }
+
+/* Dice and coins */
+.lm-die { fill: #F8FAFC; stroke: #64748B; stroke-width: 2; }
+.lm-pip { fill: #0F1728; }
+.lm-coin { fill: #FFD84D; stroke: #A37A00; stroke-width: 2.5; }
+
+.lm-toss {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-toss 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes lm-toss {
+    from { transform: translateY(-26px) rotate(-200deg) scale(0.5); }
+}
+
+.lm .lm-fair {
+    stroke: #E5484D;
+    stroke-width: 2.5;
+    stroke-dasharray: 5 5;
+}

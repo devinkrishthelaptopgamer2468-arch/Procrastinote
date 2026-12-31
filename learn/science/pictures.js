@@ -10,20 +10,13 @@
 (function () {
     'use strict';
 
-    const { escape, captionHtml, say, pick, calm } = window.LearnVisuals.kit;
+    const { escape, captionHtml, say, pick, modes, onPick } = window.LearnVisuals.kit;
     const line = (x1, y1, x2, y2, c = '') => `<path class="${c}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}"></path>`;
     const arrow = (x, y1, y2, c) => {
         const tip = y2 < y1 ? 7 : -7;
         return `<path class="${c}" d="M${x} ${y1} V${y2} M${x - 5} ${y2 + tip} L${x} ${y2} L${x + 5} ${y2 + tip}"></path>`;
     };
-    const modes = (list, name) => `<div class="lv-controls" role="group" aria-label="${escape(name)}">${list.map(([id, label]) =>
-        `<button type="button" class="learn-mode" aria-pressed="false" data-pick="${id}">${escape(label)}</button>`).join('')}</div>`;
-    const onPick = (el, show) => el.addEventListener('click', e => {
-        const b = e.target.closest('[data-pick]');
-        if (!b) return;
-        pick(el.querySelectorAll('[data-pick]'), b);
-        show(b.dataset.pick);
-    });
+
 
     // ---------- Mirrors and lenses ----------
     // Signs follow the book: distances to the left of the mirror or lens are negative
