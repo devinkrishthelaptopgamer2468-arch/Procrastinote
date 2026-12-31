@@ -208,5 +208,35 @@ window.LEARN_TOPICS = [
             { id: 'e4', title: 'Globalisation and the Indian Economy', short: 'Globalisation', part: 'Economics', note: 'Ask your teacher which parts are in your final exam.' },
             { id: 'e5', title: 'Consumer Rights', short: 'Consumer rights', part: 'Economics', note: 'Ask your teacher if this is only for the project this year.' }
         ]
+    },
+    {
+        id: 'english',
+        title: 'English',
+        about: 'CBSE Class 10. First Flight and Footprints without Feet, as cartoons.',
+        films: true,
+        unitWord: 'chapter',
+        sources: 'The stories are retold in our own words from the NCERT Class 10 books, First Flight and Footprints without Feet. Read the real chapters too. These are practice questions, not real board questions.',
+        files: [
+            'learn/english/f1.js', 'learn/english/s1.js'
+        ],
+        essentials: [
+            '**Answer in this order**: point, proof from the story, what it shows.',
+            '**Irony**: what happens is the opposite of what someone expects, like Lencho calling his helpers crooks.',
+            '**Know the writer** of every chapter and poem.'
+        ],
+        paper: {
+            tips: ['Give **proof from the story**: an event, or a few exact words.', 'Keep to the **word limit**. Long answers don\'t earn more.', 'Check **spelling, tense and punctuation** at the end.'],
+            make: {
+                choice: 20,
+                written: [
+                    { title: 'Short answers', marks: 3, pick: 6, length: '40 to 50 words each' },
+                    { title: 'Long answers', marks: 6, pick: 2, length: '100 to 120 words each' }
+                ]
+            }
+        },
+        units: [
+            { id: 'f1', title: 'A Letter to God', short: 'A Letter to God', part: 'First Flight', note: 'Lencho\'s faith and the irony at the end are the favourite questions.' },
+            { id: 's1', title: 'A Triumph of Surgery', short: 'A Triumph of Surgery', part: 'Footprints without Feet', note: 'Know what the vet did, and why the title is ironic.' }
+        ]
     }
 ];
