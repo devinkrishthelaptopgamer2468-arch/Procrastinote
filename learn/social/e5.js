@@ -63,6 +63,7 @@ LearnAdd('social', {
         [5, 'What problems does the consumer movement in India still face? What can a careful consumer do?', ['The process is **slow, costly** and takes many visits.', 'Often **no bill** is given, so proof is hard to get.', 'Many laws are **not followed well**, above all in small and street markets.', 'A careful consumer asks for a **bill** and checks the **MRP, dates and quality marks**.', 'They know their **rights**, **complain** when cheated, and join **consumer groups**.']]
     ],
     lesson: {
+        cover: { at: 'shop', woman: '34 happy point', trader: '66 happy left', things: [['scroll', 50, -4, 1.1]] },
         steps: [
             {
                 title: 'One buyer against a giant',

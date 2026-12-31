@@ -1,7 +1,7 @@
 // Plays a Learn it lesson like a video: it reads the lines aloud, works the pictures by itself, stops for the
 // quick check, and ends with the recap. Nothing is recorded. It is made from the same lesson the steps use, so a
 // new chapter gets a video without any extra work. The voice is the one built into the phone or computer.
-//   LearnVideo.cover(title, lesson)   three small pictures for the chapter
+//   LearnVideo.cover(title, lesson)   a drawing for the front of the chapter
 //   LearnVideo.mount(element, { title, part, lesson, at, onScene(i), onEnd(), next, onNext(), onSteps() })
 //   LearnVideo.seconds(lesson)   about how long it runs
 //   LearnVideo.scenes(lesson)    the names of its parts, for the list next to it
@@ -25,7 +25,7 @@
     // ---------- Words ----------
     // The steps tell you to tap things. In a video that happens by itself, so those sentences are left out
     const TELLING = /^(now |then )?(tap|press|slide|drag|swipe|pick|move the slider|try it|use the slider|push the|sort (out|them|each|these|the)|put (each|them|these)|match (each|them)|choose|follow it)\b/i;
-    const sentences = text => text.match(/[^.?!]+(?:[.?!]+(?=\s|$|["'])["']?|$|[.?!](?=\S))+/g)?.map(s => s.trim()).filter(Boolean) || [];
+    const sentences = text => String(text).split(/(?<=[.?!]["'*)]*)(?<!\b(?:Mr|Mrs|Dr|St)\.)\s+(?=\S)/).map(s => s.trim()).filter(Boolean);
     const watchable = text => sentences(text).filter(s => !TELLING.test(s.replace(/\*\*/g, ''))).join(' ');
 
     // The same words, written the way they're said
@@ -39,9 +39,9 @@
     const saved = () => { try { return { voice: true, speed: 1, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { return { voice: true, speed: 1 }; } };
     const keep = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* it just won't be remembered */ } };
 
-    // An Indian English voice if there is one, and a natural-sounding one if there's a choice
+    // A voice that lives on this device first, because the online ones start late. Then Indian English, then a natural one
     function bestVoice(lang) {
-        const rank = v => (v.lang.replace('_', '-') === lang ? 8 : v.lang.startsWith(lang.slice(0, 2)) ? (/GB/.test(v.lang) ? 3 : 2) : -20) + (/natural|online|neural/i.test(v.name) ? 4 : /google|siri|premium|enhanced/i.test(v.name) ? 3 : 0);
+        const rank = v => (v.lang.replace('_', '-') === lang ? 8 : v.lang.startsWith(lang.slice(0, 2)) ? (/GB/.test(v.lang) ? 3 : 2) : -20) + (v.localService ? 5 : 0) + (/natural|neural|siri|premium|enhanced/i.test(v.name) ? 4 : 0);
         return (synth?.getVoices() || []).map(v => [rank(v), v]).filter(([r]) => r > 0).sort((a, b) => b[0] - a[0])[0]?.[1] || null;
     }
     synth?.getVoices(); // the first call only makes the browser start loading them
@@ -84,16 +84,14 @@
         if (scene.type === 'start') return 4 + read(title);
         if (scene.type === 'recap') return 4 + lesson.recap.reduce((n, l) => n + read(l), 0);
         const { say, see, ask } = scene.step;
+        if (see?.kind === 'toon') return 2 + see.shots.reduce((n, [text]) => n + read(text) + 0.4, 0) + read(ask.q) + 7 + read(ask.why);
         const moves = !see ? 0 : JSON.stringify(see).length / 17 + 5;
         return 2 + say.reduce((n, l) => n + read(l), 0) + Math.min(75, moves) + read(ask.q) + 7 + read(ask.why);
     }
     const seconds = lesson => scenesOf(lesson).reduce((n, s) => n + secondsOf(s, lesson), 0);
 
-    // Three pictures that say what the chapter is about: from its name first, then from its lines
-    function cover(title, lesson) {
-        const all = [title, ...lesson.steps.map(s => s.title), ...lesson.steps.flatMap(s => s.say)].flatMap(t => window.LearnPictures.find(t, 2).map(f => f.emoji));
-        return [...new Set(all)].slice(0, 3);
-    }
+    // A drawing for the front of a chapter: its own, or one that fits its name
+    const cover = (title, lesson) => window.LearnToon.still(lesson.cover || window.LearnToon.direct(title).shot, lesson.cast);
 
     function mount(root, spec) {
         const { lesson, title } = spec, scenes = scenesOf(lesson), fast = spec.fast;
@@ -120,7 +118,7 @@
             </div>`;
         const box = root.firstElementChild, $ = s => box.querySelector(s);
         const stage = $('.lvd-stage'), view = $('.lvd-scene'), hand = $('.lvd-hand'), parts = [...box.querySelectorAll('[data-scene]')];
-        const voices = { works: !!synth && !fast, silent: 0 };
+        const voices = { works: !!synth && !fast };
         let at = Math.min(spec.at || 0, scenes.length - 1), run = 0, playing = false, ended = false, spent = 0, home = null, ticker = null;
 
         // ---------- Time that stops when you pause ----------
@@ -143,84 +141,174 @@
             } while (left > 0 || !playing);
         }
 
-        // One sentence at a time, because some voices stop by themselves after about 15 seconds
-        async function talk(text, me) {
-            for (const line of sentences(spoken(text))) {
-                if (/[\p{L}\d]/u.test(line)) await sentence(line, me);
-            }
-        }
-        async function sentence(line, me) {
-            for (;;) {
+        // Speaks a few sentences. They're all handed over at once, so there's no gap while the next one gets ready.
+        // onLine(i) is called when sentence i can really be heard, and onWord(i, n) as each word comes
+        async function talk(text, me, { onLine, onWord, pitch = 1 } = {}) {
+            const lines = sentences(spoken(text)).filter(l => /[\p{L}\d]/u.test(l));
+            for (let i = 0; i < lines.length;) {
                 await wait(1, me);
-                if (!set.voice || !voices.works) return wait(words(line) * 340 + 350, me);
-                const result = await aloud(line, me);
-                alive(me);
-                if (result === 'done') {
-                    voices.silent = 0;
-                    return wait(130, me);
+                if (set.voice && voices.works) {
+                    const { how, at: reached } = await aloud(lines, i, me, onLine, onWord, pitch);
+                    alive(me);
+                    if (how === 'done') return;
+                    i = reached; // paused, muted or sped up in the middle: say that sentence again
+                    if (how !== 'broken') continue;
+                    voices.works = false;
                 }
-                if (result === 'silent') { // it "finished" without saying anything, as in some built-in browsers
-                    if (++voices.silent > 1) voices.works = false;
-                    return wait(words(line) * 340 + 350, me);
-                }
-                if (result === 'broken') voices.works = false;
-                // paused, muted or sped up in the middle: say this sentence again
+                onLine?.(i);
+                await wait(words(lines[i]) * 340 + 350, me);
+                i++;
             }
         }
-        function aloud(line, me) {
+        function aloud(lines, from, me, onLine, onWord, pitch) {
             return new Promise(done => {
-                const u = new SpeechSynthesisUtterance(line), speed = set.speed, began = performance.now();
-                let started = false;
-                const voice = bestVoice(spec.lang || 'en-IN');
-                if (voice) u.voice = voice;
-                u.lang = voice?.lang || spec.lang || 'en-IN';
-                u.rate = speed;
-                const finish = how => { clearInterval(watch); u.onend = u.onerror = null; if (how === 'again' || how === 'broken') synth.cancel(); done(how); };
-                u.onstart = () => { started = true; };
-                u.onend = () => finish(performance.now() - began < words(line) * 80 / speed ? 'silent' : 'done');
-                u.onerror = () => finish(me !== run || !playing ? 'again' : 'broken');
+                const speed = set.speed, voice = bestVoice(spec.lang || 'en-IN');
+                let i = from, started = 0, began = performance.now(), over = false;
+                const finish = how => {
+                    if (over) return;
+                    over = true;
+                    clearInterval(watch);
+                    if (how !== 'done') synth.cancel();
+                    done({ how, at: i });
+                };
+                if (synth.speaking || synth.pending) synth.cancel();
+                const queue = lines.slice(from).map((line, k) => {
+                    const u = new SpeechSynthesisUtterance(line);
+                    if (voice) u.voice = voice;
+                    u.lang = voice?.lang || spec.lang || 'en-IN';
+                    u.rate = speed;
+                    u.pitch = pitch;
+                    u.onstart = () => { if (!over) { i = from + k; started = performance.now(); onLine?.(i); } };
+                    u.onboundary = e => { if (!over && e.name !== 'sentence') onWord?.(from + k, (line.slice(0, e.charIndex).match(/\S+/g) || []).length); };
+                    u.onend = () => {
+                        if (over) return;
+                        // "Finished" without saying anything, as in some built-in browsers
+                        if (performance.now() - (started || began) < words(line) * 60 / speed) return finish('broken');
+                        if (from + k === lines.length - 1) finish('done');
+                        else { i = from + k + 1; started = 0; began = performance.now(); }
+                    };
+                    u.onerror = () => finish(me !== run || !playing ? 'again' : 'broken');
+                    return u;
+                });
                 const watch = setInterval(() => {
-                    const took = performance.now() - began;
+                    const now = performance.now();
                     if (me !== run || !box.isConnected || !playing || !set.voice || set.speed !== speed) finish('again');
-                    else if (!started && took > 4000) finish('broken');
-                    else if (took > (words(line) * 1100 + 6000) / speed) finish('done');
-                }, 80);
-                synth.cancel();
-                synth.speak(u);
+                    else if (!started && now - began > 4000) finish('broken');
+                    else if (started && now - started > (words(lines[i]) * 1100 + 6000) / speed) finish('broken');
+                }, 60);
+                voices.queue = queue; // some browsers forget sentences nobody is holding on to
+                queue.forEach(u => synth.speak(u));
             });
         }
-
         // ---------- Drawing ----------
         // Words arrive one after the other, about as fast as they're read
         function show(html, name = '') {
             view.innerHTML = `<div class="lvd-page ${name}">${html}</div>`;
             return view.firstElementChild;
         }
+        // Each word waits until its sentence can be heard
         function wordsIn(el) {
-            let n = 0;
+            const all = [], ends = [];
             const walk = node => [...node.childNodes].forEach(c => {
                 if (c.nodeType === 3) {
-                    const bits = c.textContent.split(/(\s+)/).map(t => {
+                    c.replaceWith(...c.textContent.split(/(\s+)/).map(t => {
                         if (!t.trim()) return document.createTextNode(t);
                         const s = document.createElement('span');
                         s.className = 'lvd-word';
-                        s.style.animationDelay = `${(n++ * (set.voice ? 0.27 : 0.2)) / set.speed}s`;
                         s.textContent = t;
+                        all.push(s);
                         return s;
-                    });
-                    c.replaceWith(...bits);
+                    }));
                 } else if (!c.classList.contains('learn-frac') && !c.classList.contains('learn-root')) walk(c);
-                else { c.classList.add('lvd-word'); c.style.animationDelay = `${(n++ * 0.27) / set.speed}s`; }
+                else { c.classList.add('lvd-word'); all.push(c); }
             });
+            const lines = sentences(el.textContent);
             walk(el);
+            lines.reduce((n, l) => { ends.push(n + (l.match(/\S+/g) || []).length); return ends[ends.length - 1]; }, 0);
+            const startOf = i => ends[i - 1] || 0, reveal = (n, wait = 0) => {
+                const w = all[n];
+                if (w && !w.classList.contains('on')) { w.style.animationDelay = `${wait}s`; w.classList.add('on'); }
+                else if (w && !wait) w.style.animationDelay = '0s';
+            };
+            return {
+                onLine(i) {
+                    for (let n = 0; n < startOf(i); n++) reveal(n);
+                    for (let n = startOf(i); n < (ends[i] ?? all.length); n++) reveal(n, (n - startOf(i)) * 0.33 / set.speed);
+                },
+                onWord(i, n) { for (let k = startOf(i); k <= startOf(i) + n; k++) reveal(k); }
+            };
         }
-        // The little pictures that come up with their words. A line without any keeps the ones before it
-        let pops = '';
-        function popsHtml(line) {
-            const found = window.LearnPictures.find(line);
-            if (found.length) pops = found.map(({ emoji, at: word }, i) => `<span class="lvd-pop" style="--i:${i};animation-delay:${(word * 0.27 / set.speed).toFixed(2)}s"><span>${emoji}</span></span>`).join('');
-            return `<div class="lvd-pops n${found.length || (pops.match(/lvd-pop"/g) || []).length}" aria-hidden="true">${pops}</div>`;
+
+        // ---------- Cartoons ----------
+        // A stage that fills the screen, with the words along the bottom like subtitles
+        function theatre(cast, chip) {
+            const page = show(`<div class="lvd-toon"></div><p class="lvd-chip"${chip ? '' : ' hidden'}>${rich(chip || '')}</p><div class="lvd-sub" hidden></div>`, 'toon');
+            const s = window.LearnToon.stage(page.firstElementChild, cast), sub = page.lastElementChild;
+            return {
+                ...s,
+                chip(text) { const c = page.querySelector('.lvd-chip'); c.hidden = !text; c.innerHTML = rich(text); window.LearnVisuals.kit.replay(c, 'fresh'); },
+                sub(html) { sub.hidden = !html; sub.innerHTML = `<p>${html}</p>`; return html ? wordsIn(sub.firstElementChild) : {}; }
+            };
         }
+        // One sentence at a time along the bottom, in time with the voice
+        function subtitles(s, text, onEach) {
+            const each = sentences(text).map(l => ((l.match(/\*\*/g) || []).length % 2 ? l.replace(/\*\*/g, '') : l));
+            let now = {};
+            return {
+                onLine(i) { onEach?.(each[i] || ''); now = s.sub(bold(each[i] || '')); now.onLine?.(0); },
+                onWord(i, n) { now.onWord?.(0, n); }
+            };
+        }
+        // A story: each shot moves the people, then its words are told, or said by one of them
+        async function playStory(see, chip, me) {
+            const s = theatre(see.cast, chip);
+            for (const [text, shot] of see.shots) {
+                const { who, text: said } = window.LearnToon.lineOf(text, see.cast);
+                if (!who) s.quiet();
+                s.show(shot || {});
+                if (who) {
+                    s.sub('');
+                    s.say(who, said);
+                    const o = { ...window.LearnToon.cast[see.cast?.[who]?.like || who], ...see.cast?.[who] };
+                    await talk(said, me, { pitch: o.voice || (o.small ? 1.5 : o.kind === 'woman' ? 1.25 : o.kind ? 1.6 : 0.8) });
+                } else {
+                    await talk(said, me, subtitles(s, said));
+                }
+                await wait(380, me);
+            }
+            s.quiet();
+            await wait(500, me);
+        }
+        // Lines without a story of their own get a place and people that fit what they say
+        const front = lesson.cover, setting = { ...window.LearnToon.direct(title), ...(front && { shot: front, at: front.at, who: Object.keys(front).filter(k => !['at', 'sky', 'crowd', 'things'].includes(k)) }) };
+        let scene = null;
+        const direct = (s, text) => {
+            const next = window.LearnToon.direct(text, scene);
+            if (next) { s.show(next.shot); scene = next; }
+        };
+        async function playLines(lines, chip, me) {
+            const s = theatre(null, chip);
+            scene = setting; // for lines that don't say where they happen
+            s.show(scene.shot);
+            for (const line of lines) {
+                await talk(line, me, subtitles(s, line, text => direct(s, text)));
+                await wait(300, me);
+            }
+        }
+        // Events and ideas, one scene each: [[name, what about it], ...]
+        async function playEvents(list, me) {
+            const s = theatre(null, list[0][0]);
+            scene = setting;
+            s.show(scene.shot);
+            for (const [name, about] of list) {
+                s.chip(name);
+                direct(s, `${name}. ${about}`);
+                await talk(name, me);
+                await talk(about, me, subtitles(s, about));
+                await wait(300, me);
+            }
+        }
+        const EVENTS = { timeline: see => see.events.map(([when, , what, about]) => [`${when}: ${what}`, about]), web: see => see.nodes.map(([, name, about]) => [name, about]) };
         // Makes something as big as the screen allows
         function fit(el, room) {
             el.style.transform = '';
@@ -232,7 +320,7 @@
             hand.style.left = `${a.left + a.width / 2 - b.left}px`;
             hand.style.top = `${a.top + Math.min(a.height * 0.6, a.height - 6) - b.top}px`;
             hand.classList.add('on');
-            await wait(520, me);
+            await wait(300, me);
             hand.classList.remove('press');
             void hand.offsetWidth;
             hand.classList.add('press');
@@ -268,7 +356,7 @@
                     const text = typeof what === 'function' ? what() : what;
                     const quick = see.kind === 'balance' || see.kind === 'sort' && i >= 6; // after six cards you've got the idea
                     await tap(el, me);
-                    await wait(quick ? 550 : 250, me);
+                    await wait(quick ? 550 : 60, me);
                     if (!quick || i === list.length - 1) await listen(text);
                     if (see.kind === 'sort') await wait(200, me);
                 }
@@ -328,14 +416,14 @@
             await wait(900, me);
         }
 
-        async function playScene(scene, me) {
-            if (scene.type === 'start') {
-                show(`<div class="lvd-row" aria-hidden="true">${cover(title, lesson).map((e, i) => `<span class="lvd-pop" style="--i:${i};animation-delay:${0.3 + i * 0.25}s"><span>${e}</span></span>`).join('')}</div><p class="lvd-tag">${rich(spec.part || '')}</p><h2>${rich(title)}</h2><i class="lvd-line"></i>`, 'title');
+        async function playScene(part, me) {
+            if (part.type === 'start') {
+                show(`<div class="lvd-cover">${cover(title, lesson)}</div><div class="lvd-name"><p class="lvd-tag">${rich(spec.part || '')}</p><h2>${rich(title)}</h2></div>`, 'title');
                 await wait(700, me);
                 await talk(title, me);
                 return wait(900, me);
             }
-            if (scene.type === 'recap') {
+            if (part.type === 'recap') {
                 const page = show(`<p class="lvd-tag">Remember these</p><ul>${lesson.recap.map(l => `<li>${bold(l)}</li>`).join('')}</ul>`, 'recap'), items = [...page.querySelectorAll('li')];
                 await talk('Remember these.', me);
                 for (const [i, li] of items.entries()) {
@@ -347,18 +435,14 @@
                 }
                 return wait(1000, me);
             }
-            const { step } = scene;
+            const { step } = part;
             const lines = step.say.map(watchable).filter(Boolean);
-            pops = '';
-            const page = show(`<h3>${rich(step.title)}</h3><div class="lvd-lines"></div>`, 'say'), holder = page.lastElementChild;
-            await talk(step.title, me);
-            for (const line of lines) {
-                holder.innerHTML = `<p>${bold(line)}</p>${popsHtml(line)}`;
-                wordsIn(holder.firstElementChild);
-                await talk(line, me);
-                await wait(450, me);
+            if (step.see?.kind === 'toon') await playStory({ cast: lesson.cast, ...step.see }, step.title, me);
+            else {
+                await playLines([`${step.title}${/[.?!]$/.test(step.title) ? '' : '.'}`, ...lines], step.title, me);
+                if (EVENTS[step.see?.kind]) await playEvents(EVENTS[step.see.kind](step.see), me);
+                else if (step.see) await playPicture(step.see, me);
             }
-            if (step.see) await playPicture(step.see, me);
             await playCheck(step.ask, me);
         }
 
@@ -500,7 +584,7 @@
         document.addEventListener('visibilitychange', hide);
 
         // Before you press play, the first picture you see is the chapter's name
-        show(`<p class="lvd-tag">${rich(spec.part || '')}</p><h2>${rich(at ? scenes[at].name : title)}</h2>`, 'title still');
+        show(`<div class="lvd-cover">${cover(title, lesson)}</div><div class="lvd-name"><p class="lvd-tag">${rich(spec.part || '')}</p><h2>${rich(at ? scenes[at].name : title)}</h2></div>`, 'title still');
         paintSet();
         paint();
         return { play, pause, jump, isPlaying: () => playing, get at() { return at; }, get ended() { return ended; }, stop() { run++; pause(); box.remove(); home?.remove(); } };

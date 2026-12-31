@@ -69,6 +69,7 @@ LearnAdd('social', {
         [5, 'What steps were taken in 1992 to make local government stronger?', ['It became compulsory to hold **regular elections** to local bodies.', 'Seats are **reserved for SC, ST and OBC** in elected bodies and among their heads.', 'At least **one-third** of all positions are reserved for **women**.', 'A **State Election Commission** was set up in each state.', 'State governments must **share some powers and revenue** with local bodies.']]
     ],
     lesson: {
+        cover: { at: 'parliament', leader: '32 happy point', woman: '68 happy wave left', things: [['scroll', 50, -4, 1.2]] },
         steps: [
             {
                 title: 'Who fixes the street light?',

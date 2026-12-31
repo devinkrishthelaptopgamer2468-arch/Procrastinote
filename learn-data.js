@@ -16,7 +16,8 @@
 // Maths in any of these: {3|4} is a fraction and √(x + 1) has its root over all of it.
 // Progress is saved by the question's, card's or step's own text, so rewording one makes it count as new.
 //
-// films: true lets you watch each lesson like a video (learn/video.js), made from the same steps.
+// films: true lets you watch each lesson like a video (learn/video.js), made from the same steps. The lesson's
+// cover is the drawing on its front, and its people act the story out (learn/toon.js explains how to write them).
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
 window.LEARN_TOPICS = [

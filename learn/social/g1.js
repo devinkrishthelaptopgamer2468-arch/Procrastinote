@@ -68,6 +68,7 @@ LearnAdd('social', {
         [5, 'Suggest five ways to stop or repair land degradation.', ['**Plant trees** and manage grazing land', 'Grow **shelter belts** of plants', 'Control **overgrazing**', 'Hold **sand dunes** in place with **thorny bushes**', 'Control **mining**, and treat **factory waste** before letting it out']]
     ],
     lesson: {
+        cover: { at: 'mountain', farmer: '34 happy wave', girl: '66 happy point left', things: [['plant', 50, -4, 1.3]] },
         steps: [
             {
                 title: 'When does a thing become a resource?',

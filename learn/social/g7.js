@@ -64,6 +64,7 @@ LearnAdd('social', {
         [5, 'Map work: Name the state each of these ports is in. (a) Kandla (b) Marmagao (c) Kochi (d) Visakhapatnam (e) Paradip', ['(a) **Gujarat**', '(b) **Goa**', '(c) **Kerala**', '(d) **Andhra Pradesh**', '(e) **Odisha**']]
     ],
     lesson: {
+        cover: { at: 'rail', man: '30 happy wave', woman: '46 happy point' },
         steps: [
             {
                 title: 'Follow a mango',

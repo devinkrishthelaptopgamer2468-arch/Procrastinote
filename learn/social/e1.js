@@ -67,6 +67,7 @@ LearnAdd('social', {
         [5, 'Explain, with examples, how different people can have different and even conflicting goals of development.', ['A **landless labourer** wants more days of work and better wages.', 'A **rich farmer** wants higher prices for crops and cheap labour. The two goals clash.', 'An **industrialist** wants more dams for electricity.', '**Tribal people** near the river may lose their land and homes to that dam, so they want small check dams.', 'So what is development for one may be **destructive** for another.']]
     ],
     lesson: {
+        cover: { at: 'town', girl: '34 happy wave', man: '66 happy point left', things: [['up', 50, -4, 1.1]] },
         steps: [
             {
                 title: 'What do you want?',

@@ -68,6 +68,7 @@ LearnAdd('social', {
         [5, 'Why does the government have to run some activities? Explain the role of the public sector.', ['Some things need a **huge amount of money**, like roads, bridges, railways and dams.', 'Private firms may charge a **high price** that many can\'t pay.', 'The government **supports** farmers and small industries, for example with a fair price for wheat and cheaper electricity.', '**Health and education** for all is its main duty.', 'It must care for the **poorest regions**: safe water, housing, food and nutrition.']]
     ],
     lesson: {
+        cover: { at: 'market', farmer: '28 happy', worker: '50 happy wave', teacher: '72 happy left' },
         steps: [
             {
                 title: 'Behind one packet of biscuits',

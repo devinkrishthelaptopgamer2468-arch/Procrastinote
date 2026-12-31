@@ -65,6 +65,7 @@ LearnAdd('social', {
         [5, 'Has globalisation been good for everyone in India? Give reasons.', ['**Good for buyers** in cities: more choice, better quality and lower prices', '**Good for some companies**: large Indian firms became MNCs, and new **IT and service jobs** came up.', '**Bad for many small producers**: units making batteries, toys, plastics and dairy goods shut down.', '**Workers** lost security: temporary jobs, long hours and low pay', 'So the effect has **not been equal**. **Fair globalisation** needs good policies, worker protection and fairer trade rules.']]
     ],
     lesson: {
+        cover: { at: 'harbour', trader: '34 happy point', boss: '66 happy wave left', things: [['plane', 50, -150, 1.2]] },
         steps: [
             {
                 title: 'Your shirt has travelled more than you',

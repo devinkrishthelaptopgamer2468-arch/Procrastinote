@@ -67,6 +67,7 @@ LearnAdd('social', {
         [5, 'Map work: Name the state each of these is in. (a) Raniganj coal field (b) Digboi oil field (c) Tarapur nuclear power plant (d) Neyveli coal field (e) Singrauli thermal power plant', ['(a) **West Bengal**', '(b) **Assam**', '(c) **Maharashtra**', '(d) **Tamil Nadu**', '(e) **Madhya Pradesh**']]
     ],
     lesson: {
+        cover: { at: 'mine', worker: '34 happy point', workerw: '62 happy wave left' },
         steps: [
             {
                 title: 'You use dozens of minerals before school',

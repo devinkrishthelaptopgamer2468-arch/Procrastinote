@@ -69,6 +69,7 @@ LearnAdd('social', {
         [5, 'Map work: Name the state where each of these is found. (a) Corbett National Park (b) Sundarbans (c) Periyar tiger reserve (d) Manas tiger reserve (e) Sariska wildlife sanctuary', ['(a) **Uttarakhand**', '(b) **West Bengal**', '(c) **Kerala**', '(d) **Assam**', '(e) **Rajasthan**']]
     ],
     lesson: {
+        cover: { at: 'forest', tiger: '64 happy left', girl: '32 happy wave' },
         steps: [
             {
                 title: 'Everything is holding hands',

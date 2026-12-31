@@ -68,6 +68,7 @@ LearnAdd('social', {
         [5, 'Map work: Name the state each of these is in. (a) Bhilai steel plant (b) Durgapur steel plant (c) Jamshedpur steel plant (d) Surat, a cotton textile city (e) the software technology park at Noida', ['(a) **Chhattisgarh**', '(b) **West Bengal**', '(c) **Jharkhand**', '(d) **Gujarat**', '(e) **Uttar Pradesh**']]
     ],
     lesson: {
+        cover: { at: 'works', worker: '34 happy point', workerw: '66 happy wave left', things: [['gear', 50, -6, 1.2]] },
         steps: [
             {
                 title: 'From field to T-shirt',

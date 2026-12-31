@@ -71,6 +71,7 @@ LearnAdd('social', {
         [5, 'What caused the Great Depression? Explain how it spread.', ['**Too much farm produce**: prices fell, so farmers grew even more, and prices fell again.', 'Many countries depended on **loans from the US**.', 'When US lenders got nervous, they **stopped lending**, and banks and currencies elsewhere collapsed.', 'The US raised **import duties**, which hurt world trade.', 'In the US, **over 4,000 banks** closed by 1933, and factories shut, so jobs disappeared.']]
     ],
     lesson: {
+        cover: { at: 'globe', rich: '32 happy point', eurow: '68 happy wave left' },
         steps: [
             {
                 title: 'Your lunch is a world traveller',

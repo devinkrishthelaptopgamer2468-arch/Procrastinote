@@ -67,6 +67,7 @@ LearnAdd('social', {
         [5, 'Map work: Name the state (or one of the two states) where each dam is found. (a) Hirakud (b) Tehri (c) Sardar Sarovar (d) Tungabhadra (e) Nagarjuna Sagar', ['(a) **Odisha**', '(b) **Uttarakhand**', '(c) **Gujarat**', '(d) **Karnataka**', '(e) **Telangana**, or Andhra Pradesh, as it is on the border']]
     ],
     lesson: {
+        cover: { at: 'dam', farmerw: '34 happy wave', worker: '66 happy point left', things: [['drop', 50, -6, 1.2]] },
         steps: [
             {
                 title: 'Water everywhere, but not to drink',

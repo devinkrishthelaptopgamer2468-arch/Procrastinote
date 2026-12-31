@@ -67,6 +67,7 @@ LearnAdd('social', {
         [5, 'Compare how Belgium and Sri Lanka dealt with their different communities. What do we learn?', ['Both are democracies with more than one **language group**.', '**Belgium** respected every group, changed its constitution and **shared power**.', '**Sri Lanka** followed **majoritarian** policies that favoured the Sinhala community.', 'Belgium stayed **united**. Sri Lanka had a long **civil war**.', 'Lesson: unity comes from **respecting** differences, not from forcing one group\'s will on others.']]
     ],
     lesson: {
+        cover: { at: 'meeting', leader: '32 happy point', woman: '68 happy wave left', things: [['hands', 50, -20, 1.3]] },
         steps: [
             {
                 title: 'Two small countries',

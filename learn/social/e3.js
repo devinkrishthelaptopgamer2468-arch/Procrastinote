@@ -69,6 +69,7 @@ LearnAdd('social', {
         [5, 'Why should banks and cooperatives lend more, especially in rural areas?', ['Informal loans have **very high interest**, so little income is left for the borrower.', 'People can fall into a **debt trap**.', 'Many **don\'t start a business** at all, because borrowing costs too much.', '**Cheap credit** lets people grow crops, start small industries and trade, and earn more.', 'The **poor** depend most on informal loans, so formal credit must reach them too, for the **country\'s development**.']]
     ],
     lesson: {
+        cover: { at: 'bank', farmerw: '34 happy wave', boss: '66 happy point left', things: [['money', 50, -4, 1.3]] },
         steps: [
             {
                 title: 'A world without money',

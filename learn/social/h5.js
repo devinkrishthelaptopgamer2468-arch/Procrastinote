@@ -70,6 +70,7 @@ LearnAdd('social', {
         [5, 'How did print help the growth of nationalism in India?', ['Newspapers in Indian languages reported on **colonial misrule**.', 'They connected people in **different places** and helped them feel one.', 'Leaders wrote in them: **Tilak\'s Kesari** is one example.', 'Print spread **reform** ideas on caste, women and religion.', 'Attempts at **control**, such as the Vernacular Press Act and Tilak\'s arrest in 1908, led to more protest.']]
     ],
     lesson: {
+        cover: { at: 'press', euro: '30 happy point', eurow: '70 happy left', things: [['book', 52, 0, 1.2]] },
         steps: [
             {
                 title: 'Imagine copying this whole book by hand',

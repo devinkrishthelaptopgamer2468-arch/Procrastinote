@@ -73,6 +73,7 @@ LearnAdd('social', {
         [5, 'Map work: Name the state each of these places is in. (a) Champaran (b) Kheda (c) Amritsar, the site of Jallianwalla Bagh (d) Chauri Chaura (e) Nagpur, the site of the December 1920 session', ['(a) **Bihar**', '(b) **Gujarat**', '(c) **Punjab**', '(d) **Uttar Pradesh**', '(e) **Maharashtra**']]
     ],
     lesson: {
+        cover: { at: 'shore', gandhi: '36 happy point', woman: '66 happy wave left', things: [['flagpole', 52, -6, 1.3]] },
         steps: [
             {
                 title: 'A very hard few years',

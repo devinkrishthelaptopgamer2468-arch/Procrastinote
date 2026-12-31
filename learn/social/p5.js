@@ -63,6 +63,7 @@ LearnAdd('social', {
         [5, 'Explain how democracy protects the dignity and freedom of citizens, with examples.', ['Everyone wants **respect**. Democracy accepts this as a principle.', '**Women**: long struggles have brought more equal treatment, backed by law.', '**Disadvantaged castes** in India have gained the strength to claim equal status and chances.', 'Unfair treatment still happens, but it has **no moral or legal support**.', 'People **complain and expect more**, which shows they have become **citizens**, not subjects.']]
     ],
     lesson: {
+        cover: { at: 'polling', woman: '32 happy wave', old: '68 happy point left' },
         steps: [
             {
                 title: 'Does it work?',

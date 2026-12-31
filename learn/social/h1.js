@@ -69,6 +69,7 @@ LearnAdd('social', {
         [5, 'Describe how Italy was unified.', ['Italy was split into **seven states**, and only **Sardinia-Piedmont** had an Italian ruler.', '**Mazzini** spread the idea of a united republic through **Young Italy**.', '**Cavour** made an alliance with **France** and defeated **Austria** in **1859**.', '**Garibaldi** led volunteers into the south in **1860** and drove out the Spanish rulers.', '**Victor Emmanuel II** became king in **1861**, and **Rome** joined in **1870**.']]
     ],
     lesson: {
+        cover: { at: 'battle', officer: '34 happy up', euro: '66 happy up left', things: [['flagpole', 50, -6, 1.4]] },
         steps: [
             {
                 title: 'Before there were nations',

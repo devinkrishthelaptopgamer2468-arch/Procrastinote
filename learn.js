@@ -12,7 +12,7 @@
 
     const TOPICS = window.LEARN_TOPICS || [];
     const COMMON = ['learn/visuals.css', 'learn/visuals.js']; // needed by every subject
-    const FILMS = ['learn/video.css', 'learn/video-pictures.js', 'learn/video.js']; // and by the ones with videos
+    const FILMS = ['learn/toon.css', 'learn/toon.js', 'learn/video.css', 'learn/video.js']; // and by the ones with videos
     const MINUTES_PER_MARK = 2.25; // as in the real papers: 80 marks in 3 hours
     const TABS = { notes: 'Notes', cards: 'Flashcards', quiz: 'Quiz', written: 'Written', paper: 'Practice paper' };
     const ALL_UNITS_QUIZ = 20; // questions in one round when no unit is picked
@@ -353,7 +353,7 @@
                     <span>${done === total ? 'Finished. Go through it again' : done ? `${done} of ${total} steps done. Carry on` : `${total} short steps. Start`}</span>
                 </button>`;
                 return `<button type="button" class="learn-lesson film" data-learn="unit" data-id="${esc(u.id)}" style="--hue:${(215 + i * 47) % 360}">
-                    <span class="learn-thumb" aria-hidden="true"><em>${window.LearnVideo.cover(u.title, lessonOf(topic, u.id)).join(' ')}</em>${esc(u.short.replace(/^\d+\. /, ''))}<i>${lasts(window.LearnVideo.seconds(lessonOf(topic, u.id)))}</i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>
+                    <span class="learn-thumb" aria-hidden="true">${window.LearnVideo.cover(u.title, lessonOf(topic, u.id))}<i>${lasts(window.LearnVideo.seconds(lessonOf(topic, u.id)))}</i><svg class="learn-thumb-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>
                     <span class="learn-film-text"><strong>${esc(u.title)}</strong>
                     ${barHtml(done, total, 'Steps done')}
                     <span>${[has(topic, 'seen', u.id) ? 'Watched ✓' : '', done === total ? 'All steps done ✓' : `${done} of ${total} steps done`].filter(Boolean).join(' · ')}</span></span>

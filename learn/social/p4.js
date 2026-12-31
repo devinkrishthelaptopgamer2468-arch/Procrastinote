@@ -67,6 +67,7 @@ LearnAdd('social', {
         [5, 'What challenges do political parties face? Suggest ways to reform them.', ['**Lack of internal democracy**: a few leaders decide everything.', '**Dynastic succession**, and growing **money and muscle power**', '**No meaningful choice**, when parties are too alike', 'Reform by law: rules on **party elections and records**, the **anti-defection law**, **affidavits**, **one-third tickets for women** and **state funding**', 'Reform by people: **petitions, media and protests**, and good citizens **joining parties**']]
     ],
     lesson: {
+        cover: { at: 'parliament', crowd: 'up', leader: '50 happy up' },
         steps: [
             {
                 title: 'A class with 40 leaders',

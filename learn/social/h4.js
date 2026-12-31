@@ -70,6 +70,7 @@ LearnAdd('social', {
         [5, 'Describe the life of workers in nineteenth-century Britain.', ['News of jobs brought **crowds** to the cities, but there weren\'t enough jobs for all.', 'Many slept under **bridges** or in **night shelters**.', 'Work was often **seasonal**, so there were long periods with none.', '**Real wages** fell when prices rose, as during the war with Napoleon.', 'Fear of unemployment made workers **hostile to machines** like the Spinning Jenny.']]
     ],
     lesson: {
+        cover: { at: 'factory', worker: '34 happy wave', workerw: '66 happy hips left', things: [['gear', 50, -6, 1.3]] },
         steps: [
             {
                 title: 'A factory with no building',

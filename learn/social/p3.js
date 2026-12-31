@@ -68,6 +68,7 @@ LearnAdd('social', {
         [5, 'Explain how caste influences politics, and how politics influences caste.', ['Parties **choose candidates** by looking at the caste of the voters.', 'Parties **appeal to caste feelings** to win support.', 'Universal vote made leaders reach out to groups that were **once ignored**.', 'Caste groups try to grow by **including** neighbouring castes, and form **coalitions**.', '**New groups** have appeared in politics, like "backward" and "forward" castes.']]
     ],
     lesson: {
+        cover: { at: 'town', woman: '30 happy up', priest: '50 happy', man: '70 happy wave left' },
         steps: [
             {
                 title: 'Who does the work at home?',

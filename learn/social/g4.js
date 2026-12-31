@@ -66,6 +66,7 @@ LearnAdd('social', {
         [5, 'Map work: Name the state that grows the most of each. (a) Tea (b) Coffee (c) Rubber (d) Jute (e) Sugarcane', ['(a) **Assam**', '(b) **Karnataka**', '(c) **Kerala**', '(d) **West Bengal**', '(e) **Uttar Pradesh**']]
     ],
     lesson: {
+        cover: { at: 'field', farmer: '34 happy wave', farmerw: '66 happy point left', things: [['sack', 50, -4, 1.3]] },
         steps: [
             {
                 title: 'Why people farm',
