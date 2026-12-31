@@ -93,7 +93,8 @@ window.LEARN_TOPICS = [
         sources: 'Written to follow the NCERT Class 10 Mathematics chapters, in our own words and with our own numbers. These are practice questions, not real board questions.',
         files: [
             'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js',
-            'learn/maths/4.js', 'learn/maths/5.js', 'learn/maths/6.js', 'learn/maths/7.js'
+            'learn/maths/4.js', 'learn/maths/5.js', 'learn/maths/6.js', 'learn/maths/7.js', 'learn/maths/8.js',
+            'learn/maths/9.js', 'learn/maths/10.js', 'learn/maths/11.js'
         ],
         essentials: [
             '**HCF × LCM** = product of the numbers, for two numbers only.',
@@ -119,7 +120,11 @@ window.LEARN_TOPICS = [
             { id: '4', title: 'Quadratic Equations', short: '4. Quadratics', note: 'Know the formula and b² − 4ac, then practise the word problems.' },
             { id: '5', title: 'Arithmetic Progressions', short: '5. APs', note: 'Two formulas do almost everything. Watch for n − 1.' },
             { id: '6', title: 'Triangles', short: '6. Triangles', note: 'Learn the proof of the Basic Proportionality Theorem word for word.' },
-            { id: '7', title: 'Coordinate Geometry', short: '7. Coordinates', note: 'Three formulas. Go slowly with the minus signs.' }
+            { id: '7', title: 'Coordinate Geometry', short: '7. Coordinates', note: 'Three formulas. Go slowly with the minus signs.' },
+            { id: '8', title: 'Introduction to Trigonometry', short: '8. Trigonometry', note: 'Know the table of values and the three identities by heart.' },
+            { id: '9', title: 'Some Applications of Trigonometry', short: '9. Heights', note: 'Always draw the figure first. Most answers use tan.' },
+            { id: '10', title: 'Circles', short: '10. Circles', note: 'Two theorems, and both proofs. Mark the 90° first.' },
+            { id: '11', title: 'Areas Related to Circles', short: '11. Circle areas', note: 'Everything is a fraction of a circle. Segments are the trickiest part.' }
         ]
     }
 ];

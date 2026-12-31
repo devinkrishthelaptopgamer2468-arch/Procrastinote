@@ -234,7 +234,7 @@
         useSliders(el, list, ({ t }) => {
             const L = 190, x = 40, y = 200, w = L * Math.cos(rad(t)), h = L * Math.sin(rad(t)), s = Math.sin(rad(t)), c = Math.cos(rad(t));
             const bars = spec.squares
-                ? `<rect class="lm-bar" x="250" y="30" width="60" height="${160 * s * s}"></rect><rect class="lm-bar two" x="250" y="${30 + 160 * s * s}" width="60" height="${160 * c * c}"></rect>${words(352, 30 + 80 * s * s, `sin² = ${tidy(s * s)}`, 'two')}${words(352, 30 + 160 * s * s + 80 * c * c, `cos² = ${tidy(c * c)}`, 'one')}`
+                ? `<rect class="lm-bar two still" x="288" y="30" width="54" height="${160 * s * s}"></rect><rect class="lm-bar still" x="288" y="${30 + 160 * s * s}" width="54" height="${160 * c * c}"></rect>${words(382, 30 + 80 * s * s, `sin² = ${tidy(s * s)}`, 'two')}${words(382, 30 + 160 * s * s + 80 * c * c, `cos² = ${tidy(c * c)}`, 'one')}`
                 : [['sin θ', s, 'two'], ['cos θ', c, 'one'], ['tan θ', s / c, '']].map(([name, v, k], i) => `${words(268, 50 + i * 55, name, 'start')}<rect class="lm-track" x="310" y="${42 + i * 55}" width="80" height="16" rx="8"></rect><rect class="lm-fill ${k}" x="310" y="${42 + i * 55}" width="${Math.min(80, v * 80)}" height="16" rx="8"></rect>${words(350, 70 + i * 55, tidy(v), 'small')}`).join('');
             el.querySelector('svg').innerHTML = `<path class="lm-shape" d="M${x} ${y} H${x + w} V${y - h} Z"></path>${line(x, y, x + w, y, 'lm-line one')}${line(x + w, y, x + w, y - h, 'lm-line two')}${line(x, y, x + w, y - h, 'lm-line')}
                 <path class="lm-arc one" d="M${x + 30} ${y} A30 30 0 0 0 ${x + 30 * c} ${y - 30 * s}"></path>${words(x + 46 * Math.cos(rad(t / 2)), y - 46 * Math.sin(rad(t / 2)), 'θ', 'small')}${w > 24 && h > 24 ? `<path class="lm-arc" d="M${x + w - 10} ${y} v-10 h10"></path>` : ''}
@@ -250,13 +250,13 @@
         el.innerHTML = `${board(420, 220, 'A tower and a line of sight')}${modes([['up', 'Look up (elevation)'], ['down', 'Look down (depression)']], 'Where you stand')}${slidersHtml(list)}${captionHtml('')}`;
         let down = false;
         const redraw = useSliders(el, list, ({ t, d }) => {
-            const h = d * Math.tan(rad(t)), k = Math.min(300 / d, 165 / h), foot = 380, x = foot - d * k, top = 195 - h * k;
-            const eye = down ? [foot - 13, top] : [x, 195], c = Math.cos(rad(t)), s = Math.sin(rad(t));
-            el.querySelector('svg').innerHTML = `<path class="lm-axis" d="M0 196 H420"></path><rect class="lm-tower" x="${foot - 13}" y="${top}" width="26" height="${h * k}"></rect>
-                ${line(x, 195, foot - 13, top, 'lm-line lm-look')}${down ? `<path class="lm-leg" d="M${foot - 13} ${top} H${Math.max(10, foot - 170)}"></path>` : ''}
+            const h = d * Math.tan(rad(t)), k = Math.min(300 / d, 165 / h), foot = 372, x = foot - d * k, top = 195 - h * k;
+            const eye = down ? [foot, top] : [x, 195], c = Math.cos(rad(t)), s = Math.sin(rad(t));
+            el.querySelector('svg').innerHTML = `<path class="lm-axis" d="M0 196 H420"></path><rect class="lm-tower" x="${foot}" y="${top}" width="26" height="${h * k}"></rect>
+                ${line(x, 195, foot, top, 'lm-line lm-look')}${down ? `<path class="lm-leg" d="M${foot} ${top} H${Math.max(10, foot - 170)}"></path>` : ''}
                 <path class="lm-arc one" d="${down ? `M${eye[0] - 40} ${eye[1]} A40 40 0 0 0 ${eye[0] - 40 * c} ${eye[1] + 40 * s}` : `M${x + 40} 195 A40 40 0 0 0 ${x + 40 * c} ${195 - 40 * s}`}"></path>
                 ${down ? words(eye[0] - 58 * Math.cos(rad(t / 2)), eye[1] + 58 * Math.sin(rad(t / 2)), `${t}°`, 'small') : words(x + 58 * Math.cos(rad(t / 2)), 195 - 58 * Math.sin(rad(t / 2)), `${t}°`, 'small')}
-                <circle class="lm-dot ping" cx="${eye[0]}" cy="${eye[1]}" r="6"></circle>${words((x + foot) / 2, 210, `${d} m`, 'one small')}${words(foot, top - 12, `${tidy(h, 1)} m`, 'two small')}`;
+                <circle class="lm-dot ping" cx="${eye[0]}" cy="${eye[1]}" r="6"></circle>${words((x + foot) / 2, 210, `${d} m`, 'one small')}${words(foot + 13, top - 12, `${tidy(h, 1)} m`, 'two small')}`;
             const exact = EXACT[t] ? ` = ${d} × ${EXACT[t][2]}` : '';
             say(el, `${down ? 'The angle looking down equals the angle looking up from the ground. ' : ''}tan ${t}° = {height|distance}, so height = ${d} × tan ${t}°${exact}, about ${tidy(h, 1)} m.`);
         });
