@@ -33,16 +33,54 @@
         [/≈/g, ' is about '], [/≠/g, ' is not equal to '], [/≥/g, ' is at least '], [/≤/g, ' is at most '], [/=/g, ' equals '], [/√/g, ' root '], [/−/g, ' minus '], [/ \+ /g, ' plus '],
         [/²/g, ' squared '], [/³/g, ' cubed '], [/°C/g, ' degrees Celsius '], [/°/g, ' degrees '], [/θ/g, ' theta '], [/π/g, ' pi '], [/Ω/g, ' ohms '], [/∠/g, ' angle '], [/△/g, ' triangle '],
         [/[₀-₉]/g, c => ` ${c.charCodeAt(0) - 0x2080} `], [/₹\s*([\d,.]+)/g, '$1 rupees'], [/[✓✗↓↑]|\p{Extended_Pictographic}|\uFE0F/gu, ' '], [/\s+/g, ' ']];
-    const spoken = text => SIGNS.reduce((t, [from, to]) => t.replace(from, to), String(text)).trim();
+    // Years are said in two halves: 1914 is nineteen-fourteen and the 1920s are the nineteen-twenties. The hyphens
+    // keep a year one word, so the subtitles stay in step
+    const ONES = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+    const TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+    const number = n => (n < 20 ? ONES[n - 1] : TENS[Math.floor(n / 10) - 2] + (n % 10 ? `-${ONES[n % 10 - 1]}` : ''));
+    const year = (first, last, many) => {
+        const end = !last ? 'hundred' : last < 10 ? `oh-${number(last)}` : number(last);
+        return `${number(first)}-${many ? end.replace(/y$/, 'ie') + 's' : end}`;
+    };
+    const YEARS = /(?<![\d.,]|₹\s*)(1[1-9]|20(?=[1-9]))(\d\d)(s?)(?![\p{L}\d]|[.,]\d)/gu;
+    const spoken = text => SIGNS.reduce((t, [from, to]) => t.replace(from, to), String(text)
+        .replace(/\b((?:1[1-9]|20)\d\d)\s*[-–]\s*(\d\d(?:\d\d)?)\b/g, '$1 to $2').replace(YEARS, (all, a, b, s) => year(+a, +b, s))).trim();
     const words = text => (spoken(text).match(/\S+/g) || []).length;
 
     const saved = () => { try { return { voice: true, speed: 1, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { return { voice: true, speed: 1 }; } };
     const keep = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* it just won't be remembered */ } };
 
-    // A voice that lives on this device first, because the online ones start late. Then Indian English, then a natural one
-    function bestVoice(lang) {
-        const rank = v => (v.lang.replace('_', '-') === lang ? 8 : v.lang.startsWith(lang.slice(0, 2)) ? (/GB/.test(v.lang) ? 3 : 2) : -20) + (v.localService ? 5 : 0) + (/natural|neural|siri|premium|enhanced/i.test(v.name) ? 4 : 0);
-        return (synth?.getVoices() || []).map(v => [rank(v), v]).filter(([r]) => r > 0).sort((a, b) => b[0] - a[0])[0]?.[1] || null;
+    // ---------- Voices ----------
+    // The most human voice there is, then Indian English. Browsers don't say who a voice sounds like, so go by its name
+    const HUMAN = /natural|neural|siri|premium|enhanced/i, CHILD = /\b(ana|maisie|child|kid)\b/i;
+    const WOMAN = /female|woman|\b(neerja|heera|zira|aria|jenny|sonia|libby|emma|ava|michelle|natasha|clara|emily|molly|leah|yan|luna|samantha|karen|moira|veena|tessa|susan|hazel|catherine|linda)/i;
+    const MAN = /\b(male|man|prabhat|ravi|david|mark|guy|ryan|thomas|brian|andrew|christopher|eric|roger|steffan|william|liam|connor|mitchell|james|luke|wayne|george|daniel|rishi|alex|fred|aaron|arthur)/i;
+    let onlineFails = false; // no internet, or the voice's maker didn't answer: use the ones on this device
+    function voicesFor(lang) {
+        const rank = v => (v.lang.replace('_', '-') === lang ? 8 : v.lang.startsWith(lang.slice(0, 2)) ? (/GB/.test(v.lang) ? 3 : 2) : -99)
+            + (HUMAN.test(v.name) ? 20 : /google/i.test(v.name) ? 8 : 0) + (v.localService ? 3 : 0);
+        return (synth?.getVoices() || []).filter(v => v.localService || (!onlineFails && navigator.onLine !== false))
+            .map(v => [rank(v), v]).filter(([r]) => r > 0).sort((a, b) => b[0] - a[0]);
+    }
+    // Who is talking: nobody (the storyteller), or one of the people in the story, who keeps the same voice all through
+    function voiceOf(lang, who, person) {
+        const all = voicesFor(lang), good = all.filter(([r]) => r >= (all[0]?.[0] || 0) - 12).map(([, v]) => v);
+        const teller = good.find(v => WOMAN.test(v.name)) || good[0] || null;
+        if (!who) return { voice: teller, pitch: 1 };
+        const child = person.small, woman = person.kind === 'woman', sound = child ? CHILD : woman ? WOMAN : MAN;
+        const fits = good.filter(v => sound.test(v.name) && v !== teller), turn = [...who].reduce((n, c) => n + c.charCodeAt(0), 0);
+        const voice = fits[turn % Math.min(fits.length, 4)] || teller, real = voice && sound.test(voice.name);
+        // A small change of pitch sounds like another person. A big one sounds like a machine
+        const pitch = person.voice ? 1 + (person.voice - 1) * 0.6 : child ? (real ? 1.05 : 1.25) : woman ? 1.08 : person.kind ? 1.25 : real ? 0.95 : 0.8;
+        return { voice, pitch };
+    }
+    // How a feeling sounds: [speed, pitch]
+    const FEEL = { plain: [1, 1], happy: [1.05, 1.07], love: [0.97, 1.05], sad: [0.87, 0.92], cry: [0.87, 0.95], angry: [1.08, 0.94], scared: [1.12, 1.12], shock: [1.08, 1.14], sly: [0.93, 0.95], sleep: [0.82, 0.9], sleepy: [0.82, 0.9] };
+    // Nobody says every sentence the same way: questions go up, "!" has more energy, and the rest move a little
+    function toneOf(line, i, mood) {
+        const [rate, pitch] = FEEL[mood] || [1, 1], end = line.replace(/["')\s]+$/, '').slice(-1);
+        const [r, p] = end === '!' ? [1.05, 1.08] : end === '?' ? [0.98, 1.07] : [[1, 1], [0.97, 0.97], [1.02, 1.03]][i % 3];
+        return [rate * r, pitch * p];
     }
     synth?.getVoices(); // the first call only makes the browser start loading them
 
@@ -143,16 +181,18 @@
 
         // Speaks a few sentences. They're all handed over at once, so there's no gap while the next one gets ready.
         // onLine(i) is called when sentence i can really be heard, and onWord(i, n) as each word comes
-        async function talk(text, me, { onLine, onWord, pitch = 1 } = {}) {
+        async function talk(text, me, { onLine, onWord, who, person, mood } = {}) {
             const lines = sentences(spoken(text)).filter(l => /[\p{L}\d]/u.test(l));
             for (let i = 0; i < lines.length;) {
                 await wait(1, me);
                 if (set.voice && voices.works) {
-                    const { how, at: reached } = await aloud(lines, i, me, onLine, onWord, pitch);
+                    const sound = voiceOf(spec.lang || 'en-IN', who, person);
+                    const { how, at: reached } = await aloud(lines, i, me, onLine, onWord, sound, mood);
                     alive(me);
                     if (how === 'done') return;
                     i = reached; // paused, muted or sped up in the middle: say that sentence again
                     if (how !== 'broken') continue;
+                    if (sound.voice && !sound.voice.localService && !onlineFails) { onlineFails = true; continue; }
                     voices.works = false;
                 }
                 onLine?.(i);
@@ -160,9 +200,9 @@
                 i++;
             }
         }
-        function aloud(lines, from, me, onLine, onWord, pitch) {
+        function aloud(lines, from, me, onLine, onWord, { voice, pitch }, mood) {
             return new Promise(done => {
-                const speed = set.speed, voice = bestVoice(spec.lang || 'en-IN');
+                const speed = set.speed;
                 let i = from, started = 0, began = performance.now(), over = false;
                 const finish = how => {
                     if (over) return;
@@ -176,8 +216,9 @@
                     const u = new SpeechSynthesisUtterance(line);
                     if (voice) u.voice = voice;
                     u.lang = voice?.lang || spec.lang || 'en-IN';
-                    u.rate = speed;
-                    u.pitch = pitch;
+                    const [quick, high] = toneOf(line, from + k, mood);
+                    u.rate = speed * quick;
+                    u.pitch = Math.min(1.6, Math.max(0.6, pitch * high));
                     u.onstart = () => { if (!over) { i = from + k; started = performance.now(); onLine?.(i); } };
                     u.onboundary = e => { if (!over && e.name !== 'sentence') onWord?.(from + k, (line.slice(0, e.charIndex).match(/\S+/g) || []).length); };
                     u.onend = () => {
@@ -261,16 +302,17 @@
         }
         // A story: each shot moves the people, then its words are told, or said by one of them
         async function playStory(see, chip, me) {
-            const s = theatre(see.cast, chip);
+            const s = theatre(see.cast, chip), moods = {};
             for (const [text, shot] of see.shots) {
+                Object.entries(shot || {}).forEach(([k, v]) => { if (typeof v === 'string') moods[k] = v.split(/\s+/).find(w => FEEL[w]) || moods[k]; });
                 const { who, text: said } = window.LearnToon.lineOf(text, see.cast);
                 if (!who) s.quiet();
                 s.show(shot || {});
                 if (who) {
                     s.sub('');
-                    s.say(who, said);
-                    const o = { ...window.LearnToon.cast[see.cast?.[who]?.like || who], ...see.cast?.[who] };
-                    await talk(said, me, { pitch: o.voice || (o.small ? 1.5 : o.kind === 'woman' ? 1.25 : o.kind ? 1.6 : 0.8) });
+                    const person = { ...window.LearnToon.cast[see.cast?.[who]?.like || who], ...see.cast?.[who] };
+                    let opened = false; // the bubble opens when the voice starts, not before
+                    await talk(said, me, { who, person, mood: moods[who], onLine: () => { if (!opened) { opened = true; s.say(who, said); } } });
                 } else {
                     await talk(said, me, subtitles(s, said));
                 }
@@ -590,5 +632,5 @@
         return { play, pause, jump, isPlaying: () => playing, get at() { return at; }, get ended() { return ended; }, stop() { run++; pause(); box.remove(); home?.remove(); } };
     }
 
-    window.LearnVideo = { mount, seconds, cover, scenes: lesson => scenesOf(lesson).map(s => s.name), calm };
+    window.LearnVideo = { mount, spoken, voiceOf, seconds, cover, scenes: lesson => scenesOf(lesson).map(s => s.name), calm };
 })();
