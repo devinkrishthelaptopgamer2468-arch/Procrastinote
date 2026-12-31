@@ -6,8 +6,8 @@ window.PROCRASTINOTE_UPDATES = [
     {
         id: 'week-2026-12-28',
         date: '2026-12-31',
-        title: 'This week: a Notebook that uses your whole screen',
-        text: 'The Notebook now fills the window, with your folders, your notes and the open note side by side. Notes show when you last changed them, newest first, or you can sort them A to Z. The list keeps your place when you open a note, and the up and down arrow keys move through it. Full screen has its own button now and really covers the whole screen. Press Esc to leave it.'
+        title: 'This week: Procrastinote uses your whole screen',
+        text: 'The Notebook now fills the window, with your folders, your notes and the open note side by side. Notes show when you last changed them, newest first, or you can sort them A to Z. The list keeps your place when you open a note, and the up and down arrow keys move through it. Full screen has its own button now and really covers the whole screen. Press Esc to leave it. The rest of Procrastinote got the same treatment on computers: Friends and Classes give the chat all the room there is, the Calendar fits the whole month on a normal-sized screen, and the Dashboard, Timetable, Homework and Exams are wider.'
     },
     {
         id: 'week-2026-12-21',

@@ -829,7 +829,13 @@
             const before = detail._view || { key: '' };
             const now = viewOf();
             detail._html = html;
+            // The open tab scrolls on its own: a redraw of the same tab stays where you were
+            const scrollers = ['.cls-view', '.cls-pane'];
+            const places = scrollers.map(s => detail.querySelector(s)?.scrollTop || 0);
             keepInputs(detail, () => { detail.innerHTML = `<div class="cls-view">${html}</div>`; });
+            if (before.key === now.key && before.tab === now.tab) {
+                scrollers.forEach((s, i) => { const el = detail.querySelector(s); if (el) el.scrollTop = places[i]; });
+            }
             detail._view = now;
             animateDetail(detail, before, now);
         }

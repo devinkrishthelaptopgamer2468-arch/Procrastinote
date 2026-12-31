@@ -12908,3 +12908,212 @@ body.external-pip-body .pip-header {
     background: var(--quest-pink);
     color: #FFFFFF;
 }
+
+/* ---------- Use the whole window (computers) ---------- */
+@media (min-width: 901px) {
+    /* Pages that show a lot at once are wide; Settings and Zen stay narrow, so they're easy to read */
+    .content-area {
+        width: min(1760px, 100%);
+    }
+
+    .content-area:has(:is(#settings, #security-view, #zen).active-view) {
+        width: min(1180px, 100%);
+    }
+}
+
+/* Friends, Classes and Calendar fill the window like the Notebook: the page itself doesn't scroll,
+   the chat, the list or the month inside it does. Very short windows keep the normal page. */
+@media (min-width: 901px) and (min-height: 640px) {
+    .app-container:has(:is(#friends, #classes, #calendar).active-view) {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .content-area:has(:is(#friends, #classes, #calendar).active-view) {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: 0;
+        padding: 0 20px var(--nb-dock-room, 96px);
+    }
+
+    :is(#friends, #classes, #calendar).active-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        animation-fill-mode: backwards;
+    }
+
+    /* The heading is one short line */
+    :is(#friends, #classes, #calendar) > .view-header {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.9rem;
+        flex-shrink: 0;
+        margin: 0 0 10px;
+    }
+
+    :is(#friends, #classes, #calendar) > .view-header :is(.eyebrow, .subtitle) {
+        display: none;
+    }
+
+    :is(#friends, #classes, #calendar) > .view-header h2 {
+        font-size: 1.45rem;
+        letter-spacing: -0.03em;
+    }
+
+    #friends > .view-header .invite-header-btn {
+        margin: 0 0 0 auto;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    #friends .friends-layout,
+    #classes .classes-layout,
+    #calendar .calendar-layout {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        gap: 0.75rem;
+        align-items: stretch;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    #friends .friends-layout > *,
+    #classes .classes-layout > *,
+    #calendar .calendar-layout > * {
+        min-height: 0;
+    }
+
+    #friends .chat-window-card {
+        height: auto;
+    }
+
+    /* Classes: the list and the open tab scroll on their own; a chat takes all the room there is */
+    #classes .classes-sidebar {
+        padding: 1rem;
+        overflow: hidden;
+    }
+
+    #classes .classes-list {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+    }
+
+    #classes .classes-detail {
+        display: flex;
+        flex-direction: column;
+        padding: 1.1rem 1.25rem;
+        overflow: hidden;
+    }
+
+    #classes .cls-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #classes .cls-view > * {
+        flex-shrink: 0;
+    }
+
+    #classes .cls-view:has(> .cls-pane) {
+        overflow: hidden;
+    }
+
+    #classes .cls-view > .cls-pane {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #classes .cls-pane:has(> .cls-chat) {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #classes .cls-pane:has(> .cls-chat) > * {
+        flex-shrink: 0;
+    }
+
+    #classes .cls-pane > .cls-chat {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+    }
+
+    /* Calendar: the whole month fits, and the day you pick scrolls beside it */
+    #calendar .calendar-layout {
+        grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 400px);
+    }
+
+    #calendar .calendar-card {
+        padding: 0.9rem;
+        overflow-y: auto;
+    }
+
+    #calendar .calendar-days-grid {
+        flex: 1 0 auto;
+        height: 0;
+        min-height: 508px;
+        grid-auto-rows: minmax(0, 1fr);
+    }
+
+    #calendar .calendar-day-info {
+        display: flex;
+        flex-flow: row wrap;
+        align-items: center;
+        align-content: flex-start;
+        gap: 0.25rem;
+    }
+
+    /* The date sits beside its tags, so three tags fit. The uniform goes last: if a box is ever
+       too small, that's the one to lose, not the homework */
+    #calendar .calendar-day-cell {
+        flex-direction: row;
+        gap: 0.45rem;
+        overflow: hidden;
+    }
+
+    #calendar .calendar-day-num {
+        flex-shrink: 0;
+        min-width: 20px;
+    }
+
+    #calendar .calendar-day-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #calendar .calendar-mini-badge[class*="-uniform"] {
+        letter-spacing: 0;
+        order: 1;
+    }
+
+    #calendar .calendar-details-card {
+        overflow-y: auto;
+    }
+}
+
+/* Dashboard on wide screens: Get ready, Due soon and today's plan in one row, exams and progress below */
+@media (min-width: 1400px) {
+    :root:not([data-skin="exam"]) .dashboard-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    :root:not([data-skin="exam"]) .dashboard-grid .exams-card {
+        order: 1;
+        grid-column: 1 / -1;
+    }
+
+    :root:not([data-skin="exam"]) .dashboard-grid .progress-card {
+        order: 2;
+    }
+}
