@@ -287,11 +287,11 @@ window.LEARN_TOPICS = [
     {
         id: 'tamil',
         title: 'Tamil',
-        about: 'Class 10 தமிழ். Simple Tamil, with a little English to help. இயல் 1 to 4 are ready.',
+        about: 'Class 10 தமிழ். Simple Tamil, with a little English to help. இயல் 1 to 6 are ready.',
         toons: true,
         unitWord: 'chapter',
         sources: 'Written from the Tamil Nadu Class 10 Tamil textbook (2019 edition), in our own words. Read the real lessons and poems too. These are practice questions, not real board questions.',
-        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js', 'learn/tamil/t2.js', 'learn/tamil/t3.js', 'learn/tamil/t4.js'], // pictures.js has the put-in-order picture
+        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js', 'learn/tamil/t2.js', 'learn/tamil/t3.js', 'learn/tamil/t4.js', 'learn/tamil/t5.js', 'learn/tamil/t6.js'], // pictures.js has the put-in-order picture
         essentials: [
             '**நூல், ஆசிரியர், இயற்பெயர்**: ஒவ்வொரு பாடத்துக்கும் இந்த மூன்றையும் படியுங்கள். (Know the book, the writer and their real name.)',
             '**ஒற்றுப்பிழை** இல்லாமல் எழுதுங்கள். (Check க், ச், த், ப் between words.)',
@@ -329,7 +329,19 @@ window.LEARN_TOPICS = [
             { id: 't4b', title: 'பெருமாள் திருமொழி', short: 'பெருமாள் திருமொழி', part: 'இயல் 4', note: 'மனப்பாடப் பகுதி. மருத்துவர், நோயாளி உவமை.' },
             { id: 't4c', title: 'பரிபாடல்', short: 'பரிபாடல்', part: 'இயல் 4', note: 'பூமி தோன்றிய வரிசை.' },
             { id: 't4d', title: 'விண்ணைத் தாண்டிய தன்னம்பிக்கை', short: 'ஸ்டீபன் ஹாக்கிங்', part: 'இயல் 4', note: 'ஹாக்கிங்கின் வாழ்க்கை, கருந்துளை.' },
-            { id: 't4e', title: 'இலக்கணம்: பொது', short: 'பொது இலக்கணம்', part: 'இயல் 4', note: 'திணை, பால், இடம், வழுவமைதி.' }
+            { id: 't4e', title: 'இலக்கணம்: பொது', short: 'பொது இலக்கணம்', part: 'இயல் 4', note: 'திணை, பால், இடம், வழுவமைதி.' },
+            { id: 't5a', title: 'மொழிபெயர்ப்புக் கல்வி', short: 'மொழிபெயர்ப்பு', part: 'இயல் 5', note: 'நூல், மொழி, மொழிபெயர்த்தவர்.' },
+            { id: 't5b', title: 'நீதிவெண்பா', short: 'நீதிவெண்பா', part: 'இயல் 5', note: 'மனப்பாடப் பகுதி. சதாவதானம்.' },
+            { id: 't5c', title: 'திருவிளையாடற் புராணம்', short: 'திருவிளையாடல்', part: 'இயல் 5', note: 'மனப்பாடப் பகுதி. இடைக்காடனார் கதை, சொற்பொருள்.' },
+            { id: 't5d', title: 'புதிய நம்பிக்கை', short: 'புதிய நம்பிக்கை', part: 'இயல் 5', note: 'மேரியின் கதை, நிகழ்வுகளின் வரிசை.' },
+            { id: 't5e', title: 'வினா, விடை, பொருள்கோள்', short: 'வினா, விடை', part: 'இயல் 5', note: 'வினா ஆறு, விடை எட்டு, பொருள்கோள் எட்டு.' },
+            { id: 't6a', title: 'நிகழ்கலை', short: 'நிகழ்கலை', part: 'இயல் 6', note: 'ஒவ்வோர் ஆட்டத்துக்கும் ஓர் அடையாளம்.' },
+            { id: 't6b', title: 'பூத்தொடுத்தல்', short: 'பூத்தொடுத்தல்', part: 'இயல் 6', note: 'கவிதையின் உட்பொருள்.' },
+            { id: 't6c', title: 'முத்துக்குமாரசாமி பிள்ளைத்தமிழ்', short: 'பிள்ளைத்தமிழ்', part: 'இயல் 6', note: 'மனப்பாடப் பகுதி. பத்துப் பருவம், அணிகலன்கள்.' },
+            { id: 't6d', title: 'கம்பராமாயணம்', short: 'கம்பராமாயணம்', part: 'இயல் 6', note: 'மனப்பாடப் பகுதி. இயற்கை அரங்கம், சந்த நயம்.' },
+            { id: 't6e', title: 'பாய்ச்சல்', short: 'பாய்ச்சல்', part: 'இயல் 6', note: 'அழகுவின் கதை, மையக் கருத்து.' },
+            { id: 't6f', title: 'அகப்பொருள் இலக்கணம்', short: 'அகப்பொருள்', part: 'இயல் 6', note: 'ஐந்திணை அட்டவணையை முழுதும் படியுங்கள்.' },
+            { id: 't6g', title: 'திருக்குறள் (இயல் 6)', short: 'திருக்குறள் 2', part: 'இயல் 6', note: 'எட்டு அதிகாரங்களின் கருத்தும் அணியும்.' }
         ]
     }
 ];
