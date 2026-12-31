@@ -759,7 +759,7 @@
     animation: lv-pop 0.35s var(--ease-out);
 }
 
-.lv-basket span {
+.lv-basket > span {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -945,6 +945,13 @@
     padding: 0 0.2em;
     border-top: 1.5px solid currentColor;
     text-align: center;
+}
+
+/* The highlight goes round the whole fraction */
+.learn-key:has(.learn-frac) {
+    display: inline-block;
+    max-width: 100%;
+    padding-block: 0.1em;
 }
 
 .learn-over {

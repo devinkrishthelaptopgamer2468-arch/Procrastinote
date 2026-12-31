@@ -88,18 +88,29 @@ window.LEARN_TOPICS = [
     {
         id: 'maths',
         title: 'Maths',
-        about: 'CBSE Class 10. The first chapters are ready, and more are on the way.',
+        about: 'CBSE Class 10, all 14 chapters.',
         unitWord: 'chapter',
         sources: 'Written to follow the NCERT Class 10 Mathematics chapters, in our own words and with our own numbers. These are practice questions, not real board questions.',
         files: [
             'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js',
             'learn/maths/4.js', 'learn/maths/5.js', 'learn/maths/6.js', 'learn/maths/7.js', 'learn/maths/8.js',
-            'learn/maths/9.js', 'learn/maths/10.js', 'learn/maths/11.js'
+            'learn/maths/9.js', 'learn/maths/10.js', 'learn/maths/11.js', 'learn/maths/12.js', 'learn/maths/13.js',
+            'learn/maths/14.js'
         ],
         essentials: [
             '**HCF × LCM** = product of the numbers, for two numbers only.',
             '**Quadratic**: sum of zeroes = −{b|a}, product = {c|a}.',
-            '**Two lines**: different ratios of x and y cross once. All three ratios equal: the same line. Only the last different: parallel.'
+            '**Two lines**: different ratios of x and y cross once. All three ratios equal: the same line. Only the last different: parallel.',
+            '**Formula**: x = {−b ± √(b² − 4ac)|2a}. If b² − 4ac is negative, there are no real roots.',
+            '**AP**: aₙ = a + (n − 1)d and Sₙ = {n|2}[2a + (n − 1)d].',
+            '**BPT**: a line parallel to one side cuts the other two sides in the same ratio.',
+            '**Distance** = √((x₂ − x₁)² + (y₂ − y₁)²).',
+            '**Identities**: sin² θ + cos² θ = 1, 1 + tan² θ = sec² θ, 1 + cot² θ = cosec² θ.',
+            '**Tangent**: at 90° to the radius. The two tangents from a point are equal.',
+            '**Sector** = {θ|360} × πr². Arc = {θ|360} × 2πr. Segment = sector − triangle.',
+            '**Joined solids**: volumes add. For the surface, count only what you can touch.',
+            '**Median** = l + {{n|2} − cf|f} × h, and 3 median = mode + 2 mean.',
+            '**P(not E)** = 1 − P(E). Two dice have 36 outcomes, and a pack has 12 face cards.'
         ],
         paper: {
             tips: ['**Write every step.** Most marks are for the working, not the last line.', 'Draw a **labelled figure** for any question about shapes or heights.', 'Put your answer back into the question to **check it**, and write the unit.'],
@@ -124,7 +135,10 @@ window.LEARN_TOPICS = [
             { id: '8', title: 'Introduction to Trigonometry', short: '8. Trigonometry', note: 'Know the table of values and the three identities by heart.' },
             { id: '9', title: 'Some Applications of Trigonometry', short: '9. Heights', note: 'Always draw the figure first. Most answers use tan.' },
             { id: '10', title: 'Circles', short: '10. Circles', note: 'Two theorems, and both proofs. Mark the 90° first.' },
-            { id: '11', title: 'Areas Related to Circles', short: '11. Circle areas', note: 'Everything is a fraction of a circle. Segments are the trickiest part.' }
+            { id: '11', title: 'Areas Related to Circles', short: '11. Circle areas', note: 'Everything is a fraction of a circle. Segments are the trickiest part.' },
+            { id: '12', title: 'Surface Areas and Volumes', short: '12. Solids', note: 'Surface: only what you can touch. Volume: just add.' },
+            { id: '13', title: 'Statistics', short: '13. Statistics', note: 'Three formulas and neat tables. Easy marks if you are careful.' },
+            { id: '14', title: 'Probability', short: '14. Probability', note: 'List the outcomes, then count. Know the cards and the two dice.' }
         ]
     }
 ];

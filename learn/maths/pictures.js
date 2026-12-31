@@ -232,13 +232,13 @@
         const list = [['t', v => `Angle θ = ${v}°`, 5, 85, spec.start || 30, 5]];
         el.innerHTML = `${board(420, 220, 'A right triangle with a changing angle')}${slidersHtml(list)}${captionHtml('')}`;
         useSliders(el, list, ({ t }) => {
-            const L = 190, x = 40, y = 200, w = L * Math.cos(rad(t)), h = L * Math.sin(rad(t)), s = Math.sin(rad(t)), c = Math.cos(rad(t));
-            const bars = spec.squares
-                ? `<rect class="lm-bar two still" x="288" y="30" width="54" height="${160 * s * s}"></rect><rect class="lm-bar still" x="288" y="${30 + 160 * s * s}" width="54" height="${160 * c * c}"></rect>${words(382, 30 + 80 * s * s, `sin² = ${tidy(s * s)}`, 'two')}${words(382, 30 + 160 * s * s + 80 * c * c, `cos² = ${tidy(c * c)}`, 'one')}`
+            const L = spec.squares ? 160 : 190, x = spec.squares ? 30 : 40, y = 200, half = rad(t / 2), w = L * Math.cos(rad(t)), h = L * Math.sin(rad(t)), s = Math.sin(rad(t)), c = Math.cos(rad(t)), far = Math.min(Math.max(46, 9 / Math.sin(half)), 0.6 * w / Math.cos(half));   // Keeps θ off the sides
+            const above = w > 150 && !spec.squares, bars = spec.squares
+                ? `<rect class="lm-bar two still" x="272" y="30" width="50" height="${160 * s * s}"></rect><rect class="lm-bar still" x="272" y="${30 + 160 * s * s}" width="50" height="${160 * c * c}"></rect>${words(368, 30 + 80 * s * s, `sin² = ${tidy(s * s)}`, 'two')}${words(368, 30 + 160 * s * s + 80 * c * c, `cos² = ${tidy(c * c)}`, 'one')}`
                 : [['sin θ', s, 'two'], ['cos θ', c, 'one'], ['tan θ', s / c, '']].map(([name, v, k], i) => `${words(268, 50 + i * 55, name, 'start')}<rect class="lm-track" x="310" y="${42 + i * 55}" width="80" height="16" rx="8"></rect><rect class="lm-fill ${k}" x="310" y="${42 + i * 55}" width="${Math.min(80, v * 80)}" height="16" rx="8"></rect>${words(350, 70 + i * 55, tidy(v), 'small')}`).join('');
             el.querySelector('svg').innerHTML = `<path class="lm-shape" d="M${x} ${y} H${x + w} V${y - h} Z"></path>${line(x, y, x + w, y, 'lm-line one')}${line(x + w, y, x + w, y - h, 'lm-line two')}${line(x, y, x + w, y - h, 'lm-line')}
-                <path class="lm-arc one" d="M${x + 30} ${y} A30 30 0 0 0 ${x + 30 * c} ${y - 30 * s}"></path>${words(x + 46 * Math.cos(rad(t / 2)), y - 46 * Math.sin(rad(t / 2)), 'θ', 'small')}${w > 24 && h > 24 ? `<path class="lm-arc" d="M${x + w - 10} ${y} v-10 h10"></path>` : ''}
-                ${words(Math.max(50, x + w / 2), y + 12, 'next to θ', 'one small')}${words(x + w + (w > 150 ? -4 : 38), w > 150 ? y - h - 12 : y - h / 2, 'opposite', 'two small')}${bars}`;
+                <path class="lm-arc one" d="M${x + 30} ${y} A30 30 0 0 0 ${x + 30 * c} ${y - 30 * s}"></path>${words(x + far * Math.cos(half), y - far * Math.sin(half), 'θ', 'small')}${w > 40 && h > 24 ? `<path class="lm-arc" d="M${x + w - 10} ${y} v-10 h10"></path>` : ''}
+                ${words(Math.max(50, x + w / 2), y + 12, 'next to θ', 'one small')}${words(x + w + (above ? -4 : 38), above ? y - h - 12 : y - h / 2, 'opposite', 'two small')}${bars}`;
             say(el, spec.squares ? `sin² ${t}° + cos² ${t}° = ${tidy(s * s)} + ${tidy(c * c)} = 1. The two parts change, but together they always fill the bar.`
                 : EXACT[t] ? `A special angle: sin ${t}° = ${EXACT[t][0]}, cos ${t}° = ${EXACT[t][1]} and tan ${t}° = ${EXACT[t][2]}. Learn these.`
                     : t < 45 ? 'A small angle has a short opposite side, so sin and tan are small and cos is nearly 1.' : 'A big angle has a long opposite side, so sin is nearly 1, cos is small and tan shoots up.');
@@ -256,7 +256,7 @@
                 ${line(x, 195, foot, top, 'lm-line lm-look')}${down ? `<path class="lm-leg" d="M${foot} ${top} H${Math.max(10, foot - 170)}"></path>` : ''}
                 <path class="lm-arc one" d="${down ? `M${eye[0] - 40} ${eye[1]} A40 40 0 0 0 ${eye[0] - 40 * c} ${eye[1] + 40 * s}` : `M${x + 40} 195 A40 40 0 0 0 ${x + 40 * c} ${195 - 40 * s}`}"></path>
                 ${down ? words(eye[0] - 58 * Math.cos(rad(t / 2)), eye[1] + 58 * Math.sin(rad(t / 2)), `${t}°`, 'small') : words(x + 58 * Math.cos(rad(t / 2)), 195 - 58 * Math.sin(rad(t / 2)), `${t}°`, 'small')}
-                <circle class="lm-dot ping" cx="${eye[0]}" cy="${eye[1]}" r="6"></circle>${words((x + foot) / 2, 210, `${d} m`, 'one small')}${words(foot + 13, top - 12, `${tidy(h, 1)} m`, 'two small')}`;
+                <circle class="lm-dot ping" cx="${eye[0]}" cy="${eye[1]}" r="6"></circle>${words((x + foot) / 2, 210, `${d} m`, 'one small')}${words(foot + 19, top - 14, `${tidy(h, 1)} m`, 'two small')}`;
             const exact = EXACT[t] ? ` = ${d} × ${EXACT[t][2]}` : '';
             say(el, `${down ? 'The angle looking down equals the angle looking up from the ground. ' : ''}tan ${t}° = {height|distance}, so height = ${d} × tan ${t}°${exact}, about ${tidy(h, 1)} m.`);
         });
@@ -371,9 +371,9 @@
             median: ['Median', median, i => i <= c, `Line up all ${n} people and stop at the middle. ${before} come before ${name(c)}, so the ${tidy(n / 2)}th is inside it. The median is ${tidy(median)}.`]
         };
         el.innerHTML = `${board(420, 220, `Bars showing ${of}`)}${modes(Object.entries(WAYS).map(([id, [label]]) => [id, label]), 'Pick an average')}${captionHtml('')}`;
-        el.querySelector('svg').innerHTML = `${counts.map((f, i) => `<rect class="lm-bar" data-bar="${i}" x="${34 + i * w + 2}" y="${180 - f / high * 140}" width="${w - 4}" height="${f / high * 140}" rx="3" style="animation-delay:${i * 60}ms"></rect>${words(34 + (i + 0.5) * w, 170 - f / high * 140, f, 'small')}`).join('')}
+        el.querySelector('svg').innerHTML = `${counts.map((f, i) => `<rect class="lm-bar" data-bar="${i}" x="${34 + i * w + 2}" y="${180 - f / high * 140}" width="${w - 4}" height="${f / high * 140}" rx="3" style="animation-delay:${i * 60}ms"></rect>`).join('')}
             <path class="lm-axis" d="M28 181 H400"></path>${Array.from({ length: counts.length + 1 }, (_, i) => words(34 + i * w, 194, from + i * width, 'tiny')).join('')}${words(214, 212, of, 'small')}
-            <g class="lm-pointer"><path d="M0 28 V181"></path><path class="tip" d="M0 182 l-9 15 h18 Z"></path></g>`;
+            <g class="lm-pointer"><path d="M0 28 V181"></path><path class="tip" d="M0 182 l-9 15 h18 Z"></path></g>${counts.map((f, i) => words(34 + (i + 0.5) * w, 170 - f / high * 140, f, 'small')).join('')}`;
         const show = id => {
             const [, value, on, text] = WAYS[id];
             el.querySelector('.lm-pointer').style.transform = `translateX(${xAt(value)}px)`;
@@ -389,9 +389,9 @@
     const dieFace = (x, y, n, s = 40) => `<rect class="lm-die" x="${x}" y="${y}" width="${s}" height="${s}" rx="9"></rect>${[[1, 1, n % 2], [0, 0, n > 1], [2, 2, n > 1], [2, 0, n > 3], [0, 2, n > 3], [0, 1, n > 5], [2, 1, n > 5]].filter(p => p[2]).map(([a, b]) => `<circle class="lm-pip" cx="${x + s * (0.25 + a * 0.25)}" cy="${y + s * (0.25 + b * 0.25)}" r="${s * 0.09}"></circle>`).join('')}`;
     const roll = () => 1 + Math.floor(Math.random() * 6);
     const GAMES = {
-        die: { names: [1, 2, 3, 4, 5, 6], fair: () => 1 / 6, fairText: () => '{1|6}', act: 'Roll', noun: 'rolls', go: () => { const n = roll(); return [n - 1, dieFace(190, 4, n)]; } },
-        coin: { names: ['Heads', 'Tails'], fair: () => 1 / 2, fairText: () => '{1|2}', act: 'Toss', noun: 'tosses', go: () => { const n = Math.random() < 0.5 ? 0 : 1; return [n, `<circle class="lm-coin" cx="210" cy="24" r="21"></circle>${words(210, 24, 'HT'[n], 'dark')}`]; } },
-        dice: { names: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], fair: i => (6 - Math.abs(i - 5)) / 36, fairText: i => `{${6 - Math.abs(i - 5)}|36}`, act: 'Roll', noun: 'rolls', go: () => { const a = roll(), b = roll(); return [a + b - 2, dieFace(165, 4, a) + dieFace(215, 4, b)]; } }
+        die: { watch: 'The number 1', names: [1, 2, 3, 4, 5, 6], fair: () => 1 / 6, fairText: () => '{1|6}', act: 'Roll', noun: 'rolls', go: () => { const n = roll(); return [n - 1, dieFace(190, 4, n)]; } },
+        coin: { watch: 'Heads', names: ['Heads', 'Tails'], fair: () => 1 / 2, fairText: () => '{1|2}', act: 'Toss', noun: 'tosses', go: () => { const n = Math.random() < 0.5 ? 0 : 1; return [n, `<circle class="lm-coin" cx="210" cy="24" r="21"></circle>${words(210, 24, 'HT'[n], 'dark')}`]; } },
+        dice: { watch: 'A total of 7', names: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], fair: i => (6 - Math.abs(i - 5)) / 36, fairText: i => `{${6 - Math.abs(i - 5)}|36}`, act: 'Roll', noun: 'rolls', go: () => { const a = roll(), b = roll(); return [a + b - 2, dieFace(165, 4, a) + dieFace(215, 4, b)]; } }
     };
 
     function chance(el, spec) {
@@ -405,11 +405,10 @@
             const biggest = Math.max(...game.names.map((_, i) => Math.max(game.fair(i), total ? tally[i] / total : 0))), k = 120 / biggest;
             el.querySelector('svg').innerHTML = `<g class="${face ? 'lm-toss' : ''}">${face}</g>${game.names.map((name, i) => {
                 const share = total ? tally[i] / total : 0, x = 20 + i * w;
-                return `<rect class="lm-bar still" x="${x + 4}" y="${195 - share * k}" width="${w - 8}" height="${share * k}" rx="3"></rect>${line(x + 2, 195 - game.fair(i) * k, x + w - 2, 195 - game.fair(i) * k, 'lm-fair')}${words(x + w / 2, 208, name, 'small')}${total ? words(x + w / 2, 188 - share * k, tally[i], 'tiny') : ''}`;
-            }).join('')}<path class="lm-axis" d="M14 196 H406"></path>`;
-            const label = typeof game.names[watch] === 'number' ? `a ${game.names[watch]}` : game.names[watch].toLowerCase();
+                return `<rect class="lm-bar still" x="${x + 4}" y="${195 - share * k}" width="${w - 8}" height="${share * k}" rx="3"></rect>${line(x + 2, 195 - game.fair(i) * k, x + w - 2, 195 - game.fair(i) * k, 'lm-fair')}${words(x + w / 2, 208, name, 'small')}`;
+            }).join('')}${total ? tally.map((count, i) => words(20 + (i + 0.5) * w, 188 - count / total * k, count, 'tiny')).join('') : ''}<path class="lm-axis" d="M14 196 H406"></path>`;
             say(el, !total ? 'The dashed lines show the fair share. Will the bars match them?'
-                : `${total} ${total === 1 ? game.noun.replace(/(es|s)$/, '') : game.noun}. You got ${label} ${tally[watch]} times, a share of ${tidy(tally[watch] / total, 3)}. The fair share is ${game.fairText(watch)}, about ${tidy(game.fair(watch), 3)}.${total >= 300 ? ' With more tries, the bars settle near the lines.' : total < 20 ? ' Too few tries to tell anything yet.' : ''}`);
+                : `${total} ${total === 1 ? game.noun.replace(/(es|s)$/, '') : game.noun}. ${game.watch} came up ${tally[watch] === 1 ? 'once' : `${tally[watch]} times`}, a share of ${tidy(tally[watch] / total, 3)}. The fair share is ${game.fairText(watch)}, about ${tidy(game.fair(watch), 3)}.${total >= 300 ? ' With more tries, the bars settle near the lines.' : total < 20 ? ' Too few tries to tell anything yet.' : ''}`);
         };
         const reset = () => { tally = game.names.map(() => 0); total = 0; show(''); };
         el.addEventListener('click', e => {
