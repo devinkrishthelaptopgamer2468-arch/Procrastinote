@@ -92,7 +92,8 @@ window.LEARN_TOPICS = [
         unitWord: 'chapter',
         sources: 'Written to follow the NCERT Class 10 Mathematics chapters, in our own words and with our own numbers. These are practice questions, not real board questions.',
         files: [
-            'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js'
+            'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js',
+            'learn/maths/4.js', 'learn/maths/5.js', 'learn/maths/6.js', 'learn/maths/7.js'
         ],
         essentials: [
             '**HCF × LCM** = product of the numbers, for two numbers only.',
@@ -114,7 +115,11 @@ window.LEARN_TOPICS = [
         units: [
             { id: '1', title: 'Real Numbers', short: '1. Real numbers', note: 'Short and scoring. Learn one irrational proof really well.' },
             { id: '2', title: 'Polynomials', short: '2. Polynomials', note: 'Sum and product of zeroes answer most questions here.' },
-            { id: '3', title: 'Pair of Linear Equations in Two Variables', short: '3. Linear equations', note: 'Practise the word problems. They carry the most marks.' }
+            { id: '3', title: 'Pair of Linear Equations in Two Variables', short: '3. Linear equations', note: 'Practise the word problems. They carry the most marks.' },
+            { id: '4', title: 'Quadratic Equations', short: '4. Quadratics', note: 'Know the formula and b² − 4ac, then practise the word problems.' },
+            { id: '5', title: 'Arithmetic Progressions', short: '5. APs', note: 'Two formulas do almost everything. Watch for n − 1.' },
+            { id: '6', title: 'Triangles', short: '6. Triangles', note: 'Learn the proof of the Basic Proportionality Theorem word for word.' },
+            { id: '7', title: 'Coordinate Geometry', short: '7. Coordinates', note: 'Three formulas. Go slowly with the minus signs.' }
         ]
     }
 ];
