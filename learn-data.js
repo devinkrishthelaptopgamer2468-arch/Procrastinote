@@ -148,8 +148,9 @@ window.LEARN_TOPICS = [
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 History, Geography, Political Science and Economics textbooks, in our own words. These are practice questions, not real board questions.',
         files: [
-            'learn/social/pictures.css', 'learn/social/pictures.js', 'learn/social/h1.js', 'learn/social/h2.js', 'learn/social/h3.js', 'learn/social/h4.js',
-            'learn/social/h5.js'
+            'learn/social/scenes.js', 'learn/social/pictures.css', 'learn/social/pictures.js', 'learn/social/h1.js', 'learn/social/h2.js',
+            'learn/social/h3.js', 'learn/social/h4.js', 'learn/social/h5.js', 'learn/social/g1.js', 'learn/social/g2.js',
+            'learn/social/g3.js', 'learn/social/g4.js', 'learn/social/g5.js', 'learn/social/g6.js', 'learn/social/g7.js'
         ],
         essentials: [
             '**History**: learn the dates in order, and one reason and one result for each event.'
@@ -172,7 +173,14 @@ window.LEARN_TOPICS = [
             { id: 'h2', title: 'Nationalism in India', short: 'Nationalism in India', part: 'History', note: 'Learn the dates in order, and the places for the map.' },
             { id: 'h3', title: 'The Making of a Global World', short: 'Global world', part: 'History', note: 'Ask your teacher which parts are in your final exam.' },
             { id: 'h4', title: 'The Age of Industrialisation', short: 'Industrialisation', part: 'History', note: 'Ask your teacher if this is only for school tests this year.' },
-            { id: 'h5', title: 'Print Culture and the Modern World', short: 'Print culture', part: 'History', note: 'Gutenberg, Luther, and print in India: women, caste and the Press Act.' }
+            { id: 'h5', title: 'Print Culture and the Modern World', short: 'Print culture', part: 'History', note: 'Gutenberg, Luther, and print in India: women, caste and the Press Act.' },
+            { id: 'g1', title: 'Resources and Development', short: 'Resources', part: 'Geography', note: 'Soils and land damage come up as short answers. Learn the four stages of use.' },
+            { id: 'g2', title: 'Forest and Wildlife Resources', short: 'Forest & wildlife', part: 'Geography', note: 'A short chapter. Learn the community stories with their places.' },
+            { id: 'g3', title: 'Water Resources', short: 'Water', part: 'Geography', note: 'Good and bad sides of dams, and the dams on the map.' },
+            { id: 'g4', title: 'Agriculture', short: 'Agriculture', part: 'Geography', note: 'Learn what each crop needs, and which state grows the most.' },
+            { id: 'g5', title: 'Minerals and Energy Resources', short: 'Minerals & energy', part: 'Geography', note: 'Lots of places for the map. Learn a few each day.' },
+            { id: 'g6', title: 'Manufacturing Industries', short: 'Industries', part: 'Geography', note: 'Why each industry is where it is, and the kinds of pollution.' },
+            { id: 'g7', title: 'Lifelines of National Economy', short: 'Lifelines', part: 'Geography', note: 'Ask your teacher if only the map work is in your final exam.' }
         ]
     }
 ];
