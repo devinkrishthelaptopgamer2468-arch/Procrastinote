@@ -1,0 +1,375 @@
+/* The Social Science pictures (pictures.js) */
+.ls-emoji {
+    display: block;
+    font-size: 1.4rem;
+    line-height: 1.2;
+}
+
+.ls-emoji.big { font-size: 3rem; }
+
+/* Timeline */
+.ls-stage {
+    display: grid;
+    justify-items: center;
+    min-height: 8.6rem;
+    text-align: center;
+}
+
+.ls-stage strong { font-size: 1.7rem; line-height: 1.25; }
+.ls-stage > span:last-child { font-weight: 600; }
+.ls-stage.fresh .big { animation: ls-drop 0.6s var(--ease-out); }
+.ls-stage.fresh strong { animation: ls-up 0.45s var(--ease-out); }
+
+@keyframes ls-drop {
+    0% { transform: translateY(-34px) rotate(-14deg) scale(0.6); opacity: 0; }
+    60% { transform: translateY(5px) rotate(5deg) scale(1.12); opacity: 1; }
+}
+
+@keyframes ls-up {
+    from { transform: translateY(16px); opacity: 0; }
+}
+
+.ls-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    margin-top: 0.75rem;
+}
+
+.ls-track::before,
+.ls-fill {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    height: 4px;
+    border-radius: 4px;
+}
+
+.ls-track::before { right: 0; background: var(--hairline-strong); }
+
+.ls-fill {
+    width: calc(var(--at, 0) * 100%);
+    background: var(--accent);
+    transition: width 0.8s var(--ease-out);
+}
+
+.ls-stop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.ls-stop i {
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--hairline-strong);
+    border-radius: 50%;
+    background: var(--surface-solid);
+    transition: border-color 0.3s 0.4s, transform 0.2s;
+}
+
+.ls-stop:hover i { transform: scale(1.3); }
+.ls-stop.past i { border-color: var(--accent); }
+
+.ls-traveller {
+    position: absolute;
+    top: 11px;
+    left: calc(var(--at, 0) * 100%);
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent-ring);
+    pointer-events: none;
+    transition: left 0.8s var(--ease-out);
+    animation: ls-beat 1.6s ease-out infinite;
+}
+
+@keyframes ls-beat {
+    70% { box-shadow: 0 0 0 13px transparent; }
+}
+
+/* Put them in order */
+.ls-done {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ls-done li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: baseline;
+    padding: 0.5rem 0.8rem;
+    border-left: 4px solid var(--success);
+    border-radius: 10px;
+    background: var(--surface-strong);
+    animation: ls-land 0.5s var(--ease-out);
+}
+
+.ls-done b { flex: none; min-width: 3.2em; color: var(--success); }
+
+@keyframes ls-land {
+    from { transform: translateY(46px) scale(0.94); opacity: 0; }
+}
+
+.ls-pile {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.ls-card {
+    min-height: 52px;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--surface-solid);
+    color: var(--text);
+    font-weight: 600;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.ls-card:hover { transform: translateY(-3px) rotate(-0.6deg); border-color: var(--accent); }
+
+.ls-card.shake,
+.ls-tile.shake { animation: ls-shake 0.4s; }
+
+@keyframes ls-shake {
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+}
+
+/* A crowd of 100 */
+.lv .ls-crowd { max-width: 460px; }
+
+.ls-crowd g {
+    fill: var(--hairline-strong);
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transition: fill 0.5s calc(var(--i) * 35ms);
+}
+
+.ls-crowd g { animation: ls-sway 2.8s ease-in-out calc(var(--i) * -0.27s) infinite; }
+
+@keyframes ls-sway {
+    50% { transform: translateY(-1.8px); }
+}
+
+.ls-key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem 1rem;
+    min-height: 1.6rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+}
+
+.ls-key i {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+}
+
+/* Bars */
+.ls-bars { display: grid; gap: 0.55rem; }
+
+.ls-bar {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 30%) 1fr 4.6rem;
+    gap: 0.6rem;
+    align-items: center;
+}
+
+.ls-bar span { font-size: 0.92rem; line-height: 1.25; }
+.ls-bar strong { font-variant-numeric: tabular-nums; }
+
+.ls-bar i {
+    overflow: hidden;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--hairline);
+}
+
+.ls-bar b {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.9s var(--ease-out);
+}
+
+/* Joining, and one linked to many: both sit on the ring from visuals.css */
+.ls-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    background: #4650C8;
+    color: #fff;
+    font-size: 0.82rem;
+    line-height: 1.15;
+    text-align: center;
+    transform: translate(-50%, -50%) scale(var(--grow, 1));
+    transition: transform 0.7s var(--ease-out);
+}
+
+.ls-core strong { max-width: 78px; color: #fff; }
+.ls-core .ls-emoji { font-size: 1.25rem; }
+.ls-core.bump .ls-emoji { animation: ls-drop 0.5s 0.35s var(--ease-out); }
+
+.ls-part {
+    position: absolute;
+    padding: 0.45rem 0.7rem;
+    border-radius: 14px;
+    background: var(--c);
+    color: #0F1728;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    max-width: 118px;
+    transform: translate(-50%, -50%);
+    transition: left 0.8s var(--ease-out), top 0.8s var(--ease-out), transform 0.8s var(--ease-out), opacity 0.3s 0.5s;
+    animation: ls-float 3.4s ease-in-out infinite;
+}
+
+.ls-part:nth-child(even) { animation-delay: -1.7s; }
+
+@keyframes ls-float {
+    50% { translate: 0 -5px; }
+}
+
+.ls-unite:not(.apart) .ls-part.moved,
+.ls-unite.apart .ls-part:not(.moved) {
+    top: 50% !important;
+    left: 50% !important;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+}
+
+.lv-ring.ls-web svg path {
+    fill: none;
+    stroke: var(--text-3);
+    stroke-width: 3;
+    stroke-dasharray: 2 11;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    animation: ls-flow 0.9s linear infinite;
+}
+
+.lv-ring.ls-web.in svg path { animation-direction: reverse; }
+.lv-ring.ls-web.both svg path:nth-child(even) { animation-direction: reverse; }
+.lv-ring.ls-web svg path.on { stroke: var(--accent); stroke-width: 6; }
+
+@keyframes ls-flow {
+    to { stroke-dashoffset: -13; }
+}
+
+.ls-node { animation: ls-pop 0.5s calc(var(--i) * 90ms) var(--ease-out) backwards; }
+.lv-node.ls-node { max-width: 112px; padding: 0.35rem 0.55rem; font-size: 0.84rem; line-height: 1.2; }
+.ls-node .ls-emoji { font-size: 1.2rem; }
+.ls-node.seen { border-color: var(--accent); }
+
+@keyframes ls-pop {
+    from { opacity: 0; scale: 0.4; }
+}
+
+/* A loan */
+.ls-loan {
+    display: flex;
+    overflow: hidden;
+    height: 64px;
+    border-radius: 14px;
+}
+
+.ls-loan i {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    flex: 1 1 0;
+    color: #0F1728;
+    font-size: 0.88rem;
+    font-style: normal;
+    font-weight: 700;
+    text-align: center;
+    transition: flex-grow 0.4s var(--ease-out);
+}
+
+.ls-own { background: #6FA8F5; }
+.ls-loan .ls-extra { flex-grow: 0; background: #F08DAA; }
+
+/* India */
+.ls-india {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.ls-tile {
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 9px;
+    background: var(--surface-solid);
+    color: var(--text-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: background 0.35s calc(var(--i) * 40ms), color 0.35s calc(var(--i) * 40ms), transform 0.35s calc(var(--i) * 40ms) var(--ease-out);
+}
+
+.ls-tile:hover { border-color: var(--accent); }
+
+.ls-tile.on {
+    background: #5CCB9F;
+    color: #0F1728;
+    transform: scale(1.07);
+}
+
+.ls-tile.bump { animation: lv-pop 0.35s var(--ease-out); }
+.ls-tile.hint { animation: ls-glow 1s ease-in-out infinite; }
+
+@keyframes ls-glow {
+    50% { box-shadow: 0 0 0 5px var(--accent-ring); border-color: var(--accent); }
+}
+
+.ls-note {
+    margin: 0.6rem 0 0;
+    color: var(--text-2);
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ls-traveller,
+    .ls-crowd g,
+    .ls-part,
+    .ls-node,
+    .ls-tile.hint,
+    .lv-ring.ls-web svg path { animation: none; }
+
+    .ls-tile.hint { border: 3px solid var(--accent); }
+}

@@ -140,5 +140,39 @@ window.LEARN_TOPICS = [
             { id: '13', title: 'Statistics', short: '13. Statistics', note: 'Three formulas and neat tables. Easy marks if you are careful.' },
             { id: '14', title: 'Probability', short: '14. Probability', note: 'List the outcomes, then count. Know the cards and the two dice.' }
         ]
+    },
+    {
+        id: 'social',
+        title: 'Social Science',
+        about: 'CBSE Class 10. History is ready, and more is on the way.',
+        unitWord: 'chapter',
+        sources: 'Written from the NCERT Class 10 History, Geography, Political Science and Economics textbooks, in our own words. These are practice questions, not real board questions.',
+        files: [
+            'learn/social/pictures.css', 'learn/social/pictures.js', 'learn/social/h1.js', 'learn/social/h2.js', 'learn/social/h3.js', 'learn/social/h4.js',
+            'learn/social/h5.js'
+        ],
+        essentials: [
+            '**History**: learn the dates in order, and one reason and one result for each event.'
+        ],
+        paper: {
+            tips: ['Write in **points**, one for each mark, and start each with the key word.', 'In a case study, use words **from the passage**, then add what you know.', 'Practise the **map** too. These are easy marks once you know the places.'],
+            make: {
+                choice: 20,
+                written: [
+                    { title: 'Very short answers', marks: 2, pick: 4, length: 'about 40 words each' },
+                    { title: 'Short answers', marks: 3, pick: 5, length: 'about 60 words each' },
+                    { title: 'Long answers', marks: 5, pick: 4, length: 'about 120 words each' },
+                    { title: 'Case studies', marks: 4, pick: 3, length: 'answer every part' },
+                    { title: 'Map work', marks: 5, pick: 1, only: 'Map work', length: 'one mark for each place' }
+                ]
+            }
+        },
+        units: [
+            { id: 'h1', title: 'The Rise of Nationalism in Europe', short: 'Nationalism in Europe', part: 'History', note: 'Germany and Italy are the big questions. Know who did what.' },
+            { id: 'h2', title: 'Nationalism in India', short: 'Nationalism in India', part: 'History', note: 'Learn the dates in order, and the places for the map.' },
+            { id: 'h3', title: 'The Making of a Global World', short: 'Global world', part: 'History', note: 'Ask your teacher which parts are in your final exam.' },
+            { id: 'h4', title: 'The Age of Industrialisation', short: 'Industrialisation', part: 'History', note: 'Ask your teacher if this is only for school tests this year.' },
+            { id: 'h5', title: 'Print Culture and the Modern World', short: 'Print culture', part: 'History', note: 'Gutenberg, Luther, and print in India: women, caste and the Press Act.' }
+        ]
     }
 ];

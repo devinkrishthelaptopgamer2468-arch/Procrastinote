@@ -71,6 +71,8 @@
 
     // Lessons: only some units have one, and a topic without any just shows Exam prep
     const lessonOf = (topic, unitId) => topic.lessons[unitId] || null;
+    // A subject with parts (History, Geography...) gets each part's name above its first chapter
+    const partAt = (list, i) => (list[i].part && list[i].part !== list[i - 1]?.part ? list[i].part : '');
     const hasLessons = topic => topic.units.some(u => lessonOf(topic, u.id));
     const wayOf = topic => (hasLessons(topic) ? ui.way : 'exam');
     const stepId = (unitId, step) => `${unitId}-${idOf(step.title)}`;
@@ -261,9 +263,9 @@
             ${lesson ? '' : `<div class="cls-tabs learn-tabs">${Object.entries(TABS).map(([id, label]) =>
                 `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>`}
             <div class="learn-layout${wide ? ' no-units' : ''}">
-                ${wide ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map(u => {
+                ${wide ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map((u, i) => {
                     const done = u.id !== 'all' && (lesson ? lessonDone(topic, u.id) : has(topic, 'done', u.id));
-                    return `<button type="button" class="learn-unit${u.id === ui.unit ? ' active' : ''}" aria-pressed="${u.id === ui.unit}" data-learn="unit" data-id="${esc(u.id)}">
+                    return `${partAt(units, i) ? `<span class="learn-part">${esc(partAt(units, i))}</span>` : ''}<button type="button" class="learn-unit${u.id === ui.unit ? ' active' : ''}" aria-pressed="${u.id === ui.unit}" data-learn="unit" data-id="${esc(u.id)}">
                         <span>${esc(u.short)}</span>${done ? '<small class="learn-tick" aria-label="learned">✓</small>' : u.marks ? `<small>${plural(u.marks, 'mark')}</small>` : ''}</button>`;
                 }).join('')}</nav>`}
                 <div class="card learn-pane">${pane}</div>
@@ -447,7 +449,7 @@
             </div>
             <h4>${marks ? `What each ${word} is worth` : `What's in each ${word}`}</h4>
             <div class="learn-table" tabindex="0"><table><tr><th scope="col">${word === 'unit' ? 'Unit' : 'Chapter'}</th>${marks ? '<th scope="col">Marks</th>' : ''}<th scope="col">Good to know</th></tr>
-                ${topic.units.map(u => `<tr><td><button type="button" class="learn-link" data-learn="unit" data-id="${esc(u.id)}">${esc(u.title)}</button></td>${marks ? `<td>${u.marks}</td>` : ''}<td>${esc(u.note)}</td></tr>`).join('')}</table></div>
+                ${topic.units.map((u, i) => `${partAt(topic.units, i) ? `<tr class="learn-part-row"><th colspan="3">${esc(partAt(topic.units, i))}</th></tr>` : ''}<tr><td><button type="button" class="learn-link" data-learn="unit" data-id="${esc(u.id)}">${esc(u.title)}</button></td>${marks ? `<td>${u.marks}</td>` : ''}<td>${esc(u.note)}</td></tr>`).join('')}</table></div>
             ${topic.essentials ? `<h4>Short on time? Learn these first</h4><ul class="learn-points">${topic.essentials.map(t => `<li>${bold(t)}</li>`).join('')}</ul>` : ''}
             <p class="learn-muted learn-sources">${esc(topic.sources)}</p>`;
     }
@@ -591,9 +593,12 @@
     function makePaper(topic, unit) {
         const make = topic.paper.make, whole = unit === 'all';
         const choice = spread(topic, inUnit(topic.questions, unit), whole ? make.choice : 10);
+        // A section with only: 'Map work' takes the questions that start that way, and the others leave them out
+        const special = make.written.map(s => s.only).filter(Boolean);
+        const fits = (q, s) => q.marks === s.marks && (s.only ? q.q.startsWith(s.only) : !special.some(name => q.q.startsWith(name)));
         const written = make.written.map(s => {
             const pick = whole ? s.pick : Math.max(1, Math.round(s.pick * 0.45));
-            const found = spread(topic, inUnit(topic.written, unit).filter(q => q.marks === s.marks), pick + 1);
+            const found = spread(topic, inUnit(topic.written, unit).filter(q => fits(q, s)), pick + 1);
             return { title: s.title, pick: Math.min(pick, found.length), length: s.length, questions: found.map(q => q.q) };
         }).filter(s => s.questions.length);
         return { choice: [{ title: 'Multiple choice', pick: choice.length, questions: choice.map(q => q.q) }], written };

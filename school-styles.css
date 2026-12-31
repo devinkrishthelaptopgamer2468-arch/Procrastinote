@@ -13173,8 +13173,23 @@ body.external-pip-body .pip-header {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    max-height: calc(100vh - 100px);
     margin: 0;
     padding: 0.6rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.learn-part {
+    padding: 0.75rem 0.75rem 0.25rem;
+    color: var(--text-3);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.learn-part-row th {
+    padding-top: 1.1rem;
+    color: var(--accent);
 }
 
 .learn-unit {
@@ -13643,6 +13658,11 @@ body.external-pip-body .pip-header {
 
     .learn-unit {
         flex-shrink: 0;
+    }
+
+    .learn-part {
+        align-self: center;
+        padding: 0 0.25rem 0 0.75rem;
     }
 
     .learn-unit small:not(.learn-tick) {
