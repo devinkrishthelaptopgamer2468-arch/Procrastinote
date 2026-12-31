@@ -1,6 +1,7 @@
 // Moving pictures only Science needs. They join the ones in learn/visuals.js and are used the same way: see: { kind, ... }
 //   rays    - a mirror or lens; slide the object and watch the rays and the image. shape: 'concave mirror', 'convex mirror',
 //             'convex lens' or 'concave lens', f: focal length in cm, start: where the object begins
+//   bend    - mode 'reflect' (a flat mirror) or 'refract' (into water, glass or diamond)
 //   circuit - mode 'ohm' (change voltage and resistance) or 'join' (two resistors in series or in parallel)
 //   field   - mode 'magnet', 'wire', 'coil' or 'force': magnetic fields, and the push on a wire
 //   genes   - pick two parents and see what their children can be. trait: { big, small, colours }
@@ -159,7 +160,7 @@
             options: [['up', 'Current up'], ['down', 'Current down'], ['more', 'More current']],
             draw: how => {
                 const n = how === 'more' ? 5 : 3;
-                return `${Array.from({ length: n }, (_, i) => `<ellipse class="lv-fieldline ${how === 'down' ? 'other' : ''}" cx="210" cy="105" rx="${36 + i * (n === 5 ? 25 : 40)}" ry="${11 + i * (n === 5 ? 8 : 12)}"></ellipse>`).join('')}
+                return `${Array.from({ length: n }, (_, i) => `<ellipse class="lv-fieldline ${how === 'down' ? '' : 'other'}" cx="210" cy="105" rx="${36 + i * (n === 5 ? 25 : 40)}" ry="${11 + i * (n === 5 ? 8 : 12)}"></ellipse>`).join('')}
                     <path class="lv-rod" d="M210 10 V190"></path><path class="lv-flowing ${how === 'down' ? 'other' : ''}" d="M210 190 V10"></path>
                     <text x="245" y="26">${how === 'down' ? 'I ↓' : 'I ↑'}</text>`;
             },
@@ -179,7 +180,7 @@
         force: {
             options: [['one', 'Current one way'], ['two', 'Reverse the current'], ['flip', 'Reverse the magnet'], ['off', 'No current']],
             draw: how => {
-                const move = { one: -34, two: 34, flip: 34, off: 0 }[how], top = how === 'flip' ? 'S' : 'N';
+                const move = { one: 34, two: -34, flip: -34, off: 0 }[how], top = how === 'flip' ? 'S' : 'N';
                 return `<rect x="120" y="8" width="180" height="34" rx="4" fill="${top === 'N' ? '#E5484D' : '#3B82D6'}"></rect><text class="on" x="210" y="31">${top}</text>
                     <rect x="120" y="158" width="180" height="34" rx="4" fill="${top === 'N' ? '#3B82D6' : '#E5484D'}"></rect><text class="on" x="210" y="181">${top === 'N' ? 'S' : 'N'}</text>
                     ${[150, 180, 240, 270].map(x => `<path class="lv-fieldline ${top === 'N' ? '' : 'other'}" d="M${x} 46 V154"></path>`).join('')}
@@ -294,5 +295,40 @@
         show('one');
     }
 
-    Object.entries({ rays, circuit, field, genes, eye, prism }).forEach(([name, draw]) => window.LearnVisuals.add(name, draw));
+    // ---------- Light meeting a surface ----------
+    // mode 'reflect': a flat mirror. mode 'refract': air, water, glass and diamond
+    function bend(el, spec) {
+        const media = [['Air to water', 1, 1.33], ['Air to glass', 1, 1.52], ['Air to diamond', 1, 2.42], ['Glass to air', 1.52, 1]];
+        const mirror = spec.mode === 'reflect';
+        let now = media[1];
+        el.innerHTML = `<svg class="lv-rays" viewBox="0 0 420 200" role="img" aria-label="A ray meeting a surface"></svg>
+            <label class="lv-days"><span></span><input type="range" min="0" max="${mirror ? 80 : 75}" step="1" value="40"></label>
+            ${mirror ? '' : modes(media.map(([name], i) => [i, name]), 'What it goes through')}${captionHtml('')}`;
+        const slider = el.querySelector('input'), rad = d => d * Math.PI / 180;
+        const show = () => {
+            const [, n1, n2] = now, i = Math.min(Number(slider.value), mirror ? 80 : n1 > n2 ? 40 : 75);
+            slider.value = i;
+            const r = mirror ? i : Math.round(Math.asin(Math.sin(rad(i)) * n1 / n2) / Math.PI * 180), L = 95, x = 210, y = mirror ? 150 : 100, long = mirror ? 130 : L;
+            const from = [x - Math.sin(rad(i)) * long, y - Math.cos(rad(i)) * long], to = [x + Math.sin(rad(r)) * long, mirror ? y - Math.cos(rad(r)) * long : y + Math.cos(rad(r)) * long];
+            el.querySelector('svg').innerHTML = `
+                ${mirror ? `<path class="lv-glass" d="M60 ${y} H360"></path><path class="lv-axis" d="M70 ${y} l-10 12 M110 ${y} l-10 12 M150 ${y} l-10 12 M190 ${y} l-10 12 M230 ${y} l-10 12 M270 ${y} l-10 12 M310 ${y} l-10 12 M350 ${y} l-10 12"></path>`
+                    : `<rect x="0" y="${n1 > n2 ? 0 : 100}" width="420" height="100" class="lv-medium"></rect><path class="lv-axis" d="M0 100 H420"></path>`}
+                <path class="lv-normal" d="M${x} 8 V${mirror ? y : 192}"></path><text x="${x + 26}" y="18">normal</text>
+                ${line(...from, x, y, 'lv-beam-in')}${line(x, y, ...to, 'lv-beam-out')}
+                ${mirror ? '' : line(x, y, x + Math.sin(rad(i)) * L, y + Math.cos(rad(i)) * L, 'lv-beam-back')}
+                <text x="${x - 24 - i * 0.3}" y="${y - 44}">${i}°</text><text x="${x + 24 + r * 0.3}" y="${mirror ? y - 44 : y + 54}">${r}°</text>`;
+            el.querySelector('.lv-days span').textContent = `Angle of incidence ${i}°`;
+            say(el, i === 0 ? (mirror ? 'Straight at the mirror, so it comes straight back.' : 'Straight along the normal: it slows down or speeds up, but doesn\'t bend.')
+                : mirror ? `It leaves at ${r}°, exactly the same angle, on the other side of the normal.`
+                    : r < i ? `It slows down and bends towards the normal: ${i}° becomes ${r}°. The dotted line is where it would have gone.` : `It speeds up and bends away from the normal: ${i}° becomes ${r}°.`);
+        };
+        slider.addEventListener('input', show);
+        if (!mirror) {
+            onPick(el, n => { now = media[n]; show(); });
+            pick(el.querySelectorAll('[data-pick]'), el.querySelector('[data-pick="1"]'));
+        }
+        show();
+    }
+
+    Object.entries({ rays, bend, circuit, field, genes, eye, prism }).forEach(([name, draw]) => window.LearnVisuals.add(name, draw));
 })();

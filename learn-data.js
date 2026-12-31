@@ -36,12 +36,12 @@ window.LEARN_TOPICS = [
     {
         id: 'science',
         title: 'Science',
-        about: 'CBSE Class 10. Chapters 1 to 4 so far.',
+        about: 'CBSE Class 10. Chapters 1 to 8 so far.',
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 Science textbook, in our own words. These are practice questions, not real board questions.',
         files: [
             'learn/science/pictures.css', 'learn/science/pictures.js', 'learn/science/1.js', 'learn/science/2.js', 'learn/science/3.js',
-            'learn/science/4.js'
+            'learn/science/4.js', 'learn/science/5.js', 'learn/science/6.js', 'learn/science/7.js', 'learn/science/8.js'
         ],
         essentials: [
             '**Balancing equations**: change the big numbers in front, never the small ones inside a formula.',
@@ -66,7 +66,11 @@ window.LEARN_TOPICS = [
             { id: '1', title: 'Chemical Reactions and Equations', short: '1. Reactions', note: 'Balancing and naming the type of reaction come up most.' },
             { id: '2', title: 'Acids, Bases and Salts', short: '2. Acids', note: 'pH, and the salts made from common salt, are asked again and again.' },
             { id: '3', title: 'Metals and Non-metals', short: '3. Metals', note: 'The activity series explains almost everything here.' },
-            { id: '4', title: 'Carbon and its Compounds', short: '4. Carbon', note: 'Naming, the ethanol reactions and how soap cleans are asked most.' }
+            { id: '4', title: 'Carbon and its Compounds', short: '4. Carbon', note: 'Naming, the ethanol reactions and how soap cleans are asked most.' },
+            { id: '5', title: 'Life Processes', short: '5. Life processes', note: 'A big chapter. Digestion, the heart and the nephron give the long answers.' },
+            { id: '6', title: 'Control and Coordination', short: '6. Control', note: 'The reflex arc, brain parts and hormones come up every year.' },
+            { id: '7', title: 'How do Organisms Reproduce?', short: '7. Reproduction', note: 'Learn the flower, both human systems and contraception.' },
+            { id: '8', title: 'Heredity', short: '8. Heredity', note: 'Short and scoring. Practise the crosses until they are automatic.' }
         ]
     }
 ];
