@@ -163,7 +163,7 @@
         if (topic.state === 'ready' || topic.state === 'loading') return;
         topic.state = 'loading';
         try {
-            await Promise.all([...COMMON, ...(topic.films ? FILMS : []), ...topic.files].map(loadFile));
+            await Promise.all([...COMMON, ...(topic.films ? FILMS : topic.toons ? FILMS.slice(0, 2) : []), ...topic.files].map(loadFile));
             topic.state = 'ready';
         } catch (e) {
             topic.state = 'failed';
@@ -406,8 +406,8 @@
         const see = document.getElementById('learn-see'), check = document.getElementById('learn-check');
         if (ui.move === 'next') window.LearnVisuals.celebrate(document.getElementById('learn-finished'), 60);
         if (!topic || !check) return;
-        const step = lessonOf(topic, ui.lesson.unit).steps[ui.lesson.step];
-        if (see) window.LearnVisuals.mount(see, step.see);
+        const lesson = lessonOf(topic, ui.lesson.unit), step = lesson.steps[ui.lesson.step];
+        if (see) window.LearnVisuals.mount(see, step.see.kind === 'toon' ? { cast: lesson.cast, ...step.see } : step.see);
         drawCheck(step.ask, []);
     }
 

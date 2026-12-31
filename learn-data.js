@@ -18,6 +18,7 @@
 //
 // films: true lets you watch each lesson like a video (learn/video.js), made from the same steps. The lesson's
 // cover is the drawing on its front, and its people act the story out (learn/toon.js explains how to write them).
+// toons: true lets a subject without videos use the cartoon drawings in its steps.
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
 window.LEARN_TOPICS = [
@@ -281,6 +282,38 @@ window.LEARN_TOPICS = [
             { id: 'w6', title: 'Formal Letters', short: 'Formal letters', part: 'Grammar and Writing', note: 'Learn the order. Follow the layout your teacher uses.' },
             { id: 'w7', title: 'Analytical Paragraph', short: 'Analytical paragraph', part: 'Grammar and Writing', note: 'Introduce, overall, details, conclude.' },
             { id: 'w8', title: 'Reading a Passage', short: 'Reading a passage', part: 'Grammar and Writing', note: 'Questions first, then clues.' }
+        ]
+    },
+    {
+        id: 'tamil',
+        title: 'Tamil',
+        about: 'Class 10 தமிழ். Simple Tamil, with a little English to help. இயல் 1 is ready.',
+        toons: true,
+        unitWord: 'chapter',
+        sources: 'Written from the Tamil Nadu Class 10 Tamil textbook (2019 edition), in our own words. Read the real lessons and poems too. These are practice questions, not real board questions.',
+        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js'], // pictures.js has the put-in-order picture
+        essentials: [
+            '**நூல், ஆசிரியர், இயற்பெயர்**: ஒவ்வொரு பாடத்துக்கும் இந்த மூன்றையும் படியுங்கள். (Know the book, the writer and their real name.)',
+            '**ஒற்றுப்பிழை** இல்லாமல் எழுதுங்கள். (Check க், ச், த், ப் between words.)',
+            '**மனப்பாடப் பாடல்களை** எழுதிப் பாருங்கள். (Write the memory poems out by hand.)'
+        ],
+        paper: {
+            tips: ['வினாவை **இரண்டு முறை** படியுங்கள்.', 'பெரிய விடைகளுக்கு **உட்தலைப்புகள்** கொடுங்கள். (Use small headings in long answers.)', 'கடைசியில் **எழுத்துப்பிழை** பாருங்கள்.'],
+            make: {
+                choice: 15,
+                written: [
+                    { title: 'குறுவினா', marks: 2, pick: 4, length: 'two or three lines each' },
+                    { title: 'சிறுவினா', marks: 3, pick: 3, length: 'about five lines each' },
+                    { title: 'நெடுவினா', marks: 5, pick: 1, length: 'about a page' }
+                ]
+            }
+        },
+        units: [
+            { id: 't1a', title: 'அன்னை மொழியே', short: 'அன்னை மொழியே', part: 'இயல் 1', note: 'நூல், ஆசிரியர், தும்பி உவமை.' },
+            { id: 't1b', title: 'தமிழ்ச்சொல் வளம்', short: 'தமிழ்ச்சொல் வளம்', part: 'இயல் 1', note: 'அடி, இலை, பூ, பிஞ்சு: சொற்களை அட்டவணையாகப் படியுங்கள்.' },
+            { id: 't1c', title: 'இரட்டுற மொழிதல்', short: 'இரட்டுற மொழிதல்', part: 'இயல் 1', note: 'ஒவ்வொரு சொல்லுக்கும் இரண்டு பொருள்.' },
+            { id: 't1d', title: 'உரைநடையின் அணிநலன்கள்', short: 'அணிநலன்கள்', part: 'இயல் 1', note: 'உவமை, உருவகம், இலக்கணை: எடுத்துக்காட்டுடன் படியுங்கள்.' },
+            { id: 't1e', title: 'எழுத்து, சொல்', short: 'எழுத்து, சொல்', part: 'இயல் 1', note: 'அளபெடை, மூவகை மொழி, தொழிற்பெயர்.' }
         ]
     }
 ];

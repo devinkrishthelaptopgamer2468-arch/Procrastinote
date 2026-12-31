@@ -258,11 +258,12 @@
     // ---------- The stage ----------
     // A blackboard with words on it, for grammar. Each line can have **yellow** words, and start with "yes: " or "no: "
     const NOT_PEOPLE = ['at', 'sky', 'crowd', 'things', 'title', 'write'];
+    const wide = s => [...s].reduce((n, c) => n + (c >= '\u0B80' && c <= '\u0BFF' ? 0.76 : 0.54), 0); // Tamil letters are wider
     const writing = lines => {
-        const h = 200 / Math.max(3, lines.length), size = Math.min(h * 0.58, 34, ...lines.map(l => (/^(yes|no): /.test(l) ? 430 : 490) / (l.replace(/^(yes|no): |\*\*/g, '').length * 0.54)));
+        const h = 200 / Math.max(3, lines.length), size = Math.min(h * 0.58, 34, ...lines.map(l => (/^(yes|no): /.test(l) ? 430 : 490) / wide(l.replace(/^(yes|no): |\*\*/g, ''))));
         return box(128, 14, 544, 224, '#8E5633', 8) + box(140, 26, 520, 200, '#2F6B57', 4) + lines.map((line, i) => {
             const [, mark, words] = line.match(/^(?:(yes|no): )?([\s\S]*)$/), plain = words.replace(/\*\*/g, ''), y = 126 + (i - (lines.length - 1) / 2) * h;
-            const half = plain.length * size * 0.28, x = mark ? 418 : 400;
+            const half = wide(plain) * size * 0.52, x = mark ? 418 : 400;
             return (mark === 'yes' ? `<path d="M${x - half - 44} ${y - 2} l9 10 l17 -21" fill="none" stroke="#8CE0A0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : mark ? `<path d="M${x - half - 42} ${y - 10} l20 20 m0 -20 l-20 20" fill="none" stroke="#FF9C8F" stroke-width="6" stroke-linecap="round"/>` : '')
                 + `<text x="${x}" y="${y + size * 0.34}" text-anchor="middle" font-size="${size.toFixed(1)}" font-weight="600" fill="#F3FBF6">${words.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<tspan fill="#FFD86B">$1</tspan>')}</text>`;
         }).join('');
