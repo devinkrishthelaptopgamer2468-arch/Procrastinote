@@ -144,16 +144,29 @@ window.LEARN_TOPICS = [
     {
         id: 'social',
         title: 'Social Science',
-        about: 'CBSE Class 10. History is ready, and more is on the way.',
+        about: 'CBSE Class 10, all 22 chapters.',
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 History, Geography, Political Science and Economics textbooks, in our own words. These are practice questions, not real board questions.',
         files: [
             'learn/social/scenes.js', 'learn/social/pictures.css', 'learn/social/pictures.js', 'learn/social/h1.js', 'learn/social/h2.js',
             'learn/social/h3.js', 'learn/social/h4.js', 'learn/social/h5.js', 'learn/social/g1.js', 'learn/social/g2.js',
-            'learn/social/g3.js', 'learn/social/g4.js', 'learn/social/g5.js', 'learn/social/g6.js', 'learn/social/g7.js'
+            'learn/social/g3.js', 'learn/social/g4.js', 'learn/social/g5.js', 'learn/social/g6.js', 'learn/social/g7.js',
+            'learn/social/p1.js', 'learn/social/p2.js', 'learn/social/p3.js', 'learn/social/p4.js', 'learn/social/p5.js',
+            'learn/social/e1.js', 'learn/social/e2.js', 'learn/social/e3.js', 'learn/social/e4.js', 'learn/social/e5.js'
         ],
         essentials: [
-            '**History**: learn the dates in order, and one reason and one result for each event.'
+            '**History**: learn the dates in order, and one reason and one result for each event.',
+            '**Salt March**: 1930, Sabarmati to Dandi, 78 volunteers, 24 days.',
+            '**Italy and Germany**: Mazzini the thinker, Cavour the planner, Garibaldi the fighter. Bismarck used "blood and iron".',
+            '**Soils**: black for cotton, alluvial for wheat and rice, laterite for tea and cashew.',
+            '**Seasons**: rabi in winter (wheat), kharif with the rain (rice), zaid in summer.',
+            '**Map**: five places a day. Dams, mines, power plants, ports and the places from the national movement.',
+            '**Power sharing**: horizontal is between organs, vertical is between levels.',
+            '**Three lists**: Union for the country, State for local needs, Concurrent for both.',
+            '**Secular state**: no official religion, freedom for all, no discrimination.',
+            '**Sectors**: tertiary makes the most, primary employs the most.',
+            '**Loans**: formal ones are watched by the RBI and cost less. Informal ones cost much more.',
+            '**Development**: per capita income is an average, so it hides who gets what.'
         ],
         paper: {
             tips: ['Write in **points**, one for each mark, and start each with the key word.', 'In a case study, use words **from the passage**, then add what you know.', 'Practise the **map** too. These are easy marks once you know the places.'],
@@ -180,7 +193,17 @@ window.LEARN_TOPICS = [
             { id: 'g4', title: 'Agriculture', short: 'Agriculture', part: 'Geography', note: 'Learn what each crop needs, and which state grows the most.' },
             { id: 'g5', title: 'Minerals and Energy Resources', short: 'Minerals & energy', part: 'Geography', note: 'Lots of places for the map. Learn a few each day.' },
             { id: 'g6', title: 'Manufacturing Industries', short: 'Industries', part: 'Geography', note: 'Why each industry is where it is, and the kinds of pollution.' },
-            { id: 'g7', title: 'Lifelines of National Economy', short: 'Lifelines', part: 'Geography', note: 'Ask your teacher if only the map work is in your final exam.' }
+            { id: 'g7', title: 'Lifelines of National Economy', short: 'Lifelines', part: 'Geography', note: 'Ask your teacher if only the map work is in your final exam.' },
+            { id: 'p1', title: 'Power-sharing', short: 'Power-sharing', part: 'Political Science', note: 'Belgium against Sri Lanka, and the forms of power sharing.' },
+            { id: 'p2', title: 'Federalism', short: 'Federalism', part: 'Political Science', note: 'The three lists, and what changed in 1992.' },
+            { id: 'p3', title: 'Gender, Religion and Caste', short: 'Gender, religion, caste', part: 'Political Science', note: 'Learn the exact meaning of communalism and secularism.' },
+            { id: 'p4', title: 'Political Parties', short: 'Political parties', part: 'Political Science', note: 'Functions, challenges and reforms make good 5-mark answers.' },
+            { id: 'p5', title: 'Outcomes of Democracy', short: 'Outcomes of democracy', part: 'Political Science', note: 'Know accountable, responsive and legitimate well.' },
+            { id: 'e1', title: 'Development', short: 'Development', part: 'Economics', note: 'Average income, and why Kerala does better than Haryana.' },
+            { id: 'e2', title: 'Sectors of the Indian Economy', short: 'Sectors', part: 'Economics', note: 'Which sector makes the most, and which one employs the most.' },
+            { id: 'e3', title: 'Money and Credit', short: 'Money & credit', part: 'Economics', note: 'Formal and informal loans, and Self Help Groups.' },
+            { id: 'e4', title: 'Globalisation and the Indian Economy', short: 'Globalisation', part: 'Economics', note: 'Ask your teacher which parts are in your final exam.' },
+            { id: 'e5', title: 'Consumer Rights', short: 'Consumer rights', part: 'Economics', note: 'Ask your teacher if this is only for the project this year.' }
         ]
     }
 ];

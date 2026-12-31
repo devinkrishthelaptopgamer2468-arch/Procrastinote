@@ -3,7 +3,7 @@
 //   timeline - travel along a line of dates. events: [[when, emoji, what, about], ...]
 //   order    - tap the cards in the order things happened. items: [[when, what], ...] in the right order, done
 //   crowd    - 100 people (or, with house: true, 100 seats) that change colour. cases: [[name, [[label, how many], ...], about], ...]
-//   bars     - bars that glide between sets. sets: [[name, [[label, value], ...], about], ...], unit, before
+//   bars     - bars that glide between sets. sets: [[name, [[label, value], ...], about, its own max (or leave out)], ...], unit, before
 //   unite    - small parts join one big one, or leave it with apart: true. into, emoji, parts: [[name, about], ...], start, button
 //   web      - one thing linked to many. centre: [emoji, name], nodes: [[emoji, name, about], ...], way: 'in', 'out' or 'both'
 //   loan     - how interest grows. amount, rate, months: where the sliders start
@@ -137,10 +137,10 @@
             <div class="ls-bars">${labels.map((label, i) => `<div class="ls-bar"><span>${rich(label)}</span><i><b style="background:${COLOURS[i % COLOURS.length]};transition-delay:${i * 90}ms"></b></i><strong>${write(0)}</strong></div>`).join('')}</div>
             ${modes(spec.sets.map(([name], i) => [i, name]), 'Pick one to show')}${captionHtml(spec.begin || 'Guess first. Which bar will be the longest?')}`;
         onPick(el, i => {
-            const [, rows, about] = spec.sets[i];
+            const [, rows, about, top = high] = spec.sets[i];
             el.querySelectorAll('.ls-bar').forEach((bar, k) => {
                 const value = rows.find(r => r[0] === labels[k])?.[1] || 0;
-                bar.querySelector('b').style.width = `${value / high * 100}%`;
+                bar.querySelector('b').style.width = `${value / top * 100}%`;
                 count(bar.querySelector('strong'), value, write);
             });
             say(el, about);

@@ -767,6 +767,8 @@
 }
 
 .lv-basket i {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     padding: 0.15rem 0.55rem;
     border-radius: 99px;
     background: var(--accent-soft);

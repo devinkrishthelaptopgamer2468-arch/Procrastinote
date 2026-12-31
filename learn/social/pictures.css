@@ -191,7 +191,7 @@
 
 .ls-bar {
     display: grid;
-    grid-template-columns: minmax(5.5rem, 30%) 1fr 4.6rem;
+    grid-template-columns: minmax(6.1rem, 30%) 1fr 4.6rem;
     gap: 0.6rem;
     align-items: center;
 }
@@ -289,6 +289,11 @@
 .ls-node { animation: ls-pop 0.5s calc(var(--i) * 90ms) var(--ease-out) backwards; }
 .lv-node.ls-node { max-width: 112px; padding: 0.35rem 0.55rem; font-size: 0.84rem; line-height: 1.2; }
 .ls-node .ls-emoji { font-size: 1.2rem; }
+
+@media (max-width: 480px) {
+    .lv-node.ls-node { max-width: 92px; padding: 0.3rem 0.4rem; font-size: 0.78rem; }
+}
+
 .ls-node.seen { border-color: var(--accent); }
 
 @keyframes ls-pop {

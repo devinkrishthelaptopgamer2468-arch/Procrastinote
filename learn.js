@@ -161,8 +161,10 @@
         if (isOpen() && ui.topic === topic.id) draw();
     }
 
+    const backHtml = () => TOPICS.length > 1 ? '<button type="button" class="icon-btn" data-learn="home" aria-label="Back to all topics" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>' : '';
+
     const loadingHtml = topic => `
-        <div class="learn-head">${TOPICS.length > 1 ? '<button type="button" class="btn ghost-btn btn-sm" data-learn="home">All topics</button>' : ''}
+        <div class="learn-head">${backHtml()}
             <div class="learn-head-text"><h3>${esc(topic.title)}</h3></div></div>
         <div class="card learn-pane" role="status">${topic.state === 'failed'
             ? '<p>This subject didn\'t load. Check your internet and try again.</p><div class="learn-row"><button type="button" class="btn primary-btn" data-learn="load">Try again</button></div>'
@@ -252,7 +254,7 @@
         const pane = lesson ? lessonHtml(topic) : { notes: notesHtml, cards: cardsHtml, quiz: quizHtml, written: writtenHtml, paper: paperHtml }[ui.tab](topic);
         return `
             <div class="learn-head">
-                ${TOPICS.length > 1 ? '<button type="button" class="btn ghost-btn btn-sm" data-learn="home">All topics</button>' : ''}
+                ${backHtml()}
                 <div class="learn-head-text"><h3>${esc(topic.title)}</h3><p>${esc(topic.about)}</p></div>
                 <button type="button" class="btn secondary-btn btn-sm" data-learn="share">Share to a class</button>
             </div>

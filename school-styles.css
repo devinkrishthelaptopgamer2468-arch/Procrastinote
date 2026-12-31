@@ -13114,6 +13114,12 @@ body.external-pip-body .pip-header {
     flex: 1 1 240px;
 }
 
+/* Long chapter names wrap instead of running past the card */
+.learn-pane .btn {
+    max-width: 100%;
+    white-space: normal;
+}
+
 .learn-head-text h3 {
     font-size: 1.3rem;
     letter-spacing: -0.02em;
