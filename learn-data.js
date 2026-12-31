@@ -287,11 +287,11 @@ window.LEARN_TOPICS = [
     {
         id: 'tamil',
         title: 'Tamil',
-        about: 'Class 10 தமிழ். Simple Tamil, with a little English to help. இயல் 1 is ready.',
+        about: 'Class 10 தமிழ். Simple Tamil, with a little English to help. இயல் 1 and 2 are ready.',
         toons: true,
         unitWord: 'chapter',
         sources: 'Written from the Tamil Nadu Class 10 Tamil textbook (2019 edition), in our own words. Read the real lessons and poems too. These are practice questions, not real board questions.',
-        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js'], // pictures.js has the put-in-order picture
+        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js', 'learn/tamil/t2.js'], // pictures.js has the put-in-order picture
         essentials: [
             '**நூல், ஆசிரியர், இயற்பெயர்**: ஒவ்வொரு பாடத்துக்கும் இந்த மூன்றையும் படியுங்கள். (Know the book, the writer and their real name.)',
             '**ஒற்றுப்பிழை** இல்லாமல் எழுதுங்கள். (Check க், ச், த், ப் between words.)',
@@ -313,7 +313,12 @@ window.LEARN_TOPICS = [
             { id: 't1b', title: 'தமிழ்ச்சொல் வளம்', short: 'தமிழ்ச்சொல் வளம்', part: 'இயல் 1', note: 'அடி, இலை, பூ, பிஞ்சு: சொற்களை அட்டவணையாகப் படியுங்கள்.' },
             { id: 't1c', title: 'இரட்டுற மொழிதல்', short: 'இரட்டுற மொழிதல்', part: 'இயல் 1', note: 'ஒவ்வொரு சொல்லுக்கும் இரண்டு பொருள்.' },
             { id: 't1d', title: 'உரைநடையின் அணிநலன்கள்', short: 'அணிநலன்கள்', part: 'இயல் 1', note: 'உவமை, உருவகம், இலக்கணை: எடுத்துக்காட்டுடன் படியுங்கள்.' },
-            { id: 't1e', title: 'எழுத்து, சொல்', short: 'எழுத்து, சொல்', part: 'இயல் 1', note: 'அளபெடை, மூவகை மொழி, தொழிற்பெயர்.' }
+            { id: 't1e', title: 'எழுத்து, சொல்', short: 'எழுத்து, சொல்', part: 'இயல் 1', note: 'அளபெடை, மூவகை மொழி, தொழிற்பெயர்.' },
+            { id: 't2a', title: 'கேட்கிறதா என் குரல்!', short: 'கேட்கிறதா என் குரல்', part: 'இயல் 2', note: 'நான்கு திசைக் காற்றும் பருவக்காற்றும்.' },
+            { id: 't2b', title: 'காற்றே வா!', short: 'காற்றே வா', part: 'இயல் 2', note: 'பாரதியார், வசனகவிதை.' },
+            { id: 't2c', title: 'முல்லைப்பாட்டு', short: 'முல்லைப்பாட்டு', part: 'இயல் 2', note: 'மனப்பாடப் பகுதி. திருமால் உவமை, விரிச்சி.' },
+            { id: 't2d', title: 'புயலிலே ஒரு தோணி', short: 'புயலிலே ஒரு தோணி', part: 'இயல் 2', note: 'கதையின் வரிசை, புயலின் பெயர்கள்.' },
+            { id: 't2e', title: 'தொகைநிலைத் தொடர்கள்', short: 'தொகைநிலை', part: 'இயல் 2', note: 'ஆறு தொகை, ஒவ்வொன்றுக்கும் ஓர் எடுத்துக்காட்டு.' }
         ]
     }
 ];
