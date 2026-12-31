@@ -11,7 +11,7 @@
     const ALL_UNITS_QUIZ = 20; // questions in one round when no unit is picked
     const PAPER_KEY = 'procrastinote_learn_paper'; // a paper you're in the middle of, so a reload doesn't lose it
     const SHARE_PREFIX = '📘 Study: '; // a class chat message starting with this gets an "Open in Learn" button
-    const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
+    const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 
     const freshUi = () => ({
         user: null,
@@ -38,6 +38,7 @@
     const bold = text => esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     const keyWords = text => esc(text).replace(/\*\*(.+?)\*\*/g, '<b class="learn-key">$1</b>');
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const unitWord = topic => topic.unitWord || 'unit'; // some topics call them chapters
     const half = n => Math.round(n * 2) / 2;
     const topicNow = () => TOPICS.find(t => t.id === ui.topic) || null;
     const unitOf = (topic, id) => topic.units.find(u => u.id === id) || null;
@@ -122,15 +123,15 @@
                 <button type="button" class="card learn-topic" data-learn="topic" data-id="${esc(t.id)}">
                     <strong>${esc(t.title)}</strong>
                     <span>${esc(t.about)}</span>
-                    ${barHtml(done, t.units.length, 'Units learned')}
-                    <small>${done} of ${plural(t.units.length, 'unit')} learned</small>
+                    ${barHtml(done, t.units.length, `${unitWord(t)}s learned`)}
+                    <small>${done} of ${plural(t.units.length, unitWord(t))} learned</small>
                 </button>`;
         }).join('')}</div>`;
     }
 
     function topicHtml(topic) {
         const paper = ui.tab === 'paper';
-        const units = [{ id: 'all', short: 'All units' }, ...topic.units];
+        const units = [{ id: 'all', short: `All ${unitWord(topic)}s` }, ...topic.units];
         const pane = { notes: notesHtml, cards: cardsHtml, quiz: quizHtml, written: writtenHtml, paper: paperHtml }[ui.tab](topic);
         return `
             <div class="learn-head">
@@ -141,7 +142,7 @@
             <div class="cls-tabs learn-tabs">${Object.entries(TABS).map(([id, label]) =>
                 `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>
             <div class="learn-layout${paper ? ' no-units' : ''}">
-                ${paper ? '' : `<nav class="card learn-units" aria-label="Units">${units.map(u => {
+                ${paper ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map(u => {
                     const done = u.id !== 'all' && has(topic, 'done', u.id);
                     return `<button type="button" class="learn-unit${u.id === ui.unit ? ' active' : ''}" aria-pressed="${u.id === ui.unit}" data-learn="unit" data-id="${esc(u.id)}">
                         <span>${esc(u.short)}</span>${done ? '<small class="learn-tick" aria-label="learned">✓</small>' : u.marks ? `<small>${plural(u.marks, 'mark')}</small>` : ''}</button>`;
@@ -157,7 +158,7 @@
         const done = has(topic, 'done', unit.id);
         return `
             <h3 class="learn-title">${esc(unit.title)}</h3>
-            <p class="learn-muted">${plural(unit.marks, 'mark')}. ${esc(unit.note)}</p>
+            <p class="learn-muted">${unit.marks ? `${plural(unit.marks, 'mark')}. ` : ''}${esc(unit.note)}</p>
             <div class="learn-row">
                 <button type="button" class="btn secondary-btn btn-sm" data-learn="hide" aria-pressed="${ui.hidden}">${ui.hidden ? 'Show key words' : 'Hide key words'}</button>
                 <button type="button" class="btn ${done ? 'secondary-btn' : 'primary-btn'} btn-sm" data-learn="done">${done ? 'Learned ✓' : 'Mark as learned'}</button>
@@ -201,20 +202,22 @@
         const known = knownCount(topic, 'all');
         const wrong = mistakes(topic).length;
         const next = nextUnit(topic);
+        const word = unitWord(topic);
+        const marks = topic.units.some(u => u.marks);
         return `
-            <h3 class="learn-title">${next ? 'Read a unit, flip its cards, then take the quiz' : 'Every unit learned'}</h3>
-            <p class="learn-muted">${next ? 'Units are in the best order to learn them.' : 'Now try the practice paper against the clock.'}</p>
+            <h3 class="learn-title">${next ? `Read a ${word}, flip its cards, then take the quiz` : `Every ${word} learned`}</h3>
+            <p class="learn-muted">${next ? marks ? 'Units are in the best order to learn them.' : 'Go in order, or pick the one you need.' : 'Now try the practice paper against the clock.'}</p>
             <div class="learn-row">${next
                 ? `<button type="button" class="btn primary-btn" data-learn="unit" data-id="${esc(next.id)}">${done ? 'Next' : 'Start'}: ${esc(next.title)}</button>`
                 : '<button type="button" class="btn primary-btn" data-learn="tab" data-id="paper">Practice paper</button>'}</div>
             <div class="learn-stats">
-                <div><strong>${done} of ${topic.units.length}</strong><span>units learned</span>${barHtml(done, topic.units.length, 'Units learned')}</div>
+                <div><strong>${done} of ${topic.units.length}</strong><span>${word}s learned</span>${barHtml(done, topic.units.length, `${word}s learned`)}</div>
                 <div><strong>${known} of ${topic.cards.length}</strong><span>cards known</span>${barHtml(known, topic.cards.length, 'Cards known')}</div>
                 <div><strong>${wrong}</strong><span>${wrong === 1 ? 'mistake' : 'mistakes'} to redo</span>${wrong ? '<button type="button" class="btn ghost-btn btn-sm" data-learn="mistakes">Redo them</button>' : ''}</div>
             </div>
-            <h4>What each unit is worth</h4>
-            <div class="learn-table" tabindex="0"><table><tr><th scope="col">Unit</th><th scope="col">Marks</th><th scope="col">Good to know</th></tr>
-                ${topic.units.map(u => `<tr><td><button type="button" class="learn-link" data-learn="unit" data-id="${esc(u.id)}">${esc(u.title)}</button></td><td>${u.marks}</td><td>${esc(u.note)}</td></tr>`).join('')}</table></div>
+            <h4>${marks ? `What each ${word} is worth` : `What's in each ${word}`}</h4>
+            <div class="learn-table" tabindex="0"><table><tr><th scope="col">${word === 'unit' ? 'Unit' : 'Chapter'}</th>${marks ? '<th scope="col">Marks</th>' : ''}<th scope="col">Good to know</th></tr>
+                ${topic.units.map(u => `<tr><td><button type="button" class="learn-link" data-learn="unit" data-id="${esc(u.id)}">${esc(u.title)}</button></td>${marks ? `<td>${u.marks}</td>` : ''}<td>${esc(u.note)}</td></tr>`).join('')}</table></div>
             ${topic.essentials ? `<h4>Short on time? Learn these first</h4><ul class="learn-points">${topic.essentials.map(t => `<li>${bold(t)}</li>`).join('')}</ul>` : ''}
             <p class="learn-muted learn-sources">${esc(topic.sources)}</p>`;
     }
@@ -283,7 +286,7 @@
         const wrong = mistakes(topic).length;
         const modes = `
             <div class="learn-row learn-modes">
-                <button type="button" class="learn-mode${quiz.mistakes ? '' : ' active'}" aria-pressed="${!quiz.mistakes}" data-learn="quiz-new">${ui.unit === 'all' ? 'Mixed quiz' : 'This unit'}</button>
+                <button type="button" class="learn-mode${quiz.mistakes ? '' : ' active'}" aria-pressed="${!quiz.mistakes}" data-learn="quiz-new">${ui.unit === 'all' ? 'Mixed quiz' : `This ${unitWord(topic)}`}</button>
                 <button type="button" class="learn-mode${quiz.mistakes ? ' active' : ''}" aria-pressed="${quiz.mistakes}" data-learn="mistakes">My mistakes (${wrong})</button>
             </div>`;
         if (!quiz.ids.length) {
@@ -366,7 +369,10 @@
         } catch (e) { /* nothing to bring back */ }
     }
 
+    const hours = minutes => (minutes === 60 ? '1 hour' : `${minutes / 60} hours`);
     const paperQuestion = (topic, text) => topic.questions.find(q => q.q === text);
+
+    const howMany = s => (s.pick === s.questions.length ? `all ${s.pick}` : `any ${s.pick} of ${s.questions.length}`);
 
     // Each section counts only as many right answers as you're asked for, like the real paper
     function choiceScore(topic, section, s) {
@@ -389,9 +395,9 @@
         if (!paper) {
             return `
                 <h3 class="learn-title">Practice paper</h3>
-                <p>The same pattern as the real paper: ${a + b} marks in ${topic.paper.fullMinutes / 60} hours. The clock starts when you tap a button.</p>
+                <p>${esc(topic.paper.about || 'The same pattern as the real paper.')} It has ${a + b} marks in ${hours(topic.paper.fullMinutes)}, and the clock starts when you tap a button.</p>
                 <div class="learn-row">
-                    <button type="button" class="btn primary-btn" data-learn="paper-start" data-full="1">Full paper, ${topic.paper.fullMinutes / 60} hours</button>
+                    <button type="button" class="btn primary-btn" data-learn="paper-start" data-full="1">Full paper, ${hours(topic.paper.fullMinutes)}</button>
                     <button type="button" class="btn secondary-btn" data-learn="paper-start">Multiple choice only, ${topic.paper.quickMinutes} minutes</button>
                 </div>
                 ${topic.paper.tips ? `<ul class="learn-points">${topic.paper.tips.map(t => `<li>${bold(t)}</li>`).join('')}</ul>` : ''}
@@ -399,7 +405,7 @@
         }
         let number = 0;
         const choice = topic.paper.choice.map((section, s) => `
-            <h4>Question ${++number}. ${esc(section.title)}: any ${section.pick} of ${section.questions.length}${paper.done ? ` · ${choiceScore(topic, section, s)} out of ${section.pick}` : ''}</h4>
+            <h4>Question ${++number}. ${esc(section.title)}: ${howMany(section)}${paper.done ? ` · ${choiceScore(topic, section, s)} out of ${section.pick}` : ''}</h4>
             ${section.questions.map((text, i) => {
                 const q = paperQuestion(topic, text), id = `${s}-${i}`;
                 return `<section class="learn-written"><p class="learn-q">${ROMAN[i]}. ${esc(q.q)}</p>
@@ -407,7 +413,7 @@
                     ${paper.done ? `<p class="learn-muted">${esc(q.why)}</p>` : ''}</section>`;
             }).join('')}`).join('');
         const written = !paper.full ? '' : topic.paper.written.map((section, s) => `
-            <h4>${esc(section.title)}: any ${section.pick} of ${section.questions.length}, ${esc(section.length)}</h4>
+            <h4>${esc(section.title)}: ${howMany(section)}, ${esc(section.length)}</h4>
             ${section.questions.map((q, i) => {
                 const id = `${s}-${i}`;
                 return `<section class="learn-written"><p class="learn-q">${++number}. ${esc(q.q)} <span class="learn-from">${plural(q.marks, 'mark')}</span></p>
@@ -442,7 +448,7 @@
             if (picked !== undefined) mark(topic, 'wrong', questionId(q), picked !== q.answer);
         }));
         keepPaper();
-        if (ui.tab === 'paper' && isOpen()) {
+        if (ui.tab === 'paper' && ui.topic === topic.id && isOpen()) {
             draw();
             toTop();
         }
@@ -564,11 +570,18 @@
                 ui.opened[id] = !ui.opened[id];
                 draw(`[data-learn="points"][data-id="${id}"]`);
                 break;
-            case 'paper-start':
-                startPaper(topic, !!el.dataset.full);
-                draw();
-                toTop();
+            case 'paper-start': {
+                const start = () => {
+                    startPaper(topic, !!el.dataset.full);
+                    draw();
+                    toTop();
+                };
+                const other = ui.paper && !ui.paper.done && TOPICS.find(t => t.id === ui.paper.topic);
+                if (!other) start();
+                else showConfirm(`You're in the middle of a ${other.title} paper. Starting this one throws those answers away.`, start,
+                    { title: 'Start a new paper', confirmLabel: 'Start', danger: true });
                 break;
+            }
             case 'pick': {
                 const option = Number(el.dataset.option);
                 if (ui.paper.picked[id] === option) delete ui.paper.picked[id]; // tap again to clear it
@@ -632,6 +645,7 @@
         checkUser();
         const topic = TOPICS.find(t => t.id === topicId);
         if (topic) {
+            if (ui.topic !== topic.id) ui.deck = ui.quiz = null; // these belong to the topic you left
             ui.topic = topic.id;
             ui.unit = unitOf(topic, unitId) ? unitId : 'all';
             ui.tab = TABS[tab] ? tab : 'notes';

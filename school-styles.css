@@ -13132,6 +13132,10 @@ body.external-pip-body .pip-header {
     box-shadow: var(--shadow-sm);
 }
 
+.learn-stats .btn {
+    margin-left: 0.6rem;
+}
+
 .learn-topics {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
