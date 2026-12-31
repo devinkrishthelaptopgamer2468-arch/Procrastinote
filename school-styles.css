@@ -6245,7 +6245,7 @@ li.completing .done-check {
 }
 
 @media (min-width: 901px) {
-    /* The window is the page: no big heading, no width limit, and only the lists and the note scroll */
+    /* The window is the page: no big heading, and only the lists and the note scroll */
     .app-container:has(#notebook.active-view) {
         height: 100vh;
         height: 100dvh;
@@ -6255,7 +6255,7 @@ li.completing .done-check {
         flex: 1;
         display: flex;
         flex-direction: column;
-        width: 100%;
+        width: min(1400px, 100%);
         min-height: 0;
         padding: 4px 20px var(--nb-dock-room, 96px);
     }
@@ -12909,11 +12909,10 @@ body.external-pip-body .pip-header {
     color: #FFFFFF;
 }
 
-/* ---------- Use the whole window (computers) ---------- */
+/* ---------- Page widths (computers): roomy, but never edge to edge on a big screen ---------- */
 @media (min-width: 901px) {
-    /* Pages that show a lot at once are wide; Settings and Zen stay narrow, so they're easy to read */
     .content-area {
-        width: min(1760px, 100%);
+        width: min(1260px, 100%);
     }
 
     .content-area:has(:is(#settings, #security-view, #zen).active-view) {
@@ -12921,7 +12920,7 @@ body.external-pip-body .pip-header {
     }
 }
 
-/* Friends, Classes and Calendar fill the window like the Notebook: the page itself doesn't scroll,
+/* Friends, Classes and Calendar are as tall as the window, like the Notebook: the page itself doesn't scroll,
    the chat, the list or the month inside it does. Very short windows keep the normal page. */
 @media (min-width: 901px) and (min-height: 640px) {
     .app-container:has(:is(#friends, #classes, #calendar).active-view) {
@@ -12933,7 +12932,7 @@ body.external-pip-body .pip-header {
         flex: 1;
         display: flex;
         flex-direction: column;
-        width: 100%;
+        width: min(1400px, 100%);
         min-height: 0;
         padding: 0 20px var(--nb-dock-room, 96px);
     }
@@ -13099,21 +13098,5 @@ body.external-pip-body .pip-header {
 
     #calendar .calendar-details-card {
         overflow-y: auto;
-    }
-}
-
-/* Dashboard on wide screens: Get ready, Due soon and today's plan in one row, exams and progress below */
-@media (min-width: 1400px) {
-    :root:not([data-skin="exam"]) .dashboard-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    :root:not([data-skin="exam"]) .dashboard-grid .exams-card {
-        order: 1;
-        grid-column: 1 / -1;
-    }
-
-    :root:not([data-skin="exam"]) .dashboard-grid .progress-card {
-        order: 2;
     }
 }
