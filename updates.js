@@ -6,8 +6,8 @@ window.PROCRASTINOTE_UPDATES = [
     {
         id: 'week-2026-12-28',
         date: '2026-12-31',
-        title: 'This week: more room for your notes, chats and calendar',
-        text: 'The Notebook has much more room now, with your folders, your notes and the open note side by side. Notes show when you last changed them, newest first, or you can sort them A to Z. The list keeps your place when you open a note, and the up and down arrow keys move through it. Full screen has its own button now and really covers the whole screen. Press Esc to leave it. On computers, chats in Friends and Classes are taller too, and the Calendar fits the whole month on a normal-sized screen.'
+        title: 'This week: a Learn page, and more room for your notes and chats',
+        text: 'New: the Learn page. It starts with Food Production (CBSE Class 10): notes with key words you can hide, flashcards, quizzes, written questions and a timed practice paper. Questions you get wrong are kept in My mistakes until you get them right, and you can share a unit to your class chat. The Notebook also has much more room now, with your folders, your notes and the open note side by side. Notes show when you last changed them, newest first, or you can sort them A to Z. The list keeps your place when you open a note, and the up and down arrow keys move through it. Full screen has its own button now and really covers the whole screen. Press Esc to leave it. On computers, chats in Friends and Classes are taller too, and the Calendar fits the whole month on a normal-sized screen.'
     },
     {
         id: 'week-2026-12-21',

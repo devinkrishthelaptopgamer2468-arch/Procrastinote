@@ -1088,6 +1088,33 @@
         });
     }
 
+    // A topic shared from the Learn page gets a button that opens it there
+    function studyButtonHtml(m) {
+        const study = window.Learn?.fromMessage(m.text);
+        return study ? `<button type="button" class="btn secondary-btn btn-sm cls-study-btn" data-act="study" data-topic="${escapeHTML(study.topic)}" data-unit="${escapeHTML(study.unit)}">Open in Learn</button>` : '';
+    }
+
+    // Learn > Share to a class: pick a chat, and the topic is posted there
+    function shareStudy(text) {
+        const chats = state.chats.filter(canUseChat).sort((a, b) => chatPlace(a).localeCompare(chatPlace(b), undefined, { numeric: true }));
+        if (!chats.length) {
+            alert('Join your class on the Classes page first. Then you can share topics there.');
+            return;
+        }
+        openDialog({
+            title: 'Share to a class',
+            submitLabel: 'Share',
+            body: `<p class="cls-hint">${escapeHTML(text)}</p><div class="cls-picker">${chats.map((c, i) => `
+                <label class="cls-pick"><input type="radio" name="chat" value="${c.id}" ${i ? '' : 'checked'}><span>${escapeHTML(chatPlace(c))}</span></label>`).join('')}</div>`,
+            onSubmit: async form => {
+                const chat = chats.find(c => c.id === checkedValues(form, 'chat')[0]);
+                const row = await call(cloud.from('group_messages').insert({ chat_id: chat.id, sender_id: myId(), text, mentions: [] }).select().single());
+                if (state.loadedChats.has(chat.id)) addMessage(row);
+                alert(`Shared to ${chatPlace(chat)}.`);
+            }
+        });
+    }
+
     function pingListHtml() {
         const ping = state.ping;
         if (!ping?.options.length) return '';
@@ -1243,7 +1270,7 @@
                     <div class="cls-msg-body">
                         ${mine ? '' : `<span class="cls-msg-name">${label}</span>`}
                         <div class="chat-msg-bubble">
-                            ${poll ? pollHtml(poll, moderator) : `<div>${messageTextHtml(m)}</div>`}
+                            ${poll ? pollHtml(poll, moderator) : `<div>${messageTextHtml(m)}</div>${studyButtonHtml(m)}`}
                             <span class="chat-msg-time">${escapeHTML(messageTime(timeOf(m.created_at)))}</span>
                         </div>
                         <div class="cls-msg-actions">${actions}</div>
@@ -2422,6 +2449,9 @@
                 state.tabs[el.dataset.key] = el.dataset.tab;
                 renderDetail();
                 break;
+            case 'study':
+                window.Learn?.open(el.dataset.topic, el.dataset.unit);
+                break;
             case 'copy-code':
                 try {
                     await navigator.clipboard.writeText(el.dataset.code);
@@ -2881,6 +2911,7 @@
         occasionsOn,
         hasAiKey,
         noteAiUse,
+        shareStudy,
         classCount: () => state.classes.length
     };
 })();

@@ -95,7 +95,7 @@ const cloud = (function createCloudClient() {
 // Planner sync state (see "Planner sync" near the friends chat code)
 const PLANNER_SYNC_FIELDS = ['settings', 'notebooks', 'noteFolders', 'activeNotebookId', 'uniforms', 'timetable', 'homeTimetable',
     'homeSchedule', 'homework', 'friendsList', 'holidays', 'halfdayDates', 'occasions', 'exams', 'streak', 'marks', 'focusLog',
-    'classFollow', 'classTimetableImported', 'classHomeworkAdded', 'notifSeen', 'rewards'];
+    'classFollow', 'classTimetableImported', 'classHomeworkAdded', 'notifSeen', 'rewards', 'learn'];
 let swRegistration = null;    // the notification helper (sw.js), see "Phone notifications"
 let plannerReady = false;     // false until this device has loaded the online copy after logging in
 let plannerDirty = false;     // local changes not saved online yet
@@ -131,6 +131,7 @@ let defaultState = {
     focusLog: {}, // study minutes from the Zen timer: { "2026-10-27": { "Physics": 50, "General": 25 } }
     notifSeen: {}, // what Messages and Updates you've seen (see "Notifications"), on every device
     rewards: null, // XP, streaks and achievements (see "Rewards"); filled in on first use
+    learn: {}, // Learn page progress (learn.js), e.g. { "food-production:known:1x2y": 1 }
     // Classes (classes.js)
     classFollow: {}, // { classId: true }: class homework is added to your homework automatically
     classTimetableImported: {}, // { classId: timetable_updated_at of the class timetable you imported }
@@ -182,6 +183,7 @@ function saveState() {
                 focusLog: appState.focusLog || {},
                 notifSeen: appState.notifSeen || {},
                 rewards: appState.rewards || null,
+                learn: appState.learn || {},
                 classFollow: appState.classFollow || {},
                 classTimetableImported: appState.classTimetableImported || {},
                 classHomeworkAdded: appState.classHomeworkAdded || {},
@@ -1868,6 +1870,7 @@ function renderAllViews() {
     renderMarks();
     renderFocusStats();
     renderEmailJSSettings();
+    window.Learn?.refresh();
     if (typeof renderFriends === 'function') {
         renderFriends();
     }

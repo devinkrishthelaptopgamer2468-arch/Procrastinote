@@ -412,6 +412,10 @@
                     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V10"/><path d="M18.4 3.6a1.9 1.9 0 0 1 2.7 2.7L13 14.4l-3.5.9.9-3.5z"/></svg></span>
                     <span class="nav-label">Notebook</span>
                 </li>
+                <li class="dock-item" data-tab="learn">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 16.5c0-1.2-.6-2-1.4-2.8a5.7 5.7 0 1 1 7.8 0c-.8.8-1.4 1.6-1.4 2.8z"/><path d="M10 20.5h4"/></svg></span>
+                    <span class="nav-label">Learn</span>
+                </li>
                 <li class="dock-item" data-tab="friends">
                     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></svg></span>
                     <span class="nav-label">Friends</span>
@@ -1750,6 +1754,16 @@
                 </div>
             </section>
 
+            <!-- Learn: ready-made topics to study (learn.js, topics in learn-data.js) -->
+            <section id="learn" class="view">
+                <header class="view-header">
+                    <p class="eyebrow">Revise</p>
+                    <h2>Learn</h2>
+                    <p class="subtitle">Notes, flashcards, quizzes and a practice paper</p>
+                </header>
+                <div id="learn-root"></div>
+            </section>
+
             <!-- Classes: class chats, timetable, homework, files and activity groups (classes.js) -->
             <section id="classes" class="view">
                 <header class="view-header">
@@ -2025,6 +2039,8 @@
     <script src="updates.js"></script>
     <script src="pickers.js"></script>
     <script src="classes.js"></script>
+    <script src="learn-data.js"></script>
+    <script src="learn.js"></script>
     <script src="school-app.js"></script>
 </body>
 </html>
