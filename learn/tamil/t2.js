@@ -204,7 +204,7 @@ LearnAdd('tamil', {
         [5, 'முல்லைப்பாட்டில் நீங்கள் கற்ற கார்காலக் காட்சியை விளக்குக.', ['முன்னுரை: நப்பூதனார், பத்துப்பாட்டு, முல்லை நிலம்', 'கடல்நீர் குடித்து எழுந்த மேகம், திருமால் உவமை', 'மலையைச் சூழ்ந்து பொழியும் மாலை மழை', 'முதிய பெண்களின் வழிபாடும் நற்சொல்லும்', 'முடிவுரை: தலைவன் வருவான் என்ற நம்பிக்கை']]
     ],
     lesson: {
-        cast: { paatti: { like: 'woman', hair: '#EDF2FA', top: '#B4496A', dress: '#B4496A' }, sirumi: { like: 'girl' }, thalaivi: { like: 'queen' }, kandru: { kind: 'beast', skin: '#D9A066', small: 1, size: 0.6, ears: 1, horns: 0 }, maal: { like: 'king', skin: '#5B8DEF', small: 0 } },
+        cast: { paatti: { like: 'woman', hair: '#EDF2FA', top: '#B4496A', dress: '#B4496A' }, sirumi: { like: 'girl' }, thalaivi: { like: 'queen' }, kandru: { kind: 'beast', top: '#D9A066', low: '#A8742E', small: 1, size: 0.6 }, maal: { like: 'king', skin: '#5B8DEF', small: 0 } },
         cover: { at: 'forest', sky: 'rain', sirumi: '40 love', kandru: '62 sad left' },
         steps: [
             {

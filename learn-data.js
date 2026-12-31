@@ -287,11 +287,11 @@ window.LEARN_TOPICS = [
     {
         id: 'tamil',
         title: 'Tamil',
-        about: 'Class 10 தமிழ். Simple Tamil, with a little English to help. இயல் 1 and 2 are ready.',
+        about: 'Class 10 தமிழ். Simple Tamil, with a little English to help. இயல் 1 to 4 are ready.',
         toons: true,
         unitWord: 'chapter',
         sources: 'Written from the Tamil Nadu Class 10 Tamil textbook (2019 edition), in our own words. Read the real lessons and poems too. These are practice questions, not real board questions.',
-        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js', 'learn/tamil/t2.js'], // pictures.js has the put-in-order picture
+        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js', 'learn/tamil/t2.js', 'learn/tamil/t3.js', 'learn/tamil/t4.js'], // pictures.js has the put-in-order picture
         essentials: [
             '**நூல், ஆசிரியர், இயற்பெயர்**: ஒவ்வொரு பாடத்துக்கும் இந்த மூன்றையும் படியுங்கள். (Know the book, the writer and their real name.)',
             '**ஒற்றுப்பிழை** இல்லாமல் எழுதுங்கள். (Check க், ச், த், ப் between words.)',
@@ -318,7 +318,18 @@ window.LEARN_TOPICS = [
             { id: 't2b', title: 'காற்றே வா!', short: 'காற்றே வா', part: 'இயல் 2', note: 'பாரதியார், வசனகவிதை.' },
             { id: 't2c', title: 'முல்லைப்பாட்டு', short: 'முல்லைப்பாட்டு', part: 'இயல் 2', note: 'மனப்பாடப் பகுதி. திருமால் உவமை, விரிச்சி.' },
             { id: 't2d', title: 'புயலிலே ஒரு தோணி', short: 'புயலிலே ஒரு தோணி', part: 'இயல் 2', note: 'கதையின் வரிசை, புயலின் பெயர்கள்.' },
-            { id: 't2e', title: 'தொகைநிலைத் தொடர்கள்', short: 'தொகைநிலை', part: 'இயல் 2', note: 'ஆறு தொகை, ஒவ்வொன்றுக்கும் ஓர் எடுத்துக்காட்டு.' }
+            { id: 't2e', title: 'தொகைநிலைத் தொடர்கள்', short: 'தொகைநிலை', part: 'இயல் 2', note: 'ஆறு தொகை, ஒவ்வொன்றுக்கும் ஓர் எடுத்துக்காட்டு.' },
+            { id: 't3a', title: 'விருந்து போற்றுதும்!', short: 'விருந்து போற்றுதும்', part: 'இயல் 3', note: 'எந்த நூல், எந்தச் செய்தி.' },
+            { id: 't3b', title: 'காசிக்காண்டம்', short: 'காசிக்காண்டம்', part: 'இயல் 3', note: 'மனப்பாடப் பகுதி. ஒன்பது விருந்தோம்பல் செயல்கள்.' },
+            { id: 't3c', title: 'மலைபடுகடாம்', short: 'மலைபடுகடாம்', part: 'இயல் 3', note: 'ஆற்றுப்படை, சொற்பொருள்.' },
+            { id: 't3d', title: 'கோபல்லபுரத்து மக்கள்', short: 'கோபல்லபுரத்து மக்கள்', part: 'இயல் 3', note: 'அன்னமய்யாவின் கதை, கரிசல் இலக்கியம்.' },
+            { id: 't3e', title: 'தொகாநிலைத் தொடர்கள்', short: 'தொகாநிலை', part: 'இயல் 3', note: 'ஒன்பது வகை, பெயரெச்சமும் வினையெச்சமும்.' },
+            { id: 't3f', title: 'திருக்குறள் (இயல் 3)', short: 'திருக்குறள் 1', part: 'இயல் 3', note: 'ஏழு அதிகாரங்களின் கருத்தும் அணியும்.' },
+            { id: 't4a', title: 'செயற்கை நுண்ணறிவு', short: 'செயற்கை நுண்ணறிவு', part: 'இயல் 4', note: 'வாட்சன், இலா, பெப்பர், வேர்டுஸ்மித்.' },
+            { id: 't4b', title: 'பெருமாள் திருமொழி', short: 'பெருமாள் திருமொழி', part: 'இயல் 4', note: 'மனப்பாடப் பகுதி. மருத்துவர், நோயாளி உவமை.' },
+            { id: 't4c', title: 'பரிபாடல்', short: 'பரிபாடல்', part: 'இயல் 4', note: 'பூமி தோன்றிய வரிசை.' },
+            { id: 't4d', title: 'விண்ணைத் தாண்டிய தன்னம்பிக்கை', short: 'ஸ்டீபன் ஹாக்கிங்', part: 'இயல் 4', note: 'ஹாக்கிங்கின் வாழ்க்கை, கருந்துளை.' },
+            { id: 't4e', title: 'இலக்கணம்: பொது', short: 'பொது இலக்கணம்', part: 'இயல் 4', note: 'திணை, பால், இடம், வழுவமைதி.' }
         ]
     }
 ];
