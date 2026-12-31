@@ -1,23 +1,33 @@
 // --- Learn page ---
-// Ready-made topics to study (learn-data.js): notes whose key words you can hide, flashcards, a quiz
-// that remembers your mistakes, written questions you mark yourself, and a timed practice paper.
+// Ready-made topics to study, in two ways:
+// - Learn it: lessons that explain one idea at a time (learn-lessons.js), with pictures (learn-visuals.js)
+// - Exam prep (learn-data.js): notes whose key words you can hide, flashcards, a quiz that remembers your
+//   mistakes, written questions you mark yourself, and a timed practice paper
 // Loaded before school-app.js and uses its globals when called: appState, saveState, escapeHTML,
 // showConfirm, gotoPage. school-app.js and classes.js call window.Learn.
 (function () {
     'use strict';
 
     const TOPICS = window.LEARN_TOPICS || [];
+    const LESSONS = window.LEARN_LESSONS || {};
     const TABS = { notes: 'Notes', cards: 'Flashcards', quiz: 'Quiz', written: 'Written', paper: 'Practice paper' };
     const ALL_UNITS_QUIZ = 20; // questions in one round when no unit is picked
     const PAPER_KEY = 'procrastinote_learn_paper'; // a paper you're in the middle of, so a reload doesn't lose it
+    const WAY_KEY = 'procrastinote_learn_way'; // 'lesson' or 'exam': how you studied last time on this device
     const SHARE_PREFIX = '📘 Study: '; // a class chat message starting with this gets an "Open in Learn" button
     const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+
+    function savedWay() {
+        try { return localStorage.getItem(WAY_KEY) === 'exam' ? 'exam' : 'lesson'; } catch (e) { return 'lesson'; }
+    }
 
     const freshUi = () => ({
         user: null,
         topic: TOPICS.length === 1 ? TOPICS[0].id : null,
         unit: 'all',
         tab: 'notes',
+        way: savedWay(),
+        lesson: null,     // { unit, step }: where you are in a lesson
         hidden: false,    // key words in the notes are covered
         deck: null,       // { unit, ids: cards still to go, total }
         quiz: null,       // { unit, ids, index, score, picked }
@@ -44,6 +54,19 @@
     const unitOf = (topic, id) => topic.units.find(u => u.id === id) || null;
     const inUnit = (items, unit) => (unit === 'all' ? items : items.filter(i => i.unit === unit));
 
+    // Lessons: only some units have one, and a topic without any just shows Exam prep
+    const lessonOf = (topic, unitId) => LESSONS[`${topic.id}:${unitId}`] || null;
+    const hasLessons = topic => topic.units.some(u => lessonOf(topic, u.id));
+    const wayOf = topic => (hasLessons(topic) ? ui.way : 'exam');
+    const stepId = (unitId, step) => `${unitId}-${idOf(step.title)}`;
+    const stepsDone = (topic, unitId) => lessonOf(topic, unitId).steps.filter(s => has(topic, 'step', stepId(unitId, s))).length;
+    const lessonDone = (topic, unitId) => !!lessonOf(topic, unitId) && stepsDone(topic, unitId) === lessonOf(topic, unitId).steps.length;
+
+    function setWay(way) {
+        ui.way = way;
+        try { localStorage.setItem(WAY_KEY, way); } catch (e) { /* it just won't be remembered */ }
+    }
+
     // A short id made from the text, so progress survives questions being added or moved
     function idOf(text) {
         let h = 5381;
@@ -64,7 +87,8 @@
 
     // ---------- Progress ----------
     // appState.learn = { 'food-production:known:1x2y': 1, ... }: one flat list, so what you do on two
-    // devices is merged item by item. Kinds: done (unit learned), known (card), wrong (question).
+    // devices is merged item by item. Kinds: done (unit learned), known (card),
+    // wrong (question), step (lesson step finished).
     function progress() {
         if (!appState.learn || typeof appState.learn !== 'object' || Array.isArray(appState.learn)) appState.learn = {};
         return appState.learn;
@@ -111,6 +135,7 @@
             const r = row.getBoundingClientRect(), a = active?.getBoundingClientRect();
             if (a && (a.left < r.left || a.right > r.right)) row.scrollLeft += a.left - r.left - (r.width - a.width) / 2;
         });
+        mountStep(topic);
         drawnFrom = JSON.stringify(progress());
         if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
         runClock();
@@ -130,25 +155,133 @@
     }
 
     function topicHtml(topic) {
-        const paper = ui.tab === 'paper';
+        const lesson = wayOf(topic) === 'lesson';
+        const paper = !lesson && ui.tab === 'paper';
         const units = [{ id: 'all', short: `All ${unitWord(topic)}s` }, ...topic.units];
-        const pane = { notes: notesHtml, cards: cardsHtml, quiz: quizHtml, written: writtenHtml, paper: paperHtml }[ui.tab](topic);
+        const pane = lesson ? lessonHtml(topic) : { notes: notesHtml, cards: cardsHtml, quiz: quizHtml, written: writtenHtml, paper: paperHtml }[ui.tab](topic);
         return `
             <div class="learn-head">
                 ${TOPICS.length > 1 ? '<button type="button" class="btn ghost-btn btn-sm" data-learn="home">All topics</button>' : ''}
                 <div class="learn-head-text"><h3>${esc(topic.title)}</h3><p>${esc(topic.about)}</p></div>
                 <button type="button" class="btn secondary-btn btn-sm" data-learn="share">Share to a class</button>
             </div>
-            <div class="cls-tabs learn-tabs">${Object.entries(TABS).map(([id, label]) =>
-                `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>
+            ${hasLessons(topic) ? `<div class="learn-ways" role="group" aria-label="How to study">
+                <button type="button" class="learn-way${lesson ? ' active' : ''}" aria-pressed="${lesson}" data-learn="way" data-id="lesson"><strong>Learn it</strong><span>Slowly, with pictures</span></button>
+                <button type="button" class="learn-way${lesson ? '' : ' active'}" aria-pressed="${!lesson}" data-learn="way" data-id="exam"><strong>Exam prep</strong><span>Key points and practice</span></button>
+            </div>` : ''}
+            ${lesson ? '' : `<div class="cls-tabs learn-tabs">${Object.entries(TABS).map(([id, label]) =>
+                `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>`}
             <div class="learn-layout${paper ? ' no-units' : ''}">
                 ${paper ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map(u => {
-                    const done = u.id !== 'all' && has(topic, 'done', u.id);
+                    const done = u.id !== 'all' && (lesson ? lessonDone(topic, u.id) : has(topic, 'done', u.id));
                     return `<button type="button" class="learn-unit${u.id === ui.unit ? ' active' : ''}" aria-pressed="${u.id === ui.unit}" data-learn="unit" data-id="${esc(u.id)}">
                         <span>${esc(u.short)}</span>${done ? '<small class="learn-tick" aria-label="learned">✓</small>' : u.marks ? `<small>${plural(u.marks, 'mark')}</small>` : ''}</button>`;
                 }).join('')}</nav>`}
                 <div class="card learn-pane">${pane}</div>
             </div>`;
+    }
+
+    // ---------- Lessons ----------
+    function lessonHtml(topic) {
+        const unit = unitOf(topic, ui.unit);
+        return !unit ? lessonHomeHtml(topic) : lessonOf(topic, unit.id) ? stepHtml(topic, unit) : `
+            <h3 class="learn-title">${esc(unit.title)}</h3>
+            <p class="learn-muted">There's no lesson for this one yet, but Exam prep has its notes and questions.</p>
+            <div class="learn-row"><button type="button" class="btn primary-btn" data-learn="way" data-id="exam">Open Exam prep</button></div>`;
+    }
+
+    function lessonHomeHtml(topic) {
+        return `
+            <h3 class="learn-title">Understand it first</h3>
+            <p class="learn-muted">One small idea at a time, with something to try and a quick check. No marks, no clock.</p>
+            <div class="learn-lessons">${topic.units.filter(u => lessonOf(topic, u.id)).map(u => {
+                const total = lessonOf(topic, u.id).steps.length, done = stepsDone(topic, u.id);
+                return `<button type="button" class="learn-lesson" data-learn="unit" data-id="${esc(u.id)}">
+                    <strong>${esc(u.title)}</strong>
+                    ${barHtml(done, total, 'Steps done')}
+                    <span>${done === total ? 'Finished. Go through it again' : done ? `${done} of ${total} steps done. Carry on` : `${total} short steps. Start`}</span>
+                </button>`;
+            }).join('')}</div>`;
+    }
+
+    // Opens at the first step you haven't finished, or at the start once you've done them all
+    function lessonPlace(topic, unit) {
+        if (ui.lesson?.unit !== unit.id) {
+            const first = lessonOf(topic, unit.id).steps.findIndex(s => !has(topic, 'step', stepId(unit.id, s)));
+            ui.lesson = { unit: unit.id, step: Math.max(0, first) };
+        }
+        return ui.lesson.step;
+    }
+
+    const saysHtml = lines => lines.map(line => `<p>${bold(line)}</p>`).join('');
+
+    function stepHtml(topic, unit) {
+        const { steps, recap } = lessonOf(topic, unit.id);
+        const at = lessonPlace(topic, unit);
+        const step = steps[at];
+        const back = at ? '<button type="button" class="btn ghost-btn" data-learn="step-back">Back</button>' : '';
+        if (!step) {
+            const next = topic.units.slice(topic.units.indexOf(unit) + 1).find(u => lessonOf(topic, u.id));
+            return `
+                <h3 class="learn-title learn-step-title" tabindex="-1">You've finished ${esc(unit.title)}</h3>
+                <p class="learn-muted">Read these once more. If one feels unclear, go back to its step.</p>
+                <ul class="learn-points">${recap.map(line => `<li>${bold(line)}</li>`).join('')}</ul>
+                <div class="learn-row learn-row-end">
+                    <button type="button" class="btn primary-btn" data-learn="lesson-quiz">Try the exam quiz</button>
+                    ${next ? `<button type="button" class="btn secondary-btn" data-learn="unit" data-id="${esc(next.id)}">Next: ${esc(next.title)}</button>` : ''}
+                    <button type="button" class="btn ghost-btn" data-learn="step-first">Start again</button>
+                </div>`;
+        }
+        return `
+            <p class="learn-muted">Step ${at + 1} of ${steps.length}</p>
+            ${barHtml(at + 1, steps.length, 'Steps')}
+            <h3 class="learn-title learn-step-title" tabindex="-1">${esc(step.title)}</h3>
+            <div class="learn-say">${saysHtml(step.say)}</div>
+            ${step.see ? '<div id="learn-see"></div>' : ''}
+            <section class="learn-check" id="learn-check" aria-label="Quick check"></section>
+            <div class="learn-row learn-row-end learn-step-nav">${back}
+                <button type="button" class="btn secondary-btn" id="learn-step-next" data-learn="step-next">${at === steps.length - 1 ? 'Finish' : 'Next'}</button></div>`;
+    }
+
+    // The picture and the question are drawn apart, so answering doesn't restart the picture
+    function mountStep(topic) {
+        const see = document.getElementById('learn-see'), check = document.getElementById('learn-check');
+        if (!topic || !check) return;
+        const step = lessonOf(topic, ui.lesson.unit).steps[ui.lesson.step];
+        if (see) window.LearnVisuals?.mount(see, step.see);
+        drawCheck(step.ask, []);
+    }
+
+    // tried: the options picked so far. You can try again until you get it
+    function drawCheck(ask, tried) {
+        const box = document.getElementById('learn-check');
+        const right = tried.includes(ask.answer);
+        box.innerHTML = `
+            <h4>Quick check</h4>
+            <p class="learn-q">${esc(ask.q)}</p>
+            <div class="learn-options">${ask.options.map((option, i) => {
+                const state = !tried.includes(i) ? '' : i === ask.answer ? ' right' : ' wrong';
+                return `<button type="button" class="learn-option${state}" data-check="${i}" ${right || state ? 'disabled' : ''}>
+                    <span class="learn-letter">${'abcdef'[i]}</span><span>${esc(option)}</span>${state ? `<span class="learn-verdict">${i === ask.answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
+            }).join('')}</div>
+            <div role="status">${right ? `<p class="learn-note"><strong>That's it.</strong> ${esc(ask.why)}</p>`
+                : tried.length ? `<p class="learn-note"><strong>Think about this:</strong> ${esc(ask.hint)} Then try again.</p>` : ''}</div>`;
+        const next = document.getElementById('learn-step-next');
+        next.classList.toggle('primary-btn', right);
+        next.classList.toggle('secondary-btn', !right);
+        box.onclick = e => {
+            const option = e.target.closest('[data-check]');
+            if (!option || option.disabled) return;
+            const now = [...tried, Number(option.dataset.check)];
+            drawCheck(ask, now);
+            (now.includes(ask.answer) ? next : box.querySelector('.learn-option:not(:disabled)')).focus({ preventScroll: true });
+        };
+    }
+
+    function goToStep(topic, step) {
+        ui.lesson.step = step;
+        draw('.learn-step-title');
+        showPaneStart();
     }
 
     // ---------- Notes ----------
@@ -448,7 +581,7 @@
             if (picked !== undefined) mark(topic, 'wrong', questionId(q), picked !== q.answer);
         }));
         keepPaper();
-        if (ui.tab === 'paper' && ui.topic === topic.id && isOpen()) {
+        if (ui.tab === 'paper' && ui.topic === topic.id && wayOf(topic) === 'exam' && isOpen()) {
             draw();
             toTop();
         }
@@ -483,7 +616,7 @@
 
     // After picking a unit or tab further down the page, bring its start back into view
     function showPaneStart() {
-        const tabs = root()?.querySelector('.learn-tabs');
+        const tabs = root()?.querySelector('.learn-ways, .learn-tabs');
         if (tabs && tabs.getBoundingClientRect().top < 0) toTop();
     }
 
@@ -511,8 +644,32 @@
                 draw(`[data-learn="tab"][data-id="${id}"]`);
                 showPaneStart();
                 break;
+            case 'way':
+                setWay(id);
+                draw(`[data-learn="way"][data-id="${id}"]`);
+                break;
+            case 'step-next': {
+                const { steps } = lessonOf(topic, ui.lesson.unit);
+                mark(topic, 'step', stepId(ui.lesson.unit, steps[ui.lesson.step]), true);
+                goToStep(topic, ui.lesson.step + 1);
+                break;
+            }
+            case 'step-back':
+                goToStep(topic, ui.lesson.step - 1);
+                break;
+            case 'step-first':
+                goToStep(topic, 0);
+                break;
+            case 'lesson-quiz':
+                setWay('exam');
+                ui.tab = 'quiz';
+                newQuiz(topic);
+                draw();
+                toTop();
+                break;
             case 'unit':
                 ui.unit = id;
+                ui.lesson = null; // picking a chapter opens its lesson where you left off
                 if (ui.quiz?.mistakes) ui.quiz = null;
                 draw(`.learn-units [data-id="${id}"]`);
                 showPaneStart();
@@ -645,10 +802,11 @@
         checkUser();
         const topic = TOPICS.find(t => t.id === topicId);
         if (topic) {
-            if (ui.topic !== topic.id) ui.deck = ui.quiz = null; // these belong to the topic you left
+            if (ui.topic !== topic.id) ui.deck = ui.quiz = ui.lesson = null; // these belong to the topic you left
             ui.topic = topic.id;
             ui.unit = unitOf(topic, unitId) ? unitId : 'all';
             ui.tab = TABS[tab] ? tab : 'notes';
+            if (TABS[tab]) ui.way = 'exam';
         }
         if (!isOpen()) gotoPage('learn');
         draw();
@@ -658,7 +816,7 @@
     function refresh() {
         checkUser();
         if (!isOpen() || saveTimer || JSON.stringify(progress()) === drawnFrom) return;
-        if (ui.tab === 'paper' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea')) return;
+        if (ui.tab === 'paper' && topicNow() && wayOf(topicNow()) === 'exam' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea')) return;
         draw();
     }
 
