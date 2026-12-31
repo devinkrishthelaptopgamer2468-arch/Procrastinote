@@ -213,7 +213,7 @@
     function beast(o) {
         const c = o.top || '#C98E5E', dark = o.low || '#A06C42', fat = o.fat || 1;
         const leg = (x, cls) => `<g transform="translate(${x} -34)"><g class="tn-leg ${cls}">${line('M0 0 V28', dark, 13)}${oval(3, 31, 9, 5, dark)}</g></g>`;
-        const ears = { floppy: path('M18 -114 Q2 -112 6 -84 Q18 -84 24 -104Z', dark) + path('M60 -114 Q78 -112 72 -86 Q60 -86 56 -104Z', dark), point: path('M16 -104 L18 -134 L38 -114Z M62 -104 L62 -134 L42 -114Z', c) + path('M21 -112 L22 -124 L31 -116Z', '#FFB8B8'), round: dot(18, -112, 11, c) + dot(60, -112, 11, c) + dot(18, -112, 5, '#FFB8B8') + dot(60, -112, 5, '#FFB8B8') }[o.ears || 'floppy'];
+        const ears = { floppy: path('M18 -114 Q2 -112 6 -84 Q18 -84 24 -104Z', dark) + path('M60 -114 Q78 -112 72 -86 Q60 -86 56 -104Z', dark), point: path('M16 -104 L18 -134 L38 -114Z M62 -104 L62 -134 L42 -114Z', c) + path('M21 -112 L22 -124 L31 -116Z', '#FFB8B8'), round: dot(18, -112, 11, c) + dot(60, -112, 11, c) + dot(18, -112, 5, '#FFB8B8') + dot(60, -112, 5, '#FFB8B8') }[o.ears || 'floppy'] || '';
         const tail = { long: line('M-46 -60 Q-84 -60 -78 -100', c, 9), curl: line('M-46 -62 Q-76 -66 -70 -86 Q-60 -96 -58 -82', c, 9), thick: path('M-40 -66 Q-96 -56 -112 -18 Q-78 -26 -40 -40Z', c) }[o.tail || 'long'];
         return `<g class="tn-legs">${leg(-32, 'l')}${leg(-16, 'r')}${leg(16, 'r')}${leg(32, 'l')}</g><g class="tn-body"><g class="tn-tail">${tail}</g>
             ${o.wings ? `<g class="tn-wing">${path('M-10 -76 Q-60 -150 -84 -96 Q-62 -100 -54 -82 Q-40 -90 -30 -72Z', dark)}</g>` : ''}

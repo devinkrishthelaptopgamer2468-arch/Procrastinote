@@ -217,7 +217,9 @@ window.LEARN_TOPICS = [
         unitWord: 'chapter',
         sources: 'The stories are retold in our own words from the NCERT Class 10 books, First Flight and Footprints without Feet. Read the real chapters too. These are practice questions, not real board questions.',
         files: [
-            'learn/english/f1.js', 'learn/english/s1.js'
+            'learn/english/f1.js', 'learn/english/f2.js', 'learn/english/f3.js',
+            'learn/english/v1.js', // the poems
+            'learn/english/s1.js', 'learn/english/s2.js', 'learn/english/s3.js'
         ],
         essentials: [
             '**Answer in this order**: point, proof from the story, what it shows.',
@@ -235,8 +237,17 @@ window.LEARN_TOPICS = [
             }
         },
         units: [
-            { id: 'f1', title: 'A Letter to God', short: 'A Letter to God', part: 'First Flight', note: 'Lencho\'s faith and the irony at the end are the favourite questions.' },
-            { id: 's1', title: 'A Triumph of Surgery', short: 'A Triumph of Surgery', part: 'Footprints without Feet', note: 'Know what the vet did, and why the title is ironic.' }
+            { id: 'f1', title: 'A Letter to God', short: 'A Letter to God', part: 'First Flight', note: 'Know Lencho\'s faith, and the irony at the end.' },
+            { id: 'f2', title: 'Nelson Mandela: Long Walk to Freedom', short: 'Nelson Mandela', part: 'First Flight', note: 'Learn courage, twin obligations, and how his idea of freedom grew.' },
+            { id: 'f3', title: 'Two Stories about Flying', short: 'Stories about Flying', part: 'First Flight', note: 'Two short stories. Know what made each of them brave.' },
+            { id: 'v1', title: 'Dust of Snow', short: 'Dust of Snow', part: 'Poems', note: 'Eight lines. Know the crow, the hemlock and "rued".' },
+            { id: 'v2', title: 'Fire and Ice', short: 'Fire and Ice', part: 'Poems', note: 'Fire is desire, ice is hatred.' },
+            { id: 'v3', title: 'A Tiger in the Zoo', short: 'A Tiger in the Zoo', part: 'Poems', note: 'Compare the cage with the jungle.' },
+            { id: 'v4', title: 'How to Tell Wild Animals', short: 'Wild Animals', part: 'Poems', note: 'Match each animal with how you know it.' },
+            { id: 'v5', title: 'The Ball Poem', short: 'The Ball Poem', part: 'Poems', note: 'What the ball stands for, and what the boy learns.' },
+            { id: 's1', title: 'A Triumph of Surgery', short: 'A Triumph of Surgery', part: 'Footprints', note: 'Know what the vet did, and why the title is ironic.' },
+            { id: 's2', title: 'The Thief\'s Story', short: 'The Thief\'s Story', part: 'Footprints', note: 'Why Hari goes back, and what the wet note means.' },
+            { id: 's3', title: 'The Midnight Visitor', short: 'The Midnight Visitor', part: 'Footprints', note: 'The two lies that saved Ausable.' }
         ]
     }
 ];
