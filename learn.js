@@ -1,15 +1,17 @@
 // --- Learn page ---
 // Ready-made topics to study, in two ways:
-// - Learn it: lessons that explain one idea at a time (learn-lessons.js), with pictures (learn-visuals.js)
-// - Exam prep (learn-data.js): notes whose key words you can hide, flashcards, a quiz that remembers your
+// - Learn it: lessons that explain one idea at a time, with moving pictures (learn/visuals.js)
+// - Exam prep: notes whose key words you can hide, flashcards, a quiz that remembers your
 //   mistakes, written questions you mark yourself, and a timed practice paper
+// learn-data.js lists the subjects. What's inside each one is in the learn folder and loads when you open it.
 // Loaded before school-app.js and uses its globals when called: appState, saveState, escapeHTML,
 // showConfirm, gotoPage. school-app.js and classes.js call window.Learn.
 (function () {
     'use strict';
 
     const TOPICS = window.LEARN_TOPICS || [];
-    const LESSONS = window.LEARN_LESSONS || {};
+    const COMMON = ['learn/visuals.css', 'learn/visuals.js']; // needed by every subject
+    const MINUTES_PER_MARK = 2.25; // as in the real papers: 80 marks in 3 hours
     const TABS = { notes: 'Notes', cards: 'Flashcards', quiz: 'Quiz', written: 'Written', paper: 'Practice paper' };
     const ALL_UNITS_QUIZ = 20; // questions in one round when no unit is picked
     const PAPER_KEY = 'procrastinote_learn_paper'; // a paper you're in the middle of, so a reload doesn't lose it
@@ -28,6 +30,7 @@
         tab: 'notes',
         way: savedWay(),
         lesson: null,     // { unit, step }: where you are in a lesson
+        move: '',         // 'next' or 'back': which side the next step slides in from
         hidden: false,    // key words in the notes are covered
         deck: null,       // { unit, ids: cards still to go, total }
         quiz: null,       // { unit, ids, index, score, picked }
@@ -55,7 +58,7 @@
     const inUnit = (items, unit) => (unit === 'all' ? items : items.filter(i => i.unit === unit));
 
     // Lessons: only some units have one, and a topic without any just shows Exam prep
-    const lessonOf = (topic, unitId) => LESSONS[`${topic.id}:${unitId}`] || null;
+    const lessonOf = (topic, unitId) => topic.lessons[unitId] || null;
     const hasLessons = topic => topic.units.some(u => lessonOf(topic, u.id));
     const wayOf = topic => (hasLessons(topic) ? ui.way : 'exam');
     const stepId = (unitId, step) => `${unitId}-${idOf(step.title)}`;
@@ -84,6 +87,64 @@
         }
         return a;
     }
+
+    // ---------- Loading a subject ----------
+    TOPICS.forEach(t => Object.assign(t, { state: 'new', cards: [], questions: [], written: [], lessons: {} }));
+
+    // The files in the learn folder call this with what they hold (learn-data.js explains the two shapes)
+    window.LearnAdd = (topicId, part) => {
+        const topic = TOPICS.find(t => t.id === topicId);
+        if (!topic) return;
+        if (part.id) { // one chapter, written the short way
+            const unit = part.id, chapter = `${unitWord(topic)[0].toUpperCase()}${unitWord(topic).slice(1)} ${unit}`;
+            unitOf(topic, unit).notes = part.notes;
+            topic.cards.push(...part.cards.map(([term, meaning]) => ({ unit, term, meaning })));
+            topic.questions.push(...part.questions.map(([q, options, answer, why, from = chapter]) => ({ unit, q, options, answer, why, from })));
+            topic.written.push(...part.written.map(([marks, q, points, from = chapter]) => ({ unit, q, marks, points, from })));
+            if (part.lesson) topic.lessons[unit] = part.lesson;
+            return;
+        }
+        part.units?.forEach(u => Object.assign(unitOf(topic, u.id), u));
+        ['cards', 'questions', 'written'].forEach(k => topic[k].push(...(part[k] || [])));
+        ['essentials', 'paper'].forEach(k => { if (part[k]) topic[k] = part[k]; });
+        Object.assign(topic.lessons, part.lessons);
+    };
+
+    const files = {}; // address -> a promise that it has loaded
+    function loadFile(src) {
+        return files[src] ||= new Promise((done, fail) => {
+            const css = src.endsWith('.css');
+            const el = document.createElement(css ? 'link' : 'script');
+            if (css) el.rel = 'stylesheet';
+            el[css ? 'href' : 'src'] = src;
+            el.onload = done;
+            el.onerror = () => {
+                delete files[src]; // so "Try again" really tries again
+                el.remove();
+                fail(new Error(src));
+            };
+            document.head.appendChild(el);
+        });
+    }
+
+    async function load(topic) {
+        if (topic.state === 'ready' || topic.state === 'loading') return;
+        topic.state = 'loading';
+        try {
+            await Promise.all([...COMMON, ...topic.files].map(loadFile));
+            topic.state = 'ready';
+        } catch (e) {
+            topic.state = 'failed';
+        }
+        if (isOpen() && ui.topic === topic.id) draw();
+    }
+
+    const loadingHtml = topic => `
+        <div class="learn-head">${TOPICS.length > 1 ? '<button type="button" class="btn ghost-btn btn-sm" data-learn="home">All topics</button>' : ''}
+            <div class="learn-head-text"><h3>${esc(topic.title)}</h3></div></div>
+        <div class="card learn-pane" role="status">${topic.state === 'failed'
+            ? '<p>This subject didn\'t load. Check your internet and try again.</p><div class="learn-row"><button type="button" class="btn primary-btn" data-learn="load">Try again</button></div>'
+            : '<p class="learn-muted">Opening…</p>'}</div>`;
 
     // ---------- Progress ----------
     // appState.learn = { 'food-production:known:1x2y': 1, ... }: one flat list, so what you do on two
@@ -115,8 +176,9 @@
     const mistakes = topic => topic.questions.filter(q => has(topic, 'wrong', questionId(q)));
     const nextUnit = topic => topic.units.find(u => !has(topic, 'done', u.id));
 
-    const barHtml = (value, max, label) =>
-        `<div class="learn-bar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"><span style="width:${max ? (value / max) * 100 : 0}%"></span></div>`;
+    // from: where the bar was before, so it can grow from there
+    const barHtml = (value, max, label, from) =>
+        `<div class="learn-bar${from === undefined ? '' : ' grow'}" ${from === undefined ? '' : `style="--from:${(from / max) * 100}%"`} role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"><span style="width:${max ? (value / max) * 100 : 0}%"></span></div>`;
 
     // ---------- Drawing ----------
     function draw(focus) {
@@ -126,6 +188,11 @@
         const rows = ['.learn-units', '.cls-tabs'];
         const swiped = rows.map(s => el.querySelector(s)?.scrollLeft || 0);
         const topic = topicNow();
+        if (topic && topic.state !== 'ready') {
+            if (topic.state === 'new') load(topic);
+            el.innerHTML = loadingHtml(topic);
+            return;
+        }
         el.innerHTML = topic ? topicHtml(topic) : homeHtml();
         rows.forEach((s, i) => {
             const row = el.querySelector(s), active = row?.querySelector('.active');
@@ -136,6 +203,7 @@
             if (a && (a.left < r.left || a.right > r.right)) row.scrollLeft += a.left - r.left - (r.width - a.width) / 2;
         });
         mountStep(topic);
+        ui.move = '';
         drawnFrom = JSON.stringify(progress());
         if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
         runClock();
@@ -156,7 +224,8 @@
 
     function topicHtml(topic) {
         const lesson = wayOf(topic) === 'lesson';
-        const paper = !lesson && ui.tab === 'paper';
+        // A fixed paper covers every unit, and once a paper has started there's nothing to pick
+        const wide = !lesson && ui.tab === 'paper' && (!topic.paper.make || ui.paper?.topic === topic.id);
         const units = [{ id: 'all', short: `All ${unitWord(topic)}s` }, ...topic.units];
         const pane = lesson ? lessonHtml(topic) : { notes: notesHtml, cards: cardsHtml, quiz: quizHtml, written: writtenHtml, paper: paperHtml }[ui.tab](topic);
         return `
@@ -171,8 +240,8 @@
             </div>` : ''}
             ${lesson ? '' : `<div class="cls-tabs learn-tabs">${Object.entries(TABS).map(([id, label]) =>
                 `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>`}
-            <div class="learn-layout${paper ? ' no-units' : ''}">
-                ${paper ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map(u => {
+            <div class="learn-layout${wide ? ' no-units' : ''}">
+                ${wide ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map(u => {
                     const done = u.id !== 'all' && (lesson ? lessonDone(topic, u.id) : has(topic, 'done', u.id));
                     return `<button type="button" class="learn-unit${u.id === ui.unit ? ' active' : ''}" aria-pressed="${u.id === ui.unit}" data-learn="unit" data-id="${esc(u.id)}">
                         <span>${esc(u.short)}</span>${done ? '<small class="learn-tick" aria-label="learned">✓</small>' : u.marks ? `<small>${plural(u.marks, 'mark')}</small>` : ''}</button>`;
@@ -213,7 +282,7 @@
         return ui.lesson.step;
     }
 
-    const saysHtml = lines => lines.map(line => `<p>${bold(line)}</p>`).join('');
+    const saysHtml = lines => lines.map((line, i) => `<p style="--i:${i}">${bold(line)}</p>`).join('');
 
     function stepHtml(topic, unit) {
         const { steps, recap } = lessonOf(topic, unit.id);
@@ -222,7 +291,7 @@
         const back = at ? '<button type="button" class="btn ghost-btn" data-learn="step-back">Back</button>' : '';
         if (!step) {
             const next = topic.units.slice(topic.units.indexOf(unit) + 1).find(u => lessonOf(topic, u.id));
-            return `
+            return `<div class="learn-step ${ui.move}" id="learn-finished">
                 <h3 class="learn-title learn-step-title" tabindex="-1">You've finished ${esc(unit.title)}</h3>
                 <p class="learn-muted">Read these once more. If one feels unclear, go back to its step.</p>
                 <ul class="learn-points">${recap.map(line => `<li>${bold(line)}</li>`).join('')}</ul>
@@ -230,25 +299,27 @@
                     <button type="button" class="btn primary-btn" data-learn="lesson-quiz">Try the exam quiz</button>
                     ${next ? `<button type="button" class="btn secondary-btn" data-learn="unit" data-id="${esc(next.id)}">Next: ${esc(next.title)}</button>` : ''}
                     <button type="button" class="btn ghost-btn" data-learn="step-first">Start again</button>
-                </div>`;
+                </div></div>`;
         }
-        return `
+        const was = ui.move === 'next' ? at : ui.move === 'back' ? at + 2 : undefined;
+        return `<div class="learn-step ${ui.move}">
             <p class="learn-muted">Step ${at + 1} of ${steps.length}</p>
-            ${barHtml(at + 1, steps.length, 'Steps')}
+            ${barHtml(at + 1, steps.length, 'Steps', was)}
             <h3 class="learn-title learn-step-title" tabindex="-1">${esc(step.title)}</h3>
             <div class="learn-say">${saysHtml(step.say)}</div>
             ${step.see ? '<div id="learn-see"></div>' : ''}
             <section class="learn-check" id="learn-check" aria-label="Quick check"></section>
             <div class="learn-row learn-row-end learn-step-nav">${back}
-                <button type="button" class="btn secondary-btn" id="learn-step-next" data-learn="step-next">${at === steps.length - 1 ? 'Finish' : 'Next'}</button></div>`;
+                <button type="button" class="btn secondary-btn" id="learn-step-next" data-learn="step-next">${at === steps.length - 1 ? 'Finish' : 'Next'}</button></div></div>`;
     }
 
     // The picture and the question are drawn apart, so answering doesn't restart the picture
     function mountStep(topic) {
         const see = document.getElementById('learn-see'), check = document.getElementById('learn-check');
+        if (ui.move === 'next') window.LearnVisuals.celebrate(document.getElementById('learn-finished'), 60);
         if (!topic || !check) return;
         const step = lessonOf(topic, ui.lesson.unit).steps[ui.lesson.step];
-        if (see) window.LearnVisuals?.mount(see, step.see);
+        if (see) window.LearnVisuals.mount(see, step.see);
         drawCheck(step.ask, []);
     }
 
@@ -260,7 +331,7 @@
             <h4>Quick check</h4>
             <p class="learn-q">${esc(ask.q)}</p>
             <div class="learn-options">${ask.options.map((option, i) => {
-                const state = !tried.includes(i) ? '' : i === ask.answer ? ' right' : ' wrong';
+                const state = !tried.includes(i) ? '' : (i === ask.answer ? ' right' : ' wrong') + (i === tried[tried.length - 1] ? '' : ' old');
                 return `<button type="button" class="learn-option${state}" data-check="${i}" ${right || state ? 'disabled' : ''}>
                     <span class="learn-letter">${'abcdef'[i]}</span><span>${esc(option)}</span>${state ? `<span class="learn-verdict">${i === ask.answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
             }).join('')}</div>
@@ -274,11 +345,13 @@
             if (!option || option.disabled) return;
             const now = [...tried, Number(option.dataset.check)];
             drawCheck(ask, now);
+            if (now.includes(ask.answer)) window.LearnVisuals.celebrate(box);
             (now.includes(ask.answer) ? next : box.querySelector('.learn-option:not(:disabled)')).focus({ preventScroll: true });
         };
     }
 
     function goToStep(topic, step) {
+        ui.move = step > ui.lesson.step ? 'next' : 'back';
         ui.lesson.step = step;
         draw('.learn-step-title');
         showPaneStart();
@@ -479,12 +552,50 @@
         `<label><input type="checkbox" data-tick="${id}-${i}" ${ticks[`${id}-${i}`] ? 'checked' : ''}><span>${bold(p)}</span></label>`).join('')}</div>`;
 
     // ---------- Practice paper ----------
-    const choiceMarks = topic => topic.paper.choice.reduce((sum, s) => sum + s.pick, 0);
-    const writtenMarks = topic => topic.paper.written.reduce((sum, s) => sum + s.pick * s.questions[0].marks, 0);
+    // Takes from each chapter in turn, so a paper covers all of them
+    function spread(topic, items, count) {
+        const piles = topic.units.map(u => shuffle(items.filter(i => i.unit === u.id))).filter(pile => pile.length);
+        const taken = [];
+        while (taken.length < count && piles.some(pile => pile.length)) {
+            shuffle(piles).forEach(pile => { if (pile.length && taken.length < count) taken.push(pile.pop()); });
+        }
+        return taken;
+    }
+
+    // A new paper from the subject's own questions: the whole book, or a shorter test on one chapter.
+    // Questions are kept by their text, so the paper can be saved and brought back after a reload
+    function makePaper(topic, unit) {
+        const make = topic.paper.make, whole = unit === 'all';
+        const choice = spread(topic, inUnit(topic.questions, unit), whole ? make.choice : 10);
+        const written = make.written.map(s => {
+            const pick = whole ? s.pick : Math.max(1, Math.round(s.pick * 0.45));
+            const found = spread(topic, inUnit(topic.written, unit).filter(q => q.marks === s.marks), pick + 1);
+            return { title: s.title, pick: Math.min(pick, found.length), length: s.length, questions: found.map(q => q.q) };
+        }).filter(s => s.questions.length);
+        return { choice: [{ title: 'Multiple choice', pick: choice.length, questions: choice.map(q => q.q) }], written };
+    }
+
+    // The sections of the paper you're writing, or of the subject's fixed one
+    function sectionsOf(topic) {
+        const made = ui.paper?.topic === topic.id && ui.paper.made;
+        return !made ? topic.paper : { choice: made.choice, written: made.written.map(s => ({ ...s, questions: s.questions.map(text => topic.written.find(q => q.q === text)).filter(Boolean) })) };
+    }
+
+    const choiceMarks = topic => sectionsOf(topic).choice.reduce((sum, s) => sum + s.pick, 0);
+    const writtenMarks = topic => sectionsOf(topic).written.reduce((sum, s) => sum + s.pick * s.questions[0].marks, 0);
+
+    // Marks and minutes for the start screen: { marks, full, quick }
+    function planOf(topic, made) {
+        if (!made) return { marks: choiceMarks(topic) + writtenMarks(topic), full: topic.paper.fullMinutes, quick: topic.paper.quickMinutes };
+        const choice = made.choice[0].pick;
+        const marks = choice + made.written.reduce((sum, s) => sum + s.pick * topic.written.find(q => q.q === s.questions[0]).marks, 0);
+        return { marks, full: Math.ceil(marks * MINUTES_PER_MARK / 5) * 5, quick: Math.ceil(choice * 1.2) };
+    }
 
     function startPaper(topic, full) {
-        const minutes = full ? topic.paper.fullMinutes : topic.paper.quickMinutes;
-        ui.paper = { topic: topic.id, user: appState.user.email, full, end: Date.now() + minutes * 60000, picked: {}, answers: {}, ticks: {}, done: false };
+        const made = topic.paper.make ? makePaper(topic, ui.unit) : null;
+        const plan = planOf(topic, made), minutes = full ? plan.full : plan.quick;
+        ui.paper = { topic: topic.id, user: appState.user.email, full, made, end: Date.now() + minutes * 60000, picked: {}, answers: {}, ticks: {}, done: false };
         keepPaper();
     }
 
@@ -502,7 +613,10 @@
         } catch (e) { /* nothing to bring back */ }
     }
 
-    const hours = minutes => (minutes === 60 ? '1 hour' : `${minutes / 60} hours`);
+    const lasting = minutes => {
+        const h = Math.floor(minutes / 60), m = minutes % 60;
+        return [h && plural(h, 'hour'), m && plural(m, 'minute')].filter(Boolean).join(' ');
+    };
     const paperQuestion = (topic, text) => topic.questions.find(q => q.q === text);
 
     const howMany = s => (s.pick === s.questions.length ? `all ${s.pick}` : `any ${s.pick} of ${s.questions.length}`);
@@ -524,28 +638,30 @@
 
     function paperHtml(topic) {
         const paper = ui.paper?.topic === topic.id ? ui.paper : null;
-        const a = choiceMarks(topic), b = writtenMarks(topic);
+        const { choice: choiceSections, written: writtenSections } = sectionsOf(topic);
         if (!paper) {
+            const make = topic.paper.make, unit = unitOf(topic, ui.unit);
+            const plan = planOf(topic, make && makePaper(topic, ui.unit));
             return `
-                <h3 class="learn-title">Practice paper</h3>
-                <p>${esc(topic.paper.about || 'The same pattern as the real paper.')} It has ${a + b} marks in ${hours(topic.paper.fullMinutes)}, and the clock starts when you tap a button.</p>
+                <h3 class="learn-title">${!make ? 'Practice paper' : unit ? `Test: ${esc(unit.title)}` : 'Practice paper: every chapter here'}</h3>
+                <p>${esc(make ? 'You get different questions each time. Pick one chapter for a shorter test.' : 'The same pattern as the real paper.')} It has ${plan.marks} marks in ${lasting(plan.full)}, and the clock starts when you tap a button.</p>
                 <div class="learn-row">
-                    <button type="button" class="btn primary-btn" data-learn="paper-start" data-full="1">Full paper, ${hours(topic.paper.fullMinutes)}</button>
-                    <button type="button" class="btn secondary-btn" data-learn="paper-start">Multiple choice only, ${topic.paper.quickMinutes} minutes</button>
+                    <button type="button" class="btn primary-btn" data-learn="paper-start" data-full="1">Full paper, ${lasting(plan.full)}</button>
+                    <button type="button" class="btn secondary-btn" data-learn="paper-start">Multiple choice only, ${lasting(plan.quick)}</button>
                 </div>
                 ${topic.paper.tips ? `<ul class="learn-points">${topic.paper.tips.map(t => `<li>${bold(t)}</li>`).join('')}</ul>` : ''}
                 <p class="learn-muted">Multiple choice is marked for you. For written answers, you tick the points you wrote.</p>`;
         }
         let number = 0;
-        const choice = topic.paper.choice.map((section, s) => `
+        const choice = choiceSections.map((section, s) => `
             <h4>Question ${++number}. ${esc(section.title)}: ${howMany(section)}${paper.done ? ` · ${choiceScore(topic, section, s)} out of ${section.pick}` : ''}</h4>
             ${section.questions.map((text, i) => {
                 const q = paperQuestion(topic, text), id = `${s}-${i}`;
-                return `<section class="learn-written"><p class="learn-q">${ROMAN[i]}. ${esc(q.q)}</p>
+                return `<section class="learn-written"><p class="learn-q">${ROMAN[i] || i + 1}. ${esc(q.q)}</p>
                     <div class="learn-options">${optionsHtml(q, paper.picked[id] ?? -1, paper.done, 'pick', id)}</div>
                     ${paper.done ? `<p class="learn-muted">${esc(q.why)}</p>` : ''}</section>`;
             }).join('')}`).join('');
-        const written = !paper.full ? '' : topic.paper.written.map((section, s) => `
+        const written = !paper.full ? '' : writtenSections.map((section, s) => `
             <h4>${esc(section.title)}: ${howMany(section)}, ${esc(section.length)}</h4>
             ${section.questions.map((q, i) => {
                 const id = `${s}-${i}`;
@@ -564,10 +680,11 @@
     }
 
     function resultHtml(topic) {
-        const a = topic.paper.choice.reduce((sum, section, s) => sum + choiceScore(topic, section, s), 0);
+        const sections = sectionsOf(topic);
+        const a = sections.choice.reduce((sum, section, s) => sum + choiceScore(topic, section, s), 0);
         const outOfA = choiceMarks(topic);
         if (!ui.paper.full) return `<strong>${a} out of ${outOfA}.</strong> Wrong answers are saved in Quiz, under My mistakes.`;
-        const b = half(topic.paper.written.reduce((sum, section, s) => sum + writtenScore(section, s), 0));
+        const b = half(sections.written.reduce((sum, section, s) => sum + writtenScore(section, s), 0));
         const outOfB = writtenMarks(topic);
         return `<strong>${a + b} out of ${outOfA + outOfB}.</strong> Multiple choice ${a} out of ${outOfA}, written ${b} out of ${outOfB}. Tick each point you wrote to mark the written part.`;
     }
@@ -575,8 +692,12 @@
     function finishPaper() {
         const topic = TOPICS.find(t => t.id === ui.paper?.topic);
         if (!topic || ui.paper.done) return;
+        if (topic.state !== 'ready') { // time ran out while another subject was open
+            load(topic).then(() => { if (topic.state === 'ready') finishPaper(); });
+            return;
+        }
         ui.paper.done = true;
-        topic.paper.choice.forEach((section, s) => section.questions.forEach((text, i) => {
+        sectionsOf(topic).choice.forEach((section, s) => section.questions.forEach((text, i) => {
             const q = paperQuestion(topic, text), picked = ui.paper.picked[`${s}-${i}`];
             if (picked !== undefined) mark(topic, 'wrong', questionId(q), picked !== q.answer);
         }));
@@ -638,6 +759,10 @@
                 break;
             case 'topic':
                 open(id);
+                break;
+            case 'load':
+                topic.state = 'new';
+                draw();
                 break;
             case 'tab':
                 ui.tab = id;
@@ -816,7 +941,7 @@
     function refresh() {
         checkUser();
         if (!isOpen() || saveTimer || JSON.stringify(progress()) === drawnFrom) return;
-        if (ui.tab === 'paper' && topicNow() && wayOf(topicNow()) === 'exam' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea')) return;
+        if (ui.tab === 'paper' && topicNow()?.state === 'ready' && wayOf(topicNow()) === 'exam' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea')) return;
         draw();
     }
 
