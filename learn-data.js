@@ -36,10 +36,13 @@ window.LEARN_TOPICS = [
     {
         id: 'science',
         title: 'Science',
-        about: 'CBSE Class 10. Chapters 1 and 2 so far.',
+        about: 'CBSE Class 10. Chapters 1 to 4 so far.',
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 Science textbook, in our own words. These are practice questions, not real board questions.',
-        files: ['learn/science/1.js', 'learn/science/2.js'],
+        files: [
+            'learn/science/pictures.css', 'learn/science/pictures.js', 'learn/science/1.js', 'learn/science/2.js', 'learn/science/3.js',
+            'learn/science/4.js'
+        ],
         essentials: [
             '**Balancing equations**: change the big numbers in front, never the small ones inside a formula.',
             '**Types of reaction**: combination, decomposition, displacement, double displacement, redox.',
@@ -61,7 +64,9 @@ window.LEARN_TOPICS = [
         },
         units: [
             { id: '1', title: 'Chemical Reactions and Equations', short: '1. Reactions', note: 'Balancing and naming the type of reaction come up most.' },
-            { id: '2', title: 'Acids, Bases and Salts', short: '2. Acids', note: 'pH, and the salts made from common salt, are asked again and again.' }
+            { id: '2', title: 'Acids, Bases and Salts', short: '2. Acids', note: 'pH, and the salts made from common salt, are asked again and again.' },
+            { id: '3', title: 'Metals and Non-metals', short: '3. Metals', note: 'The activity series explains almost everything here.' },
+            { id: '4', title: 'Carbon and its Compounds', short: '4. Carbon', note: 'Naming, the ethanol reactions and how soap cleans are asked most.' }
         ]
     }
 ];

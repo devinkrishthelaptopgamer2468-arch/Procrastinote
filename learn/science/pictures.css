@@ -1,0 +1,274 @@
+/* The Science pictures (pictures.js) */
+.lv-rays path,
+.lv-circuit path,
+.lv-field path,
+.lv-field ellipse,
+.lv-eye path,
+.lv-prism path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lv :is(.lv-rays, .lv-circuit, .lv-field, .lv-eye, .lv-prism) {
+    max-width: 520px;
+}
+
+.lv :is(.lv-rays, .lv-circuit, .lv-field, .lv-eye, .lv-prism) text {
+    fill: var(--text-2);
+    font-size: 13px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.lv-field text.on {
+    fill: #fff;
+}
+
+.lv-field text.dark,
+.lv-circuit .lv-resistor + text {
+    fill: #0F1728;
+}
+
+.lv-rays .lv-axis {
+    stroke: var(--hairline-strong);
+    stroke-width: 1.5;
+}
+
+.lv-marks circle {
+    fill: var(--text-2);
+}
+
+.lv .lv-lens {
+    fill: rgba(126, 196, 255, 0.35);
+    stroke: #6FB4F0;
+    stroke-width: 2;
+    transition: rx 0.6s;
+}
+
+.lv-object,
+.lv-image {
+    stroke-width: 4;
+}
+
+.lv-object { stroke: var(--accent); }
+.lv-image { stroke: #F58A2E; }
+.lv-image.back { stroke-dasharray: 6 5; }
+
+.lv-beam-in,
+.lv-beam-out {
+    stroke: #E8B923;
+    stroke-width: 2.2;
+    stroke-dasharray: 11 7;
+    animation: lv-ray 0.9s linear infinite;
+}
+
+.lv-beam-back {
+    stroke: #E8B923;
+    stroke-width: 1.6;
+    stroke-dasharray: 3 6;
+    opacity: 0.7;
+}
+
+/* Circuits */
+.lv-wire {
+    stroke: var(--text-3);
+    stroke-width: 3;
+}
+
+.lv-charge {
+    fill: #FFD84D;
+    stroke: #A37A00;
+    stroke-width: 1;
+    animation: lv-charge 5s linear infinite;
+}
+
+@keyframes lv-charge {
+    to { offset-distance: 100%; }
+}
+
+.lv-resistor {
+    fill: #F0C38E;
+    stroke: #B9824A;
+    stroke-width: 2;
+}
+
+.lv-gap {
+    fill: var(--surface-solid);
+}
+
+.lv-bulb2 {
+    fill: var(--surface-solid);
+    stroke: var(--text-3);
+    stroke-width: 3;
+}
+
+.lv-glow2 {
+    fill: #FFD84D;
+    transition: opacity 0.3s;
+}
+
+.lv-sliders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 0.75rem 0;
+}
+
+.lv-sliders span {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+}
+
+/* Magnets */
+.lv .lv-fieldline {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-dasharray: 10 7;
+    animation: lv-field 1.1s linear infinite;
+}
+
+.lv .lv-fieldline.other,
+.lv .lv-flowing.other {
+    animation-direction: reverse;
+}
+
+@keyframes lv-field {
+    to { stroke-dashoffset: -17; }
+}
+
+.lv-rod {
+    stroke: #D08B4A;
+    stroke-width: 11;
+}
+
+.lv-flowing {
+    stroke: #FFD84D;
+    stroke-width: 4;
+    stroke-dasharray: 4 13;
+    animation: lv-field 0.6s linear infinite;
+}
+
+.lv .lv-turn {
+    stroke: #D08B4A;
+    stroke-width: 5;
+}
+
+.lv-ringed {
+    fill: none;
+    stroke: #F58A2E;
+    stroke-width: 3;
+    animation: lv-hint 1.4s ease-in-out infinite;
+}
+
+@keyframes lv-hint {
+    50% { opacity: 0.3; }
+}
+
+.lv-no {
+    stroke: #E5484D;
+    stroke-width: 5;
+}
+
+.lv-pushed {
+    transform: translateX(var(--push));
+    animation: lv-pushed 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes lv-pushed {
+    from { transform: none; }
+}
+
+.lv-pushed circle {
+    fill: #E3A25F;
+    stroke: #A8672A;
+    stroke-width: 2;
+}
+
+.lv-field .lv-pusharrow {
+    stroke: #F58A2E;
+    stroke-width: 5;
+}
+
+/* Genes */
+.lv-parent {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.lv-parent span {
+    font-weight: 600;
+}
+
+.lv-square {
+    display: grid;
+    grid-template-columns: 2.2rem repeat(2, minmax(0, 120px));
+    justify-content: center;
+    gap: 6px;
+    margin: 0.75rem 0;
+    text-align: center;
+}
+
+.lv-square b {
+    display: grid;
+    place-items: center;
+    min-height: 2rem;
+    color: var(--accent);
+    font-size: 1.2rem;
+}
+
+.lv-square span {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.7rem 0.3rem;
+    border-radius: 12px;
+    color: #0F1728;
+    font-size: 0.85rem;
+    animation: lv-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.lv-square strong {
+    font-size: 1.15rem;
+}
+
+/* Eyes and prisms */
+.lv-ball {
+    stroke: var(--text-3);
+    stroke-width: 3;
+}
+
+.lv-retina {
+    stroke: #E5746B;
+    stroke-width: 6;
+}
+
+.lv-spot {
+    fill: #F58A2E;
+}
+
+.lv-spot.blur {
+    opacity: 0.45;
+}
+
+.lv-white {
+    stroke: #E9EDF5;
+    stroke-width: 7;
+    filter: drop-shadow(0 0 2px #7D8796);
+}
+
+.lv-colour {
+    stroke-width: 5;
+    stroke-dasharray: 460;
+    animation: lv-draw 1.1s ease-out both;
+}
+
+@keyframes lv-draw {
+    from { stroke-dashoffset: 460; }
+    to { stroke-dashoffset: 0; }
+}

@@ -123,6 +123,7 @@
             const css = src.endsWith('.css');
             const el = document.createElement(css ? 'link' : 'script');
             if (css) el.rel = 'stylesheet';
+            else el.async = false; // run in the order they're listed, since some need the ones before them
             el[css ? 'href' : 'src'] = src;
             el.onload = done;
             el.onerror = () => {
