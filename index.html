@@ -255,14 +255,14 @@
         </div>
     </div>
 
-    <!-- After the first Google sign-in: Google doesn't tell us the student's class -->
-    <div id="pick-class-overlay" class="login-overlay" style="display: none;">
+    <!-- After the first Google sign-in (Google doesn't tell us the student's class), and Settings > Profile > Change -->
+    <div id="pick-class-overlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="pick-class-title" style="display: none;">
         <div class="login-box">
             <div class="login-logo">
                 <img src="logo-icon.png" alt="">
                 <span>Procrastinote</span>
             </div>
-            <h2>One more step</h2>
+            <h2 id="pick-class-title">One more step</h2>
             <p class="pick-class-intro">Which class are you in? Your friends and classmates see this next to your name.</p>
             <form id="pick-class-form">
                 <!-- Same themed dropdown as Sign Up; school-app.js fills in the grades -->
@@ -274,6 +274,7 @@
                 </div>
                 <p id="pick-class-message" class="auth-message" role="alert" hidden></p>
                 <button type="submit" class="btn primary-btn login-btn" id="pick-class-btn">Continue</button>
+                <button type="button" class="btn ghost-btn login-btn" id="pick-class-cancel" hidden>Cancel</button>
             </form>
         </div>
     </div>
@@ -835,7 +836,7 @@
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Class / grade</span>
-                                <span class="info-value" id="profile-grade">--</span>
+                                <span class="info-value"><span id="profile-grade">--</span> <button type="button" id="btn-change-class" aria-label="Change your class">Change</button></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Email</span>

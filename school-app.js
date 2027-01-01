@@ -5530,14 +5530,49 @@ async function finishRedirectLogin() {
     if (!appState.user.class) openPickClass();
 }
 
-function openPickClass() {
+// changing = true from Settings, where you already have a class and can go back without picking one
+function openPickClass(changing = false) {
     // The same themed dropdown and grades as the Sign Up form
     const grades = [...document.querySelectorAll('#grade-options .custom-option')].map(o => o.getAttribute('data-value'));
     setupCustomDropdown('pick-class-display', 'pick-class-options', 'pick-class-value',
         grades.map(g => ({ label: g, value: g })),
         () => { document.getElementById('pick-class-message').hidden = true; });
+    const now = changing && grades.includes(appState.user.class) ? appState.user.class : '', display = document.getElementById('pick-class-display');
+    document.getElementById('pick-class-value').value = now;
+    display.innerText = now || 'Select your grade';
+    display.classList.toggle('has-value', !!now);
+    document.getElementById('pick-class-title').innerText = changing ? 'Change your class' : 'One more step';
+    document.getElementById('pick-class-btn').innerText = changing ? 'Save' : 'Continue';
+    document.getElementById('pick-class-cancel').hidden = !changing;
     document.getElementById('pick-class-message').hidden = true;
     document.getElementById('pick-class-overlay').style.display = 'flex';
+}
+
+function closePickClass() {
+    const cancel = document.getElementById('pick-class-cancel'), changing = !cancel.hidden;
+    document.getElementById('pick-class-overlay').style.display = 'none';
+    cancel.hidden = true;
+    if (changing) document.getElementById('btn-change-class').focus({ preventScroll: true });
+}
+
+document.getElementById('btn-change-class')?.addEventListener('click', () => openPickClass(true));
+document.getElementById('pick-class-cancel')?.addEventListener('click', closePickClass);
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.getElementById('pick-class-cancel').hidden) closePickClass();
+});
+
+// The pages, the phone menu and the Learn button (learn.js) all follow the class
+function setUserClass(cls) {
+    appState.user.class = cls;
+    saveState();
+    document.getElementById('sidebar-user-class').innerText = `${appState.user.name} · ${cls}`;
+}
+
+// The class may have been changed on another device. The login saved here can be old, so this asks online
+async function refreshUserClass() {
+    const { data } = await cloud.auth.getUser();
+    const cls = data?.user?.user_metadata?.class;
+    if (cls && data.user.id === appState.user?.cloudId && cls !== appState.user.class) setUserClass(cls);
 }
 
 document.getElementById('pick-class-form')?.addEventListener('submit', async (e) => {
@@ -5552,20 +5587,25 @@ document.getElementById('pick-class-form')?.addEventListener('submit', async (e)
     const button = document.getElementById('pick-class-btn');
     button.disabled = true;
     // Saved on the account (other devices) and the profile (what friends see)
-    const [meta, profile] = await Promise.all([
-        cloud.auth.updateUser({ data: { class: cls } }),
-        cloud.from('profiles').update({ class: cls }).eq('id', appState.user.cloudId)
-    ]);
+    let meta = {}, profile = {};
+    if (cloud && appState.user.cloudId) {
+        try {
+            [meta, profile] = await Promise.all([
+                cloud.auth.updateUser({ data: { class: cls } }),
+                cloud.from('profiles').update({ class: cls }).eq('id', appState.user.cloudId)
+            ]);
+        } catch (err) {
+            meta = { error: err };
+        }
+    }
     button.disabled = false;
     if (meta.error || profile.error) {
         message.innerText = `Couldn't save your class: ${(meta.error || profile.error).message}`;
         message.hidden = false;
         return;
     }
-    appState.user.class = cls;
-    saveState();
-    checkAuth();
-    document.getElementById('pick-class-overlay').style.display = 'none';
+    setUserClass(cls);
+    closePickClass();
 });
 
 // Build appState from an online account, keeping this browser's planner data for that email
@@ -5576,7 +5616,7 @@ function loadUserFromCloud(user) {
     appState = { ...JSON.parse(JSON.stringify(defaultState)), ...(local ? local.data : {}) };
     appState.user = {
         name: local?.profile.name || meta.name || email.split('@')[0],
-        class: local?.profile.class || meta.class || '',
+        class: meta.class || local?.profile.class || '', // online first: you can change it on any device
         email,
         cloudId: user.id
     }; // no password stored locally anymore
@@ -9547,7 +9587,9 @@ function showInMessages(ts, seenAt, seen) {
     return ts > seenAt || ts >= startOfToday();
 }
 
-const appUpdates = () => (Array.isArray(window.PROCRASTINOTE_UPDATES) ? window.PROCRASTINOTE_UPDATES : []);
+// Every note needs an id to be remembered as read. One without it would come back as new forever, so it gets one here
+const appUpdates = () => (Array.isArray(window.PROCRASTINOTE_UPDATES) ? window.PROCRASTINOTE_UPDATES : [])
+    .map(u => (u.id ? u : { ...u, id: `${u.date} ${u.title}` }));
 
 async function loadFriendNotifications() {
     if (!cloud || !appState.user?.cloudId) return;
@@ -10422,6 +10464,7 @@ async function restoreCloudSession() {
     }
     startCloudChat();
     startPlannerSync();
+    refreshUserClass();
     if (!appState.user.class) openPickClass(); // e.g. closed the page before picking after Google sign-in
 }
 
