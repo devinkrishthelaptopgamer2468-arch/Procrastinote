@@ -4956,6 +4956,26 @@ li.completing .done-check {
 
 .spotify-player { margin-top: 0.85rem; }
 
+.spotify-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 0.75rem;
+}
+
+.spotify-more a { text-decoration: none; }
+
+.spotify-more details { flex: 1 1 14rem; }
+
+.spotify-more details[open] { flex-basis: 100%; }
+
+.spotify-more summary {
+    color: var(--text-2);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
 .spotify-player iframe {
     display: block;
     width: 100%;

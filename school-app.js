@@ -7406,10 +7406,15 @@ updateToneWarning();
         // Without encrypted-media Spotify only plays previews
         frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
         frame.src = `https://open.spotify.com/embed/${id}`;
-        const hint = document.createElement('p');
-        hint.className = 'spotify-note';
-        hint.innerHTML = 'Only hearing short previews? <a href="https://open.spotify.com/" target="_blank" rel="noopener">Log in to Spotify</a> in this browser, then open the link again.';
-        player.replaceChildren(frame, hint);
+        // The page can't tell whether someone is logged in to Spotify, so the help stays closed until asked for
+        const more = document.createElement('div');
+        more.className = 'spotify-more';
+        more.innerHTML = `<a class="btn secondary-btn btn-sm" href="https://open.spotify.com/${id}" target="_blank" rel="noopener">Open in Spotify</a>
+            <details>
+                <summary>Songs cut off after 30 seconds?</summary>
+                <p class="spotify-note">That happens if you aren't logged in to Spotify in this browser, or if the browser blocks Spotify's cookies on other sites. Open in Spotify plays them there instead.</p>
+            </details>`;
+        player.replaceChildren(frame, more);
         player.hidden = false;
         render();
     }
