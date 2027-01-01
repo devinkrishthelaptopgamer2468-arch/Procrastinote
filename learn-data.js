@@ -34,7 +34,7 @@ window.LEARN_TOPICS = [
         sixth: true,
         about: 'CBSE Class 10, code 409. All six units, plus Employability Skills.',
         sources: 'Questions come from CBSE sample papers (2019-20, 2022-23, and 2024-25 to 2026-27), the Employability textbook, and extra practice. They are sample papers, not real board papers.',
-        files: ['learn/food-production.js', 'learn/food-production-lessons.js'],
+        files: ['learn/food-production.js', 'learn/food-production-lessons.js', 'learn/employability.js'],
         units: [
             { id: '2', title: 'Methods of Cooking', short: 'Methods', marks: 9, note: 'Highest-weight unit, so learn it first.' },
             { id: '3', title: 'Vegetable and Fruit Cookery', short: 'Veg & fruit', marks: 8, note: 'Pigments and nutrient tips come up most.' },
@@ -43,6 +43,58 @@ window.LEARN_TOPICS = [
             { id: '6', title: 'Sandwiches', short: 'Sandwiches', marks: 5, note: 'Small unit, quick to finish.' },
             { id: '1', title: 'Introduction to Cooking', short: 'Introduction', marks: 3, note: 'No 4-mark question comes from here.' },
             { id: 'E', title: 'Employability Skills', short: 'Employability', marks: 10, note: 'Five units, 2 marks each.' }
+        ]
+    },
+    {
+        id: 'it',
+        title: 'IT',
+        sixth: true,
+        about: 'CBSE Class 10, code 402. Writer, Calc, Base and safety at work, plus Employability Skills.',
+        pickPart: true,
+        unitWord: 'chapter',
+        sources: 'Written from the NCERT Class 10 book Domestic Data Entry Operator (code 402, LibreOffice), in our own words. Most are practice questions. The ones marked as CBSE sample paper questions are in Employability Skills.',
+        files: ['learn/it/pictures.css', 'learn/it/pictures.js', 'learn/it/writer.js', 'learn/it/calc.js', 'learn/it/base.js', 'learn/it/safety.js', 'learn/employability.js'],
+        essentials: [
+            '**Styles**: page, paragraph, character, frame, list, table. **F11** opens them.',
+            '**Table of contents** comes from heading styles. Right-click > **Update Index**.',
+            '**Embed** = a copy inside the file. **Link** = only the address.',
+            '**Track Changes**: Ctrl + Shift + C. The author accepts or rejects.',
+            '**Goal Seek** goes backwards: you give the answer, it finds the input.',
+            '**Macro names**: start with a letter, no spaces, only the underscore. The language is BASIC.',
+            'A cell on another sheet: **$\'Term 1\'.C4**. Relative links survive a move, absolute ones don\'t.',
+            '**Primary key**: never repeated, never empty. **Foreign key**: points to another table\'s primary key.',
+            '**Referential integrity**: a foreign key must exist in the master table.',
+            '**Forms** bring data in, **queries** ask, **reports** present. F5 runs a query.',
+            '**Fire classes**: A paper, B liquids, C electrical, D metals. Water only for A.',
+            '**Hazards**: eliminate, isolate, minimise.'
+        ],
+        paper: {
+            tips: ['Write **menu paths** in full, such as Tools > Goal Seek.', '**2 clear points for 2 marks**, and **4 points for 4 marks**.'],
+            make: {
+                choice: 24,
+                written: [
+                    { title: 'Short answers', marks: 2, pick: 7, length: '20 to 30 words each' },
+                    { title: 'Long answers', marks: 4, pick: 3, length: '50 to 80 words each' }
+                ]
+            }
+        },
+        units: [
+            { id: '1', title: 'Introduction to Styles', short: '1. Styles', part: 'Writer', note: 'Know the six kinds, and how to make a new one.' },
+            { id: '2', title: 'Working with Images', short: '2. Images', part: 'Writer', note: 'Link or embed, resize or crop, and text wrapping.' },
+            { id: '3', title: 'Advanced Features of Writer', short: '3. Contents', part: 'Writer', note: 'Table of contents, templates and Track Changes. Steps come up a lot.' },
+            { id: '4', title: 'Scenarios and Goal Seek', short: '4. Goal Seek', part: 'Calc', note: 'Know which tool does which job.' },
+            { id: '5', title: 'Macros', short: '5. Macros', part: 'Calc', note: 'Short. Learn the naming rules and the steps to record one.' },
+            { id: '6', title: 'Linking Spreadsheet Data', short: '6. Linking', part: 'Calc', note: 'Practise reading addresses such as $\'Term 1\'.C4.' },
+            { id: '7', title: 'Share and Review a Spreadsheet', short: '7. Sharing', part: 'Calc', note: 'Short and easy to score in.' },
+            { id: '8', title: 'Introduction to DBMS', short: '8. Databases', part: 'Base', note: 'The keys are asked most. Learn all of them.' },
+            { id: '9', title: 'Starting with LibreOffice Base', short: '9. Base', part: 'Base', note: 'Data types, and building a table.' },
+            { id: '10', title: 'Working with Multiple Tables', short: '10. Relations', part: 'Base', note: 'Three relationships, and referential integrity.' },
+            { id: '11', title: 'Queries in Base', short: '11. Queries', part: 'Base', note: 'Know every row of the design grid.' },
+            { id: '12', title: 'Forms and Reports', short: '12. Forms', part: 'Base', note: 'Forms in, reports out. Learn the wizard steps.' },
+            { id: '13', title: 'Health, Safety and Security at Work', short: '13. Safety', part: 'Safety at work', note: 'Common sense, with the right words.' },
+            { id: '14', title: 'Workplace Quality Measures', short: '14. Ergonomics', part: 'Safety at work', note: 'How to sit, and what each pain means.' },
+            { id: '15', title: 'Preventing Accidents and Emergencies', short: '15. Emergencies', part: 'Safety at work', note: 'Fire classes and electric shock come up most.' },
+            { id: 'E', title: 'Employability Skills', short: 'Employability', part: 'Employability', note: 'The same five units in every skill subject.' }
         ]
     },
     {

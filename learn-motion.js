@@ -29,6 +29,15 @@
             <path d="M112 72H98M208 72h14" stroke="#8C2B27" stroke-width="8" stroke-linecap="round"/>
             <g class="la-lid"><path d="M108 60c6-16 98-16 104 0z" fill="#F0776C"/><circle cx="160" cy="45" r="6" fill="#8C2B27"/></g>
             ${[126, 146, 166, 186].map((x, i) => `<path class="la-flame" style="animation-delay:-${i * 0.22}s" d="M${x} 118c-8-8 4-10 6-18 6 6 10 12 4 18z" fill="${i % 2 ? '#FFD84D' : '#FF8A3D'}"/>`).join('')}`),
+        it: () => picture('#8FB8FF, #3B4CCA', `
+            <rect x="78" y="18" width="164" height="94" rx="10" fill="#1B2452"/><rect x="85" y="25" width="150" height="80" rx="5" fill="#F6F8FF"/>
+            <path d="M85 30a5 5 0 0 1 5-5h140a5 5 0 0 1 5 5v8H85z" fill="#5B6FE8"/><circle cx="93" cy="31.500" r="2.500" fill="#FF9A9A"/><circle cx="101" cy="31.500" r="2.500" fill="#FFD84D"/><circle cx="109" cy="31.500" r="2.500" fill="#7FF0CE"/>
+            <path d="M93 50h52M93 64h52M93 78h52M93 92h52M93 50v42M110 50v42M127 50v42M145 50v42" stroke="#B9C4EE" stroke-width="2"/>
+            <rect x="111" y="65" width="15" height="12" fill="#FFD84D"/>
+            ${[0, 1, 2, 3].map(i => `<rect class="la-beat" style="animation-delay:-${i * 0.8}s" x="${163 + i * 16}" y="${[70, 58, 64, 50][i]}" width="11" height="${[24, 36, 30, 44][i]}" rx="2" fill="${['#FF8A9A', '#FFC04D', '#3DD6A0', '#5B6FE8'][i]}"/>`).join('')}
+            <path d="M146 112h28l4 12h-36z" fill="#2C3875"/><rect x="128" y="122" width="64" height="6" rx="3" fill="#1B2452"/>
+            <g class="la-swing small" style="transform-origin:212px 84px"><path d="M204 76l20 9-9 3-3 9z" fill="#fff" stroke="#1B2452" stroke-width="2" stroke-linejoin="round"/></g>
+            ${float('{ }', 44, 74, 26, '#ffffff', 0)}${float('fx', 268, 60, 26, '#FFE07A', 2.1)}${float('01', 298, 108, 20, '#ffffff', 4.1)}${float('@', 44, 112, 22, '#FFE07A', 3.2)}`),
         science: () => picture('#1FA38F, #123F6B', `
             <g transform="translate(222 66)"><g class="la-turn"><g fill="none" stroke="#BFF3E6" stroke-width="2.5" opacity="0.8"><ellipse rx="54" ry="19"/><ellipse rx="54" ry="19" transform="rotate(60)"/><ellipse rx="54" ry="19" transform="rotate(120)"/></g>
             ${[0, 60, 120].map((turn, i) => `<g transform="rotate(${turn})"><circle class="la-orbit" r="6.5" fill="${['#FFD84D', '#FF9A9A', '#9CC4FF'][i]}" style="animation-delay:-${i * 1.2}s"/></g>`).join('')}</g>
