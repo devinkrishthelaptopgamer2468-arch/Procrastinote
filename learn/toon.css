@@ -4,7 +4,7 @@
     overflow: hidden;
     width: 100%;
     height: 100%;
-    container-type: inline-size;
+    background: #15131a;
 }
 
 .tn-svg {
@@ -29,16 +29,6 @@
 
 @keyframes tn-new {
     from { opacity: 0; }
-}
-
-/* The place comes slowly closer, like a film camera */
-.tn-place > .tn-new {
-    animation: tn-new 0.8s ease both, tn-closer 18s ease-out both;
-    transform-origin: 400px 400px;
-}
-
-@keyframes tn-closer {
-    to { transform: scale(1.05); }
 }
 
 /* ---------- People ---------- */
@@ -104,9 +94,9 @@
 .tn-leg, .tn-shin { transition: transform 0.4s ease; }
 .tn-seat { display: none; }
 
-.p-up .tn-arm.l { --turn: 148deg; animation: tn-lift 1.1s calc(var(--d, 0s) * -1) ease-in-out infinite alternate; }
+.p-up .tn-arm.l { --turn: 134deg; animation: tn-lift 1.1s calc(var(--d, 0s) * -1) ease-in-out infinite alternate; }
 .p-up .tn-fore.l { --bend: 24deg; }
-.p-up .tn-arm.r { --turn: -152deg; animation: tn-lift 1.3s calc(var(--d, 0s) * -1) ease-in-out infinite alternate-reverse; }
+.p-up .tn-arm.r { --turn: -140deg; animation: tn-lift 1.3s calc(var(--d, 0s) * -1) ease-in-out infinite alternate-reverse; }
 .p-up .tn-fore.r { --bend: -18deg; }
 .p-up.one .tn-arm.l { --turn: 8deg; animation: none; }
 .p-up.one .tn-fore.l { --bend: -14deg; }
@@ -167,6 +157,83 @@
 
 @keyframes tn-fall { to { transform: translate(90px, -22px) rotate(-85deg); } }
 
+/* Nobody stands like a post: one foot a little ahead */
+.person .tn-leg.l, .woman .tn-leg.l { transform: rotate(5deg); }
+.person .tn-leg.r, .woman .tn-leg.r { transform: rotate(-3deg); }
+
+/* Holding something */
+.has .tn-arm.r { --turn: -18deg; animation: none !important; }
+.has .tn-fore.r { --bend: -72deg; animation: none !important; }
+
+/* Doing things. --lean is how far the back bends; skirts stay hanging straight */
+.tn-body { transform-origin: 0 -100px; }
+.tn-skirt { transform-origin: 0 -112px; }
+.p-give .tn-arm.r { --turn: -62deg; }
+.p-give .tn-fore.r { --bend: -26deg; }
+.p-give .tn-man, .p-reach .tn-man { transform: rotate(4deg); }
+.p-reach .tn-arm.r { --turn: -66deg; }
+.p-reach .tn-fore.r { --bend: -18deg; }
+.p-pick { --lean: 62deg; }
+.p-pick .tn-man { animation: tn-crouch 1.8s ease-in-out both; }
+.p-pick .tn-body, .p-bow .tn-body { animation: tn-lean 1.8s ease-in-out both; }
+.p-pick .tn-skirt, .p-bow .tn-skirt { animation: tn-unlean 1.8s ease-in-out both; }
+.p-pick .tn-leg { animation: tn-thigh 1.8s ease-in-out both; }
+.p-pick .tn-shin { animation: tn-calf 1.8s ease-in-out both; }
+.p-pick .tn-arm.r { --turn: -52deg; animation: none; }
+.p-pick .tn-fore.r { --bend: -6deg; animation: none; }
+.p-bow { --lean: 46deg; }
+.p-eat .tn-arm.r { --turn: -34deg; }
+.p-eat .tn-fore.r { --bend: -104deg; animation: tn-bite 0.75s ease-in-out infinite alternate !important; }
+.p-eat .tn-held { scale: 0.8; }
+.p-eat .tn-jaw { animation: none; }
+.beast.p-eat .tn-head { animation: tn-graze 0.8s ease-in-out infinite alternate; }
+.bird.p-eat .tn-head { animation: tn-graze 0.4s ease-in-out infinite alternate; }
+.p-read .tn-arm.l { --turn: -16deg; }
+.p-read .tn-fore.l { --bend: -84deg; }
+.p-read .tn-arm.r { --turn: -14deg; }
+.p-read .tn-fore.r { --bend: -80deg; }
+.p-read .tn-head { animation: none; transform: rotate(10deg); }
+.p-throw .tn-arm.r { --turn: -60deg; animation: tn-toss 0.9s ease-in-out both !important; }
+.p-throw .tn-fore.r { --bend: -20deg; }
+.p-hit .tn-man { animation: tn-lunge 0.5s ease-in-out infinite alternate; }
+.p-hit .tn-arm.r { --turn: -82deg; animation: tn-punch 0.5s ease-in-out infinite alternate; }
+.p-hit .tn-fore.r { --bend: -4deg; }
+.p-jump .tn-man, .beast.p-jump .tn-pose, .bird.p-jump .tn-pose { animation: tn-leap 0.85s ease-in-out 2 both; }
+.p-kneel .tn-man { transform: translateY(44px); }
+.p-kneel .tn-leg.l { transform: rotate(-82deg); }
+.p-kneel .tn-shin.l { transform: rotate(82deg); }
+.p-kneel .tn-leg.r { transform: rotate(6deg); }
+.p-kneel .tn-shin.r { transform: rotate(84deg); }
+.p-kneel .tn-skirt { transform: scaleY(0.6); }
+.p-laugh .tn-body { animation: tn-chuckle 0.18s ease-in-out infinite alternate; }
+.p-laugh .tn-head { animation: none; transform: rotate(-9deg); }
+.p-laugh .tn-fore.l { --bend: -98deg; }
+.p-laugh .tn-mouth, .p-laugh .tn-lip { display: none; }
+.p-laugh .tn-open { display: block; }
+.p-knock .tn-arm.r { --turn: -84deg; }
+.p-knock .tn-fore.r { --bend: -50deg; animation: tn-rap 0.2s ease-in-out infinite alternate; }
+.p-shake .tn-face { animation: tn-no 0.42s ease-in-out infinite alternate; }
+.p-nod .tn-head { animation: tn-yes 0.42s ease-in-out infinite alternate; }
+.p-look .tn-face { animation: tn-seek 1.5s ease-in-out infinite alternate; }
+.p-look .tn-man { transform: rotate(3deg); }
+
+@keyframes tn-crouch { 0%, 100% { transform: none; } 38%, 62% { transform: translateY(24px); } }
+@keyframes tn-lean { 0%, 100% { transform: none; } 38%, 62% { transform: rotate(var(--lean)); } }
+@keyframes tn-unlean { 0%, 100% { transform: none; } 38%, 62% { transform: rotate(calc(var(--lean) * -0.94)); } }
+@keyframes tn-thigh { 0%, 100% { transform: none; } 38%, 62% { transform: rotate(-44deg); } }
+@keyframes tn-calf { 0%, 100% { transform: none; } 38%, 62% { transform: rotate(74deg); } }
+@keyframes tn-bite { to { transform: rotate(-170deg); } }
+@keyframes tn-graze { from { transform: rotate(30deg); } to { transform: rotate(42deg); } }
+@keyframes tn-toss { 0% { transform: rotate(-20deg); } 40% { transform: rotate(62deg); } 62%, 100% { transform: rotate(-96deg); } }
+@keyframes tn-punch { from { transform: rotate(-22deg); } }
+@keyframes tn-lunge { to { transform: translateX(10px) rotate(7deg); } }
+@keyframes tn-leap { 0%, 100% { transform: none; } 18% { transform: translateY(6px) scaleY(0.95); } 52% { transform: translateY(-46px); } 86% { transform: translateY(4px) scaleY(0.97); } }
+@keyframes tn-chuckle { to { transform: translateY(-2px) rotate(-2deg); } }
+@keyframes tn-rap { to { transform: rotate(-74deg); } }
+@keyframes tn-no { from { transform: translateX(-3px); } to { transform: translateX(2px); } }
+@keyframes tn-yes { to { transform: rotate(11deg); } }
+@keyframes tn-seek { from { transform: translateX(-4px); } to { transform: translateX(1.6px); } }
+
 /* Walking, with knees */
 .walk .tn-leg.l { animation: tn-step 0.44s ease-in-out infinite alternate; }
 .walk .tn-leg.r { animation: tn-step 0.44s ease-in-out infinite alternate-reverse; }
@@ -211,7 +278,8 @@
 :is(.m-sad, .m-cry, .m-scared) .tn-brow.r { transform: translateY(-.6px) rotate(15deg); }
 .m-shock .tn-brow { transform: translateY(-2.6px); }
 :is(.m-sad, .m-cry) .tn-head { rotate: 5deg; }
-.m-shock .tn-mouth { fill: #4a1e22; }
+.m-shock .tn-mouth { fill: #3a1518; }
+.talk .tn-lip, .m-shock .tn-lip, .m-love .tn-lip { opacity: 0; }
 .m-love .tn-mouth { fill: #f1eae0; }
 .m-scared .tn-mouth { fill: #4a1e22; }
 .m-scared .tn-man { animation: tn-shiver 0.16s linear infinite alternate; }
@@ -221,8 +289,8 @@
 
 .talk :is(.tn-mouth, .tn-jaw) { display: none; }
 .talk .tn-open { display: block; animation: tn-talk 0.19s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center top; }
-.talk.p-stand .tn-arm.r { --turn: -14deg; }
-.talk.p-stand .tn-fore.r { --bend: -62deg; animation: tn-chat 1.3s ease-in-out infinite alternate; }
+.talk.p-stand:not(.has) .tn-arm.r { --turn: -14deg; }
+.talk.p-stand:not(.has) .tn-fore.r { --bend: -62deg; animation: tn-chat 1.3s ease-in-out infinite alternate; }
 
 @keyframes tn-talk { from { transform: scale(0.84, 0.3); } to { transform: scale(1, 1); } }
 @keyframes tn-chat { to { transform: rotate(calc(var(--bend) - 26deg)); } }
@@ -299,34 +367,6 @@
 }
 
 /* What someone says */
-.tn-bubble {
-    position: absolute;
-    max-width: 62%;
-    padding: 0.6em 0.95em;
-    border-radius: 0.65em;
-    background: rgba(252, 250, 246, 0.97);
-    box-shadow: 0 6px 22px rgba(14, 11, 20, 0.32);
-    color: #2a2730;
-    font-size: clamp(0.82rem, 2.5cqw, 1.9rem);
-    font-weight: 560;
-    line-height: 1.3;
-    text-align: center;
-}
-
-.tn-bubble::after {
-    content: '';
-    position: absolute;
-    left: var(--tail, 50%);
-    bottom: -6px;
-    width: 13px;
-    height: 13px;
-    background: #fcfaf6;
-    transform: translateX(-50%) rotate(45deg);
-}
-
-.tn-bubble.none::after { display: none; }
-.tn-bubble.fresh { animation: tn-new 0.3s ease; }
-
 /* Covers don't move until you point at them */
 .tn-still * { animation-play-state: paused !important; }
 @media (hover: hover) {
@@ -349,11 +389,8 @@
     .tn-sun,
     .tn-glow { animation: none !important; }
 
-    .tn-place > .tn-new { animation: tn-new 0.5s ease both; }
-
     .tn-paper:nth-child(n + 11) { display: none; }
     .tn-box { aspect-ratio: 4 / 3; }
-    .tn-bubble { max-width: 76%; padding: 0.45em 0.75em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -59,8 +59,8 @@ LearnAdd('english', {
                 say: ['Horace Danby makes locks and loves rare books. So he robs **one safe every year**.'],
                 see: { kind: 'toon', shots: [
                     ['Everyone thought Horace Danby was a good, honest man. He made locks.', { at: 'shop', horace: '40 happy in-left' }],
-                    ['He loved rare books. But rare books cost a lot of money.', { horace: '34 love', things: [['book', 58, 0, 1.4, 'pop']] }],
-                    ['So once a year, very carefully, he robbed a safe.', { horace: '34 sly', things: [['book', 58, 0, 1.4], ['safe', 78, 0, 1.1, 'pop']] }],
+                    ['He loved rare books. But rare books cost a lot of money.', { do: 'horace read book', horace: '34 love', things: [['book', 58, 0, 1.4, 'pop']] }],
+                    ['So once a year, very carefully, he robbed a safe.', { do: 'horace reach', horace: '34 sly', things: [['book', 58, 0, 1.4], ['safe', 78, 0, 1.1, 'pop']] }],
                     ['This year he chose a house called Shotover Grange. He watched it for two weeks.', { at: 'garden', horace: '26 sly think in-left' }],
                     ['The family was in London, and the servants had gone to the movies. It was perfect.', { horace: '36 happy' }]
                 ] },
@@ -70,7 +70,7 @@ LearnAdd('english', {
                 title: 'A sneeze too many',
                 say: ['Horace gets in easily, but the flowers make him **sneeze**. Someone hears him.'],
                 see: { kind: 'toon', shots: [
-                    ['He put on gloves, so he wouldn\'t leave fingerprints, and went in.', { at: 'kitchen', horace: '26 sly in-left', sherry: '56 happy left' }],
+                    ['He put on gloves, so he wouldn\'t leave fingerprints, and went in.', { do: 'horace walk 42', at: 'kitchen', horace: '26 sly in-left', sherry: '56 happy left' }],
                     ['horace: Good dog, Sherry.', { horace: '32 happy point' }],
                     ['He had even learned the dog\'s name. He thought of everything.', { sherry: '56 love left' }],
                     ['The safe was behind a painting. But near it stood a big bowl of flowers.', { at: 'room', horace: '40 plain in-left', things: [['safe', 60, 0, 1], ['plant', 78, 0, 1.1]] }],
@@ -83,7 +83,7 @@ LearnAdd('english', {
                 title: 'The lady in red',
                 say: ['A calm young lady acts as if she **owns the house**. Horace, afraid of prison, begs her to let him go.'],
                 see: { kind: 'toon', shots: [
-                    ['She was young and pretty, dressed in red. She patted the dog and straightened the ornaments.', { at: 'room', lady: '28 happy', sherry: '14 happy', horace: '66 scared left', things: [['safe', 82, 0, 1]] }],
+                    ['She was young and pretty, dressed in red. She patted the dog and straightened the ornaments.', { do: 'lady kneel', at: 'room', lady: '28 happy', sherry: '14 happy', horace: '66 scared left', things: [['safe', 82, 0, 1]] }],
                     ['horace: I didn\'t expect to meet one of the family.', { horace: '66 scared left' }],
                     ['lady: If you run, I\'ll telephone the police at once.', { lady: '34 angry point', things: [['safe', 82, 0, 1], ['telephone', 48, 0, 1, 'pop']] }],
                     ['horace: Please let me go! I hate the thought of prison. I\'ll never do it again.', { horace: '62 cry pray left' }],
@@ -99,7 +99,7 @@ LearnAdd('english', {
                     ['lady: But I\'ve forgotten the numbers!', { lady: '26 cry' }],
                     ['horace: Leave it to me. You\'ll have them in an hour.', { horace: '56 happy point' }],
                     ['He had taken off his gloves to light her cigarette. He never put them back on.', { horace: '66 happy work', things: [['safe', 78, 0, 1], ['hands', 48, -10, 0.8, 'pop']] }],
-                    ['He gave her all the jewels, and went away happy.', { horace: '60 love left', lady: '30 sly hold', things: [['necklace', 45, -30, 1, 'pop'], ['safe', 78, 0, 1]] }]
+                    ['He gave her all the jewels, and went away happy.', { do: 'horace give necklace lady > horace leave', horace: '60 love left', lady: '30 sly hold', things: [['necklace', 45, -30, 1, 'pop'], ['safe', 78, 0, 1]] }]
                 ] },
                 ask: ['What was Horace\'s big mistake?', ['He forgot his tools', 'He broke the safe', 'He came at night', 'He worked without gloves'], 3, 'What do bare hands leave behind?', 'He left fingerprints all over the room. He had always been careful before.']
             },
@@ -107,12 +107,12 @@ LearnAdd('english', {
                 title: 'No honour among thieves',
                 say: ['Horace is arrested. The real wife is **sixty**. The lady in red was a **thief too**.'],
                 see: { kind: 'toon', shots: [
-                    ['Two days later, a policeman came to his door.', { at: 'shop', horace: '34 shock', cop: '66 angry in-right point left' }],
+                    ['Two days later, a policeman came to his door.', { do: 'cop knock', at: 'shop', horace: '34 shock', cop: '66 angry in-right point left' }],
                     ['cop: Your fingerprints are all over the room at Shotover Grange!', { cop: '62 angry point left' }],
                     ['horace: But the owner\'s wife asked me to open the safe!', { horace: '34 scared up' }],
                     ['wife: What nonsense! I am the owner\'s wife.', { wife: '82 angry in-right hips left', horace: '34 shock' }],
-                    ['She was sixty, with gray hair. The lady in red had been a thief, just like him.', { at: 'garden', lady: '50 sly in-left hold', things: [['necklace', 66, 0, 1.1, 'pop']] }],
-                    ['Now Horace helps in the prison library. Don\'t talk to him about honour among thieves!', { at: 'prison', horace: '46 angry hips', things: [['book', 66, 0, 1.2]] }]
+                    ['She was sixty, with gray hair. The lady in red had been a thief, just like him.', { do: 'lady hold necklace', at: 'garden', lady: '50 sly in-left hold', things: [['necklace', 66, 0, 1.1, 'pop']] }],
+                    ['Now Horace helps in the prison library. Don\'t talk to him about honour among thieves!', { do: 'horace hold book', at: 'prison', horace: '46 angry hips', things: [['book', 66, 0, 1.2]] }]
                 ] },
                 ask: ['Why is the title ironic?', ['Nobody in the story can be trusted', 'Horace trusts nobody', 'The police lie', 'The dog is false'], 0, 'Who deceives whom?', 'A thief trusts another thief, and gets caught for her crime.']
             }

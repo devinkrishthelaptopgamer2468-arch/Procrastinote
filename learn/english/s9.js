@@ -73,12 +73,12 @@ LearnAdd('english', {
                 title: 'Eat that sandwich!',
                 say: ['His crew lands in a **library**. Think-Tank decides that books are **sandwiches**, and poor Oop has to eat one.'],
                 see: { kind: 'toon', shots: [
-                    ['Three Martians had landed on Earth, in a library. They had never seen a book.', { at: 'office', omega: '26 think plain', iota: '50 shock', oop: '74 think plain left', things: [['book', 38, 0, 0.8]] }],
+                    ['Three Martians had landed on Earth, in a library. They had never seen a book.', { do: 'oop pick book', at: 'office', omega: '26 think plain', iota: '50 shock', oop: '74 think plain left', things: [['book', 38, 0, 0.8]] }],
                     ['oop: Maybe they\'re hats?', { oop: '74 happy', things: [['book', 74, -196, 0.8, 'pop']] }],
                     ['tank: They are sandwiches, of course. Eat one!', { at: 'space', tank: '50 angry point' }],
                     ['omega: Iota, I order you to eat it.', { at: 'office', omega: '22 plain point', iota: '46 scared', oop: '74 plain left', things: [['book', 60, 0, 0.8]] }],
                     ['iota: Oop, I order you to eat it!', { iota: '46 happy point' }],
-                    ['He took a bite. It was as dry as dust.', { oop: '70 cry', omega: '22 shock', iota: '46 shock' }]
+                    ['He took a bite. It was as dry as dust.', { do: 'oop eat book', oop: '70 cry', omega: '22 shock', iota: '46 shock' }]
                 ] },
                 ask: ['Why is this scene funny?', ['Everyone obeys a foolish order', 'The book is tasty', 'They are asleep', 'The library is empty'], 0, 'Does anyone dare to say that he is wrong?', 'Nobody dares to question Think-Tank, so poor Oop chews a book.']
             },
@@ -88,10 +88,10 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['noodle: Excuse me, sir. I think they don\'t eat them. They use them to communicate.', { at: 'space', noodle: '26 plain pray', tank: '60 angry left' }],
                     ['tank: Naturally! That was my next point. Listen to them!', { tank: '60 sly point' }],
-                    ['So the crew held the books to their ears. They heard nothing.', { at: 'office', omega: '26 think plain', iota: '50 think plain', oop: '74 think plain' }],
+                    ['So the crew held the books to their ears. They heard nothing.', { do: 'omega hold book, iota hold book, oop hold book', at: 'office', omega: '26 think plain', iota: '50 think plain', oop: '74 think plain' }],
                     ['noodle: Forgive me, sir. I think they open them, and look.', { at: 'space', noodle: '26 happy pray', tank: '60 angry left' }],
                     ['tank: Exactly what I was about to say!', { tank: '60 sly up' }],
-                    ['They opened a big, colourful book. It was called Mother Goose.', { at: 'office', omega: '40 happy', iota: '26 shock', oop: '74 happy left', things: [['book', 56, 0, 1.4, 'pop']] }]
+                    ['They opened a big, colourful book. It was called Mother Goose.', { do: 'omega read book', at: 'office', omega: '40 happy', iota: '26 shock', oop: '74 happy left', things: [['book', 56, 0, 1.4, 'pop']] }]
                 ] },
                 ask: ['Who is really clever here?', ['Think-Tank', 'Oop', 'The mirror', 'Noodle'], 3, 'Whose ideas turn out to be right?', 'Noodle is right each time, but he is polite and never says so.']
             },
@@ -114,7 +114,7 @@ LearnAdd('english', {
                     ['tank: It\'s me! They\'ve seen me! They want me to fall!', { at: 'space', tank: '56 scared up', noodle: '26 shock' }],
                     ['tank: Everyone leave Mars! We\'re going to Alpha Centauri!', { tank: '84 scared run right' }],
                     ['And that is how one old book of nursery rhymes saved the Earth.', { at: 'globe', sky: 'party', things: [['book', 50, -20, 1.6, 'pop']] }],
-                    ['Later, wise Noodle became the ruler of Mars. And the Martians learned to read.', { at: 'space', noodle: '44 love wave', things: [['book', 62, 0, 1.2, 'pop'], ['crown', 26, 0, 0.9, 'pop']] }]
+                    ['Later, wise Noodle became the ruler of Mars. And the Martians learned to read.', { do: 'noodle read book', at: 'space', noodle: '44 love wave', things: [['book', 62, 0, 1.2, 'pop'], ['crown', 26, 0, 0.9, 'pop']] }]
                 ] },
                 ask: ['Why did Humpty Dumpty frighten Think-Tank?', ['He hates eggs', 'It looked like him, and it fell', 'It was very loud', 'It was a photo of Mars'], 1, 'What shape is Think-Tank\'s head?', 'He thought Earth knew his face and planned to make him fall.']
             }

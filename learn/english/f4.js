@@ -60,7 +60,7 @@ LearnAdd('english', {
                 title: 'A friend called Kitty',
                 say: ['Anne is 13. She has a family and many friends, but no **true friend**. So she writes to her diary, **Kitty**.'],
                 see: { kind: 'toon', shots: [
-                    ['On her thirteenth birthday, Anne Frank was given a diary.', { at: 'room', anne: '40 happy', otto: '66 love left', things: [['book', 53, 0, 1, 'pop']] }],
+                    ['On her thirteenth birthday, Anne Frank was given a diary.', { do: 'otto give book anne', at: 'room', anne: '40 happy', otto: '66 love left', things: [['book', 53, 0, 1, 'pop']] }],
                     ['anne: Who will care about the thoughts of a thirteen-year-old girl?', { otto: 'off', anne: '40 think plain' }],
                     ['She had loving parents, a sister, and about thirty friends.', { at: 'class', anne: '40 happy', margot: '20 happy', sanne: '60 happy left', boy: '78 happy left' }],
                     ['But there was nobody she could tell everything to.', { at: 'bedroom', anne: '36 sad sit' }],
@@ -74,7 +74,7 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['Anne tells Kitty about her life. She was born in Frankfurt, in Germany, in 1929.', { at: 'town', anne: '40 happy', margot: '58 happy left' }],
                     ['The family moved to Holland. Anne arrived last, as a birthday present for Margot!', { at: 'room', margot: '64 shock left', anne: '40 happy up', sky: 'party', things: [['cake', 80, 0, 1]] }],
-                    ['She cried when she said goodbye to her headmistress. Both of them did.', { at: 'class', anne: '40 cry', teacher: '60 cry left' }],
+                    ['She cried when she said goodbye to her headmistress. Both of them did.', { do: 'anne hug teacher', at: 'class', anne: '40 cry', teacher: '60 cry left' }],
                     ['Then her grandmother died. Anne lit a candle for her on her next birthday.', { at: 'room', sky: 'late', anne: '40 sad pray', things: [['cake', 58, 0, 1]] }]
                 ] },
                 ask: ['Why does she tell Kitty about her family?', ['It was homework', 'Kitty asked', 'She was bored', 'A new friend needs to know who she is'], 3, 'What do you tell a new friend first?', 'She treats the diary like a real friend who doesn\'t know her yet.']
@@ -86,7 +86,7 @@ LearnAdd('english', {
                     ['Anne got on well with all nine of her teachers. Except Mr Keesing, who taught maths.', { at: 'class', keesing: '70 angry left', anne: '34 happy', sanne: '20 happy' }],
                     ['anne: And then she said, and then I said...', { anne: '34 happy left' }],
                     ['keesing: Anne Frank! Write an essay. The title is, A Chatterbox.', { keesing: '66 angry point left', anne: '34 shock right' }],
-                    ['She chewed her pen and thought. Then she had an idea.', { at: 'bedroom', sky: 'late', anne: '40 think plain', things: [['bulb', 58, 0, 1, 'pop']] }],
+                    ['She chewed her pen and thought. Then she had an idea.', { do: 'anne think', at: 'bedroom', sky: 'late', anne: '40 think plain', things: [['bulb', 58, 0, 1, 'pop']] }],
                     ['anne: My mother talks as much as I do. It runs in the family. There\'s no cure!', { anne: '40 sly write', things: [['scroll', 60, 0, 1, 'pop']] }],
                     ['Mr Keesing had a good laugh.', { at: 'class', keesing: '60 love', anne: '34 happy' }]
                 ] },
@@ -96,13 +96,13 @@ LearnAdd('english', {
                 title: 'Quack, quack, quack!',
                 say: ['For the third essay, Anne writes a **funny poem**. Mr Keesing laughs, and lets her talk.'],
                 see: { kind: 'toon', shots: [
-                    ['She kept talking. So there was a second essay. And then a third.', { at: 'class', anne: '34 happy left', sanne: '20 happy', keesing: '66 angry hips left' }],
+                    ['She kept talking. So there was a second essay. And then a third.', { do: 'anne write', at: 'class', anne: '34 happy left', sanne: '20 happy', keesing: '66 angry hips left' }],
                     ['keesing: Write about this. Quack, quack, quack, said Mistress Chatterbox!', { keesing: '66 sly point left', anne: '34 shock' }],
-                    ['The whole class laughed. And so did Anne.', { crowd: '', anne: '34 happy', sanne: '20 love', keesing: '66 sly left' }],
-                    ['Her friend Sanne helped her write it as a poem.', { at: 'room', anne: '38 happy write', sanne: '62 happy point left', things: [['book', 50, 0, 0.9, 'pop']] }],
+                    ['The whole class laughed. And so did Anne.', { do: 'anne laugh, sanne laugh', crowd: '', anne: '34 happy', sanne: '20 love', keesing: '66 sly left' }],
+                    ['Her friend Sanne helped her write it as a poem.', { do: 'anne write', at: 'room', anne: '38 happy write', sanne: '62 happy point left', things: [['book', 50, 0, 0.9, 'pop']] }],
                     ['It was about a mother duck, and a father swan who couldn\'t stand the quacking of his three ducklings.', { at: 'river', swan: '66 angry left', duck: '26 happy', things: [['no', 46, 0, 0.7, 'pop']] }],
-                    ['Mr Keesing understood the joke. He read it to the class, and to other classes too.', { at: 'class', keesing: '60 love hold', anne: '34 love', things: [['scroll', 74, 0, 0.9, 'pop']] }],
-                    ['After that, Anne could talk in class. And Mr Keesing began to make jokes.', { keesing: '60 happy dance', anne: '34 love dance' }]
+                    ['Mr Keesing understood the joke. He read it to the class, and to other classes too.', { do: 'keesing read scroll', at: 'class', keesing: '60 love hold', anne: '34 love', things: [['scroll', 74, 0, 0.9, 'pop']] }],
+                    ['After that, Anne could talk in class. And Mr Keesing began to make jokes.', { do: 'keesing laugh, anne laugh', keesing: '60 happy dance', anne: '34 love dance' }]
                 ] },
                 ask: ['Who was the father swan in the poem really?', ['Otto Frank', 'The headmistress', 'Mr Keesing', 'Anne'], 2, 'Who couldn\'t stand the talking?', 'The poem gently showed Mr Keesing that he was being too harsh.']
             },
@@ -111,9 +111,9 @@ LearnAdd('english', {
                 say: ['Anne\'s family had to **hide** from the Nazis. She didn\'t survive, but her diary did.'],
                 see: { kind: 'toon', shots: [
                     ['Anne\'s family was Jewish. When the Nazis took over Holland, they were in danger.', { at: 'town', sky: 'dark', anne: '40 scared', margot: '26 scared', otto: '56 scared left' }],
-                    ['For two years they hid in secret rooms in her father\'s office building. Anne kept writing.', { at: 'office', sky: 'dark', anne: '40 plain write', things: [['book', 54, 0, 1]] }],
+                    ['For two years they hid in secret rooms in her father\'s office building. Anne kept writing.', { do: '-', at: 'office', sky: 'dark', anne: '40 plain write', things: [['book', 54, 0, 1]] }],
                     ['They were found and taken to camps. Anne died there in 1945. She was only fifteen.', { at: 'night', things: [['heart', 50, 0, 1]] }],
-                    ['Her father was the only one to return. He published her diary, and the whole world read it.', { at: 'globe', otto: '20 sad', things: [['book', 50, -60, 1.6, 'pop']] }]
+                    ['Her father was the only one to return. He published her diary, and the whole world read it.', { do: 'otto read book', at: 'globe', otto: '20 sad', things: [['book', 50, -60, 1.6, 'pop']] }]
                 ] },
                 ask: ['Was Anne right that nobody would care about her thoughts?', ['Yes, nobody read them', 'Only her father read them', 'No, millions of people read her diary', 'The diary was lost'], 2, 'What did her father do?', 'It became one of the most widely read books in the world.']
             }

@@ -60,7 +60,7 @@ LearnAdd('english', {
                 say: ['A 15-year-old thief calls himself **Hari Singh** and makes friends with a trusting writer, **Anil**.'],
                 see: { kind: 'toon', shots: [
                     ['I was only 15, but I was already a good thief.', { at: 'village', hari: '30 sly in-left' }],
-                    ['A young man called Anil was watching a wrestling match. He looked kind and easy to trick.', { wrestler: '78 happy up', anil: '54 happy', hari: '26 think sly' }],
+                    ['A young man called Anil was watching a wrestling match. He looked kind and easy to trick.', { do: 'wrestler hit', wrestler: '78 happy up', anil: '54 happy', hari: '26 think sly' }],
                     ['hari: You look a bit like a wrestler yourself!', { hari: '34 happy point' }],
                     ['anil: So do you. What\'s your name?', { anil: '54 happy left' }],
                     ['hari: Hari Singh.', { hari: '34 sly' }],
@@ -74,12 +74,12 @@ LearnAdd('english', {
                 title: 'Lessons in writing',
                 say: ['Hari can\'t cook, but Anil keeps him, and starts to teach him to **write**. He even gives him a key.'],
                 see: { kind: 'toon', shots: [
-                    ['I had lied about cooking too. Anil gave my first dinner to a stray dog.', { at: 'kitchen', hari: '30 sad', anil: '60 shock left', dog: '82 happy left', things: [['food', 70, 0, 0.9]] }],
+                    ['I had lied about cooking too. Anil gave my first dinner to a stray dog.', { do: 'anil give food dog > dog eat', at: 'kitchen', hari: '30 sad', anil: '60 shock left', dog: '82 happy left', things: [['food', 70, 0, 0.9]] }],
                     ['hari: Please let me stay!', { hari: '34 happy pray' }],
-                    ['He laughed, and said he would teach me to cook. And then to write.', { anil: '58 happy dance left', things: [['book', 46, 0, 1.1, 'pop']], dog: 'off' }],
-                    ['I was grateful. If I could write like an educated man, I could become anything.', { hari: '34 love think' }],
-                    ['I bought the food each day, and kept a rupee for myself. I think he knew.', { at: 'market', hari: '50 sly', things: [['coins', 34, 0, 1, 'pop']] }],
-                    ['He gave me a key to his door. He was the most trusting man I had ever met.', { at: 'room', anil: '56 happy hold left', hari: '34 happy', things: [['key', 46, -70, 0.9, 'pop']] }]
+                    ['He laughed, and said he would teach me to cook. And then to write.', { do: 'anil laugh', anil: '58 happy dance left', things: [['book', 46, 0, 1.1, 'pop']], dog: 'off' }],
+                    ['I was grateful. If I could write like an educated man, I could become anything.', { do: '-', hari: '34 love think' }],
+                    ['I bought the food each day, and kept a rupee for myself. I think he knew.', { do: 'hari hold coins', at: 'market', hari: '50 sly', things: [['coins', 34, 0, 1, 'pop']] }],
+                    ['He gave me a key to his door. He was the most trusting man I had ever met.', { do: 'anil give key hari', at: 'room', anil: '56 happy hold left', hari: '34 happy', things: [['key', 46, -70, 0.9, 'pop']] }]
                 ] },
                 ask: ['What did Hari value most in Anil\'s teaching?', ['Cooking', 'Wrestling', 'Learning to write', 'Free sweets'], 2, 'What could make him an "educated man"?', 'Writing could open a new life for him. Remember this for the ending.']
             },
@@ -87,11 +87,11 @@ LearnAdd('english', {
                 title: 'Six hundred rupees',
                 say: ['Hari steals **600 rupees** from under the mattress and runs. But he lets the train go.'],
                 see: { kind: 'toon', shots: [
-                    ['One evening, Anil came home with a bundle of notes, and put it under his mattress.', { at: 'bedroom', anil: '56 happy', hari: '24 sly', things: [['money', 70, -60, 0.8, 'pop']] }],
-                    ['That night I crept to the bed. My hand slid under the mattress.', { sky: 'dark', anil: '76 sleep lie y=-46', hari: '54 sly point in-left', things: [] }],
-                    ['He sighed and turned over. I crawled out as fast as I could.', { hari: '24 scared left run', things: [['money', 14, 0, 0.8]] }],
-                    ['Six hundred rupees! I ran to the station for the Lucknow Express.', { at: 'rail', sky: 'dark', hari: '30 happy in-left run' }],
-                    ['I could have jumped on. But I hesitated, and I can\'t explain why.', { hari: '36 think plain' }],
+                    ['One evening, Anil came home with a bundle of notes, and put it under his mattress.', { do: 'anil hold money > anil bow', at: 'bedroom', anil: '56 happy', hari: '24 sly', things: [['money', 70, -60, 0.8, 'pop']] }],
+                    ['That night I crept to the bed. My hand slid under the mattress.', { do: 'hari reach', sky: 'dark', anil: '76 sleep lie y=-46', hari: '54 sly point in-left', things: [] }],
+                    ['He sighed and turned over. I crawled out as fast as I could.', { do: 'hari hold money > hari flee', hari: '24 scared left run', things: [['money', 14, 0, 0.8]] }],
+                    ['Six hundred rupees! I ran to the station for the Lucknow Express.', { do: 'hari hold money', at: 'rail', sky: 'dark', hari: '30 happy in-left run' }],
+                    ['I could have jumped on. But I hesitated, and I can\'t explain why.', { do: '-', hari: '36 think plain' }],
                     ['The train was gone. I was alone, with nowhere to go.', { at: 'night', hari: '50 sad' }]
                 ] },
                 ask: ['What did Hari do at the station?', ['He caught the train', 'He was arrested', 'He bought a ticket', 'He hesitated and missed the train'], 3, 'Did he really want to leave?', 'Part of him didn\'t want to go. That hesitation is the turning point.']
@@ -104,7 +104,7 @@ LearnAdd('english', {
                     ['I thought of Anil\'s face. He wouldn\'t be angry. He would only be sad that I had broken his trust.', { hari: '46 cry sit' }],
                     ['hari: Stealing is simple. But to be a clever and respected man is something else.', { hari: '46 think plain', things: [['bulb', 66, 0, 1, 'pop']] }],
                     ['I went back to his room. I was more afraid than when I stole it.', { at: 'bedroom', sky: 'dark', anil: '76 sleep lie y=-46', hari: '30 scared in-left' }],
-                    ['I slipped the notes back under the mattress.', { hari: '54 scared point', things: [['money', 64, -40, 0.7]] }]
+                    ['I slipped the notes back under the mattress.', { do: 'hari bow', hari: '54 scared point', things: [['money', 64, -40, 0.7]] }]
                 ] },
                 ask: ['Why did Hari go back?', ['He wanted to learn and be respected', 'He was hungry', 'The police were near', 'He wanted more money'], 0, 'What could he never get with 600 rupees?', 'Stolen money lasts a week. Learning to write could change his whole life.']
             },
@@ -112,10 +112,10 @@ LearnAdd('english', {
                 title: 'The wet note',
                 say: ['Anil gives Hari a 50-rupee note. It is **still wet**. He knows, and forgives him without a word.'],
                 see: { kind: 'toon', shots: [
-                    ['I woke up late. Anil had already made the tea.', { at: 'room', anil: '60 happy left', hari: '32 sleepy plain', things: [['tea', 47, 0, 0.9]] }],
-                    ['He held out a fifty-rupee note. My heart sank.', { anil: '56 happy hold left', hari: '32 scared' }],
+                    ['I woke up late. Anil had already made the tea.', { do: 'anil hold tea', at: 'room', anil: '60 happy left', hari: '32 sleepy plain', things: [['tea', 47, 0, 0.9]] }],
+                    ['He held out a fifty-rupee note. My heart sank.', { do: 'anil hold money', anil: '56 happy hold left', hari: '32 scared' }],
                     ['anil: I made some money yesterday. Now you\'ll be paid regularly.', { anil: '56 happy point left' }],
-                    ['I took the note. It was still wet from the rain.', { hari: '34 shock', things: [['drop', 45, -60, 0.6, 'pop']] }],
+                    ['I took the note. It was still wet from the rain.', { do: 'anil give money hari', hari: '34 shock', things: [['drop', 45, -60, 0.6, 'pop']] }],
                     ['anil: Today, we\'ll start writing sentences.', { anil: '56 happy', things: [['book', 46, 0, 1.1, 'pop']] }],
                     ['He knew. But he said nothing. And I smiled, and this time the smile came by itself.', { hari: '34 love', anil: '56 love left' }]
                 ] },

@@ -348,15 +348,15 @@
             return {
                 ...s,
                 chip(text) { const c = page.querySelector('.lvd-chip'); c.hidden = !text; c.innerHTML = rich(text); window.LearnVisuals.kit.replay(c, 'fresh'); },
-                sub(html) { sub.hidden = !html; sub.innerHTML = `<p>${html}</p>`; return html ? wordsIn(sub.firstElementChild) : {}; }
+                sub(html, said) { sub.hidden = !html; sub.innerHTML = `<p${said ? ' class="said"' : ''}>${html}</p>`; return html ? wordsIn(sub.firstElementChild) : {}; }
             };
         }
         // One sentence at a time along the bottom, in time with the voice
-        function subtitles(s, text, onEach) {
+        function subtitles(s, text, onEach, said) {
             const each = sentences(text).map(l => ((l.match(/\*\*/g) || []).length % 2 ? l.replace(/\*\*/g, '') : l));
             let now = {};
             return {
-                onLine(i) { onEach?.(each[i] || ''); now = s.sub(bold(each[i] || '')); now.onLine?.(0); },
+                onLine(i) { onEach?.(each[i] || ''); now = s.sub(bold(each[i] || ''), said); now.onLine?.(0); },
                 onWord(i, n) { now.onWord?.(0, n); }
             };
         }
@@ -367,12 +367,13 @@
                 Object.entries(shot || {}).forEach(([k, v]) => { if (typeof v === 'string') moods[k] = v.split(/\s+/).find(w => FEEL[w]) || moods[k]; });
                 const { who, text: said } = window.LearnToon.lineOf(text, see.cast);
                 if (!who) s.quiet();
-                s.show(shot || {});
+                s.show(shot || {}, said, who);
                 if (who) {
                     s.sub('');
                     const person = { ...window.LearnToon.cast[see.cast?.[who]?.like || who], ...see.cast?.[who] };
-                    let opened = false; // the bubble opens when the voice starts, not before
-                    await talk(said, me, { who, person, mood: moods[who], onLine: () => { if (!opened) { opened = true; s.say(who, said); } } });
+                    const words = subtitles(s, said, null, true);
+                    let begun = false; // the mouth moves when the voice starts, not before
+                    await talk(said, me, { who, person, mood: moods[who], onLine: i => { if (!begun) { begun = true; s.say(who); } words.onLine(i); }, onWord: words.onWord });
                 } else {
                     await talk(said, me, subtitles(s, said));
                 }
@@ -382,11 +383,12 @@
             await wait(500, me);
         }
         // Lines without a story of their own get a place and people that fit what they say
-        const front = lesson.cover, setting = { ...window.LearnToon.direct(title), ...(front && { shot: front, at: front.at, who: Object.keys(front).filter(k => !['at', 'sky', 'crowd', 'things', 'write'].includes(k)) }) };
+        const front = lesson.cover, setting = { ...window.LearnToon.direct(title), ...(front && { shot: front, at: front.at, who: Object.keys(front).filter(k => !['at', 'do', 'sky', 'crowd', 'things', 'write'].includes(k)) }) };
         let scene = null;
         const direct = (s, text) => {
             const next = window.LearnToon.direct(text, scene);
-            if (next) { s.show(next.shot); scene = next; }
+            if (next) { s.show(next.shot, text); scene = next; }
+            else s.show({}, text);
         };
         async function playLines(lines, chip, me) {
             const s = theatre(null, chip);

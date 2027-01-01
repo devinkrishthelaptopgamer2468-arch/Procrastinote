@@ -217,7 +217,7 @@ LearnAdd('tamil', {
                 say: ['மேரி **தினமும் நடந்து** படித்தாள். கற்றதை ஊருக்குத் தந்தாள். (She walked miles and then helped her village.)'],
                 see: { kind: 'toon', shots: [
                     ['wilson: மேரி, பள்ளிக்கு வருகிறாயா?', { at: 'field', mary: '34 happy', wilson: '70 happy left' }],
-                    ['தினமும் ஐந்து மைல் நடந்தாள்.', { at: 'village', wilson: 'off', mary: '46 happy walk' }],
+                    ['தினமும் ஐந்து மைல் நடந்தாள்.', { do: 'mary walk 82 > mary walk 24', at: 'village', wilson: 'off', mary: '46 happy walk' }],
                     ['sam: இந்தக் கணக்கு சரியா, மேரி?', { at: 'market', mary: '36 think', sam: '70 plain left', things: [['money', 54, 0, 1, 'pop']] }],
                     ['mary: இல்லை அப்பா, உங்களுக்கு இன்னும் பணம் வர வேண்டும்!', { mary: '36 happy point' }]
                 ] },

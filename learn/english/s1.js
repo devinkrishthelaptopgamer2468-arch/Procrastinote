@@ -68,7 +68,7 @@ LearnAdd('english', {
                     ['lady: He seemed so weak, so I gave him a few little extras. Some cake, and chocolates.', { lady: '60 happy point', things: [['cake', 44, 0, 1.1, 'pop']] }],
                     ['vet: You must cut down his food, and give him more exercise!', { vet: '30 angry point', things: [] }],
                     ['lady: Oh, he does love his walks, but the gardener has had a bad back.', { lady: '60 sad hug left' }],
-                    ['She meant to be strict. But she couldn\'t say no to him.', { lady: '66 love', things: [['food', 88, 0, 1, 'pop']], fat: '78 happy right' }]
+                    ['She meant to be strict. But she couldn\'t say no to him.', { do: 'lady give food fat > fat eat', lady: '66 love', things: [['food', 88, 0, 1, 'pop']], fat: '78 happy right' }]
                 ] },
                 ask: ['What was really wrong with Tricki?', ['He was starving', 'He was overfed and got no exercise', 'He had a cold', 'He missed his friends'], 1, 'Count the treats he was given.', 'Food all day and no running made him fat and ill.']
             },
@@ -76,12 +76,12 @@ LearnAdd('english', {
                 title: 'Off to the surgery',
                 say: ['Tricki stops eating and only lies on his rug. Mr Herriot takes him away for **a fortnight**.'],
                 see: { kind: 'toon', shots: [
-                    ['A few days later, the phone rang. Mrs Pumphrey was in tears.', { at: 'room', lady: '36 cry', fat: '66 sad lie', things: [['phone', 16, -60, 0.9, 'shake']] }],
+                    ['A few days later, the phone rang. Mrs Pumphrey was in tears.', { do: 'lady hold phone', at: 'room', lady: '36 cry', fat: '66 sad lie', things: [['phone', 16, -60, 0.9, 'shake']] }],
                     ['lady: He won\'t eat a thing! He just lies on his rug and pants.', { lady: '36 cry hug' }],
                     ['vet: He must come to our hospital for a fortnight.', { vet: '14 plain in-left point', things: [] }],
                     ['lady: But he will die without me!', { lady: '40 cry up' }],
-                    ['The maids ran about with his beds, his toys and his special bowls. He had one for every meal.', { maid: '88 scared run in-right left', things: [['ball', 52, 0, 1, 'pop'], ['food', 78, 0, 0.9, 'pop']] }],
-                    ['As the car drove off, everyone was in tears, even the maids.', { at: 'road', lady: '24 cry wave', maid: '40 cry wave', things: [['car', 78, 0, 1.4, 'float']] }]
+                    ['The maids ran about with his beds, his toys and his special bowls. He had one for every meal.', { do: 'maid run 30 > maid run 80 > maid run 34', maid: '88 scared run in-right left', things: [['ball', 52, 0, 1, 'pop'], ['food', 78, 0, 0.9, 'pop']] }],
+                    ['As the car drove off, everyone was in tears, even the maids.', { do: 'car go', at: 'road', lady: '24 cry wave', maid: '40 cry wave', things: [['car', 78, 0, 1.4, 'float']] }]
                 ] },
                 ask: ['How long is a fortnight?', ['Four nights', 'One week', 'Two weeks', 'Forty days'], 2, 'It comes from "fourteen nights".', 'A fortnight is two weeks.']
             },
@@ -89,11 +89,11 @@ LearnAdd('english', {
                 title: 'The simplest cure',
                 say: ['**No food for two days**, only water. Then Tricki starts to run and play with the others.'],
                 see: { kind: 'toon', shots: [
-                    ['At the surgery, the other dogs sniffed Tricki and decided he was rather boring.', { at: 'green', fat: '50 sad lie', joe: '24 happy', pup: '76 happy left' }],
-                    ['For two days, Mr Herriot gave him no food at all. Only plenty of water.', { vet: '10 plain point', things: [['drop', 34, 0, 0.8, 'pop']], joe: '76 happy left', pup: '92 happy left' }],
+                    ['At the surgery, the other dogs sniffed Tricki and decided he was rather boring.', { do: 'joe walk 40, pup walk 60', at: 'green', fat: '50 sad lie', joe: '24 happy', pup: '76 happy left' }],
+                    ['For two days, Mr Herriot gave him no food at all. Only plenty of water.', { do: '-', vet: '10 plain point', things: [['drop', 34, 0, 0.8, 'pop']], joe: '76 happy left', pup: '92 happy left' }],
                     ['By the third day, Tricki wanted to join the dogs outside.', { fat: 'off', tricki: '46 happy', things: [], vet: 'off' }],
                     ['He ran with them all day. He was bowled over, squashed, and he loved it.', { tricki: '70 happy run', joe: '86 happy run', pup: '52 happy run' }],
-                    ['At dinner he had to push in and compete for his food, like everyone else.', { tricki: '40 happy', joe: '26 happy', pup: '62 happy left', things: [['food', 48, 6, 1.3]] }],
+                    ['At dinner he had to push in and compete for his food, like everyone else.', { do: 'tricki eat, joe eat, pup eat', tricki: '40 happy', joe: '26 happy', pup: '62 happy left', things: [['food', 48, 6, 1.3]] }],
                     ['He got better day by day, and never had any medicine.', { tricki: '46 happy dance', things: [['medicine', 74, 0, 1], ['no', 74, 0, 1.1]] }]
                 ] },
                 ask: ['What medicine did Tricki get?', ['None', 'Sleeping pills', 'Brandy', 'A tonic'], 0, 'Think about how simple the treatment was.', 'He only had water, less food, and exercise with other dogs.']
@@ -102,10 +102,10 @@ LearnAdd('english', {
                 title: 'Eggs, wine and brandy',
                 say: ['Mrs Pumphrey sends eggs, wine and brandy to make Tricki strong. The vets enjoy them all.'],
                 see: { kind: 'toon', shots: [
-                    ['Mrs Pumphrey phoned a dozen times a day, asking about his cushions and his coat.', { at: 'garden', lady: '50 sad hug', things: [['phone', 66, -50, 0.8, 'shake']] }],
-                    ['To build up his strength, she sent fresh eggs, two dozen at a time.', { at: 'kitchen', vet: '34 happy', partner: '66 happy left', things: [['food', 50, -10, 1.2, 'pop']] }],
+                    ['Mrs Pumphrey phoned a dozen times a day, asking about his cushions and his coat.', { do: 'lady hold phone', at: 'garden', lady: '50 sad hug', things: [['phone', 66, -50, 0.8, 'shake']] }],
+                    ['To build up his strength, she sent fresh eggs, two dozen at a time.', { do: 'vet hold food', at: 'kitchen', vet: '34 happy', partner: '66 happy left', things: [['food', 50, -10, 1.2, 'pop']] }],
                     ['partner: Two eggs each for breakfast again!', { partner: '66 happy up left' }],
-                    ['Then bottles of wine came, to make his blood rich. And after that, brandy.', { vet: '34 love', partner: '66 love left' }],
+                    ['Then bottles of wine came, to make his blood rich. And after that, brandy.', { do: 'vet eat tea, partner eat tea', vet: '34 love', partner: '66 love left' }],
                     ['vet: Those were happy days. I almost wanted to keep Tricki for ever.', { vet: '34 happy hug' }]
                 ] },
                 ask: ['Who really enjoyed the eggs, wine and brandy?', ['Tricki', 'The other dogs', 'Mrs Pumphrey', 'Mr Herriot and his partners'], 3, 'Look at who is smiling at the breakfast table.', 'The vets did. This is the funny side of the story.']
@@ -114,10 +114,10 @@ LearnAdd('english', {
                 title: 'A triumph of surgery',
                 say: ['Tricki goes home fit and happy. Mrs Pumphrey thanks the vet for a **triumph of surgery**, though there was no surgery.'],
                 see: { kind: 'toon', shots: [
-                    ['After two weeks, Mr Herriot knew that Mrs Pumphrey was suffering. He asked her to come.', { at: 'town', vet: '24 happy', things: [['car', 82, 0, 1.4]] }],
+                    ['After two weeks, Mr Herriot knew that Mrs Pumphrey was suffering. He asked her to come.', { do: 'car come', at: 'town', vet: '24 happy', things: [['car', 82, 0, 1.4]] }],
                     ['lady: Mr Herriot, please tell me the truth. Is he really better?', { lady: '64 scared left' }],
                     ['vet: He\'s fine. I\'ll get him for you.', { vet: '24 happy point' }],
-                    ['Tricki saw her, leaped out, and landed right in her lap. She was amazed.', { tricki: '54 happy in-left run', lady: '66 shock up left' }],
+                    ['Tricki saw her, leaped out, and landed right in her lap. She was amazed.', { do: 'tricki jump > lady hug tricki', tricki: '54 happy in-left run', lady: '66 shock up left' }],
                     ['He had become a strong little dog with hard muscles.', { tricki: '54 happy dance', lady: '68 love hug left' }],
                     ['lady: How can I ever thank you? This is a triumph of surgery!', { lady: '68 love pray left', sky: 'party' }]
                 ] },

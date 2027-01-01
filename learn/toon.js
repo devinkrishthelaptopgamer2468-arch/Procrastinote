@@ -1,7 +1,8 @@
-// Drawn cartoons for the videos (video.js): people and animals with faces, places, weather and speech bubbles.
+// Drawn cartoons for the videos (video.js): people and animals with faces, places and weather, filmed by a camera.
 //   const stage = LearnToon.stage(element, cast)
 //   stage.show({ at: 'field', sky: 'rain', lencho: '30 sad pray', things: [['letter', 60, 300, 1]] })
-//   stage.say('lencho', 'words')   a speech bubble, and their mouth moves     stage.quiet()
+//   stage.show(shot, words, who)   words are acted out (see enact), or the camera goes to who says them
+//   stage.say('lencho')   their mouth moves     stage.quiet()
 //   LearnToon.direct(text, before)  picks a place and people for a line by itself (Social Science)
 //   LearnToon.still(shot, cast)     one drawing that doesn't move, for a chapter's cover
 // A person's words: a number (how far across, 0 to 100), a mood, a pose, left or right, small or big, in-left or in-right
@@ -10,7 +11,7 @@
     'use strict';
 
     const kit = window.LearnVisuals.kit;
-    const { escape, rich } = kit;
+    const { escape } = kit;
     const INK = '#2A2730';
 
     // ---------- Colours ----------
@@ -23,7 +24,7 @@
     const dim = (c, t = 0.25) => mix(c, '#1A1420', t);
     const calm = (c, keep = 0.6) => { // less colour, a little warmer and darker
         const g = light(c) * 255, soft = rgb(c).map(v => g + (v - g) * keep);
-        return mix(hex(soft), '#6B5D50', light(c) > 0.9 ? 0.05 : 0.13);
+        return mix(hex(soft), '#4A3F3A', light(c) > 0.9 ? 0.07 : 0.14);
     };
     const calmed = new Map();
     const toned = s => s.replace(/#(?:[0-9a-f]{6}|fff)(?![0-9a-z])/gi, c => { if (!calmed.has(c)) calmed.set(c, calm(c)); return calmed.get(c); });
@@ -43,34 +44,49 @@
     const wash = (x, y, w, h, stops, across) => fade('linearGradient', across ? 'x1="0" y1="0" x2="1" y2="0"' : 'x1="0" y1="0" x2="0" y2="1"', stops, f => box(x, y, w, h, f));
     const glow = (x, y, r, c, strong = 0.6) => fade('radialGradient', '', [[0, c, strong], [0.35, c, strong * 0.45], [1, c, 0]], f => dot(x, y, r, f));
 
-    const air = (a = '#9BDCFF', b = '#D9F3FF') => box(-400, -400, 1600, 900, b) + wash(-400, -60, 1600, 400, [[0, a, 1], [0.55, a, 0.55], [1, b, 0]]) + box(-400, -400, 1600, 341, a);
-    const sun = (x = 690, y = 70) => `<g class="tn-sun">${glow(x, y, 230, '#FFE9B0', 0.85)}</g>${dot(x, y, 25, '#FFF4D2')}`;
-    const cloud = (x, y, s = 1, c = '#fff') => put(x, y, s, path('M-92 12 C-84 2 -66 4 -56 -4 C-46 -18 -24 -16 -16 -8 C-6 -24 24 -24 32 -8 C46 -14 62 -8 66 0 C78 0 90 4 96 12 C60 17 -56 17 -92 12Z', c, 'opacity=".82"') + path('M-92 12 C-50 6 50 7 96 12 C60 18 -56 18 -92 12Z', '#7D8796', 'opacity=".22"'), 'tn-cloud');
-    const hills = (c1, c2, y = 300) => path(`M-400 ${y + 20} C-260 ${y - 30} -120 ${y - 6} 10 ${y - 30} S230 ${y + 6} 370 ${y - 20} S640 ${y - 58} 800 ${y - 22} S1080 ${y + 4} 1200 ${y - 10} V900 H-400Z`, c1, 'opacity=".72"')
-        + path(`M-400 ${y + 40} C-220 ${y + 4} -60 ${y + 30} 90 ${y + 10} S360 ${y + 34} 520 ${y + 12} S780 ${y - 6} 920 ${y + 16} S1120 ${y + 30} 1200 ${y + 20} V900 H-400Z`, c2)
-        + (rgb(c2)[1] <= rgb(c2)[0] ? '' : line(many(46, i => `M${-30 + i * 19} ${y + 27 + Math.sin(i * 0.45) * 7} v-${4 + (i * 7) % 8}`), '#4E6B45', 9, 'opacity=".55"'));
-    const ground = (c, y = 340, d = '') => box(-400, y, 1600, 600, c) + (d ? box(-400, y, 1600, 7, d) : '') + wash(-400, y, 1600, 130, [[0, '#FFF2D8', 0.16], [0.3, '#000000', 0], [1, '#000000', 0.34]]);
-    const LEAVES = 'M-46 -76 C-62 -92 -50 -116 -32 -116 C-30 -140 2 -150 16 -132 C38 -138 56 -114 44 -98 C58 -84 42 -62 24 -68 C12 -54 -10 -56 -18 -66 C-32 -56 -48 -62 -46 -76Z';
-    const tree = (x, y, s = 1, c = '#4FAE5B') => put(x, y, s, path('M-7 2 C-4 -24 -5 -44 -9 -70 H9 C5 -44 5 -24 9 2Z', '#7A5A45') + line('M0 -48 L-18 -74 M1 -56 L18 -80', '#7A5A45', 5) + `<g class="tn-sway">${path(LEAVES, c)}${path('M-46 -76 C-34 -70 -22 -76 -14 -70 C2 -62 22 -74 44 -84 C52 -72 40 -62 24 -68 C12 -54 -10 -56 -18 -66 C-32 -56 -48 -62 -46 -76Z', '#000000', 'opacity=".2"')}${path('M-26 -112 C-22 -132 2 -140 12 -126 C4 -124 -8 -120 -12 -108 C-18 -112 -22 -112 -26 -112Z M20 -122 C34 -124 46 -110 38 -100 C34 -108 28 -114 20 -122Z', '#fff', 'opacity=".16"')}</g>`);
+    const rnd = n => { const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
+    const air = (a = '#3E7FB0', b = '#FFD08A') => box(-400, -400, 1600, 900, b) + wash(-400, -200, 1600, 540, [[0, a, 1], [0.5, a, 0.6], [1, b, 0]]) + box(-400, -400, 1600, 201, a);
+    const sun = (x = 690, y = 70) => `<g class="tn-sun">${glow(x, y + 110, 330, '#FFD890', 0.9)}</g>${glow(x, y + 110, 70, '#FFF6DC', 1)}`;
+    const cloud = (x, y, s = 1, c = '#fff') => put(x, y, s, [[0, 2, 118, 6], [-34, -5, 64, 8], [30, -4, 58, 7], [6, -11, 38, 7], [-84, 5, 48, 3], [86, 6, 46, 3], [-10, 9, 90, 3]].map(([a, b, rx, ry], i) => oval(a + rnd(x + i) * 16, b, rx, ry, c, 'opacity=".3"')).join(''), 'tn-cloud');
+    // A ragged line of far-off trees
+    const treeline = (y, seed, c, tall = 13) => { let x = -420, d = `M-420 900 V${y}`; for (let i = 0; x < 1220; i++) { const w = 7 + rnd(seed + i) * 17, h = tall * (0.35 + rnd(seed + i * 3) * 1.25), dip = y + Math.sin(x * 0.013 + seed) * 6 - rnd(seed + i * 7) * tall * 0.5; d += `Q${(x + w * (0.3 + rnd(i) * 0.4)).toFixed(1)} ${(dip - h).toFixed(1)} ${(x + w).toFixed(1)} ${dip.toFixed(1)}`; x += w; } return path(`${d} V900Z`, c); };
+    const hills = (c1, c2, y = 300) => path(`M-400 ${y - 20} C-240 ${y - 70} -90 ${y - 40} 60 ${y - 66} S300 ${y - 30} 460 ${y - 62} S740 ${y - 96} 900 ${y - 54} S1120 ${y - 40} 1200 ${y - 50} V900 H-400Z`, mix(c1, '#C8D2DC', 0.6))
+        + wash(-400, y - 70, 1600, 90, [[0, '#FFDDA0', 0], [1, '#FFDDA0', 0.55]])
+        + path(`M-400 ${y + 20} C-260 ${y - 30} -120 ${y - 6} 10 ${y - 30} S230 ${y + 6} 370 ${y - 20} S640 ${y - 58} 800 ${y - 22} S1080 ${y + 4} 1200 ${y - 10} V900 H-400Z`, mix(c1, '#D8C49A', 0.25))
+        + (rgb(c2)[1] <= rgb(c2)[0] ? '' : treeline(y + 14, 3, mix(c2, '#3E5B45', 0.55), 9)) + wash(-400, y - 20, 1600, 60, [[0, '#FFDDA0', 0], [1, '#FFDDA0', 0.35]])
+        + path(`M-400 ${y + 40} C-220 ${y + 4} -60 ${y + 30} 90 ${y + 10} S360 ${y + 34} 520 ${y + 12} S780 ${y - 6} 920 ${y + 16} S1120 ${y + 30} 1200 ${y + 20} V900 H-400Z`, dim(c2, 0.1))
+        + (rgb(c2)[1] <= rgb(c2)[0] ? '' : treeline(y + 32, 9, mix(c2, '#26382B', 0.7)));
+    const ground = (c, y = 340, d = '') => box(-400, y, 1600, 600, c) + (d ? box(-400, y, 1600, 7, d) : '') + wash(-400, y, 1600, 130, [[0, '#FFE0A0', 0.3], [0.3, '#000000', 0.04], [1, '#000000', 0.52]])
+        + line(many(70, i => { const d = rnd(i); return `M${-60 + rnd(i + 9) * 920} ${y + 8 + d * d * 100} h${6 + d * 30} `; }), '#000000', 1.6, 'opacity=".16"');
+    // Leaves: ragged clumps, dark below and light where the sun falls
+    const clump = (cx, cy, rx, ry, seed, c, more = '') => {
+        const n = 18, at = (i, r) => { const a = (i / n) * 6.2832; return `${(cx + Math.cos(a) * rx * r).toFixed(1)} ${(cy + Math.sin(a) * ry * r).toFixed(1)}`; }, low = i => (i % n ? 0.78 + rnd(seed + i + 40) * 0.16 : 0.86);
+        return path(`M${at(0, 0.86)}${many(n, i => `Q${at(i + 0.5, 1.08 + rnd(seed + i) * 0.34)} ${at(i + 1, low(i + 1))}`)}Z`, c, more);
+    };
+    const tree = (x, y, s = 1, c = '#4FAE5B') => { const q = Math.round(x), g = mix(c, '#5E6B3A', 0.35); return put(x, y, s, path('M-7 3 C-4 -20 -3 -44 -6 -72 H5 C3 -44 3 -20 8 3Z', '#5C4535') + line('M-1 -44 C-8 -58 -18 -66 -26 -78 M1 -54 C8 -66 16 -72 24 -86', '#5C4535', 4) + `<g class="tn-sway">${clump(0, -90, 50, 32, q, dim(g, 0.46))}${clump(-24, -96, 28, 21, q + 5, dim(g, 0.28))}${clump(22, -102, 30, 22, q + 9, dim(g, 0.24))}${clump(-4, -116, 32, 20, q + 13, dim(g, 0.1))}${clump(12, -120, 20, 11, q + 17, mix(g, '#FFE6A0', 0.32), 'opacity=".75"')}${clump(-24, -106, 12, 7, q + 23, mix(g, '#FFE6A0', 0.25), 'opacity=".6"')}</g>`); };
     const pine = (x, y, s = 1, c = '#2F7D5B') => put(x, y, s, box(-4, -22, 8, 24, '#6E4E3C') + path('M0 -152 C4 -136 12 -126 20 -116 L10 -118 C16 -102 26 -92 34 -82 L18 -86 C26 -66 36 -54 46 -44 L26 -50 C32 -34 40 -24 50 -14 H-50 C-40 -24 -32 -34 -26 -50 L-46 -44 C-36 -54 -26 -66 -18 -86 L-34 -82 C-26 -92 -16 -102 -10 -118 L-20 -116 C-12 -126 -4 -136 0 -152Z', c) + path('M0 -152 C-4 -136 -12 -126 -20 -116 L-10 -118 C-16 -102 -26 -92 -34 -82 L-18 -86 C-26 -66 -36 -54 -46 -44 L-26 -50 C-32 -34 -40 -24 -50 -14 H0Z', '#000000', 'opacity=".16"'));
     const palm = (x, y, s = 1) => put(x, y, s, path('M-5 2 Q6 -60 0 -122 L8 -122 Q18 -60 7 2Z', '#8A6A4C') + `<g class="tn-sway">${['M4 -120 Q-34 -150 -72 -104 Q-36 -128 4 -112Z', 'M4 -120 Q46 -152 80 -106 Q44 -130 4 -112Z', 'M4 -120 Q-24 -172 -66 -162 Q-28 -152 2 -114Z', 'M4 -120 Q34 -174 72 -162 Q38 -152 6 -114Z', 'M4 -120 Q0 -96 -32 -76 Q-14 -106 4 -116Z', 'M4 -120 Q16 -96 44 -78 Q24 -106 6 -116Z'].map((d, i) => path(d, i % 2 ? '#3F8A55' : '#347548')).join('')}</g>`);
     const windowOf = (x, y, w = 24, h = 26, c = '#BDE7FF') => box(x - 2, y - 2, w + 4, h + 4, '#FFF8EA', 1, 'opacity=".55"') + box(x, y, w, h, c, 1) + path(`M${x} ${y + h} L${x} ${y} H${x + w}Z`, '#000000', 'opacity=".14"') + line(`M${x + w / 2} ${y} v${h}`, '#FFF8EA', 1.5);
-    const house = (x, y, s = 1, wall = '#FFE3B8', roof = '#D9694B') => put(x, y, s, box(-60, -80, 120, 80, wall) + box(18, -80, 42, 80, '#000000', 0, 'opacity=".12"') + path('M-74 -76 L-22 -128 H42 L74 -76Z', roof) + path('M-74 -76 H74 L71 -82 H-68Z', '#000000', 'opacity=".28"') + line('M-52 -92 H60 M-40 -104 H52 M-28 -116 H46', '#000000', 1.5, 'opacity=".16"') + box(30, -140, 12, 26, roof) + box(-13, -46, 24, 46, '#6E4A36') + windowOf(-48, -58, 22, 24) + windowOf(28, -58, 22, 24));
+    const house = (x, y, s = 1, wall = '#D8B68A', roof = '#8E4A38') => put(x, y, s, box(-60, -80, 120, 80, wall) + box(18, -80, 42, 80, '#000000', 0, 'opacity=".12"') + path('M-74 -76 L-22 -128 H42 L74 -76Z', roof) + path('M-74 -76 H74 L71 -82 H-68Z', '#000000', 'opacity=".28"') + line('M-52 -92 H60 M-40 -104 H52 M-28 -116 H46', '#000000', 1.5, 'opacity=".16"') + box(30, -140, 12, 26, roof) + box(-13, -46, 24, 46, '#6E4A36') + windowOf(-48, -58, 22, 24) + windowOf(28, -58, 22, 24));
     const hut = (x, y, s = 1) => put(x, y, s, box(-52, -62, 104, 62, '#D0A070') + box(16, -62, 36, 62, '#000000', 0, 'opacity=".13"') + path('M-76 -52 C-54 -84 -30 -122 0 -128 C30 -122 54 -84 76 -52 C40 -60 -40 -60 -76 -52Z', '#B08A4C') + line('M-56 -62 L-20 -112 M-34 -62 L-10 -118 M-10 -62 L-2 -122 M14 -62 L6 -122 M36 -62 L14 -116 M58 -60 L24 -108', '#7E5F30', 2, 'opacity=".55"') + box(-14, -44, 26, 44, '#4E3426') + windowOf(24, -42, 16, 14, '#5B4A3C'));
-    const block = (x, y, w, h, c) => box(x, y - h, w, h, c) + box(x + w * 0.72, y - h, w * 0.28, h, '#000000', 0, 'opacity=".1"') + box(x - 4, y - h - 5, w + 8, 9, c) + box(x - 4, y - h + 3, w + 8, 3, '#000000', 0, 'opacity=".22"') + many(Math.floor(h / 38), r => many(Math.floor(w / 28), i => box(x + 9 + i * 28, y - h + 15 + r * 36, 12, 19, (r * 3 + i) % 4 ? '#5F7386' : '#F3DFA8') + box(x + 8 + i * 28, y - h + 34 + r * 36, 14, 2.5, '#FFF8EA', 0, 'opacity=".5"')));
-    const crops = (y, c = '#F2C14E', stem = '#8BA63A') => many(5, r => { // one drawing for each row, so it's light to move
-        const at = many(64, i => { const x = -60 + i * 15 + (r * 7) % 15, h = 30 + (i * 13 + r * 5) % 12; return `M${x} ${y + r * 21} q3 -${h / 2} ${(i % 3) - 1} -${h} `; });
-        const ears = many(64, i => { const x = -60 + i * 15 + (r * 7) % 15, h = 30 + (i * 13 + r * 5) % 12; return `M${x + (i % 3) - 1} ${y + r * 21 - h} l${(i % 3) - 1} -11 `; });
-        return `<g class="tn-blow" style="animation-delay:-${r * 0.7}s">${line(at, stem, 2.4)}${line(ears, c, 5)}</g>`;
-    });
+    const block = (x, y, w, h, c) => {
+        const across = Math.floor((w - 12) / 14), rows = Math.floor((h - 20) / 21), at = lit => many(rows, r => many(across, i => ((rnd(x + r * 7 + i * 3) < 0.2) === lit ? `M${x + 8 + i * 14 + ((w - 12) % 14) / 2} ${y - h + 15 + r * 21}h7v12h-7z` : ''))), wall = mix(c, '#7C7068', 0.52);
+        return box(x, y - h, w, h, wall) + box(x + w * 0.7, y - h, w * 0.3, h, '#000000', 0, 'opacity=".2"') + wash(x, y - h, w, h, [[0, '#FFDFA8', 0.22], [0.5, '#FFDFA8', 0], [1, '#000000', 0.3]]) + box(x - 3, y - h - 4, w + 6, 6, dim(wall, 0.2)) + path(at(false), '#33414F') + path(at(true), '#FFD58A') + line(many(rows, r => `M${x} ${y - h + 31 + r * 21} h${w} `), '#000000', 1, 'opacity=".14"');
+    };
+    // One row of corn or wheat: thin stems with ears that lean in the wind
+    const reeds = (y, h, n, c, stem, seed, wide = 2.6) => { const at = many(n, i => { const x = -60 + (i + rnd(seed + i) * 0.9) * (920 / n), k = h * (0.78 + rnd(seed + i + 50) * 0.36), lean = (rnd(seed + i + 90) - 0.4) * 9; return `M${x.toFixed(1)} ${y} q${(lean * 0.2).toFixed(1)} ${(-k * 0.6).toFixed(1)} ${lean.toFixed(1)} ${(-k).toFixed(1)} `; }); const ears = many(n, i => { const x = -60 + (i + rnd(seed + i) * 0.9) * (920 / n), k = h * (0.78 + rnd(seed + i + 50) * 0.36), lean = (rnd(seed + i + 90) - 0.4) * 9; return `M${(x + lean).toFixed(1)} ${(y - k).toFixed(1)} l${(lean * 0.28).toFixed(1)} -${(h * 0.24).toFixed(1)} `; }); return `<g class="tn-blow" style="animation-delay:-${seed % 3}s">${line(at, stem, wide * 0.5)}${line(ears, c, wide)}</g>`; };
+    const crops = (y, c = '#E0B04A', stem = '#7E8F3E') => many(7, r => reeds(y - 10 + r * 14, 22 + r * 4, 110 - r * 7, dim(c, r * 0.05), dim(stem, 0.1 + r * 0.05), r * 31, 2 + r * 0.26));
+    // What stands right in front of the camera, in the dark
+    const grass = (c = '#1B2419', tall = 1) => path(many(120, i => { const x = -40 + i * 7.4 + rnd(i) * 5, far = Math.abs(x - 400) / 400, h = (7 + rnd(i + 30) * 9 + far * far * far * 52) * tall, a = (rnd(i + 60) - 0.5) * 14; return `M${(x - 2.4).toFixed(1)} 460 Q${(x + a * 0.2).toFixed(1)} ${(460 - h * 0.6).toFixed(1)} ${(x + a).toFixed(1)} ${(456 - h).toFixed(1)} Q${(x + 3 + a * 0.3).toFixed(1)} ${(460 - h * 0.5).toFixed(1)} ${(x + 3).toFixed(1)} 460Z`; }), c, 'opacity=".88"');
+    const AHEAD = { sea: () => wave(397, '#2A76AE'), field: () => reeds(474, 62, 74, '#8A6A30', '#3F4722', 400, 4.4), ...Object.fromEntries(['green', 'river', 'mountain', 'forest', 'garden', 'teagarden', 'cliff'].map(k => [k, () => grass()])), ...Object.fromEntries(['village', 'pines', 'battle', 'desert', 'rail', 'road', 'dam'].map(k => [k, () => grass('#231E17', 0.7)])) };
     const flag = (x, y, c = '#E5484D', s = 1) => put(x, y, s, line('M0 0 V-120', '#7A5A44', 4) + `<g class="tn-flag">${path('M2 -118 q22 -10 42 0 t42 0 v44 q-20 10 -42 0 t-42 0z', c)}${path('M2 -118 q22 -10 42 0 v44 q-20 -10 -42 0z', '#000000', 'opacity=".1"')}</g>`);
     const dome = (x, y, s, c) => put(x, y, s, box(-150, -84, 300, 84, c) + many(9, i => box(-138 + i * 32, -74, 12, 74, '#FFF8EA', 0, 'opacity=".8"') + box(-130 + i * 32, -74, 4, 74, '#000000', 0, 'opacity=".16"')) + box(-164, -98, 328, 16, '#FFF8EA') + box(-164, -84, 328, 4, '#000000', 0, 'opacity=".2"') + path('M-62 -98 Q-62 -176 0 -182 Q62 -176 62 -98Z', c) + path('M12 -181 Q62 -172 62 -98 H24 Q34 -150 12 -181Z', '#000000', 'opacity=".14"') + box(-4, -206, 8, 28, '#FFF8EA') + box(-170, -8, 340, 12, '#EADFC8'));
     const wave = (y, c, slow = '') => `<g class="tn-wave ${slow}">${path(`M-500 ${y} ${'q 30 -12 60 0 t 60 0 '.repeat(15)} V900 H-500Z`, c)}${line(`M-500 ${y + 1} ${'q 30 -12 60 0 t 60 0 '.repeat(15)}`, '#EAF6FF', 2, 'opacity=".4"')}</g>`;
     const ship = (x, y, s = 1) => put(x, y, s, path('M-110 -28 C-60 -18 60 -18 116 -34 L88 26 H-78Z', '#6E4331') + line('M-98 -14 C-50 -6 50 -6 106 -18 M-90 2 C-50 8 50 8 98 0', '#4A2C20', 2) + line('M-30 -24 V-172 M46 -24 V-142 M-66 -140 H6 M14 -116 H80', '#5A3C2A', 5) + path('M-64 -138 H4 Q16 -100 2 -52 H-62 Q-46 -100 -64 -138Z', '#F4EAD2') + path('M16 -114 H78 Q88 -84 76 -46 H16 Q28 -82 16 -114Z', '#E9DCBE') + path('M-34 -138 H4 Q16 -100 2 -52 H-34 Q-20 -96 -34 -138Z', '#000000', 'opacity=".08"') + path('M-30 -188 l28 8 l-28 8z', '#C4443C'), 'tn-bob');
     const smoke = (x, y, c = '#8C93A3') => many(4, i => dot(x, y, 15, c, `class="tn-smoke" style="animation-delay:-${i * 0.9}s"`));
     const gear = (x, y, r, c) => `<g transform="translate(${x} ${y})"><g class="tn-spin">${many(12, i => box(-r * 0.12, -r * 1.16, r * 0.24, r * 0.4, c, 1, `transform="rotate(${i * 30})"`))}${dot(0, 0, r, c)}${dot(0, 0, r * 0.78, 'none', 'stroke="#000000" stroke-width="2" opacity=".25"')}${dot(0, 0, r * 0.3, '#2A2730')}</g></g>`;
-    const inside = (wall, floor, trim = '#fff') => box(-400, -400, 1600, 900, wall) + wash(-400, -400, 1600, 726, [[0, '#FFF2D8', 0.2], [0.45, '#FFF2D8', 0.06], [1, '#000000', 0.26]], true) + wash(-400, -230, 1600, 380, [[0, '#000000', 0.34], [1, '#000000', 0]])
-        + box(-400, 326, 1600, 600, floor) + line(many(13, i => `M${400 + (i - 6) * 84} 330 L${400 + (i - 6) * 190} 470 `), '#000000', 1.6, 'opacity=".14"') + wash(-400, 326, 1600, 130, [[0, '#000000', 0.2], [0.25, '#000000', 0.02], [1, '#000000', 0.3]]) + box(-400, 312, 1600, 15, trim, 0, 'opacity=".4"') + box(-400, 326, 1600, 2, '#000000', 0, 'opacity=".3"');
+    const inside = (wall, floor, trim = '#fff') => box(-400, -400, 1600, 900, wall) + wash(-400, -400, 1600, 726, [[0, '#FFE2B0', 0.24], [0.4, '#FFE2B0', 0.02], [1, '#000000', 0.44]], true) + wash(-400, -230, 1600, 380, [[0, '#000000', 0.55], [1, '#000000', 0]])
+        + box(-400, 326, 1600, 600, floor) + line(many(13, i => `M${400 + (i - 6) * 84} 330 L${400 + (i - 6) * 190} 470 `), '#000000', 1.6, 'opacity=".14"') + wash(-400, 326, 1600, 130, [[0, '#000000', 0.34], [0.3, '#000000', 0.08], [1, '#000000', 0.5]]) + box(-400, 312, 1600, 15, trim, 0, 'opacity=".4"') + box(-400, 326, 1600, 2, '#000000', 0, 'opacity=".3"');
     const frame = (x, y, w, h, c = '#BDE7FF', inner = '') => box(x - 5, y - 2, w + 14, h + 12, '#000000', 1, 'opacity=".18"') + box(x - 7, y - 7, w + 14, h + 14, '#7A5440', 1) + box(x, y, w, h, c) + inner;
     let late = false; // windows show the night when the scene's sky is 'dark' or 'late' ('late' leaves the lights on)
     const pane = (x, y) => frame(x, y, 110, 100, late ? '#2B3566' : '#C4E2F2', (late ? dot(x + 84, y + 24, 10, '#FFF2C2') + dot(x + 20, y + 20, 1.5, '#fff') + dot(x + 38, y + 34, 1.5, '#fff') + dot(x + 66, y + 14, 1.5, '#fff') : '')
@@ -182,6 +198,7 @@
         plane: () => put(0, -50, 1, oval(0, 0, 88, 20, '#F3F6FB') + path('M-10 -4 L-46 52 H-22 L30 -2Z', '#5B8DEF') + path('M-70 -6 L-94 -46 H-72 L-44 -10Z', '#E5484D') + many(5, i => dot(-30 + i * 18, -5, 5, '#8FD2FF')) + path('M62 -14 Q80 -10 86 0 L62 -2Z', '#8FD2FF'), 'tn-bob'),
         ball: () => dot(0, -26, 26, '#E5484D') + path('M-25 -32 Q0 -14 25 -32 M-23 -14 Q0 4 23 -14', 'none', 'stroke="#fff" stroke-width="5"'),
         necklace: () => path('M-44 -92 Q-40 -26 0 -18 Q40 -26 44 -92', 'none', 'stroke="#C8CEDA" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"') + path('M0 -22 l14 14 -14 18 -14 -18z', '#7FD9FF') + dot(-26, -40, 6, '#7FD9FF') + dot(26, -40, 6, '#7FD9FF'),
+        fish: () => path('M-36 -12 C-20 -30 12 -28 28 -13 L46 -27 Q41 -12 46 3 L28 -11 C12 5 -20 6 -36 -12Z', '#9FB4C4') + path('M-34 -11 C-18 -2 12 -2 28 -12 C12 5 -20 6 -36 -12Z', '#E4EBF0') + path('M-4 -25 Q6 -36 14 -23Z', '#7C93A6') + line('M-20 -20 Q-15 -12 -20 -4', '#6E8496', 1.8) + dot(-27, -14, 2.4, '#2A1C16'),
         food: () => oval(0, -10, 58, 13, '#fff', 'stroke="#8D94A3" stroke-width="3"') + path('M-36 -14 Q0 -56 36 -14Z', '#E9B872') + dot(-12, -30, 6, '#E5484D') + dot(10, -32, 6, '#6CC36A'),
         cake: () => box(-44, -44, 88, 44, '#FFD9E3', 6) + path('M-44 -40 q11 16 22 0 t22 0 t22 0 t22 0 v-8 h-88z', '#FF7AA2') + box(-3, -68, 6, 22, '#5B8DEF') + oval(0, -74, 5, 8, '#FFD23F'),
         tea: () => path('M-32 -46 H32 V-20 Q30 0 0 0 Q-30 0 -32 -20Z', '#fff', 'stroke="#8D94A3" stroke-width="3"') + oval(0, -46, 32, 7, '#A8623A') + path('M32 -38 q22 2 0 24', 'none', 'stroke="#fff" stroke-width="7"') + smoke(0, -60, '#fff'),
@@ -215,7 +232,7 @@
     // Heads are drawn around (0, 0): the top at -20, the chin at 19, and the face looks right
     const SKULL = 'M-14 -4 C-15 -17 -7 -21 1 -20.5 C11 -20 15.4 -12 15 -3 C15 2 14.6 6 13.2 10 C11.4 15.6 7.6 19 4 19 C-2 19 -9 14 -12 7 C-13.5 3 -14 0 -14 -4Z';
     const FRONT = 'M-14.6 5 C-18 -12 -11 -25.5 2 -25 C13 -24.6 17.8 -16 15.8 -4.5 C14.8 -10 11 -14.6 5 -16 C-1 -12.6 -8 -9 -10 -1 C-10.6 2.6 -11.4 5.6 -12.4 8Z'; // parted hair, for women
-    const shine = c => path('M-8 -17 C-3 -22 6 -22 11 -17 C5 -19.6 -2 -19.6 -8 -17Z', '#FFFFFF', `opacity="${light(c) > 0.5 ? 0.3 : 0.13}"`);
+    const shine = c => line('M-13 -5 C-10 -15 -3 -20.4 6 -21 M-11.6 -11 C-8 -17.6 -1 -21.8 9 -20 M-3 -23 C3 -23.6 9 -22 13 -17', '#FFFFFF', 0.7, `opacity="${light(c) > 0.5 ? 0.42 : 0.2}"`);
     const HAIR = {
         short: c => path('M-14.4 3 C-18 -13 -10 -25 3 -24.4 C14 -24 18 -15.4 15.8 -6.6 C14.4 -11 12 -13.8 7.4 -13.6 C1 -12.8 -4.6 -13.4 -8 -9.6 C-10 -6 -9.4 -1 -11.4 3.4Z', c) + shine(c),
         bald: () => '', side: c => path('M-13.6 5 C-17 -4 -15.4 -13 -10.6 -16 C-10.8 -9 -9.4 -3 -11 4.6Z', c) + path('M15 -3 C16.6 -7 16 -11 14 -14 C13.8 -10 14.2 -6 15 -3Z', c),
@@ -246,47 +263,47 @@
     };
     const MOUTHS = { happy: 'M.6 10 Q4.8 13.4 9 9.8', plain: 'M1.2 11 Q5 11.4 8.6 10.8', sad: 'M1.4 12.4 Q5 9.8 8.6 12', angry: 'M1 11.8 Q4.8 10 8.8 11.4', scared: 'M1.6 11.8 Q5 9.6 8.4 11.6 Q5 13 1.6 11.8Z', shock: 'M2.6 11.6 a2.5 3.1 0 1 0 5 0 a2.5 3.1 0 1 0 -5 0Z', cry: 'M1 12.8 Q5 9 9 12.4', love: 'M.4 9.8 Q4.8 15 9.4 9.4 Q5 11 .4 9.8Z', sleep: 'M2 11.4 H7.6', sly: 'M1.4 11.2 Q5.6 12.4 9.4 8.8' };
     const MOODS = Object.keys(MOUTHS);
-    const POSES = ['stand', 'up', 'wave', 'point', 'pray', 'think', 'sit', 'lie', 'write', 'hug', 'run', 'hips', 'work', 'fall', 'sleepy', 'dance', 'hold'];
+    const POSES = ['stand', 'up', 'wave', 'point', 'pray', 'think', 'sit', 'lie', 'write', 'hug', 'run', 'hips', 'work', 'fall', 'sleepy', 'dance', 'hold', 'give', 'pick', 'eat', 'read', 'throw', 'hit', 'jump', 'kneel', 'bow', 'laugh', 'knock', 'shake', 'nod', 'reach', 'look'];
 
     function faceOf(skin, hair, o) {
-        const deep = dim(skin, 0.42), her = o.kind === 'woman', brow = light(hair) > 0.6 ? dim(hair, 0.35) : hair, lip = mix(skin, '#8C2F39', her ? 0.5 : 0.34);
-        const eye = (x, s) => `<g transform="translate(${x} -2.4) scale(${s} 1)">${path('M-3.5 .3 C-2 -2.5 2 -2.6 3.5 -.1 C2 1.9 -2 2 -3.5 .3Z', '#F6F1EA')}${dot(0.6, -0.3, 1.75, '#2E1F1A')}${dot(1.2, -0.9, 0.5, '#FFFFFF')}${line('M-3.7 .3 C-2 -2.7 2 -2.8 3.7 -.2', her ? '#1F1718' : deep, her ? 1.3 : 1)}</g>`;
-        return `<g class="tn-face">${path('M6.4 -4 C8 0 9.6 3 9 5 C8 6.8 6 6.6 4.6 5.8', 'none', `stroke="${deep}" stroke-width="1.15" stroke-linecap="round" opacity=".75"`)}
-            <g class="tn-eyes">${eye(-1.6, 1)}${eye(10.2, 0.78)}</g><g class="tn-shut">${line('M-5 -2 Q-1.6 .4 1.8 -2 M7.6 -2 Q10.2 .2 12.6 -2', dim(skin, 0.6), 1.2)}</g>
-            <path class="tn-brow l" d="M-6 -7.6 Q-2.4 -9.8 1.6 -7.8" fill="none" stroke="${brow}" stroke-width="${her ? 1.2 : 1.9}" stroke-linecap="round"></path><path class="tn-brow r" d="M7.6 -8 Q10.4 -9.6 13 -7.6" fill="none" stroke="${brow}" stroke-width="${her ? 1.1 : 1.7}" stroke-linecap="round"></path>
-            ${light(hair) > 0.52 && !o.small && /^(bald|side|short|bun|messy|undefined)$/.test(String(o.style)) ? line('M-5.6 2.6 q2.4 1.4 4.6 .6 M-1.8 7.4 q-1.6 2.4 -1.2 5 M-3 -13 q5 -1.4 11 0', deep, 0.8, 'opacity=".55"') : ''}
-            <path class="tn-mouth" fill="none" stroke="${o.beard ? mix(lip, '#FFFFFF', 0.15) : lip}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><g class="tn-open">${oval(5, 11.4, 3.4, 2.9, '#4A1E22')}${path('M2.3 10 Q5 9 7.7 10 L7.4 11 H2.6Z', '#F1EAE0')}</g>
-            <g class="tn-tears">${oval(-2.4, 2, 1, 2, '#BFE0F2')}${oval(10.6, 2, 1, 2, '#BFE0F2')}</g></g>`;
+        const deep = dim(skin, 0.42), her = o.kind === 'woman', brow = light(hair) > 0.6 ? dim(hair, 0.35) : hair, lip = mix(dim(skin, 0.12), '#8C2F39', her ? 0.46 : 0.24);
+        const eye = (x, s) => `${oval(x - 0.4, -3.4, 4.6 * s, 3.3, dim(skin, 0.5), 'opacity=".2"')}<g transform="translate(${x} -2.3) scale(${s} 1)">${path('M-3 .4 C-1.6 -1.5 1.6 -1.7 3 -.1 C1.6 1.3 -1.6 1.5 -3 .4Z', '#E9E1D6')}${dot(0.5, -0.2, 1.35, '#2A1B16')}${dot(0.95, -0.65, 0.36, '#FFFFFF')}${path('M-3.3 .4 C-1.8 -2.2 1.8 -2.4 3.3 -.2 C1.6 -1.2 -1.6 -1 -3.3 .4Z', her ? '#1B1315' : dim(skin, 0.62))}${line('M-2.8 -2 C-1.2 -3.1 1.4 -3.1 2.9 -1.9 M-1.8 1.9 Q.4 2.5 2.2 1.5', deep, 0.5, 'opacity=".6"')}</g>`;
+        return `<g class="tn-face">${path('M5.4 -4.4 C7.4 -1 9.6 2.4 9.3 4.7 C8.4 6.5 6 6.4 4.6 5.6 C6 4.2 6 0 5.4 -4.4Z', deep, 'opacity=".34"')}${line('M7 -4.6 C8 -1 9.6 2.6 9.3 4.6 M5 5.7 Q6.9 6.7 8.7 5.3', deep, 0.8, 'opacity=".7"')}
+            <g class="tn-eyes">${eye(-1.4, 1)}${eye(9.8, 0.74)}</g><g class="tn-shut">${line('M-4.4 -1.9 Q-1.4 .2 1.6 -1.9 M7.4 -1.9 Q9.8 0 12 -1.9', dim(skin, 0.6), 1.1)}</g>
+            <path class="tn-brow l" d="M-5.4 -6.6 C-3.4 -8.5 -.6 -8.5 1.8 -6.9 L1.6 ${her ? -6.4 : -5.7} C-.6 -7.2 -3.2 -7.2 -5.4 -6.6Z" fill="${brow}"></path><path class="tn-brow r" d="M7.2 -7 C9 -8.5 11 -8.4 12.8 -6.5 C11 -7.2 9 -7.1 7.3 ${her ? -6.4 : -5.8}Z" fill="${brow}"></path>
+            ${her || o.beard || o.small ? '' : path('M-12 4 C-10.6 12 -6 18.4 3.6 19 C8 18.8 11.6 15.6 13.2 10 C11.6 8.4 10.4 8.6 9.6 9 C6.6 7.6 3 7.8 .6 9.4 C-3.4 11.4 -8 9 -12 4Z', light(hair) > 0.6 ? '#6E6A68' : hair, 'opacity=".13"')}
+            ${light(hair) > 0.52 && !o.small && /^(bald|side|short|bun|messy|undefined)$/.test(String(o.style)) ? line('M-5.4 2.4 q2.2 1.4 4.4 .6 M-2 7 q-1.8 2.4 -1.4 5.4 M-4 -12.6 q5 -1.6 12 0 M-3 -10.6 q4 -1 9 0', deep, 0.7, 'opacity=".55"') : ''}
+            ${oval(5, 12.9, 2.7, 0.9, lip, 'class="tn-lip" opacity=".55"')}<path class="tn-mouth" fill="none" stroke="${o.beard ? mix(lip, '#FFFFFF', 0.12) : lip}" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"></path><g class="tn-open">${oval(5, 11.3, 3, 2.3, '#3A1518')}${path('M2.6 10.2 Q5 9.3 7.4 10.2 L7.1 11 H2.9Z', '#E4DCD0')}${line('M2 11 Q5 14.9 8 11', lip, 0.9)}</g>
+            <g class="tn-tears">${oval(-2.2, 1.6, 0.7, 1.8, '#CFE6F2')}${oval(10.2, 1.6, 0.7, 1.8, '#CFE6F2')}</g></g>`;
     }
-
     // far: part of the crowd, so paler
     function person(o, far) {
-        const air = c => (far ? mix(c, '#A9ACB0', 0.24) : c), cloth = (c, or) => air(calm(c || or, 0.66));
+        const air = c => (far ? mix(c, '#A9ACB0', 0.24) : c), cloth = (c, or) => air(calm(c || or, 0.5));
         const skin = air(mix(o.skin || '#B9805A', '#8A6552', 0.1)), hair = air(calm(o.hair || '#2B2430', 0.75));
         const top = cloth(o.top, '#5B8DEF'), low = cloth(o.low, '#4A5570'), gown = (o.dress || o.robe) && cloth(o.dress || o.robe), sash = o.sash && cloth(o.sash);
         const her = o.kind === 'woman', kid = !!o.small, w = her ? 18 : kid ? 19 : 23, sari = her && !kid && sash && o.bindi;
         const suit = !!o.tie, tunic = !gown && /turban|topi/.test(o.hat || ''), bare = kid || (her && (sari || o.hat === 'scarf')) || /straw/.test(o.hat || '');
         const shoe = air(calm(o.shoes || '#3A2E2A')), trouser = gown ? dim(gown, 0.28) : low, shin = gown && !o.robe ? dim(skin, 0.06) : low;
         // A leg in two parts, with a knee. The far one is darker
-        const leg = (x, side) => { const t = side === 'l' ? 0.22 : 0.06; return `<g transform="translate(${x} -100)"><g class="tn-leg ${side}">${path('M-9.6 -5 H9.6 C9.4 18 8 34 7.4 50 A7.3 7.3 0 0 1 -7.2 50 C-8 34 -9.6 18 -9.6 -5Z', dim(trouser, t))}<g transform="translate(0 49)"><g class="tn-shin ${side}">${path('M-7.3 0 A7.3 7.3 0 0 1 7.3 0 C7.2 18 6 30 5.6 43 H-5.6 C-6.2 30 -7.4 18 -7.3 0Z', dim(kid && !gown ? skin : shin, t))}${path('M-6.4 41 H5.6 C8 44.6 13 45 16 47 C18 48.6 18 51 17 51.6 H-6.6 C-7.4 48 -7 44 -6.4 41Z', dim(shoe, t / 2))}</g></g></g></g>`; };
+        const leg = (x, side) => { const t = side === 'l' ? 0.22 : 0.06; return `<g transform="translate(${x} -100)"><g class="tn-leg ${side}">${path('M-9.6 -5 H9.6 C9.4 18 8 34 7.4 50 A7.3 7.3 0 0 1 -7.2 50 C-8 34 -9.6 18 -9.6 -5Z', dim(trouser, t))}<g transform="translate(0 49)"><g class="tn-shin ${side}">${path('M-7.3 0 A7.3 7.3 0 0 1 7.3 0 C7.2 18 6 30 5.6 43 H-5.6 C-6.2 30 -7.4 18 -7.3 0Z', dim(kid && !gown ? skin : shin, t))}${line('M1.4 2 C2 16 1 30 .8 40 M-5.6 -1 Q0 2 5.4 -2', '#000000', 1, 'opacity=".16"')}${path('M-6.4 41 H5.6 C8 44.6 13 45 16 47 C18 48.6 18 51 17 51.6 H-6.6 C-7.4 48 -7 44 -6.4 41Z', dim(shoe, t / 2))}</g></g></g></g>`; };
         // An arm in two parts, with an elbow and a hand
         const arm = side => { const near = side === 'r', c = dim(top, near ? 0.03 : 0.24), s = dim(skin, near ? 0 : 0.18), g = her || kid ? 0.84 : 1;
             return `<g transform="translate(${near ? w - 4 : 4 - w} -152)"><g class="tn-arm ${side}"><g transform="scale(${g} 1)">${path('M-7 -3 A7 7 0 0 1 7 -3 C7.4 10 6 22 5.6 33 A5.5 5.5 0 0 1 -5.5 33 C-6.4 22 -7.6 10 -7 -3Z', bare ? s : c)}${bare ? path('M-7.6 -3 A7.6 7.6 0 0 1 7.6 -3 C7.8 6 7.4 11 7 16 H-7 C-7.6 11 -8 6 -7.6 -3Z', sari ? dim(top, near ? 0.3 : 0.42) : c) : ''}</g>
-            <g transform="translate(0 33)"><g class="tn-fore ${side}"><g transform="scale(${g} 1)">${path('M-4 26 C-5.4 31 -4.6 37 -2.6 40 C-.6 42.6 2.6 41.6 4 38 C5 34.6 4.8 30 4 26Z', s)}${path('M3.4 28 C6.6 29.4 7.4 32.6 6 35.4 C4.6 35.6 3.6 33.6 3 32Z', s)}${path('M-5.5 0 A5.5 5.5 0 0 1 5.5 0 C5.6 10 4.8 20 4.3 28 H-4.3 C-5 20 -5.8 10 -5.5 0Z', bare ? s : c)}${suit && !bare ? box(-4.6, 26, 9.2, 2.6, '#EEE8DC') : ''}${her && bare ? line('M-4 24 Q0 26 4 24', '#D0A84E', 1.8) : ''}</g>${near && o.hold ? put(2, 46, 0.42, toned(THINGS[o.hold]())) : ''}</g></g></g></g>`; };
+            <g transform="translate(0 33)"><g class="tn-fore ${side}"><g transform="scale(${g} 1)">${path('M-4 26 C-5.4 31 -4.6 37 -2.6 40 C-.6 42.6 2.6 41.6 4 38 C5 34.6 4.8 30 4 26Z', s)}${path('M3.4 28 C6.6 29.4 7.4 32.6 6 35.4 C4.6 35.6 3.6 33.6 3 32Z', s)}${path('M-5.5 0 A5.5 5.5 0 0 1 5.5 0 C5.6 10 4.8 20 4.3 28 H-4.3 C-5 20 -5.8 10 -5.5 0Z', bare ? s : c)}${bare ? '' : line('M-5 1 Q-1 5 5 2 M-4.6 6 Q0 8 4 6', '#000000', 1, 'opacity=".2"')}${suit && !bare ? box(-4.6, 26, 9.2, 2.6, '#EEE8DC') : ''}${her && bare ? line('M-4 24 Q0 26 4 24', '#D0A84E', 1.8) : ''}</g>${near ? `<g class="tn-held" transform="translate(2 41) rotate(90) scale(.42)">${o.hold ? toned(THINGS[o.hold]()) : ''}</g>` : ''}</g></g></g></g>`; };
         const hem = suit ? -82 : tunic ? -62 : her ? -92 : -94, torso = her
             ? 'M-5 -166 C-13 -164 -18 -160 -18.6 -152 C-19 -140 -14 -132 -13 -121 H13 C14 -132 19 -140 18.6 -152 C18 -160 13 -164 5 -166Z'
             : `M-6 -167 C-16 -164 -${w} -162 -${w + 1} -152 C-${w + 1.6} -136 -${w - 3} -118 -${w - 4} ${hem} H${w - 4} C${w - 3} -118 ${w + 1.6} -136 ${w + 1} -152 C${w} -162 16 -164 6 -167Z`;
         const skirt = o.robe ? `M-${w - 1} -140 C-${w} -100 -${w + 1} -50 -${w + 4} -7 C-10 -2 10 -2 ${w + 4} -7 C${w + 1} -50 ${w} -100 ${w - 1} -140Z` : kid ? 'M-13 -123 H13 C20 -96 25 -74 27 -54 C10 -49 -10 -49 -27 -54 C-25 -74 -20 -96 -13 -123Z' : 'M-13 -123 H13 C22 -96 24 -50 27 -8 C10 -3 -10 -3 -27 -8 C-24 -50 -22 -96 -13 -123Z';
         const folds = o.robe || !kid ? 'M-8 -108 C-10 -70 -13 -40 -14 -9 M3 -104 C4 -70 5 -40 5 -6 M12 -100 C15 -70 17 -40 18 -9' : 'M-7 -110 C-10 -90 -12 -70 -13 -54 M8 -110 C11 -90 13 -70 14 -54';
-        const style = HAIR[o.style] ? o.style : 'short', s = (o.big || 1) * (kid ? 1.2 : 1);
+        const style = HAIR[o.style] ? o.style : 'short', s = (o.big || 1) * (kid ? 1.1 : 0.9);
         const body = `${path(torso, sari ? dim(top, 0.34) : top)}${gown ? `<g class="tn-skirt">${path(skirt, gown)}${line(folds, '#000000', 1.3, 'opacity=".2"')}${sari ? line('M-26.6 -12 C-10 -7 10 -7 26.6 -12', sash, 4) : ''}</g>` : ''}
-            ${path(`M-6 -167 C-16 -164 -${w} -162 -${w + 1} -152 C-${w + 1.6} -136 -${w - 3} -118 -${w - 4} ${her ? -121 : hem} H-${w - 13} C-${w - 10} -130 -${w - 11} -152 -4 -167Z`, '#000000', 'opacity=".15"')}
+            ${path(`M-6 -167 C-16 -164 -${w} -162 -${w + 1} -152 C-${w + 1.6} -136 -${w - 3} -118 -${w - 4} ${her ? -121 : hem} H-${w - 15} C-${w - 14} -130 -${w - 15} -152 -4 -167Z`, '#000000', 'opacity=".24"')}${o.apron ? '' : line(`M${w - 5} -138 C8 -134 4 -136 -2 -140 M${w - 6} -127 C8 -121 2 -122 -6 -126${her ? '' : ` M${w - 7} -108 C6 -103 0 -104 -6 -107`}`, '#000000', 1.1, 'opacity=".17"')}${line(`M${w - 3} -156 C${w + 0.6} -148 ${w} -138 ${w - 2.4} -126`, '#FFE3B4', 1.5, 'opacity=".45"')}
             ${!gown && !tunic ? box(5 - w, suit ? -96 : -97, w * 2 - 10, suit ? 0 : 3.6, '#2A221E') : ''}
             ${suit ? path('M-6.4 -167 L1 -124 L8 -167Z', '#EEE8DC') + path('M-1.6 -163 H3.8 L3.2 -159 L5 -134 L1.2 -127 L-2.4 -134 L-1 -159Z', cloth(o.tie)) + line('M-7 -167 L-11 -150 L1 -122 M8.6 -167 L13 -150 L1 -122 V-84', '#000000', 1.5, 'opacity=".35"') : gown && !o.robe ? path('M-5.4 -167 Q1 -152 7 -167Z', skin) : path('M-4.6 -167.6 L1.4 -154 L7 -167.6Z', skin) + line(`M-5 -167 L1.4 -153.6 L7.4 -167 M1.4 -153.6 V${tunic || o.robe ? -124 : hem + 4}`, '#000000', 1.3, 'opacity=".28"')}
             ${sari ? path('M13.6 -124 L-16.6 -159 C-14 -163 -9 -165.6 -4 -166 L18 -138 C18 -132 15 -128 13.6 -124Z', sash) + line('M13.6 -124 L-16.6 -159', dim(sash, 0.3), 1.6) : sash && her ? box(-13.6, -126, 27.2, 6, sash) : sash ? path(`M-${w - 2} -158 L-${w - 10} -165 L${w - 2} -108 L${w - 4} -96Z`, sash) + line(`M-${w - 2} -158 L${w - 4} -96`, '#000000', 1.2, 'opacity=".25"') : ''}
             ${o.apron ? path('M-10 -146 H10 L11 -122 C18 -96 19 -70 20 -44 C8 -40 -8 -40 -20 -44 C-19 -70 -18 -96 -11 -122Z', air(calm(o.apron))) + line('M-12 -122 H12', '#000000', 1.4, 'opacity=".25"') : ''}`;
-        const head = o.headless ? '' : `${path('M-5.6 -176 H7 L8.4 -162 C3 -156 -2 -156 -6.6 -162Z', dim(skin, 0.2))}<g class="tn-head"><g transform="translate(0 -184) translate(0 18) scale(${s}) translate(0 -18)">${(BACK[style] || (() => ''))(hair)}
-            ${path(SKULL, skin)}${path('M-14 -4 C-15 -17 -7 -21 1 -20.5 C-5 -15 -7.6 -7 -7 1 C-6.4 10 -3 16 4 19 C-2 19 -9 14 -12 7 C-13.5 3 -14 0 -14 -4Z', '#000000', 'opacity=".09"')}
+        const head = o.headless ? '' : `${path('M-5.6 -176 H7 L8.4 -162 C3 -156 -2 -156 -6.6 -162Z', dim(skin, 0.2))}${path('M-5.4 -173 C-1 -166 4 -165.4 8 -169 L7.4 -175 H-5.6Z', dim(skin, 0.5), 'opacity=".5"')}<g class="tn-head"><g transform="translate(0 -184) translate(0 18) scale(${s}) translate(0 -18)">${(BACK[style] || (() => ''))(hair)}
+            ${path(SKULL, skin)}${path('M-14 -4 C-15 -17 -7 -21 1 -20.5 C-5 -15 -7.6 -7 -7 1 C-6.4 10 -3 16 4 19 C-2 19 -9 14 -12 7 C-13.5 3 -14 0 -14 -4Z', '#000000', 'opacity=".17"')}${path('M-8 5 C-5 12 -1 15.4 3.4 16.6 C-2.4 17 -8 13 -10.6 6.4Z', '#000000', 'opacity=".1"')}
             ${o.beard ? path('M-12 2 C-12 14 -7 23 4 24.6 C12 23.6 15 14 14.4 5 C12 9 9.6 8 5 8 C1 8 -1 10.6 -4.6 9.6 C-8 8.6 -9.6 5 -10 1Z', air(calm(o.beard, 0.75))) : ''}${oval(-12, 1.4, 3.1, 4.8, skin)}${line('M-12.8 -.8 Q-10.8 1 -12 3.6', dim(skin, 0.4), 0.9)}
             ${faceOf(skin, hair, o)}${o.tache ? path('M-1.6 9.8 C.6 6.6 3.4 6.4 5 7.6 C6.8 6.4 9.6 6.6 11.4 9.4 C8.6 9.4 7 9 5 8.8 C3 9.2 1 9.8 -1.6 9.8Z', air(calm(o.tache, 0.75))) : ''}
             ${HAIR[style](hair)}${o.bindi ? dot(4.8, -9.6, 1.2, '#8E2630') : ''}${o.glasses ? `<g fill="none" stroke="#2A2730" stroke-width="1.05">${dot(-1.6, -2.2, 4.9, 'none')}${oval(10.2, -2.2, 4, 4.9, 'none')}${line('M3.3 -2.8 Q4.8 -3.8 6.2 -2.8 M-6.4 -2.8 L-12 -1.6', '#2A2730', 1.05)}</g>` : ''}${o.hat ? toned(HATS[o.hat](o)) : ''}</g></g>`;
@@ -311,13 +328,13 @@
             <g class="tn-legs">${leg(-40, 'l')}${leg(26, 'r')}</g><g class="tn-body"><g class="tn-head"><g transform="translate(${o.mane || o.trunk ? 0 : cat ? -6 : -3} ${o.mane || o.trunk ? 0 : cat ? 15 : 8})">${path('M12 -86 C22 -104 32 -118 46 -126 L66 -98 C58 -84 54 -70 48 -56 C34 -56 18 -68 12 -86Z', c)}${o.mane ? path('M30 -142 C44 -156 66 -152 72 -138 C64 -134 62 -126 64 -114 C66 -100 60 -84 50 -70 C36 -62 16 -70 10 -86 C8 -108 16 -130 30 -142Z', dark) : ''}${/floppy/.test(o.ears || 'floppy') ? '' : ear}
             ${path(headPath, c)}${o.trunk ? path('M84 -122 C104 -118 108 -92 104 -66 C102 -50 108 -40 116 -42 C118 -36 110 -32 102 -34 C92 -38 92 -54 93 -68 C94 -84 90 -98 78 -100Z', c) + path('M78 -100 Q92 -92 104 -98 Q92 -86 76 -94Z', '#F1EAE0') : ''}${o.stripes ? line('M52 -136 l3 9 M60 -138 l1 9 M44 -116 l8 2 M44 -108 l8 0', dark, 2.8) : ''}${croc || o.trunk ? '' : path(cat ? 'M70 -108 C76 -114 84 -112 85 -108 C84 -102 78 -100 72 -100 C68 -102 68 -105 70 -108Z' : 'M80 -112 C88 -114 98 -110 97 -106 C95 -100 86 -99 78 -99 C74 -104 76 -109 80 -112Z', '#F1E8DA', 'opacity=".55"')}
             ${o.trunk ? '' : oval(nose[0], nose[1], croc ? 2 : 4, croc ? 1.6 : 3, '#2A1C16') + `<g class="tn-jaw">${line(cat ? 'M84 -110 Q80 -103 72 -105' : croc ? 'M120 -102 Q96 -100 72 -105' : 'M95 -106 Q86 -101 76 -105', '#2A1C16', 1.7)}</g><g class="tn-open">${path(cat ? 'M72 -105 Q80 -103 84 -108 Q82 -95 74 -97Z' : croc ? 'M72 -105 Q96 -100 118 -102 Q96 -86 74 -95Z' : 'M76 -105 Q86 -101 94 -105 Q88 -91 78 -96Z', '#5E2428')}</g>`}
-            ${/floppy/.test(o.ears || 'floppy') ? (o.trunk ? path('M54 -130 C30 -136 14 -116 20 -90 C32 -80 50 -92 58 -112Z', dim(c, 0.14)) : ear) : ''}${beastEyes(cat ? 69 : croc ? 62 : 71, croc ? -116 : -119)}${o.horns ? line('M52 -133 C44 -140 44 -150 52 -156 M62 -134 C66 -142 74 -146 78 -154', '#D8CBB0', 4.4) : ''}${o.collar ? line('M26 -96 Q40 -80 58 -84', calm(o.collar, 0.75), 5.4) : ''}${o.hat ? put(56, -116, 1, toned(HATS[o.hat](o))) : ''}</g></g></g>`;
+            ${/floppy/.test(o.ears || 'floppy') ? (o.trunk ? path('M54 -130 C30 -136 14 -116 20 -90 C32 -80 50 -92 58 -112Z', dim(c, 0.14)) : ear) : ''}${beastEyes(cat ? 69 : croc ? 62 : 71, croc ? -116 : -119)}${o.horns ? line('M52 -133 C44 -140 44 -150 52 -156 M62 -134 C66 -142 74 -146 78 -154', '#D8CBB0', 4.4) : ''}${o.collar ? line('M26 -96 Q40 -80 58 -84', calm(o.collar, 0.75), 5.4) : ''}${o.hat ? put(56, -116, 1, toned(HATS[o.hat](o))) : ''}</g></g></g><g class="tn-held" transform="translate(98 0) scale(.55)">${o.hold ? toned(THINGS[o.hold]()) : ''}</g>`;
     }
     function bird(o) {
         const c = calm(o.top || '#F6F8FC', 0.75), dark = calm(o.low || '#A9B4C4', 0.75);
         return `<g class="tn-legs">${line('M-4 -22 V-1 M5 -22 V-1 M-4 -1 h7 M5 -1 h7', '#B98A4A', 2.6)}</g><g class="tn-body">${path('M-34 -38 L-66 -32 L-62 -24 L-30 -28Z', dark)}${path('M-44 -34 C-32 -54 -8 -62 12 -60 C18 -72 26 -78 36 -76 C46 -73 48 -62 42 -55 C34 -48 32 -36 20 -26 C4 -14 -28 -18 -44 -34Z', c)}${path('M-44 -34 C-24 -28 8 -28 30 -42 C27 -35 25 -30 20 -26 C4 -14 -28 -18 -44 -34Z', '#000000', 'opacity=".12"')}
             <g transform="translate(4 -54)"><g class="tn-wing">${path('M0 0 C-18 -8 -42 -2 -66 18 C-44 24 -16 24 2 12 C8 8 6 2 0 0Z', dark)}${line('M-54 15 C-36 12 -18 10 -4 6 M-44 19 C-30 18 -16 16 -4 11', '#000000', 1.3, 'opacity=".25"')}</g></g>
-            <g class="tn-head">${path('M44 -70 L66 -65 L45 -62Z', '#C9964A')}<g class="tn-jaw">${path('M45 -63 L62 -63 L44 -58Z', '#A87A36')}</g><g class="tn-open">${path('M45 -63 L60 -57 L44 -57Z', '#A87A36')}</g>${beastEyes(37, -67)}</g></g>`;
+            <g class="tn-head">${path('M44 -70 L66 -65 L45 -62Z', '#C9964A')}<g class="tn-jaw">${path('M45 -63 L62 -63 L44 -58Z', '#A87A36')}</g><g class="tn-open">${path('M45 -63 L60 -57 L44 -57Z', '#A87A36')}</g>${beastEyes(37, -67)}<g class="tn-held" transform="translate(57 -62) scale(.5)">${o.hold ? toned(THINGS[o.hold]()) : ''}</g></g></g>`;
     }
 
     // People that turn up often
@@ -333,13 +350,15 @@
     const placeOf = name => toned((PLACES[name] || PLACES.board)());
     const thingOf = name => (THINGS[name] ? toned(THINGS[name]()) : '');
     const skyOf = sky => (sky ? sky.split(' ').map(s => toned(WEATHER[s]?.() || '')).join('') : '');
-    const LENS = fade('radialGradient', 'cx=".5" cy=".46" r=".74"', [[0.5, '#0E0B14', 0], [1, '#0E0B14', 0.46]], f => box(0, 0, 800, 450, f)); // darker corners, like a film
+    const LENS = fade('radialGradient', 'cx=".5" cy=".46" r=".74"', [[0.42, '#0B0910', 0], [1, '#0B0910', 0.66]], f => box(0, 0, 800, 450, f)); // darker corners, like a film
     const SMALL = 0.82; // things next to people
+    // A small shadow under them, and a long one away from the evening sun
+    const shadeOf = o => `<g class="tn-shade">${oval(3, 1, o.kind === 'beast' ? 58 : o.kind === 'bird' ? 20 : 30, 5, '#000', 'opacity=".34"')}${oval(o.kind === 'beast' ? -50 : -56, 5, o.kind === 'bird' ? 30 : 72, 6, '#000', 'opacity=".17"')}</g>`;
     const drawOf = o => (o.kind === 'beast' ? beast(o) : o.kind === 'bird' ? bird(o) : person(o));
 
     // ---------- The stage ----------
     // A blackboard with words on it, for grammar. Each line can have **yellow** words, and start with "yes: " or "no: "
-    const NOT_PEOPLE = ['at', 'sky', 'crowd', 'things', 'title', 'write'];
+    const NOT_PEOPLE = ['at', 'do', 'sky', 'crowd', 'things', 'title', 'write'];
     const wide = s => [...s].reduce((n, c) => n + (c >= '\u0B80' && c <= '\u0BFF' ? 0.76 : 0.54), 0); // Tamil letters are wider
     const writing = lines => {
         const h = 200 / Math.max(3, lines.length), size = Math.min(h * 0.58, 34, ...lines.map(l => (/^(yes|no): /.test(l) ? 430 : 490) / wide(l.replace(/^(yes|no): |\*\*/g, ''))));
@@ -351,75 +370,248 @@
         }).join('');
     };
 
+    // How high someone's head is, from their feet
+    const headOf = p => (p.spec.kind === 'bird' ? 67 : p.spec.kind === 'beast' ? 112 : /p-lie|p-fall/.test(p.cls || '') ? 34 : 184 - (/p-sit/.test(p.cls || '') ? 47 : 0)) * p.size * 1.12;
+    const mouthTo = (html, mood) => html.replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`);
+
+    // Someone lying down has their head to one side, not above their feet
+    const lying = p => (!p.spec.kind || p.spec.kind === 'woman') && p.poses.some(x => x === 'lie' || x === 'fall'), headX = p => p.x - (lying(p) ? (p.left ? -1 : 1) * 19 * p.size : 0);
+
+    // People at sea stand on a ship's deck. Birds and mermaids are in the water
+    const aboard = (shot, cast) => shot.at === 'sea' && Object.keys(shot).some(k => !NOT_PEOPLE.includes(k) && !/bird|beast/.test(specOf(k, cast).kind) && !/y=-/.test(shot[k]));
+    const deck = () => toned(line(many(17, i => `M${-240 + i * 80} 306 V372 `), '#5E3B2A', 7) + box(-400, 298, 1600, 11, '#7A4E37', 3) + box(-400, 368, 1600, 600, '#7E5440') + line(many(7, i => `M-400 ${384 + i * 17} H1200 `), '#4A3026', 1.8) + line(many(14, i => `M${-200 + i * 90 + (i % 3) * 25} ${384 + (i % 3) * 17} v17 `), '#4A3026', 1.8));
+
     function stage(root, cast = {}) {
-        root.innerHTML = `<div class="tn"><svg class="tn-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="tn-place"></g><g class="tn-write"></g><g class="tn-crowd"></g><g class="tn-things"></g><g class="tn-people"></g><g class="tn-weather"></g><g class="tn-lens">${LENS}</g></svg><div class="tn-bubble" hidden></div></div>`;
-        const box = root.firstElementChild, $ = s => box.querySelector(s), bubble = $('.tn-bubble');
-        // On a tall screen (phones) the picture grows upwards, so there's sky for the bubbles and nobody is cut off at the sides
-        let height = 450;
+        root.innerHTML = `<div class="tn"><svg class="tn-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="tn-cam"><g class="tn-place"></g><g class="tn-write"></g><g class="tn-crowd"></g><g class="tn-things"></g><g class="tn-people"></g><g class="tn-front"></g><g class="tn-weather"></g></g><g class="tn-lens">${LENS}</g></svg></div>`;
+        const box = root.firstElementChild, $ = s => box.querySelector(s), cam = $('.tn-cam');
+        const calmScreen = matchMedia('(max-width: 820px), (max-height: 500px) and (pointer: coarse), (prefers-reduced-motion: reduce)');
+        const people = {}, lastSeen = {};
+        let place = '', sky = '', things = '', crowd = '', board = false, height = 450, hero = '', look = null, quick = false;
+
+        // Things that happen a little later. The next shot finishes them at once
+        let soon = [], flushing = false;
+        const later = (f, ms) => { if (flushing) return; const job = { f, t: setTimeout(() => { soon = soon.filter(j => j !== job); f(); }, ms) }; soon.push(job); };
+        const flush = () => { const jobs = soon; soon = []; flushing = quick = true; jobs.forEach(j => { clearTimeout(j.t); j.f(); }); flushing = quick = false; };
+
+        // ---------- The camera ----------
+        // z: how close, x: the middle of the picture, top: its upper edge. It drifts slowly closer; phones only cut
+        function aim(z, x, top, from) {
+            look = () => aim(z, x, top);
+            const put = (z, x, top) => { const half = 400 / z, edge = z > 1.02 ? 20 : 0; cam.style.transform = `translate(400px, ${450 - height}px) scale(${z}) translate(${-Math.max(half - edge, Math.min(800 - half + edge, x))}px, ${-Math.min(top, 450 - height / z)}px)`; };
+            cam.style.transition = 'none';
+            put(...(from || [z, x, top]));
+            if (quick || calmScreen.matches) { put(z, x, top); return; }
+            void cam.getBoundingClientRect();
+            cam.style.transition = `transform ${from ? 5 : 12}s cubic-bezier(0.3, 0.1, 0.3, 1)`;
+            put(from ? z : z * 1.05, x, from ? top : top + height / z * 0.02);
+        }
+        // Everyone who is there, as close as they all fit
+        function wide(opening, whole, ahead = []) {
+            const all = Object.values(people).filter(p => p.x > -4 && p.x < 104), start = opening && [1, 400, 450 - height];
+            if (whole || crowd || board || !all.length) return aim(1, 400, 450 - height);
+            const xs = [...ahead, ...all.flatMap(p => [p.x, headX(p), Math.max(0, Math.min(100, p.from ?? p.x))]), ...(things ? JSON.parse(things).map(t => t[1] ?? 70) : [])], lo = Math.min(...xs) - 11, hi = Math.max(...xs) + 11;
+            const up = Math.min(...all.map(p => 412 + p.y - headOf(p) - 30)), z = Math.max(1, Math.min(1.5, 800 / ((hi - lo) * 8), height * 0.9 / (452 - up)));
+            aim(z, (lo + hi) * 4, 450 - height / z, start);
+        }
+        // Someone is talking: their head and shoulders, and whoever is right next to them
+        function close(id) {
+            const p = people[id];
+            if (!p) return;
+            const dir = p.left ? -1 : 1, off = { bird: 37, beast: 56 }[p.spec.kind] || 0, x = headX(p) * 8 + off * dir * p.size * 1.12, y = 412 + p.y - headOf(p);
+            const by = Object.values(people).filter(o => o !== p && Math.abs(o.x - p.x) < 37).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+            const z = by ? Math.min(1.75, 100 / (Math.abs(by.x - p.x) + 25)) : p.spec.kind === 'beast' ? 1.6 : p.size < 0.9 ? 2.2 : 2;
+            aim(z, by ? (x + by.x * 8) / 2 : x + dir * 36, y - height / z * 0.37);
+        }
+        // On a tall screen (phones) the picture grows upwards, so nobody is cut off at the sides
         const fit = () => {
             const now = box.offsetWidth ? Math.round(Math.max(450, Math.min(630, 800 * box.offsetHeight / box.offsetWidth))) : 450;
             if (now === height) return;
             height = now;
             $('.tn-svg').setAttribute('viewBox', `0 ${450 - height} 800 ${height}`);
             $('.tn-lens').setAttribute('transform', `translate(0 ${450 - height}) scale(1 ${height / 450})`);
+            look?.();
         };
         fit();
         new ResizeObserver(fit).observe(box);
-        const people = {};
-        let place = '', sky = '', things = '', crowd = '';
 
-        function act(id, text) {
-            const words = String(text).split(/\s+/).filter(Boolean), spec = specOf(id, cast);
+        // ---------- People ----------
+        const stand = p => { p.el.style.transform = `translate(${p.x * 8}px, ${412 + p.y}px) scale(${p.size * 1.12})`; };
+        const dress = (p, walking) => {
+            p.cls = `tn-who m-${p.mood} ${p.poses.map(x => `p-${x}`).join(' ')} ${p.left ? 'left' : ''} ${walking ? 'walk' : ''} ${p.fresh ? 'pop' : ''} ${p.held ? 'has' : ''} ${p.y < -20 || (walking && p.spec.kind === 'bird') ? 'fly' : ''} ${p.spec.kind || 'person'}`;
+            p.el.setAttribute('class', p.cls);
+            p.el.querySelector('.tn-mouth')?.setAttribute('d', MOUTHS[p.mood]);
+        };
+        const hold = (p, item) => { p.held = item || ''; const hand = p.el.querySelector('.tn-held'); if (hand) hand.innerHTML = item ? thingOf(item) : ''; dress(p); };
+        const pose = (p, ...poses) => { p.poses = poses; dress(p); };
+        // Goes to x, and says how many seconds that takes
+        function go(p, x, run) {
+            const from = p.x, far = Math.abs(x - from), seconds = quick || !far ? 0 : run ? Math.max(0.5, far / 44) : Math.min(3, Math.max(0.7, far / 24));
+            p.from = from;
+            p.x = x;
+            if (far) p.left = x < from;
+            p.el.style.transition = `transform ${seconds}s linear`;
+            if (run && far) p.poses = ['run'];
+            dress(p, far && !quick);
+            stand(p);
+            clearTimeout(p.timer);
+            if (seconds) p.timer = setTimeout(() => { if (run) p.poses = ['stand']; p.from = p.x; dress(p); }, seconds * 1000);
+            p.until = performance.now() + seconds * 1000;
+            return seconds;
+        }
+        const remove = id => { const p = people[id]; if (!p) return; lastSeen[id] = { x: Math.max(12, Math.min(88, p.x)), left: p.left, mood: p.mood }; clearTimeout(p.timer); p.el.remove(); delete people[id]; };
+        // Walks or runs right out of the picture
+        function leave(id, run, side) {
+            const p = people[id];
+            if (!p) return;
+            if (quick) return remove(id);
+            const out = side || (p.x >= 50 ? 1 : -1), seen = { x: p.x, left: p.left, mood: p.mood };
+            p.poses = ['stand'];
+            const seconds = go(p, out > 0 ? 122 : -22, run);
+            later(() => { if (people[id] === p) { remove(id); lastSeen[id] = seen; } }, seconds * 1000);
+        }
+
+        function act(id, text, extra = '', { leaving, running, runners } = {}) {
+            const words = `${text} ${extra}`.split(/\s+/).filter(Boolean), spec = specOf(id, cast);
             let p = people[id];
             if (words.includes('off')) {
-                if (p) { p.el.classList.add('gone'); delete people[id]; setTimeout(() => p.el.remove(), 700); }
-                return;
+                if (!p) return;
+                if (quick || !leaving) return leaving === false && !quick ? (p.el.classList.add('gone'), later(() => remove(id), 500)) : remove(id);
+                return leave(id, running, words.includes('left') ? -1 : words.includes('right') ? 1 : 0);
             }
             const fresh = !p;
             if (fresh) {
                 const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                el.setAttribute('class', 'tn-who');
-                el.innerHTML = `<g class="tn-turn"><g class="tn-act">${oval(4, 1, spec.kind === 'beast' ? 62 : 40, 7, '#000', 'opacity=".26" class="tn-shade"')}<g class="tn-pose">${drawOf(spec)}</g></g></g>`;
+                el.innerHTML = `${shadeOf(spec)}<g class="tn-turn"><g class="tn-act"><g class="tn-pose">${drawOf(spec)}</g></g></g>`;
                 $('.tn-people').append(el);
-                p = people[id] = { el, x: 50, y: 0, size: spec.small ? 0.78 : 1, mood: 'happy', left: false, spec };
-                if (spec.size) p.size = spec.size;
+                p = people[id] = { el, x: 50, y: 0, size: spec.size || (spec.small ? 0.78 : 1), mood: 'happy', left: false, poses: ['stand'], held: spec.hold || '', spec };
             }
-            const from = p.x, mood = words.filter(w => MOODS.includes(w)).pop(), poses = words.filter(w => POSES.includes(w));
+            p.fresh = false;
+            let to = p.x;
             words.forEach(w => {
-                if (/^-?\d+(\.\d+)?$/.test(w)) p.x = Number(w);
+                if (/^-?\d+(\.\d+)?$/.test(w)) to = Number(w);
                 else if (/^y=/.test(w)) p.y = Number(w.slice(2));
                 else if (/^size=/.test(w)) p.size = Number(w.slice(5));
-                else if (w === 'left') p.left = true;
-                else if (w === 'right') p.left = false;
+                else if (MOODS.includes(w)) p.mood = w;
             });
-            if (mood) p.mood = mood;
-            const place = x => { p.el.style.transform = `translate(${x * 8}px, ${412 + p.y}px) scale(${p.size * 1.12})`; };
-            const enter = words.includes('in-left') ? -14 : words.includes('in-right') ? 114 : null;
-            const start = fresh ? enter ?? p.x : from, far = Math.abs(start - p.x);
+            const poses = words.filter(w => POSES.includes(w)), run = poses.includes('run'), turn = words.includes('left') ? true : words.includes('right') ? false : null;
+            if (turn !== null) p.left = turn;
+            p.poses = poses.filter(x => x !== 'run');
+            if (!p.poses.length) p.poses = ['stand'];
+            const item = words.find(w => /^hold=/.test(w));
+            const rest = p.poses;
             if (fresh) {
+                // They walk in, run in, or are simply there
+                const enter = words.includes('in-left') ? -14 : words.includes('in-right') ? 114 : run ? (p.left ? Math.min(114, to + 46) : Math.max(-14, to - 46)) : null;
+                p.fresh = enter === null;
+                p.x = enter ?? to;
                 p.el.style.transition = 'none';
-                place(start);
+                stand(p);
                 void p.el.getBoundingClientRect();
-                if (enter === null) p.el.classList.add('pop');
+            } else if (run && to === p.x) to = p.left ? (p.x > 42 ? p.x - 30 : p.x + 30) : (p.x < 58 ? p.x + 30 : p.x - 30);
+            // Running towards the edge of the picture while leaving means right out of it
+            if (run && leaving && (to >= 78 && !p.left || to <= 22 && p.left || to > 100 || to < 0)) return leave(id, true, to > 50 ? 1 : -1);
+            const seconds = go(p, to, run);
+            if (turn !== null && (!seconds || !run)) { p.left = seconds ? p.left : turn; dress(p, seconds > 0); }
+            if (seconds) { clearTimeout(p.timer); p.timer = setTimeout(() => { p.poses = rest; if (turn !== null) p.left = turn; p.from = p.x; dress(p); if (to > 100 || to < 0) remove(id); }, seconds * 1000); }
+            if (item) hold(p, item.slice(5));
+            // Several people running are playing or chasing: they keep going, back and forth
+            if (run && runners > 1 && !quick && to > 0 && to < 100) {
+                const a = to, b = to > 50 ? to - 34 : to + 34, again = () => { if (people[id] !== p || flushing) return; later(again, go(p, p.x === a ? b : a, true) * 1000); };
+                later(again, seconds * 1000);
             }
-            const seconds = far ? Math.min(2.4, Math.max(0.7, far / 26)) : 0.6;
-            p.el.style.transition = `transform ${seconds}s ${far ? 'linear' : 'ease'}`;
-            if (far && !words.includes('left') && !words.includes('right')) p.left = p.x < start;
-            p.el.setAttribute('class', `tn-who m-${p.mood} ${(poses.length ? poses : ['stand']).map(x => `p-${x}`).join(' ')} ${p.left ? 'left' : ''} ${far ? 'walk' : ''} ${fresh && enter === null ? 'pop' : ''} ${p.y < -20 || (far && p.spec.kind === 'bird') ? 'fly' : ''} ${p.spec.kind || 'person'}`);
-            p.el.querySelector('.tn-mouth')?.setAttribute('d', MOUTHS[p.mood]);
-            place(p.x);
-            clearTimeout(p.timer);
-            if (far) p.timer = setTimeout(() => p.el.classList.remove('walk'), seconds * 1000);
         }
 
-        function show(shot) {
+        // ---------- Things that happen ----------
+        const handOf = p => p.spec.kind === 'bird' ? [p.x * 8 + (p.left ? -1 : 1) * 64 * p.size, 412 + p.y - 66 * p.size] : p.spec.kind === 'beast' ? [p.x * 8 + (p.left ? -1 : 1) * 104 * p.size, 406 + p.y] : [p.x * 8 + (p.left ? -1 : 1) * 46 * p.size * 1.12, 412 + p.y - 112 * p.size * 1.12];
+        function fly(item, [x1, y1], [x2, y2], ms, then) {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), at = (x, y) => `translate(${x}px, ${y}px) scale(0.47)`;
+            g.innerHTML = thingOf(item);
+            g.style.transform = at(x2, y2);
+            $('.tn-people').append(g);
+            g.animate([{ transform: at(x1, y1) }, { transform: at((x1 + x2) / 2, Math.min(y1, y2) - Math.abs(x2 - x1) * 0.12) }, { transform: at(x2, y2) }], { duration: ms, easing: 'ease-in-out' });
+            later(() => { g.remove(); then?.(); }, ms);
+        }
+        const other = (p, id) => people[id] || Object.values(people).filter(o => o !== p && o.spec.kind !== 'bird').sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+        // Walks up to x if it's far, then does it
+        const near = (p, x, gap, then) => {
+            const to = x + (p.x < x ? -gap : gap), far = Math.abs(p.x - x) > gap + 3, wait = Math.max(0, (p.until || 0) - performance.now());
+            later(() => { const s = far ? go(p, to) : 0; later(() => { p.left = x < p.x; then(); }, s * 1000 + 30); }, wait);
+        };
+        function perform({ what, item, to }, id) {
+            const p = people[id];
+            if (!p || quick) return;
+            const done = ms => later(() => { if (people[id] === p) pose(p, 'stand'); }, ms);
+            // Still on the way? First arrive, then do it
+            const way = (p.until || 0) - performance.now();
+            if (way > 0 && !/give|throw|pick|hit|hug/.test(what)) { later(() => { if (people[id] === p) perform({ what, item, to }, id); }, way + 40); return; }
+            if (p.spec.kind === 'bird' && !/jump|eat|look|give|pick/.test(what)) return;
+            if (what === 'give' || what === 'throw') {
+                const o = other(p, to);
+                if (item) hold(p, item);
+                if (what === 'throw') { later(() => { pose(p, 'throw'); later(() => { hold(p, ''); const spot = to && $(`.tn-things [data-thing="${to}"]`), goal = spot ? [Number(spot.dataset.x) * 8, 380] : o && to ? handOf(o) : [p.x * 8 + (p.left ? -1 : 1) * 620, 250]; if (item) fly(item, handOf(p), goal, 900, () => { if (o && to && !spot) hold(o, item); }); }, 420); done(1500); }, 300); return; }
+                if (!o) { pose(p, 'give'); return; }
+                near(p, o.x, 15, () => { o.left = p.x < o.x; pose(o, 'hold'); pose(p, 'give'); later(() => { hold(p, ''); if (item) fly(item, handOf(p), handOf(o), 650, () => hold(o, item)); }, 650); done(1900); });
+            } else if (what === 'pick') {
+                const g = !item ? null : $(`.tn-things [data-thing="${item}"]`), down = () => { pose(p, 'pick'); later(() => { g?.remove(); if (item) hold(p, item); }, 850); done(1800); };
+                if (g) near(p, Number(g.dataset.x), 9, down); else down();
+            } else if (what === 'hit' || what === 'hug') {
+                const o = other(p, to), then = () => { pose(p, what); if (what === 'hug' && o && o.spec.kind !== 'beast') { o.left = p.x < o.x; pose(o, 'hug'); } if (what === 'hit') done(1500); };
+                if (o) near(p, o.x, what === 'hug' ? 7 : 13, then); else then();
+            } else if (what === 'eat' || what === 'read') {
+                hold(p, (item === 'food' && !p.spec.kind?.match(/bird|beast/) ? 'bread' : item) || (/bird|beast/.test(p.spec.kind) ? p.held : what === 'read' ? 'book' : 'bread'));
+                pose(p, what);
+            } else {
+                pose(p, ...(/^(?:cry|laugh)$/.test(what) ? [what === 'laugh' ? 'laugh' : 'stand'] : [what]));
+                if (/jump|bow|nod|shake|knock|reach/.test(what)) done(2600);
+            }
+        }
+
+        // Things can move by themselves: the car drives off, the ball bounces
+        const HAPPENS = {
+            go: [[{ transform: 'none' }, { transform: 'translate(1100px, 0)' }], { duration: 1900, easing: 'ease-in', fill: 'forwards' }],
+            come: [[{ transform: 'translate(-900px, 0)' }, { transform: 'none' }], { duration: 1500, easing: 'ease-out' }],
+            fall: [[{ transform: 'translate(0, -480px)' }, { transform: 'none', offset: 0.7 }, { transform: 'translate(0, -22px)', offset: 0.85 }, { transform: 'none' }], { duration: 1000, easing: 'ease-in' }],
+            bounce: [[{ transform: 'none', easing: 'ease-out' }, { transform: 'translate(0, -105px)', easing: 'ease-in' }, { transform: 'none' }], { duration: 760, iterations: 6 }],
+            shake: [[{ transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }], { duration: 130, iterations: 22, direction: 'alternate' }],
+            grow: [[{ transform: 'scale(0.05)' }, { transform: 'none' }], { duration: 2200, easing: 'ease-out' }],
+            rise: [[{ transform: 'none' }, { transform: 'translate(40px, -330px)' }], { duration: 3600, easing: 'ease-in', fill: 'forwards' }],
+            flutter: [[{ transform: 'none' }, { transform: 'translate(60px, -90px)' }, { transform: 'translate(10px, -150px)' }, { transform: 'translate(-50px, -60px)' }, { transform: 'none' }], { duration: 4200, iterations: Infinity, easing: 'ease-in-out' }]
+        };
+        // Stage directions, written in the shot: do: 'lencho write > lencho walk 86, wife look'. A comma is at the same time, > is after that
+        function follow(plan) {
+            let wait = 0;
+            plan.split('>').forEach(part => {
+                const now = () => part.split(',').forEach(one => {
+                    const [id, what, ...rest] = one.trim().split(/\s+/), p = people[id];
+                    if (!p) return quick || box.querySelectorAll(`.tn-things [data-thing="${id}"] > .tn-thing`).forEach((g, i) => { const [frames, how] = HAPPENS[what] || []; if (frames) g.animate(frames, { ...how, delay: i * 260, fill: how.fill || 'backwards' }); });
+                    const item = rest.find(w => THINGS[w] && !people[w]), to = rest.filter(w => w !== item).find(w => people[w] || THINGS[w]), x = Number(rest.find(w => /^\d+$/.test(w)) ?? p.x);
+                    if (what === 'leave' || what === 'flee') leave(id, what === 'flee');
+                    else if (what === 'vanish') { if (quick) remove(id); else { p.el.classList.add('gone'); later(() => remove(id), 700); } }
+                    else if (what === 'walk' || what === 'run') go(p, x, what === 'run');
+                    else if (what === 'come') { const at = p.x; p.x = at < 50 ? -14 : 114; p.el.style.transition = 'none'; stand(p); void p.el.getBoundingClientRect(); go(p, at); }
+                    else if (what === 'hold') { pose(p, 'stand'); hold(p, item); }
+                    else perform({ what, item, to }, id);
+                });
+                if (wait) later(now, wait); else now();
+                wait += /\b(?:give|throw|pick|hit|hug)\b/.test(part) ? 3500 : /\b(?:walk|run|come)\b/.test(part) ? 3000 : 2400;
+            });
+        }
+
+        // shot: who and what is there. words: what is told. who: the one who says it, if somebody does. now: without any movement
+        function show(shot, words = '', who = '', now = false) {
+            flush();
             quiet();
+            quick = now;
+            const text = String(words).replace(/\*\*/g, ''), opening = !!shot.at && shot.at !== place;
+            board = !!shot.write;
             $('.tn-write').innerHTML = shot.write ? `<g class="tn-new">${writing(shot.write)}</g>` : '';
-            if (shot.at && shot.at !== place) {
+            if (opening) {
                 place = shot.at;
                 late = /dark|late/.test(shot.sky || '');
-                $('.tn-place').innerHTML = `<g class="tn-new">${placeOf(place)}</g>`;
-                Object.keys(people).forEach(id => { if (!(id in shot)) { people[id].el.remove(); delete people[id]; } });
+                const ship = aboard(shot, cast);
+                $('.tn-place').innerHTML = `<g class="tn-new">${placeOf(place)}${ship ? deck() : ''}</g>`;
+                $('.tn-front').innerHTML = ship ? '' : toned(AHEAD[place]?.() || '');
+                Object.keys(people).forEach(id => { if (!(id in shot)) remove(id); });
                 if (!shot.things) shot = { ...shot, things: [] };
                 shot = { sky: '', crowd: '', ...shot };
             }
@@ -429,59 +621,58 @@
                 const looks = ['man', 'woman', 'farmer', 'worker', 'girl', 'leader', 'workerw', 'boy', 'old'], abroad = ['euro', 'eurow', 'worker', 'euro', 'old', 'eurow', 'boy', 'euro', 'girl'];
                 $('.tn-crowd').innerHTML = !crowd ? '' : many(9, i => {
                     const o = CAST[(/abroad/.test(crowd) ? abroad : looks)[i]], mood = /angry/.test(crowd) ? 'angry' : /sad/.test(crowd) ? 'sad' : 'happy';
-                    return `<g transform="translate(${40 + i * 90} ${372 + (i % 2) * 14}) scale(${o.small ? 0.62 : 0.76})"><g class="tn-who m-${mood} ${/up|angry/.test(crowd) ? `p-up ${i % 3 ? 'one' : ''}` : 'p-stand'} ${i > 4 ? 'left' : ''} crowd ${o.kind || 'person'}" style="--d:${(i * 0.37) % 1.3}s"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${person(o, true).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g></g>`;
+                    return `<g transform="translate(${40 + i * 90} ${372 + (i % 2) * 14}) scale(${o.small ? 0.62 : 0.76})"><g class="tn-who m-${mood} ${/up|angry/.test(crowd) ? `p-up ${i % 3 ? 'one' : ''}` : 'p-stand'} ${i > 4 ? 'left' : ''} crowd ${o.kind || 'person'}" style="--d:${(i * 0.37) % 1.3}s"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${mouthTo(person(o, true), mood)}</g></g></g></g></g>`;
                 });
             }
+            const plan = shot.do && shot.do !== '-' && !now ? shot.do : '', doing = !who && !now && !shot.do && enact(text, shot, people, cast, hero), inHand = [...plan.matchAll(/(?:give|hold|eat|read|throw) (\w+)/g)].map(m => m[1]);
             if (shot.things && JSON.stringify(shot.things) !== things) {
                 things = JSON.stringify(shot.things);
-                $('.tn-things').innerHTML = shot.things.map(([name, x = 70, y = 0, s = 1, how = '']) => `<g transform="translate(${x * 8} ${412 + y}) scale(${s * SMALL})">${y > -14 ? oval(0, 1, 46, 5, '#000', 'opacity=".2"') : ''}<g class="tn-thing ${how}">${thingOf(name)}</g></g>`).join('');
+                $('.tn-things').innerHTML = shot.things.map(([name, x = 70, y = 0, s = 1, how = '']) => (/give|throw|eat|read/.test(doing?.what) && doing.item === name || inHand.includes(name) ? '' : `<g data-thing="${name}" data-x="${x}" transform="translate(${x * 8} ${412 + y}) scale(${s * SMALL})">${y > -14 ? oval(0, 1, 46, 5, '#000', 'opacity=".2"') : ''}<g class="tn-thing ${how}">${thingOf(name)}</g></g>`)).join('');
             }
-            Object.entries(shot).forEach(([k, v]) => { if (!NOT_PEOPLE.includes(k)) act(k, v); });
+            const cues = Object.entries(shot).filter(([k]) => !NOT_PEOPLE.includes(k)), going = LEAVES.test(text), moving = MOVES.test(text);
+            const note = { leaving: VANISHES.test(text) ? false : going || undefined, running: RUNS.test(text), runners: cues.filter(([, v]) => /\brun\b/.test(v)).length };
+            cues.forEach(([id, v]) => {
+                const walksIn = opening && moving && !people[id] && !/\bin-|\brun\b|\boff\b/.test(v) && (!doing?.who || doing.who.includes(id));
+                act(id, v, walksIn ? (Number(v.match(/(?:^|\s)(-?\d+)/)?.[1] ?? 50) < 50 ? 'in-left' : 'in-right') : '', note);
+            });
+            if (doing?.what) doing.who.forEach(id => {
+                const own = String(shot[id] || '').split(' ').filter(w => POSES.includes(w));
+                if (own.some(w => !VAGUE.includes(w)) || (shot[id] && /\boff\b/.test(shot[id]))) return;
+                if (doing.what === 'leave') { if (!shot[id] || !/\d/.test(shot[id])) leave(id, note.running); } else perform(doing, id);
+            });
+            if (plan) follow(plan);
+            hero = who || doing?.who?.[0] || (people[plan.split(' ')[0]] && plan.split(' ')[0]) || cues.find(([, v]) => !/\boff\b/.test(v))?.[0] || hero;
+            // Where the camera goes: to whoever talks, once they've arrived and we've seen what's new
+            const gone = /\b(?:leave|flee|go|come|rise)\b/.test(plan) || Object.values(people).some(p => p.x < 0 || p.x > 100), ahead = [...plan.matchAll(/(?:walk|run) (\d+)/g)].map(m => Number(m[1]));
+            if (who) {
+                if (!people[who]) act(who, lastSeen[who] ? `${lastSeen[who].x} ${lastSeen[who].mood} ${lastSeen[who].left ? 'left' : 'right'}` : '50');
+                const wait = now ? 0 : Math.max((people[who].until || 0) - performance.now(), shot.things?.length && !opening ? 1400 : opening ? 1100 : 0);
+                if (board) wide();
+                else if (wait > 60) { wide(false, gone); later(() => close(who), wait); } else close(who);
+            } else wide(opening && !gone, gone, ahead);
+            quick = false;
         }
 
-        function quiet() {
-            bubble.hidden = true;
-            box.querySelectorAll('.talk').forEach(x => x.classList.remove('talk'));
-        }
-        function say(id, text) {
-            quiet();
-            const p = people[id];
-            bubble.innerHTML = rich(text);
-            bubble.hidden = false;
-            kit.replay(bubble, 'fresh');
-            if (!p) { bubble.style.cssText = 'left:50%;top:14%;transform:translateX(-50%)'; bubble.classList.add('none'); return; }
-            p.el.classList.add('talk');
-            // Where the heads will be, even if they're still walking there
-            const svg = $('.tn-svg').getBoundingClientRect(), a = box.getBoundingClientRect(), scale = a.width / box.offsetWidth || 1, k = Math.max(svg.width / 800, svg.height / height) / scale;
-            const middle = o => (svg.left - a.left + svg.width / 2) / scale + (o.x * 8 - 400) * k;
-            const tallOf = o => (o.spec.kind === 'bird' ? 84 : o.spec.kind === 'beast' ? 146 : o.el.classList.contains('p-lie') ? 66 : (o.spec.hat === 'tophat' ? 236 : o.spec.hat ? 222 : 212) - (o.el.classList.contains('p-sit') ? 47 : 0)) * o.size * 1.12;
-            const topOf = o => (svg.bottom - a.top) / scale - (38 - o.y + tallOf(o)) * k;
-            const w = bubble.offsetWidth, h = bubble.offsetHeight, W = box.offsetWidth, x = middle(p), top = topOf(p) - h - 12;
-            const others = Object.values(people).filter(o => o !== p && !o.el.classList.contains('gone')), side = l => Math.max(8, Math.min(W - w - 8, l));
-            const clear = (l, t) => others.every(o => { const r = 24 * o.size * k, c = middle(o) + ({ bird: 37, beast: 60 }[o.spec.kind] || 0) * (o.left ? -1 : 1) * o.size * k, y = topOf(o); return l > c + r || l + w < c - r || t + h < y + 2 || t > y + 50 * o.size * k; });
-            // Straight above them if that hides nobody's face, or else a bit to the side, or higher up
-            const high = Math.min(...others.map(topOf), topOf(p)) - h - 12, tries = [[side(x - w / 2), top]];
-            for (let n = 1; n < 10; n++) tries.push([side(x - w / 2 - n * w / 20), top], [side(x - w / 2 + n * w / 20), top]);
-            if (high >= 6) tries.push([side(x - w / 2), high]);
-            const [left, at] = tries.find(([l, t]) => clear(l, Math.max(6, t))) || tries[0];
-            bubble.classList.remove('none');
-            bubble.style.cssText = `left:${left}px;top:${Math.max(6, at)}px;--tail:${Math.max(18, Math.min(w - 18, x - left))}px`;
-        }
+        function quiet() { box.querySelectorAll('.talk').forEach(x => x.classList.remove('talk')); }
+        function say(id) { quiet(); people[id]?.el.classList.add('talk'); }
         return { show, say, quiet, el: box };
     }
 
     const still = (shot, cast) => {
         late = /dark|late/.test(shot.sky || '');
-        const people = Object.entries(shot).filter(([k]) => !NOT_PEOPLE.includes(k)).map(([id, text]) => {
+        const xs = [], people = Object.entries(shot).filter(([k]) => !NOT_PEOPLE.includes(k)).map(([id, text]) => {
             const o = specOf(id, cast), mood = text.split(' ').filter(w => MOODS.includes(w)).pop() || 'happy', pose = text.split(' ').find(w => POSES.includes(w)) || 'stand', x = Number(text.match(/(?:^|\s)(-?\d+)/)?.[1] ?? 50), y = Number(text.match(/y=(-?\d+)/)?.[1] || 0);
-            return `<g transform="translate(${x * 8} ${412 + y}) scale(${(o.size || (o.small ? 0.78 : 1)) * 1.24})"><g class="tn-who m-${mood} p-${pose} ${/left/.test(text) ? 'left' : ''} ${o.kind || 'person'}"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${drawOf(o).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g></g>`;
+            xs.push(x);
+            return `<g transform="translate(${x * 8} ${412 + y}) scale(${(o.size || (o.small ? 0.78 : 1)) * 1.12})"><g class="tn-who m-${mood} p-${pose} ${/left/.test(text) ? 'left' : ''} ${o.hold ? 'has' : ''} ${o.kind || 'person'}">${shadeOf(o)}<g class="tn-turn"><g class="tn-act"><g class="tn-pose">${mouthTo(drawOf(o), mood)}</g></g></g></g></g>`;
         }).join('');
-        return `<svg class="tn-svg tn-still" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${placeOf(shot.at)}${shot.write ? writing(shot.write) : ''}${(shot.things || []).map(([n, x = 70, y = 0, s = 1]) => put(x * 8, 412 + y, s * SMALL, thingOf(n))).join('')}${people}${skyOf(shot.sky)}${LENS}</svg>`;
+        (shot.things || []).forEach(t => xs.push(t[1] ?? 70));
+        const lo = Math.min(...xs, 100) - 12, hi = Math.max(...xs, 0) + 12, z = shot.write || !xs.length ? 1 : Math.max(1, Math.min(1.4, 100 / (hi - lo))), x = Math.max(400 / z, Math.min(800 - 400 / z, (lo + hi) * 4));
+        return `<svg class="tn-svg tn-still" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(400 450) scale(${z.toFixed(3)}) translate(${-x} -450)">${placeOf(shot.at)}${aboard(shot, cast) ? deck() : ''}${shot.write ? writing(shot.write) : ''}${(shot.things || []).map(([n, x = 70, y = 0, s = 1]) => put(x * 8, 412 + y, s * SMALL, thingOf(n))).join('')}${people}${aboard(shot, cast) ? '' : toned(AHEAD[shot.at]?.() || '')}${skyOf(shot.sky)}</g>${LENS}</svg>`;
     };
 
     // ---------- Choosing a scene for a line by itself ----------
     // The first match wins, so the most telling words come first. [words, place, who's there]
-    const W = s => new RegExp(`(?<!\\w)(?:${s})(?!\\w)`, 'i');
+    const W = s => new RegExp(`(?<![\\w\\u0B80-\\u0BFF])(?:${s})(?!\\w)`, 'i');
     const SCENES = [
         ['salt|dandi', 'shore', 'gandhi woman farmer'], ['jallianwala|martial law|police|arrest\\w*|jail\\w*|prison\\w*|imprison\\w*|censor\\w*', 'prison', 'police leader'],
         ['spinning|khadi|charkha|weav\\w*|handloom\\w*|yarn', 'village', 'weaver woman'], ['print\\w*|press|gutenberg|newspapers?|pamphlets?|magazines?|journals?|almanac\\w*|novels?', 'press', 'euro eurow'],
@@ -511,6 +702,63 @@
         ['down', 'fell|falls?|falling|declin\\w*|crash\\w*|collapse\\w*|less|lost|depression|cheaper'], ['up', 'rose|rises?|rising|grow\\w*|grew|increas\\w*|more|higher|boom\\w*|expand\\w*'], ['money', 'money|wages?|incomes?|loans?|tax\\w*|pay|paid|pric\\w*|rupees?|earn\\w*|rich|profits?|debts?'], ['phone', 'phones?|telephones?|communicat\\w*'], ['screen', 'computers?|internet|software|technolog\\w*'], ['plant', 'plants?|seeds?|soils?|conserv\\w*|sustain\\w*|trees?'], ['axe', 'cut|cutting|clear\\w*|logging|deforest\\w*'], ['gear', 'machines?|industr\\w*|engines?|production'], ['dead', 'killed|died|die|dead|deaths?|extinct\\w*'], ['bulb', 'ideas?|think\\w*|why|remember|question|means|imagine|how'], ['clock', 'years?|century|hours?|time|later|days?'], ['flagpole', 'flags?|nations?|national\\w*|independen\\w*'], ['heart', 'health\\w*|care|love\\w*|respect\\w*|equal\\w*'], ['sword', 'sword|blood and iron|fought|fights?|wars?'], ['crown', 'crown\\w*|throne']].map(([id, w]) => [id, W(w)]);
     const FOREIGN = /europe|france|french|german|ital|brit|england|english|belg|dutch|austria|prussia|paris|london|america|vienna|napoleon|luther|gutenberg/i;
 
+    // ---------- Acting out a line ----------
+    // Reads a line like "He picked up the letter" and finds who does what, so it really happens on the stage
+    const LEAVES = /\b(?:left|leaves?|leaving|went (?:away|out|off|home|back|to|inside|into)|goes (?:away|out|off|home|to)|(?:walk|march|sail|climb|slip|crawl|creep|hurri|storm)\w* (?:away|out|off|back|home)|(?:ran|runs?|rush\w*|dash\w*|drove|drives?|flew|took|sent|sends|carried) (?:\w+ )?(?:away|out|off|home|to|outside)|crept (?:away|out)|fled|flees?|escap\w+|set off|in a flash|(?:is|was|were|are) gone|goodbye|farewell|follow(?:ed|s) (?:him|her|them))\b|சென்றா|போனா|போய்விட்|கிளம்பி|புறப்பட்|ஓடினா|ஓடிவிட்|வெளியேறி/i;
+    const RUNS = /\b(?:ran|runs?|running|rush\w*|dash\w*|fled|flees?|escap\w+|in a flash|hurr\w+|chas\w+|stop, thief|scream\w*)\b|ஓடி/i;
+    const VANISHES = /\b(?:vanish\w*|disappear\w*|invisible|nobody could see|no head|threw off|throw off|ate him|swallow\w*)\b|மறைந்/i;
+    const MOVES = /\b(?:came|comes?|coming|went|goes|going|arriv\w+|reach\w*|walk\w*|enter\w*|return\w*|visit\w*|travel\w*|ran|runs?|rush\w*|hurr\w+|march\w*|met|meets?|climb\w*)\b|வந்தா|சென்றா|நடந்து/i;
+    const VAGUE = ['stand', 'up', 'wave', 'point', 'think', 'hips'];
+    const DOES = [
+        ['give', 'gave|gives?|giving|hand(?:ed|s) (?:\\w+ ){0,3}?(?:over|to)|hand(?:ed|s) (?:it|him|her|them)|offer(?:ed|s)|pays?|paid|paying|sold|sells?|selling|lends?|lent|lending|donat\\w+|presented|brought (?:him|her|them)|brings (?:him|her|them)|கொடுத்தா\\S*|தந்தா\\S*|கொடுக்கிறா\\S*'],
+        ['pick', 'pick(?:ed|s|ing)? (?:\\w+ ){0,3}?up|pick(?:ed|s|ing)? (?:tea|flowers|leaves)|gather(?:ed|s|ing)|collect(?:ed|s|ing)|dug|digs?|digging|plant(?:ed|s|ing) (?:\\w+)|sow(?:ed|s|ing)?|found (?:a|an|the|his|her)|finds (?:a|an|the)|caught|விதைத்த\\S*'],
+        ['eat', 'eat|ate|eats|eating|dinner|lunch|breakfast|gobbl\\w+|chew\\w*|swallow(?:ed|s)?|drank|drinks?|drinking|sipp\\w+|tast(?:ed|es)|சாப்பிட்\\S*|குடித்\\S*'],
+        ['read', 'reads?|reading|study|studied|studies|studying|படித்தா\\S*|படிக்கிறா\\S*|வாசித்\\S*'],
+        ['write', 'wrote|writes?|writing|written|sign(?:ed|s)|drew|draws|drafted|எழுதினா\\S*|எழுதுகிறா\\S*'],
+        ['throw', 'threw|throws?|throwing|toss(?:ed|es)|hurl(?:ed|s)|flung'],
+        ['hit', 'hits?|hitting|struck|strikes? (?:him|her|them|a)|beats?|beaten|slapp\\w+|punch\\w*|kick\\w*|attack(?:ed|s)|push(?:ed|es)?|fought|fights?|fighting|அடித்தா\\S*'],
+        ['hug', 'hug(?:s|ged)?|embrac\\w+|kiss\\w*|held (?:him|her|them) (?:close|tight)|comfort(?:ed|s)'],
+        ['jump', 'jump(?:ed|s|ing)?|leap(?:t|ed|s)?|hopp\\w+|sprang|springs|dived?|dives|குதித்\\S*'],
+        ['fall', 'fell (?:down|off|over|to|into)|faint(?:ed|s)|collaps\\w+|tripp\\w+|dropped dead|shot dead|விழுந்தா\\S*'],
+        ['lie', 'slept|sleeps?|sleeping|fell asleep|asleep|lay down|lies down|went to bed|in bed|உறங்கி\\S*|தூங்கி\\S*'],
+        ['pray', 'pray(?:ed|s|ing)?|begged|begs|begging|worshipp?\\w*|வணங்கி\\S*|வேண்டினா\\S*'],
+        ['kneel', 'knelt|kneels?|kneeling|bent down'], ['bow', 'bow(?:ed|s)|respect(?:ed|fully)|வணக்கம்'], ['sit', 'sat|sits?|sitting|seated|அமர்ந்\\S*|உட்கார்ந்\\S*'],
+        ['dance', 'danc(?:ed|es|ing)|celebrat\\w+|ஆடினா\\S*'], ['laugh', 'laugh(?:ed|s|ing)?|giggl\\w+|jok(?:ed|es)|சிரித்\\S*'], ['knock', 'knock(?:ed|s|ing)?'],
+        ['shake', 'shook (?:his|her|their) heads?|refus(?:ed|es|ing)|said no|disagree\\w*|மறுத்\\S*'], ['nod', 'nodd\\w+|agree[ds]?|said yes|ஒப்புக்\\S*'],
+        ['reach', 'open(?:ed|s)?|touch(?:ed|es)|pull(?:ed|s)|unlock\\w*|unwrapp\\w*|press(?:ed|es)|turned on|switch(?:ed|es)'],
+        ['look', 'look(?:ed|s|ing) (?:at|for|around|out|up|down|inside|everywhere)|star(?:ed|es|ing) at|search\\w*|watch(?:ed|es|ing)?|peep\\w*|peer\\w*|wait(?:ed|s|ing)|notic\\w+|saw|sees|பார்த்தா\\S*|பார்க்கிறா\\S*'],
+        ['work', 'works?|worked|working|plough\\w*|hammer\\w*|build(?:s|ing)?|built|dig(?:s|ging)?|cook(?:ed|s|ing)?|clean(?:ed|s|ing)?|wash(?:ed|es|ing)?|cut(?:s|ting)?|weav\\w+|wove|produc(?:ed|es|ing)|உழைத்\\S*'],
+        ['leave', 'left (?:the|home|for|him|her|them|school)|went (?:away|out|off|home)|walk(?:ed|s) (?:away|out|off|home)|(?:ran|runs|rushed|hurried|drove|crept|slipped|crawled|stormed) (?:away|off|out|home)|fled|escaped|set off|கிளம்பினா\\S*|புறப்பட்டா\\S*']
+    ].map(([what, w]) => [what, W(w)]);
+    const ITEMS = [['letter', 'letters?|parcels?|telegram|postcards?'], ['coins', 'coins?|pennies|sous'], ['money', 'money|rupees|pesos|dollars|pounds|francs|wages?|salary|loans?|cash|tax(?:es)?|rent|price|பணம்\\S*'], ['necklace', 'necklace|jewels?|jewellery|diamonds?|gold'], ['cake', 'cakes?|sweets?|chocolates?|biscuits?'], ['bread', 'bread|loaf|loaves|buns?|roti'], ['tea', 'tea|coffee|milk|water|wine|soup|brandy|drink(?:s|ing)?|drank'], ['food', 'food|meals?|dinner|lunch|breakfast|curry|fish|rice|சாப்பா\\S*'], ['medicine', 'medicines?|pills?|tablets?|injections?|drugs?'], ['news', 'newspapers?|news'], ['book', 'books?|diary|novels?|bible|stories|poems?|நூல்\\S*|புத்தக\\S*'], ['scroll', 'laws?|treaty|constitution|proposal|agreement|petition|documents?|will'], ['ball', 'balls?'], ['key', 'keys?'], ['phone', 'phones?'], ['sword', 'swords?'], ['axe', 'axe'], ['cloth', 'cloth\\w*|dress|shirts?|silk|gloves|sarees?|shawl|போர்வை\\S*'], ['garland', 'flowers?|garlands?|roses?'], ['plant', 'seeds?|saplings?|trees?'], ['sack', 'grains?|sacks?|wheat|crops?|corn']].map(([id, w]) => [id, W(w)]);
+    const WHO = { man: 'man|father|husband', woman: 'woman|mother|wife|lady', boy: 'boys?|sons?|child|children|kids?', girl: 'girls?|daughters?|child|children|kids?', euro: 'man|workers?|europeans?|french|germans?', eurow: 'woman|women|wife', rich: 'rich|landlords?|owners?|industrialists?|colonisers?', boss: 'managers?|bosses|bank|companies|employers?', old: 'grandfather|old man' };
+    const SINGLE = ['fall', 'lie', 'sit', 'pray', 'kneel', 'work', 'write', 'look', 'laugh', 'dance', 'pick', 'eat', 'jump', 'read', 'leave', 'bow']; // what a group can do together
+
+    function enact(text, shot, people, cast, last) {
+        const cued = Object.keys(shot).filter(k => !NOT_PEOPLE.includes(k) && !/\boff\b/.test(shot[k])), here = [...new Set([...cued, ...(shot.at ? [] : Object.keys(people))])];
+        if (!here.length || !text) return null;
+        const first = DOES.map(([what, w]) => { const m = w.exec(text); return m && !/(?:\b(?:not|never|nobody|cannot|without|no one|nothing|to be)|n't)\b[^.!?]{0,14}$/i.test(text.slice(0, m.index)) ? [m.index, what] : null; }).filter(Boolean).sort((a, b) => a[0] - b[0])[0];
+        if (!first) return null;
+        // 'How do you beat them?' and 'it would collapse' are only talk: nobody does it
+        if (/^(?:hit|fall|throw|leave|jump|lie)$/.test(first[1]) && /\b(?:if|would|could|might|otherwise|how (?:do|does|can))\b/i.test(text)) return null;
+        const [at, what] = first, before = text.slice(0, at), after = text.slice(at);
+        const named = (id, t) => { const like = cast?.[id]?.like || id, w = WHO[like] || PEOPLE.find(([k]) => k === like)?.[1].source.match(/\(\?:(.*)\)/)?.[1]; const m = [...t.matchAll(new RegExp(`(?<!\\w)(?:${id}${w ? `|${w}` : ''})(?!\\w)`, 'gi'))].pop(); return m ? m.index : -1; };
+        const kind = id => specOf(id, cast).kind || 'man', human = here.filter(id => !/beast|bird/.test(kind(id)));
+        const said = before.match(/\b(they|we|people|everyone|all|both|he|she|it|i)\b(?!.*\b(?:they|we|people|everyone|all|both|he|she|it|i)\b)/i)?.[1]?.toLowerCase(), by = here.map(id => [id, named(id, before)]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1])[0];
+        let who;
+        if (by && !(said && before.toLowerCase().lastIndexOf(said) > by[1])) who = [by[0]];
+        else if (/they|we|people|everyone|all|both/.test(said || '') && SINGLE.includes(what)) who = (cued.length ? cued : here).filter(id => human.includes(id) || what === 'eat');
+        else {
+            const fits = id => (said === 'he' ? kind(id) !== 'woman' : said === 'she' ? kind(id) === 'woman' : said === 'it' ? /beast|bird/.test(kind(id)) : true);
+            who = [[last].filter(id => here.includes(id) && fits(id) && said), cued.filter(fits), here.filter(fits), here].find(l => l.length).slice(0, 1);
+        }
+        if (!who.length) return null;
+        const to = here.map(id => [id, who.includes(id) ? -1 : named(id, after)]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1])[0]?.[0];
+        const item = ITEMS.map(([id, w]) => [id, after.search(w)]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1])[0]?.[0] || (what === 'give' ? (/pa[iy]|s[oe]l|le?nd/i.test(after.slice(0, 5)) ? 'money' : shot.things?.[0]?.[0]) : '');
+        const small = { eat: /cake|bread|tea|food/, read: /letter|news|book|scroll/ }[what];
+        return { who, what, to, item: !small || small.test(item) ? item : '' };
+    }
+
     function direct(text, before) {
         const t = String(text).replace(/\*\*/g, ''), scene = SCENES.find(([w]) => w.test(t)), named = PEOPLE.filter(([, w]) => w.test(t)).map(([id]) => id);
         const thing = OBJECTS.find(([id, w]) => w.test(t) && !(id === 'sword' && scene?.[1] === 'battle'))?.[0];
@@ -532,7 +780,7 @@
         return { shot, at, who, abroad };
     }
 
-    window.LearnToon = { stage, still, direct, cast: CAST, places: Object.keys(PLACES), things: Object.keys(THINGS), moods: MOODS, poses: POSES, weather: Object.keys(WEATHER) };
+    window.LearnToon = { stage, still, direct, enact, cast: CAST, places: Object.keys(PLACES), things: Object.keys(THINGS), moods: MOODS, poses: POSES, weather: Object.keys(WEATHER) };
 
     // ---------- As a picture in the step by step lessons ----------
     // shots: [[words, shot], ...]. Words that start with someone's name ("lencho: ...") are said by them
@@ -545,11 +793,11 @@
         const go = i => {
             // Going back replays from the start so everyone is where they should be
             const from = i > at || !i ? i : 0;
-            for (let n = from; n <= i; n++) s.show(spec.shots[n][1] || {});
+            for (let n = from; n <= i; n++) { const { who, text } = lineOf(spec.shots[n][0], spec.cast); s.show(spec.shots[n][1] || {}, text, who, n < i); }
             at = i;
             const { who, text } = lineOf(spec.shots[i][0], spec.cast);
-            if (who) s.say(who, text);
-            kit.say(el, who ? '' : text);
+            if (who) s.say(who);
+            kit.say(el, who ? `\u201C${text}\u201D` : text);
             back.disabled = !at;
             next.textContent = at === spec.shots.length - 1 ? 'Start again' : 'Next';
         };

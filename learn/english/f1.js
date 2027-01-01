@@ -70,7 +70,7 @@ LearnAdd('english', {
                     ['The corn was full of flowers. All it needed was a good shower of rain.', { lencho: '36 think' }],
                     ['lencho: Now we\'re really going to get some water, my dear!', { lencho: '40 happy point right', wife: '74 happy in-right left' }],
                     ['wife: Yes, if God is willing.', { wife: '70 happy pray left' }],
-                    ['While they were eating dinner, big drops began to fall.', { sky: 'rain', lencho: '40 shock up', wife: '66 happy up left', son: '88 happy in-right' }],
+                    ['While they were eating dinner, big drops began to fall.', { do: 'lencho eat food, wife eat food, son eat food > lencho up, wife up, son jump', sky: 'rain', lencho: '40 shock up', wife: '66 happy up left', son: '88 happy in-right' }],
                     ['lencho: These aren\'t raindrops. They are new coins!', { lencho: '46 happy dance', son: '84 happy dance left', things: [['coins', 22, 0, 1.3, 'pop']] }]
                 ] },
                 ask: ['Why does Lencho call the raindrops new coins?', ['They are shiny and hard', 'He finds coins in the field', 'A good crop will bring him money', 'He is making a joke about tax'], 2, 'Think about what a farmer does with a good harvest.', 'Rain means corn, and corn can be sold. This is a metaphor.']
@@ -79,11 +79,11 @@ LearnAdd('english', {
                 title: 'The sky turns white',
                 say: ['The rain turns into **hail**. It falls for a whole hour.', 'By the end there isn\'t a single leaf left. The family has lost everything.'],
                 see: { kind: 'toon', shots: [
-                    ['Then a strong wind began to blow, and the rain turned to hail.', { at: 'field', sky: 'hail', lencho: '40 shock', wife: '64 scared left', son: '84 happy up' }],
-                    ['The boys ran out to pick up the frozen pearls.', { son: '20 happy run' }],
+                    ['Then a strong wind began to blow, and the rain turned to hail.', { do: 'lencho look, wife hug son', at: 'field', sky: 'hail', lencho: '40 shock', wife: '64 scared left', son: '84 happy up' }],
+                    ['The boys ran out to pick up the frozen pearls.', { do: 'son pick > son pick', son: '20 happy run' }],
                     ['lencho: This is really bad. I hope it stops soon.', { lencho: '44 scared pray' }],
-                    ['It didn\'t stop. For an hour the hail fell on the house, the garden and the corn.', { sky: 'hail dark', lencho: '44 sad', wife: '64 cry left', son: '26 sad' }],
-                    ['When it was over, the field was white, as if someone had covered it with salt.', { at: 'snow', lencho: '40 cry', wife: '60 cry left', son: '76 sad left' }],
+                    ['It didn\'t stop. For an hour the hail fell on the house, the garden and the corn.', { do: 'wife hug son', sky: 'hail dark', lencho: '44 sad', wife: '64 cry left', son: '26 sad' }],
+                    ['When it was over, the field was white, as if someone had covered it with salt.', { do: 'lencho kneel', at: 'snow', lencho: '40 cry', wife: '60 cry left', son: '76 sad left' }],
                     ['lencho: A cloud of locusts would have left more than this.', { lencho: '40 cry hug' }],
                     ['There would be no corn this year. They had only one hope left.', { lencho: '40 sad think', things: [['no', 20, -10, 1]] }]
                 ] },
@@ -97,7 +97,7 @@ LearnAdd('english', {
                     ['He believed that God\'s eyes see everything. So on Sunday, he began a letter.', { lencho: '44 happy write', things: [['letter', 60, -10, 1.4, 'pop']] }],
                     ['lencho: God, if you don\'t help me, my family will go hungry this year.', { lencho: '44 sad write' }],
                     ['lencho: I need a hundred pesos to sow my field again.', { lencho: '44 sad pray', things: [['money', 64, 0, 1.4, 'pop']] }],
-                    ['He wrote "To God" on the envelope, walked to town, and dropped it into the letter box.', { at: 'town', lencho: '70 happy in-left', things: [['letter', 82, -40, 1.2, 'drop']] }]
+                    ['He wrote "To God" on the envelope, walked to town, and dropped it into the letter box.', { do: 'lencho write > lencho walk 86 > lencho give letter', at: 'town', lencho: '70 happy in-left', things: [['letter', 82, -40, 1.2, 'drop']] }]
                 ] },
                 ask: ['Why did Lencho want 100 pesos?', ['To buy a new house', 'To sow his field again and live until the next crop', 'To pay the postmaster', 'To travel to the city'], 1, 'What does a farmer need after losing a crop?', 'He needed seeds for the field, and food until the new corn came.']
             },
@@ -105,14 +105,14 @@ LearnAdd('english', {
                 title: 'The postmaster\'s plan',
                 say: ['The postmaster laughs at first. Then he thinks about how strong this man\'s faith is.', 'He decides to answer. He collects **70 pesos** and signs the letter "God".'],
                 see: { kind: 'toon', shots: [
-                    ['At the post office, a postman found the strange letter and took it to his boss.', { at: 'post', clerk: '34 happy in-left', master: '64 happy left', things: [['letter', 49, -90, 0.9]] }],
+                    ['At the post office, a postman found the strange letter and took it to his boss.', { do: 'clerk pick letter > clerk give letter master', at: 'post', clerk: '34 happy in-left', master: '64 happy left', things: [['letter', 49, -90, 0.9]] }],
                     ['clerk: Look at this one, sir. It\'s for God!', { clerk: '38 happy point' }],
-                    ['The postmaster, a fat and friendly man, burst out laughing.', { master: '64 happy dance left', clerk: '34 happy dance' }],
+                    ['The postmaster, a fat and friendly man, burst out laughing.', { do: 'master laugh, clerk laugh', master: '64 happy dance left', clerk: '34 happy dance' }],
                     ['But almost at once, he became serious.', { master: '60 think plain', clerk: '30 plain' }],
                     ['master: What faith! I wish I believed the way this man believes.', { master: '60 love hug' }],
-                    ['When he opened it, he saw that a reply needed more than kind words. It needed money.', { master: '60 shock', things: [['money', 80, 0, 1.2, 'pop']] }],
+                    ['When he opened it, he saw that a reply needed more than kind words. It needed money.', { do: 'master read letter', master: '60 shock', things: [['money', 80, 0, 1.2, 'pop']] }],
                     ['master: Friends, please give something. It\'s an act of charity.', { master: '56 happy point left', clerk: '30 happy', clerk2: '14 happy in-left' }],
-                    ['He gave part of his own salary too. But they could collect only 70 pesos.', { master: '56 happy', things: [['coins', 76, 0, 1.3, 'pop']] }],
+                    ['He gave part of his own salary too. But they could collect only 70 pesos.', { do: 'master give money clerk', master: '56 happy', things: [['coins', 76, 0, 1.3, 'pop']] }],
                     ['He put the money in an envelope, with a letter holding just one word: God.', { master: '56 happy write', things: [['letter', 74, 0, 1.4, 'pop']] }]
                 ] },
                 ask: ['Why did the postmaster answer the letter?', ['It was the law', 'He wanted to be famous', 'He owed Lencho money', 'He didn\'t want Lencho\'s faith to be shaken'], 3, 'What did he admire about Lencho?', 'He was moved by the faith in the letter and wanted to protect it.']
@@ -122,13 +122,13 @@ LearnAdd('english', {
                 say: ['Lencho isn\'t surprised that the money came. But he counts it, and it is only 70 pesos.', 'He decides that the post office workers stole the rest. That is the **irony** of the story.'],
                 see: { kind: 'toon', shots: [
                     ['Next Sunday, Lencho came to ask if there was a letter for him.', { at: 'post', master: '76 happy left', lencho: '34 happy in-left' }],
-                    ['The postmaster handed it over, feeling happy that he had done a good deed.', { master: '66 happy point left', things: [['letter', 50, -80, 1]] }],
-                    ['Lencho wasn\'t surprised at all. He had been sure the money would come.', { lencho: '34 plain', things: [['coins', 50, 0, 1.3, 'pop']] }],
-                    ['Then he counted it, and he became angry.', { lencho: '34 angry hips', master: '72 shock' }],
-                    ['God couldn\'t have made a mistake! He asked for paper and ink, and wrote again.', { lencho: '34 angry write' }],
+                    ['The postmaster handed it over, feeling happy that he had done a good deed.', { do: 'master give letter lencho', master: '66 happy point left', things: [['letter', 50, -80, 1]] }],
+                    ['Lencho wasn\'t surprised at all. He had been sure the money would come.', { do: 'lencho hold letter', lencho: '34 plain', things: [['coins', 50, 0, 1.3, 'pop']] }],
+                    ['Then he counted it, and he became angry.', { do: 'lencho hold money > lencho hips', lencho: '34 angry hips', master: '72 shock' }],
+                    ['God couldn\'t have made a mistake! He asked for paper and ink, and wrote again.', { do: 'lencho write', lencho: '34 angry write' }],
                     ['lencho: God, only 70 pesos reached me. Send me the rest.', { lencho: '34 angry write', things: [['letter', 50, 0, 1.4]] }],
                     ['lencho: But don\'t send it by post. The people here are a bunch of crooks!', { lencho: '34 angry point' }],
-                    ['The very people who had helped him were standing right there.', { master: '64 sad', clerk: '80 shock in-right left', clerk2: '93 sad in-right left' }]
+                    ['The very people who had helped him were standing right there.', { do: '-', master: '64 sad', clerk: '80 shock in-right left', clerk2: '93 sad in-right left' }]
                 ] },
                 ask: ['What is the irony here?', ['Lencho calls his real helpers thieves', 'God wrote the letter', 'The letter was lost', 'The postmaster stole the money'], 0, 'Who really gave the 70 pesos?', 'The employees gave their own money, and he calls them crooks. We know the truth, but he doesn\'t.']
             }
