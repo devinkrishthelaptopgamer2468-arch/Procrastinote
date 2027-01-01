@@ -7,7 +7,7 @@
          EmailJS, Supabase for accounts and chat, and the CDN for the text-recognition files),
          so injected code can't leak keys elsewhere. Pictures may load from any https site
          (for picture links in notes). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://api.groq.com https://api.emailjs.com https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://api.groq.com https://api.emailjs.com https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://open.spotify.com data: blob:; frame-src 'self' https://open.spotify.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#EEF1F7">
     <title>Procrastinote | Educational Planner</title>
@@ -1433,6 +1433,17 @@
                                 <span><strong>Keep it low.</strong> Loud tones can hurt your ears.</span>
                             </p>
                         </div>
+
+                        <!-- Spotify's own player, from a pasted link. Nothing loads from Spotify until a link is opened. -->
+                        <div class="spotify-box" id="spotify-box">
+                            <h4>Your Spotify</h4>
+                            <ul id="spotify-list" class="spotify-list" hidden></ul>
+                            <form id="spotify-form" class="spotify-form" novalidate>
+                                <input type="text" id="spotify-link" inputmode="url" placeholder="Paste a Spotify link" aria-label="Spotify link" aria-describedby="spotify-note" autocomplete="off" autocapitalize="off" spellcheck="false">
+                                <button type="submit" class="btn primary-btn btn-sm">Add</button>
+                            </form>
+                            <p id="spotify-note" class="spotify-note" role="status">In Spotify, press Share, then Copy link.</p>
+                        </div>
                     </div>
 
                     <!-- Focus stats: study minutes from the timer, per day and per subject, this week -->
@@ -1907,6 +1918,22 @@
 
     <!-- AI assistant -->
     <div id="ai-assistant" class="ai-assistant">
+        <!-- The Spotify player sits above this button, so it stays on every page and follows the button in every theme -->
+        <section id="spotify-player" class="spotify-player" aria-label="Spotify player" hidden>
+            <div class="spotify-bar">
+                <strong id="spotify-title" class="spotify-name"></strong>
+                <button type="button" id="spotify-size" class="spotify-tool" aria-expanded="false" aria-label="Show songs" title="Show songs">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+                </button>
+                <a id="spotify-out" class="spotify-tool" target="_blank" rel="noopener" aria-label="Open in Spotify" title="Open in Spotify">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+                </a>
+                <button type="button" id="spotify-close" class="spotify-tool" aria-label="Close Spotify" title="Close Spotify">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+            <div id="spotify-frame"></div>
+        </section>
         <button id="ai-mascot-fab" class="ai-mascot-fab" aria-label="Open the AI assistant">
             <svg class="classic-only" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 11V7"/><circle cx="12" cy="5" r="2"/><path d="M8 15h.01M16 15h.01M9 19c1.5 1 4.5 1 6 0"/></svg>
             <span class="robot-icon fab-robot not-classic">
