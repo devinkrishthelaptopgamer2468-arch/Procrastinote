@@ -4,9 +4,11 @@
 //   subjects with films: true, each one can also be watched like a video (learn/video.js)
 // - Exam prep: notes whose key words you can hide, flashcards, a quiz that remembers your
 //   mistakes, written questions you mark yourself, and a timed practice paper
+// - On its first page: a plan for your exams (learn-plan.js), five questions a day, and your weak spots
 // learn-data.js lists the subjects. What's inside each one is in the learn folder and loads when you open it.
 // Loaded before school-app.js and uses its globals when called: appState, saveState, escapeHTML,
-// showConfirm, gotoPage. school-app.js and classes.js call window.Learn.
+// showConfirm, showToast, gotoPage, upcomingExams, examTitle, and the AI helper (aiAvailable, callGroq).
+// school-app.js and classes.js call window.Learn.
 (function () {
     'use strict';
 
@@ -24,6 +26,8 @@
     const PAPER_KEY = 'procrastinote_learn_paper'; // a paper you're in the middle of, so a reload doesn't lose it
     const WAY_KEY = 'procrastinote_learn_way'; // 'lesson' or 'exam': how you studied last time on this device
     const VIEW_KEY = 'procrastinote_learn_view'; // 'steps' if you'd rather do lessons step by step than watch them
+    const TODAY_KEY = 'procrastinote_learn_today'; // the chapters your exam plan gave you today, so the list stays the same all day
+    const DAILY_KEY = 'procrastinote_learn_daily'; // today's five questions, and where you are in them
     const SHARE_PREFIX = '📘 Study: '; // a class chat message starting with this gets an "Open in Learn" button
     const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 
@@ -55,6 +59,10 @@
         ticks: {},        // '<written id>-<point>' -> true
         paper: null,      // see startPaper()
         askSixth: false,  // changing your 6th subject
+        daily: null,      // today's five questions while you do them, see startDaily()
+        planEdit: '',     // the exam whose chapters you're picking
+        kept: {},         // name of a fold-out box -> true while it's open
+        tutor: null,      // what you asked about the step you're on, see askStep()
         flick: ''         // 'known' or 'again': how the last flashcard leaves
     });
     let ui = freshUi();
@@ -197,8 +205,11 @@
         });
     }
 
-    async function load(topic) {
-        if (topic.state === 'ready' || topic.state === 'loading') return;
+    function load(topic) {
+        if (topic.state !== 'ready' && topic.state !== 'loading') topic.loading = loadNow(topic);
+        return topic.loading;
+    }
+    async function loadNow(topic) {
         topic.state = 'loading';
         try {
             await Promise.all([...COMMON, ...(topic.films ? FILMS : topic.toons ? FILMS.slice(0, 2) : []), ...topic.files].map(loadFile));
@@ -217,27 +228,29 @@
         exam: wayArt('<path class="line" d="M4 20.500h15"/><path class="pen" d="M9 17.500l.8-3.800L17.500 6l3 3-7.700 7.700z"/>')
     };
 
+    const openingHtml = '<p class="learn-opening" aria-label="Opening"><i></i><i></i><i></i></p>';
     const loadingHtml = topic => `
         <div class="learn-head">${backHtml()}
             <div class="learn-head-text"><h3>${esc(topic.title)}</h3></div></div>
         <div class="card learn-pane" role="status">${topic.state === 'failed'
             ? '<p>This subject didn\'t load. Check your internet and try again.</p><div class="learn-row"><button type="button" class="btn primary-btn" data-learn="load">Try again</button></div>'
-            : '<p class="learn-opening" aria-label="Opening"><i></i><i></i><i></i></p>'}</div>`;
+            : openingHtml}</div>`;
 
     // ---------- Progress ----------
     // appState.learn = { 'food-production:known:1x2y': 1, ... }: one flat list, so what you do on two
     // devices is merged item by item. Kinds: done (unit learned), known (card),
-    // wrong (question), step (lesson step finished), seen (video watched to the end).
+    // wrong (question), step (lesson step finished), seen (video watched to the end), through (lesson finished),
+    // last (your newest answers in a chapter, like '110111'), in and ready (chapters of an exam, see "Your exam plan").
     function progress() {
         if (!appState.learn || typeof appState.learn !== 'object' || Array.isArray(appState.learn)) appState.learn = {};
         return appState.learn;
     }
     const has = (topic, kind, id) => !!progress()[`${topic.id}:${kind}:${id}`];
 
-    function mark(topic, kind, id, on) {
-        const key = `${topic.id}:${kind}:${id}`;
-        if (!!progress()[key] === !!on) return;
-        if (on) progress()[key] = 1;
+    const mark = (topic, kind, id, on) => put(`${topic.id}:${kind}:${id}`, on ? 1 : undefined);
+    function put(key, value) {
+        if (progress()[key] === value) return;
+        if (value) progress()[key] = value;
         else delete progress()[key];
         clearTimeout(saveTimer);
         saveTimer = setTimeout(saveNow, 400); // saving redraws every page, so wait for quick taps to stop
@@ -256,6 +269,27 @@
         const made = topic.maker ? Object.keys(progress()).filter(k => k.startsWith(start)).map(k => topic.maker.make(k.slice(start.length - 1))).filter(Boolean) : [];
         return [...topic.questions.filter(q => has(topic, 'wrong', questionId(q))), ...made];
     }
+    // Been through it at least once, one way or another
+    const studied = (topic, unitId) => ['done', 'seen', 'through', 'last'].some(kind => has(topic, kind, unitId));
+
+    // ---------- Weak spots ----------
+    const LAST = 20, ENOUGH = 4, WEAK = 0.7; // how many answers are kept, how many it takes to tell, and under which share it's weak
+    function noteAnswer(topic, unitId, right) {
+        const key = `${topic.id}:last:${unitId}`;
+        put(key, `${progress()[key] || ''}${right ? 1 : 0}`.slice(-LAST));
+    }
+    // The weakest first: [{ topic, unit, right, total }]
+    const weakSpots = topics => topics.flatMap(topic => topic.units.map(unit => {
+        const last = String(progress()[`${topic.id}:last:${unit.id}`] || '');
+        return { topic, unit, right: last.split('1').length - 1, total: last.length };
+    })).filter(w => w.total >= ENOUGH && w.right / w.total < WEAK).sort((a, b) => a.right / a.total - b.right / b.total);
+
+    const goButton = (topic, unit, what, label, look = 'ghost-btn') =>
+        `<button type="button" class="btn ${look} btn-sm" data-learn="go" data-topic="${esc(topic.id)}" data-id="${esc(unit?.id || 'all')}" data-what="${what}">${label}</button>`;
+    const weakHtml = (list, named) => `<ul class="learn-weak">${list.map(({ topic, unit, right, total }) => `<li>
+        <div><strong>${esc(unit.title)}</strong><span>${named ? `${esc(topic.title)}. ` : ''}${right} right out of your last ${total}</span>${barHtml(right, total, `Right answers in ${unit.title}`)}</div>
+        <div>${goButton(topic, unit, 'lesson', 'Learn it again', 'secondary-btn')}${goButton(topic, unit, 'quiz', 'Quiz')}</div></li>`).join('')}</ul>`;
+
     const nextUnit = topic => unitsNow(topic).find(u => !has(topic, 'done', u.id));
 
     // ---------- Pen and paper, and fixing mistakes (subjects with handsOn: true) ----------
@@ -331,6 +365,7 @@
         `<div class="learn-bar${from === undefined ? '' : ' grow'}" ${from === undefined ? '' : `style="--from:${(from / max) * 100}%"`} role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"><span style="width:${max ? (value / max) * 100 : 0}%"></span></div>`;
 
     // ---------- Drawing ----------
+    const drawnOf = () => JSON.stringify([progress(), appState.exams]);
     function draw(focus) {
         const el = root();
         player?.stop();
@@ -342,13 +377,13 @@
         const rows = ['.learn-units', '.cls-tabs'];
         const swiped = rows.map(s => el.querySelector(s)?.scrollLeft || 0);
         const topic = topicNow();
-        if (topic && topic.state !== 'ready') {
+        if (topic && topic.state !== 'ready' && !ui.daily) {
             if (topic.state === 'new') load(topic);
             el.innerHTML = loadingHtml(topic);
             showChange(el, was);
             return;
         }
-        el.innerHTML = topic ? topicHtml(topic) : homeHtml();
+        el.innerHTML = ui.daily ? dailyHtml(topic) : topic ? topicHtml(topic) : homeHtml();
         rows.forEach((s, i) => {
             const row = el.querySelector(s), active = row?.querySelector('.active');
             if (!row) return;
@@ -361,7 +396,7 @@
         mountFilm(topic);
         showChange(el, was, flick);
         ui.move = '';
-        drawnFrom = JSON.stringify(progress());
+        drawnFrom = drawnOf();
         if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
         runClock();
     }
@@ -369,6 +404,7 @@
     // Where you are. Numbers say which way to slide: a tab further right comes in from the right
     function sceneNow() {
         const topic = topicNow();
+        if (ui.daily) return { page: 'daily', waiting: !ui.daily.list, question: ui.daily.at };
         if (!topic) return { page: 'home' };
         if (topic.state !== 'ready') return { page: topic.id, waiting: true };
         const exam = wayOf(topic) === 'exam';
@@ -403,11 +439,16 @@
             <div class="learn-row"><button type="button" class="btn secondary-btn" data-learn="sixth" data-id="none">Something else, or I don't have one</button></div>
         </section>`;
 
+    const myTopics = () => [...SIXTH.filter(t => t.id === sixthNow()), ...TOPICS.filter(t => !t.sixth)];
+
     function homeHtml() {
         const sixth = sixthNow();
         if (SIXTH.length && (!sixth || ui.askSixth)) return askSixthHtml();
-        const mine = [...TOPICS.filter(t => t.id === sixth), ...TOPICS.filter(t => !t.sixth)];
-        return `<div class="learn-topics">${mine.map(t => {
+        const mine = myTopics(), weak = weakSpots(mine).slice(0, 3);
+        return `<div class="learn-home">${planHtml()}
+        <div class="learn-side">${dailyCardHtml()}${weak.length ? `<section class="card learn-pane learn-weak-home"><h3 class="learn-title">Weak spots</h3>
+            <p class="learn-muted">You get these wrong the most. Get more right, and they leave this list.</p>${weakHtml(weak, true)}</section>` : ''}</div>
+        <div class="learn-topics">${mine.map(t => {
             const done = t.units.filter(u => has(t, 'done', u.id)).length;
             return `
                 <button type="button" class="card learn-topic" data-learn="topic" data-id="${esc(t.id)}">
@@ -420,7 +461,233 @@
                     </span>
                 </button>`;
         }).join('')}</div>
-        ${SIXTH.length ? `<p class="learn-muted learn-my-sixth">${sixth === 'none' ? 'Your 6th subject isn\'t here yet.' : `Your 6th subject is ${esc(TOPICS.find(t => t.id === sixth).title)}.`} <button type="button" class="learn-link" data-learn="ask-sixth">Change it</button></p>` : ''}`;
+        ${SIXTH.length ? `<p class="learn-muted learn-my-sixth">${sixth === 'none' ? 'Your 6th subject isn\'t here yet.' : `Your 6th subject is ${esc(TOPICS.find(t => t.id === sixth).title)}.`} <button type="button" class="learn-link" data-learn="ask-sixth">Change it</button></p>` : ''}</div>`;
+    }
+
+    // ---------- Your exam plan ----------
+    // learn-plan.js decides the days. What you've done for an exam is kept as '<topic>:ready:<exam>~<chapter>', and the chapters
+    // you picked yourself as '<topic>:in:<exam>~<chapter>'. A job is the same without the kind: '<topic>:<exam>~<chapter>',
+    // with 'paper' as the chapter on the day before the exam.
+    const Plan = window.LearnPlan;
+    const dayNow = () => Plan.keyOf(new Date());
+    const dayName = key => new Date(...key.split('-').map((n, i) => n - (i === 1))).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    const inDays = n => (n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`);
+
+    // { exams: [{ exam, topic, parts, units, left, ready }], missing: subjects this page doesn't have, days }
+    function examPlan() {
+        const today = dayNow(), missing = [], taken = new Set(), exams = [], groups = [];
+        upcomingExams().forEach(exam => {
+            const sixth = SIXTH.find(t => t.id === sixthNow());
+            const found = Plan.match(exam.subject, TOPICS) || (sixth && /\b(6th|sixth|skill)/i.test(exam.subject) ? { topic: sixth, parts: [] } : null);
+            if (!found) { missing.push(exam.subject); return; }
+            const { topic, parts } = found, start = `${topic.id}:in:${exam.id}~`, left = Plan.between(today, exam.date);
+            const picked = topic.units.filter(u => progress()[start + u.id]), units = picked.length ? picked : Plan.chapters(topic, exam, parts);
+            const isReady = id => has(topic, 'ready', `${exam.id}~${id}`), job = id => `${topic.id}:${exam.id}~${id}`;
+            // If two exams have the same chapter, the first one gets it, and it comes back for the second
+            const mine = units.filter(u => !taken.has(job(u.id).replace(exam.id, '')));
+            mine.forEach(u => taken.add(job(u.id).replace(exam.id, '')));
+            const weak = new Set(weakSpots([topic]).map(w => w.unit));
+            exams.push({ exam, topic, parts, units, mine, left, ready: units.filter(u => isReady(u.id)).length });
+            groups.push({ left, last: isReady('paper') ? '' : job('paper'), jobs: [...mine.filter(u => weak.has(u)), ...mine.filter(u => !weak.has(u))].filter(u => !isReady(u.id)).map(u => job(u.id)) });
+        });
+        // Today's list stays as it is until tomorrow, unless the exams or their chapters change
+        const sign = JSON.stringify(exams.map(e => [e.exam.id, e.exam.date, e.mine.map(u => u.id)]));
+        let kept = null;
+        try { kept = JSON.parse(localStorage.getItem(TODAY_KEY)); } catch (e) { /* it gets made again */ }
+        if (kept?.user !== appState.user.email || kept.day !== today || kept.sign !== sign) kept = null;
+        const days = Plan.days(groups, kept?.jobs);
+        if (!kept) {
+            try { localStorage.setItem(TODAY_KEY, JSON.stringify({ user: appState.user.email, day: today, sign, jobs: days[0]?.jobs || [] })); } catch (e) { /* the list may change during the day */ }
+        }
+        return { exams, missing, days };
+    }
+
+    // 'maths:ex_1~4' -> what to show for it, or null if it's gone
+    function jobOf(key, exams) {
+        const at = key.indexOf(':'), id = key.slice(at + 1), [examId, unitId] = id.split('~');
+        const plan = exams.find(e => e.exam.id === examId), unit = plan && unitOf(plan.topic, unitId);
+        return unit || (plan && unitId === 'paper') ? { ...plan, id, unit, ready: has(plan.topic, 'ready', id) } : null;
+    }
+
+    function jobHtml(key, exams) {
+        const job = jobOf(key, exams);
+        if (!job) return '';
+        const { topic, unit, exam, parts } = job, old = unit && studied(topic, unit.id);
+        const title = unit ? unit.title : `Practice paper for ${examTitle(exam)}`;
+        return `<li class="learn-job${job.ready ? ' ready' : ''}">
+            <button type="button" class="learn-job-tick" role="checkbox" aria-checked="${job.ready}" aria-label="Done: ${esc(title)}" data-learn="job-done" data-topic="${esc(topic.id)}" data-id="${esc(job.id)}"></button>
+            <button type="button" class="learn-job-go" data-learn="go" data-topic="${esc(topic.id)}" data-id="${esc(unit?.id || 'all')}" data-part="${esc(!unit && parts.length === 1 ? parts[0] : '')}" data-what="${!unit ? 'paper' : old ? 'quiz' : 'lesson'}">
+                <strong>${esc(title)}</strong><span>${esc(topic.title)}. ${!unit ? 'Then fix your mistakes' : old ? 'Go over it with a quiz' : 'Learn it'}</span></button></li>`;
+    }
+
+    const foldHtml = (name, title, inside) => `<details class="learn-fold" data-keep="${name}" ${ui.kept[name] ? 'open' : ''}><summary>${title}</summary>${inside}</details>`;
+
+    function planHtml() {
+        const { exams, missing, days } = examPlan();
+        const gone = missing.length ? `<p class="learn-muted">Not in the plan, because this page doesn't have ${missing.length > 1 ? 'them' : 'it'} yet: ${esc([...new Set(missing)].join(', '))}.</p>` : '';
+        const card = inside => `<section class="card learn-pane learn-plan" aria-labelledby="learn-plan-title"><h3 class="learn-title" id="learn-plan-title">Your exam plan</h3>${inside}</section>`;
+        if (!exams.length) {
+            return card(`<p class="learn-muted">Add your exams and what's in them, and you'll see which chapter to do each day.</p>${gone}
+                <div class="learn-row"><button type="button" class="btn ${missing.length ? 'secondary-btn' : 'primary-btn'}" data-learn="exams">${missing.length ? 'Open my exams' : 'Add my exams'}</button></div>`);
+        }
+        const now = exams.filter(e => e.left === 0), today = (days[0]?.jobs || []).filter(key => jobOf(key, exams)), left = today.filter(key => !jobOf(key, exams).ready).length;
+        const next = days.slice(1).filter(d => d.jobs.length);
+        const say = left > 4 ? 'That\'s a lot for one day. Start at the top and do what you can.'
+            : left ? `${left === today.length ? 'Do' : 'Still to do:'} ${left === 1 ? 'this one' : `these ${left}`} today.`
+                : today.length ? 'You\'ve done everything for today.' : next.length || days.length ? 'Nothing to do today.' : '';
+        return card(`
+            ${now.length ? `<p class="learn-note"><strong>Today: ${esc(now.map(e => examTitle(e.exam)).join(' and '))}.</strong> Good luck!</p>` : ''}
+            ${say ? `<p class="learn-muted">${say}</p>` : ''}
+            ${today.length ? `<ul class="learn-jobs">${today.map(key => jobHtml(key, exams)).join('')}</ul>` : ''}
+            ${next.length ? foldHtml('days', 'The next days', next.slice(0, 14).map(d => `<h4>${d.day === 1 ? 'Tomorrow' : dayName(Plan.later(dayNow(), d.day))}</h4><ul class="learn-jobs">${d.jobs.map(key => jobHtml(key, exams)).join('')}</ul>`).join('')) : ''}
+            ${foldHtml('exams', `Your ${plural(exams.length, 'exam')}`, exams.map(examRowHtml).join(''))}${gone}`);
+    }
+
+    function examRowHtml({ exam, topic, units, left, ready }) {
+        const editing = ui.planEdit === exam.id;
+        return `<section class="learn-exam"><div class="learn-exam-head"><div><strong>${esc(examTitle(exam))}</strong><span>${inDays(left)}, ${ready} of ${plural(units.length, unitWord(topic))} ready</span></div>
+            <button type="button" class="btn ghost-btn btn-sm" data-learn="plan-edit" data-id="${esc(exam.id)}" aria-expanded="${editing}">${editing ? 'Close' : 'Change the chapters'}</button></div>
+            ${barHtml(ready, units.length, 'Ready for the exam')}
+            ${editing ? `<fieldset class="learn-ticks learn-exam-units"><legend>What's in this exam?</legend>${topic.units.map((u, i) => `${partAt(topic.units, i) ? `<span class="learn-part">${esc(partAt(topic.units, i))}</span>` : ''}
+                <label><input type="checkbox" data-plan-unit="${esc(u.id)}" data-exam="${esc(exam.id)}" ${units.includes(u) ? 'checked' : ''}><span>${esc(u.title)}</span></label>`).join('')}</fieldset>` : ''}</section>`;
+    }
+
+    function pickChapter(box) {
+        const { exam, topic, units } = examPlan().exams.find(e => e.exam.id === box.dataset.exam), ids = new Set(units.map(u => u.id));
+        if (box.checked) ids.add(box.dataset.planUnit);
+        else ids.delete(box.dataset.planUnit);
+        if (!ids.size) {
+            box.checked = true;
+            showToast('An exam needs at least one chapter.');
+            return;
+        }
+        topic.units.forEach(u => mark(topic, 'in', `${exam.id}~${u.id}`, ids.has(u.id)));
+        draw(`[data-plan-unit="${box.dataset.planUnit}"]`);
+    }
+
+    // You've finished a chapter: that's done for the next exam it's in, and for any other exam soon after it
+    function chapterReady(topic, unitId) {
+        const mine = examPlan().exams.filter(e => e.topic === topic && e.units.some(u => u.id === unitId));
+        mine.filter(e => e.exam.date <= Plan.later(mine[0].exam.date, 14)).forEach(e => mark(topic, 'ready', `${e.exam.id}~${unitId}`, true));
+        // What was kept for exams you've removed isn't needed any more
+        const exams = new Set((appState.exams || []).map(e => e.id));
+        Object.keys(progress()).forEach(key => {
+            const exam = key.match(/^[^:]+:(?:in|ready):([^~]+)~/)?.[1];
+            if (exam && !exams.has(exam)) put(key);
+        });
+    }
+
+    // ---------- Daily 5 ----------
+    // { user, day, list: [{ topic, id }], at, right: [1, 0, ...] }. Days you finished are kept as 'daily:day:2027-01-01'
+    const DAILY = { id: 'daily' }, FIVE = 5, DAYS_KEPT = 120;
+    function savedDaily() {
+        try {
+            const d = JSON.parse(localStorage.getItem(DAILY_KEY));
+            return d?.user === appState.user.email && d.day === dayNow() && d.list?.length ? d : null;
+        } catch (e) { return null; }
+    }
+    function keepDaily() {
+        try { localStorage.setItem(DAILY_KEY, JSON.stringify(ui.daily)); } catch (e) { /* a reload starts them again */ }
+    }
+    function daysInARow() {
+        let day = dayNow(), n = 0;
+        if (!has(DAILY, 'day', day)) day = Plan.later(day, -1); // you still have all of today
+        for (; has(DAILY, 'day', day); day = Plan.later(day, -1)) n++;
+        return n < 2 ? '' : `${n}${n >= DAYS_KEPT ? '+' : ''} days in a row.`;
+    }
+
+    function dailyCardHtml() {
+        const d = savedDaily(), done = has(DAILY, 'day', dayNow());
+        return `<section class="card learn-pane learn-daily" aria-labelledby="learn-daily-title"><h3 class="learn-title" id="learn-daily-title">Daily 5</h3>
+            <p class="learn-muted">${done ? `Done for today${d ? `: ${d.right.filter(Boolean).length} out of ${d.list.length}` : ''}. New ones come tomorrow.` : `Five quick questions, mostly ones you got wrong before.`}</p>
+            ${done ? '' : `<div class="learn-row"><button type="button" class="btn primary-btn" data-learn="daily">${d?.at ? `Carry on with question ${d.at + 1}` : 'Start'}</button></div>`}
+            ${daysInARow() ? `<p class="learn-run">${daysInARow()}</p>` : ''}</section>`;
+    }
+
+    // Takes one from each list in turn
+    function inTurn(lists) {
+        const piles = lists.map(list => list.slice()), out = [];
+        while (piles.some(p => p.length)) piles.forEach(p => { if (p.length) out.push(p.shift()); });
+        return out;
+    }
+
+    // At most three subjects, so there isn't too much to load: first those with mistakes, then those in today's plan
+    function dailyTopics() {
+        const keys = Object.keys(progress()), mine = myTopics(), having = start => shuffle(mine.filter(t => keys.some(k => k.startsWith(t.id + start))));
+        const { days, exams } = examPlan(), begun = having(':');
+        return [...new Set([...having(':wrong:').slice(0, 2), ...(days[0]?.jobs || []).map(key => jobOf(key, exams)?.topic).filter(Boolean), ...(begun.length ? begun : shuffle(mine))])].slice(0, 3);
+    }
+
+    function pickDaily(topics) {
+        const from = (topic, ids) => ids.map(id => ({ topic: topic.id, id }));
+        const old = inTurn(topics.map(t => from(t, shuffle(mistakes(t)).map(questionId)))).slice(0, FIVE - 1);
+        const others = inTurn(shuffle(topics).map(t => {
+            const some = t.units.filter(u => studied(t, u.id)), units = (some.length ? some : t.units).map(u => u.id);
+            const pool = t.questions.filter(q => !q.paperOnly && units.includes(q.unit) && !has(t, 'wrong', questionId(q)));
+            return from(t, [...(t.maker ? t.maker.fresh(units, 2) : []), ...leastSeen(pool, FIVE).map(questionId)]);
+        }));
+        return shuffle([...old, ...others.slice(0, FIVE - old.length)]);
+    }
+
+    async function startDaily() {
+        const waiting = ui.daily = { at: 0 }, kept = savedDaily();
+        ui.topic = null;
+        draw();
+        const topics = kept ? TOPICS.filter(t => kept.list.some(q => q.topic === t.id)) : dailyTopics();
+        await Promise.all(topics.map(load));
+        if (ui.daily !== waiting) return; // you've gone back
+        const ready = topics.filter(t => t.state === 'ready');
+        ui.daily = ready.length < (kept ? topics.length : 1) ? { at: 0, failed: true }
+            : kept || { user: appState.user.email, day: dayNow(), list: pickDaily(ready), at: 0, right: [] };
+        showDaily();
+    }
+
+    // Each question is a quiz of its own, so answering works the same as in Exam prep
+    function showDaily(focus) {
+        const d = ui.daily;
+        while (d.list?.[d.at] && !questionOf(TOPICS.find(t => t.id === d.list[d.at].topic), d.list[d.at].id)) d.list.splice(d.at, 1); // it's been taken out since
+        const now = d.list?.[d.at];
+        ui.topic = now?.topic || null;
+        ui.unit = 'all';
+        ui.part = '';
+        ui.quiz = now ? { daily: true, mistakes: false, ids: [now.id], index: 0, score: 0, picked: -1 } : null;
+        draw(focus);
+    }
+
+    function nextDaily() {
+        const d = ui.daily;
+        sawQuestion(d.list[d.at].id);
+        d.right.push(ui.quiz.score);
+        d.at++;
+        if (d.at === d.list.length) {
+            mark(DAILY, 'day', d.day, true);
+            const oldest = `daily:day:${Plan.later(d.day, -DAYS_KEPT)}`;
+            Object.keys(progress()).filter(k => k.startsWith('daily:day:') && k < oldest).forEach(k => put(k));
+        }
+        keepDaily();
+        showDaily('[data-typed], .learn-option, .learn-finish ~ .learn-row .btn');
+        showPaneStart();
+        if (d.at === d.list.length) Motion.cheer(root().querySelector('.learn-finish'));
+    }
+
+    function leaveDaily() {
+        ui.daily = ui.quiz = null;
+    }
+
+    function dailyHtml(topic) {
+        const d = ui.daily;
+        const page = inside => `<div class="learn-head">${backHtml()}<div class="learn-head-text"><h3>Daily 5</h3><p>Five quick questions, mostly ones you got wrong before.</p></div></div><div class="card learn-pane" ${d.list ? '' : 'role="status"'}>${inside}</div>`;
+        if (d.failed) return page('<p>The questions didn\'t load. Check your internet and try again.</p><div class="learn-row"><button type="button" class="btn primary-btn" data-learn="daily">Try again</button></div>');
+        if (!d.list) return page(openingHtml);
+        if (topic) return page(`${topic.handsOn && !hasPen() ? penHtml() : ''}${questionHtml(topic, { at: d.at, of: d.list.length, daily: true })}`);
+        const score = d.right.filter(Boolean).length;
+        return page(`<h3 class="learn-title learn-finish">${score} out of ${d.list.length}</h3>
+            <p class="learn-muted">${daysInARow()} ${score === d.list.length ? 'All correct.' : 'The ones you missed come back another day.'} New ones come tomorrow.</p>
+            <ul class="learn-done-list">${d.list.map((item, i) => {
+                const t = TOPICS.find(x => x.id === item.topic), q = questionOf(t, item.id), unit = q && unitOf(t, q.unit);
+                return !q ? '' : `<li class="${d.right[i] ? 'right' : 'wrong'}"><b aria-label="${d.right[i] ? 'Right' : 'Wrong'}">${d.right[i] ? '✓' : '✗'}</b><div><strong>${rich(q.q)}</strong><span>${esc(t.title)}${unit ? `. ${esc(unit.title)}` : ''}</span></div>${d.right[i] || !unit ? '' : goButton(t, unit, 'lesson', 'Learn it again')}</li>`;
+            }).join('')}</ul>
+            <div class="learn-row"><button type="button" class="btn primary-btn" data-learn="home">Done</button></div>`);
     }
 
     function topicHtml(topic) {
@@ -504,7 +771,8 @@
             onEnd() {
                 ui.film.at = 0;
                 mark(topic, 'seen', unit.id, true);
-                drawnFrom = JSON.stringify(progress()); // the page already shows this, so saving needn't redraw it
+                chapterReady(topic, unit.id);
+                drawnFrom = drawnOf(); // the page already shows this, so saving needn't redraw it
             },
             onSteps() { setView('steps'); draw(); toTop(); },
             onNext() { openUnit(next.id); }
@@ -577,6 +845,7 @@
             <div class="learn-say">${saysHtml(step.say)}</div>
             ${step.see ? '<div id="learn-see"></div>' : ''}
             <section class="learn-check" id="learn-check" aria-label="Quick check"></section>
+            <section class="learn-tutor" id="learn-tutor" aria-label="Ask about this step"></section>
             <div class="learn-row learn-row-end learn-step-nav">${back}
                 <button type="button" class="btn secondary-btn" id="learn-step-next" data-learn="step-next">${at === steps.length - 1 ? 'Finish' : 'Next'}</button></div></div>`;
     }
@@ -589,6 +858,7 @@
         if (slip) window.LearnVisuals.mount(slip, { kind: 'slip', kinds: topic.slipKinds, items: ui.unit === 'all' ? shuffle(topic.slips).slice(0, MIXED_SLIPS) : inUnit(topic.slips, ui.unit) });
         if (!topic || !check) return;
         const lesson = lessonOf(topic, ui.lesson.unit), step = lesson.steps[ui.lesson.step];
+        drawTutor(topic, unitOf(topic, ui.lesson.unit), step);
         if (see) window.LearnVisuals.mount(see, step.see.kind === 'toon' ? { cast: lesson.cast, ...step.see } : topic.handsOn && step.see.kind === 'worked' ? { hands: true, ...step.see } : step.see);
         if (step.ask) {
             drawCheck(step.ask, []);
@@ -663,6 +933,73 @@
     }
     const shownAnswer = q => q.answer.replace('~', '').split(/(?<=[a-z])\//i)[0]; // only the first of the words it takes
 
+    // ---------- Ask about this step ----------
+    const ASKS = ['Explain it more simply', 'Give me an example', 'Why is this true?'];
+    // What the AI helper is told. The class's helper reads 2000 characters, so the rules come first
+    function tutorRules(topic, unit, step) {
+        const flat = text => text.replace(FRACTION, '($1)/($2)').replace(FRACTION, '($1)/($2)').replace(/\*\*/g, '');
+        return [`You are a patient teacher. A Class 10 CBSE student in India is on one small step of a lesson and wants help with it.
+Use simple everyday words and short sentences, at most 120 words. Explain it in a different way from the step, without repeating it. Only talk about this step and what it needs. If you aren't sure, say so.
+Write maths as plain text like 3/4, x² and √5. No LaTeX, no tables, no headings.`,
+            topic.lang === 'ta' ? 'Answer in easy Tamil. Add an English word in brackets when it helps.' : '',
+            step.ask ? `There is a quick check under the step: "${flat(step.ask.q)}" Never give its answer or say which option is right, even if the student asks. Give a small hint instead.` : '',
+            `Subject: ${topic.title}. Chapter: ${unit.title}. Step: "${step.title}"
+The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0, 2000);
+    }
+    // Models like to use LaTeX and lists anyway
+    const replyHtml = text => text.replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '{$1|$2}').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\times/g, '×').replace(/\^2(?!\d)/g, '²').replace(/\^3(?!\d)/g, '³').replace(/\\[()[\]]|\$/g, '')
+        .split(/\n+/).map(line => line.trim().replace(/^#+\s*/, '').replace(/^[-*]\s+/, '• ')).filter(Boolean).map(line => `<p>${bold(line)}</p>`).join('');
+
+    function drawTutor(topic, unit, step, focus) {
+        const box = document.getElementById('learn-tutor'), id = `${topic.id} ${stepId(unit.id, step)}`;
+        if (!box) return;
+        if (ui.tutor?.id !== id) {
+            ui.tutor = { id, log: [], busy: false, problem: '' };
+            ui.kept.tutor = false;
+        }
+        const { log, busy, problem } = ui.tutor;
+        box.innerHTML = foldHtml('tutor', 'Don\'t get it? Ask about this step', `
+            <div class="learn-chat" role="log">${log.map(m => (m.role === 'user' ? `<p class="learn-asked">${esc(m.content)}</p>` : `<div class="learn-reply">${replyHtml(m.content)}</div>`)).join('')}
+                ${busy ? '<p class="learn-opening" aria-label="Thinking"><i></i><i></i><i></i></p>' : ''}${problem ? `<p class="learn-note">${esc(problem)}</p>` : ''}</div>
+            ${busy ? '' : `<div class="learn-row">${ASKS.map((ask, i) => `<button type="button" class="learn-mode" data-ask="${i}">${ask}</button>`).join('')}</div>
+            <form class="learn-ask-form"><input type="text" data-question aria-label="Your question about this step" placeholder="Or ask your own question" autocomplete="off" maxlength="300"><button type="submit" class="btn primary-btn">Ask</button></form>`}
+            <p class="learn-muted">The AI helper answers, and it can be wrong. If it doesn't match the step, trust the step.</p>`);
+        box.onclick = e => {
+            const chip = e.target.closest('[data-ask]');
+            if (chip) askStep(topic, unit, step, ASKS[chip.dataset.ask]);
+        };
+        box.onsubmit = e => {
+            e.preventDefault();
+            e.stopPropagation(); // onSubmit is for the quiz
+            const question = box.querySelector('input').value.trim();
+            if (question) askStep(topic, unit, step, question);
+        };
+        if (focus) box.querySelector(focus)?.focus({ preventScroll: true });
+    }
+
+    async function askStep(topic, unit, step, question) {
+        const tutor = ui.tutor;
+        if (tutor.busy) return;
+        Object.assign(tutor, { busy: true, problem: '' });
+        tutor.log.push({ role: 'user', content: question });
+        drawTutor(topic, unit, step);
+        let reply = '', problem = '';
+        try {
+            if (await aiAvailable()) {
+                reply = await callGroq(question, tutorRules(topic, unit, step), { history: tutor.log.slice(0, -1) });
+                if (isAiProblemReply(reply)) problem = reply.replace(/^API Error:\s*/, '');
+            } else problem = 'The AI helper isn\'t switched on yet. Add your own free key in Settings, or ask your class admin to add one for your class.';
+        } catch (e) {
+            problem = 'The AI helper didn\'t answer. Check your internet and try again.';
+        }
+        tutor.busy = false;
+        if (problem || !reply) {
+            tutor.log.pop();
+            tutor.problem = problem || 'The AI helper didn\'t answer. Try again.';
+        } else tutor.log.push({ role: 'assistant', content: reply });
+        if (ui.tutor === tutor && ui.topic === topic.id) drawTutor(topic, unit, step, '[data-question]');
+    }
+
     function goToStep(topic, step) {
         ui.move = step > ui.lesson.step ? 'next' : 'back';
         ui.lesson.step = step;
@@ -671,6 +1008,47 @@
     }
 
     // ---------- Notes ----------
+    // Makes a PDF (learn/sheet.js) and saves it. The button says how far it is
+    async function makePdf(button, sheetOf) {
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Making your PDF…';
+        try {
+            await loadFile('learn/sheet.js');
+            await window.LearnSheet.download(await sheetOf(), (page, of) => { if (of > 1) button.textContent = `Making page ${page} of ${of}…`; });
+        } catch (e) {
+            console.error('PDF:', e);
+            showToast('The PDF didn\'t work. Check your internet and try again.');
+        }
+        button.disabled = false;
+        button.textContent = label;
+    }
+
+    const IN_CLASS = 'Class 10 CBSE';
+    function notesSheet(topic) {
+        const unit = unitOf(topic, ui.unit), name = unit ? unit.title : ui.part || topic.title;
+        return {
+            title: name, sub: `${unit || ui.part ? `${topic.title}, ` : ''}${IN_CLASS}. Revision notes.`, name: `${name === topic.title ? name : `${topic.title} - ${name}`} notes`,
+            blocks: unit ? unit.notes : unitsNow(topic).flatMap(u => [{ chapter: u.title }, ...u.notes])
+        };
+    }
+    const hasFormulas = topic => ['maths', 'science'].includes(topic.id);
+    const hasSheet = topic => !['tamil', 'english'].includes(topic.id); // the languages have their notes only
+    async function onePageSheet(topic) {
+        const sheet = (title, blocks) => ({ title, sub: `${IN_CLASS}. From the Learn page.`, name: title, blocks, fit: true });
+        if (hasFormulas(topic)) {
+            await loadFile('learn/formulas.js');
+            return sheet(`${topic.title} formula sheet`, window.LearnFormulas[topic.id].flatMap(([name, ...lines]) => [{ heading: name }, ...lines.map(l => (Array.isArray(l) ? { table: l } : { point: l }))]));
+        }
+        return sheet(`${topic.title} on one page`, [
+            ...(topic.essentials ? [{ heading: 'Learn these first' }, ...topic.essentials.map(point => ({ point }))] : []),
+            ...topic.units.flatMap(u => {
+                const keep = u.notes.filter(b => b.remember);
+                return keep.length ? [{ heading: u.short || u.title }, ...keep.map(b => ({ point: b.remember }))] : [];
+            })
+        ]);
+    }
+
     function notesHtml(topic) {
         const unit = unitOf(topic, ui.unit);
         if (!unit) return overviewHtml(topic);
@@ -681,6 +1059,7 @@
             <div class="learn-row">
                 <button type="button" class="btn secondary-btn btn-sm" data-learn="hide" aria-pressed="${ui.hidden}">${ui.hidden ? 'Show key words' : 'Hide key words'}</button>
                 <button type="button" class="btn ${done ? 'secondary-btn' : 'primary-btn'} btn-sm" data-learn="done">${done ? 'Learned ✓' : 'Mark as learned'}</button>
+                <button type="button" class="btn secondary-btn btn-sm" data-learn="pdf">Download PDF</button>
             </div>
             ${ui.hidden ? '<p class="learn-muted">Say the missing word, then tap the gap to check.</p>' : ''}
             <div class="learn-notes${ui.hidden ? ' hiding' : ''}">${blocksHtml(unit.notes)}</div>
@@ -727,17 +1106,21 @@
         const next = nextUnit(topic);
         const word = unitWord(topic);
         const marks = topic.units.some(u => u.marks);
+        const weak = weakSpots([topic]).filter(w => units.includes(w.unit)).slice(0, 5);
         return `
             <h3 class="learn-title">${next ? `Read a ${word}, flip its cards, then take the quiz` : `Every ${word} learned`}</h3>
             <p class="learn-muted">${next ? marks ? 'Units are in the best order to learn them.' : 'Go in order, or pick the one you need.' : 'Now try the practice paper against the clock.'}</p>
             <div class="learn-row">${next
                 ? `<button type="button" class="btn primary-btn" data-learn="unit" data-id="${esc(next.id)}">${done ? 'Next' : 'Start'}: ${esc(next.title)}</button>`
-                : '<button type="button" class="btn primary-btn" data-learn="tab" data-id="paper">Practice paper</button>'}</div>
+                : '<button type="button" class="btn primary-btn" data-learn="tab" data-id="paper">Practice paper</button>'}
+                ${hasSheet(topic) ? `<button type="button" class="btn secondary-btn" data-learn="pdf-sheet">${hasFormulas(topic) ? 'Formula sheet (PDF)' : 'One-page summary (PDF)'}</button>` : ''}
+                <button type="button" class="btn secondary-btn" data-learn="pdf">${ui.part ? `${esc(ui.part)} notes (PDF)` : 'All the notes (PDF)'}</button></div>
             <div class="learn-stats">
                 <div><strong>${done} of ${units.length}</strong><span>${word}s learned</span>${barHtml(done, units.length, `${word}s learned`)}</div>
                 <div><strong>${known} of ${inUnit(topic.cards, 'all').length}</strong><span>cards known</span>${barHtml(known, inUnit(topic.cards, 'all').length, 'Cards known')}</div>
                 <div><strong>${wrong}</strong><span>${wrong === 1 ? 'mistake' : 'mistakes'} to redo</span>${wrong ? '<button type="button" class="btn ghost-btn btn-sm" data-learn="mistakes">Redo them</button>' : ''}</div>
             </div>
+            ${weak.length ? `<h4>Weak spots</h4><p class="learn-muted">The ${word}s you get wrong the most.</p>${weakHtml(weak)}` : ''}
             <div class="learn-overview"><div><h4>${marks ? `What each ${word} is worth` : `What's in each ${word}`}</h4>
             <div class="learn-table" tabindex="0"><table><tr><th scope="col">${word === 'unit' ? 'Unit' : 'Chapter'}</th>${marks ? '<th scope="col">Marks</th>' : ''}<th scope="col">Good to know</th></tr>
                 ${units.map((u, i) => `${partAt(units, i) ? `<tr class="learn-part-row"><th colspan="3">${esc(partAt(units, i))}</th></tr>` : ''}<tr><td><button type="button" class="learn-link" data-learn="unit" data-id="${esc(u.id)}">${esc(u.title)}</button></td>${marks ? `<td>${u.marks}</td>` : ''}<td>${esc(u.note)}</td></tr>`).join('')}</table></div></div>
@@ -831,20 +1214,25 @@
         if (!quiz.ids.length) {
             return `${modes}<h3 class="learn-title learn-finish">No mistakes to redo</h3><p class="learn-muted">Questions you get wrong in a quiz or a practice paper are kept here until you get them right.</p>${topic.handsOn ? usualHtml(topic) : ''}`;
         }
-        const q = questionOf(topic, quiz.ids[quiz.index]);
-        if (!q) {
+        if (!quizQuestion(topic)) {
             const total = quiz.ids.length;
             return `${modes}<h3 class="learn-title learn-finish">${quiz.score} out of ${total}</h3>
-                <p class="learn-muted">${quiz.score === total ? 'All correct.' : `${quiz.fixed ? `You fixed ${quiz.fixed} more yourself on the second go. ` : ''}The ones you missed are saved in My mistakes.`}</p>
+                <p class="learn-muted">${quiz.score === total ? 'All correct.' : `${quiz.fixed ? `You fixed ${quiz.fixed} more yourself on the second go. ` : ''}The ones you missed are saved in My mistakes.`}${quiz.stays ? ` This ${unitWord(topic)} stays in your exam plan until you get half of them right.` : ''}</p>
                 <div class="learn-row">${wrong ? '<button type="button" class="btn primary-btn" data-learn="mistakes">Redo my mistakes</button>' : ''}
                 <button type="button" class="btn ${wrong ? 'secondary-btn' : 'primary-btn'}" data-learn="quiz-new">New quiz</button></div>${topic.handsOn ? usualHtml(topic) : ''}`;
         }
-        const tries = quiz.tries || [], before = quiz.mistakes && topic.handsOn && quiz.picked < 0 && !tries.length && slipOf(topic, questionId(q));
+        return modes + questionHtml(topic, { at: quiz.index, of: quiz.ids.length });
+    }
+
+    // One question, and what to say once it's answered
+    function questionHtml(topic, { at, of, daily }) {
+        const quiz = ui.quiz, q = quizQuestion(topic);
+        const tries = quiz.tries || [], before = (quiz.mistakes || daily) && topic.handsOn && quiz.picked < 0 && !tries.length && slipOf(topic, questionId(q));
         const answered = quiz.picked >= 0;
-        const last = quiz.index === quiz.ids.length - 1;
-        return `${modes}
-            <p class="learn-muted">Question ${quiz.index + 1} of ${quiz.ids.length} · Score ${quiz.score}</p>
-            ${barHtml(quiz.index + (answered ? 1 : 0), quiz.ids.length, 'Questions answered')}
+        const last = at === of - 1;
+        return `
+            <p class="learn-muted">Question ${at + 1} of ${of} · ${daily ? esc(topic.title) : `Score ${quiz.score}`}</p>
+            ${barHtml(at + (answered ? 1 : 0), of, 'Questions answered')}
             <h3 class="learn-question">${rich(q.q)}</h3>
             <p class="learn-from">${esc(q.from)}${q.id ? ' · New numbers, just for you' : ''}</p>
             ${before ? `<p class="learn-note"><strong>Last time: ${esc(topic.slipKinds[before][0].toLowerCase())}.</strong> ${esc(topic.slipKinds[before][1])}</p>` : ''}
@@ -888,6 +1276,7 @@
         quiz.picked = option;
         if (option === q.answer) quiz.score++;
         mark(topic, 'wrong', questionId(q), option !== q.answer);
+        noteAnswer(topic, q.unit, option === q.answer);
         draw('#learn-next');
         if (option === q.answer) window.LearnVisuals.celebrate(root().querySelector('.learn-options'));
     }
@@ -903,6 +1292,7 @@
         quiz.unread = r.unread ? r.say : '';
         if (!r.unread) {
             const first = !quiz.tries?.length;
+            if (first) noteAnswer(topic, q.unit, r.right);
             (quiz.tries ||= []).push({ text, ...r });
             if (r.right) {
                 quiz.picked = 0;
@@ -1108,10 +1498,13 @@
         ui.paper.done = true;
         sectionsOf(topic).choice.forEach((section, s) => section.questions.forEach((text, i) => {
             const q = paperQuestion(topic, text), picked = ui.paper.picked[`${s}-${i}`];
-            if (picked !== undefined && picked !== '') mark(topic, 'wrong', questionId(q), !isRight(q, picked));
+            if (picked === undefined || picked === '') return;
+            mark(topic, 'wrong', questionId(q), !isRight(q, picked));
+            noteAnswer(topic, q.unit, isRight(q, picked));
         }));
+        examPlan().exams.filter(e => e.topic === topic && e.left < 2).forEach(e => mark(topic, 'ready', `${e.exam.id}~paper`, true));
         keepPaper();
-        if (ui.tab === 'paper' && ui.topic === topic.id && wayOf(topic) === 'exam' && isOpen()) {
+        if (ui.tab === 'paper' && ui.topic === topic.id && wayOf(topic) === 'exam' && isOpen() && !ui.daily) {
             draw();
             toTop();
         }
@@ -1166,8 +1559,37 @@
 
         switch (act) {
             case 'home':
+                if (ui.daily) leaveDaily();
                 ui.topic = null;
                 draw();
+                toTop();
+                break;
+            case 'daily':
+                startDaily();
+                toTop();
+                break;
+            case 'go':
+                go(el.dataset);
+                break;
+            case 'exams':
+                gotoPage('exams');
+                break;
+            case 'job-done': {
+                const at = { id: el.dataset.topic }, on = !has(at, 'ready', id);
+                mark(at, 'ready', id, on);
+                draw(`[data-learn="job-done"][data-id="${id}"]`);
+                if (on) Motion.cheer(root().querySelector(`[data-learn="job-done"][data-id="${id}"]`), 12);
+                break;
+            }
+            case 'plan-edit':
+                ui.planEdit = ui.planEdit === id ? '' : id;
+                draw(`[data-learn="plan-edit"][data-id="${id}"]`);
+                break;
+            case 'pdf':
+                makePdf(el, () => notesSheet(topic));
+                break;
+            case 'pdf-sheet':
+                makePdf(el, () => onePageSheet(topic));
                 break;
             case 'topic':
                 open(id);
@@ -1200,6 +1622,10 @@
             case 'step-next': {
                 const { steps } = lessonOf(topic, ui.lesson.unit);
                 mark(topic, 'step', stepId(ui.lesson.unit, steps[ui.lesson.step]), true);
+                if (ui.lesson.step === steps.length - 1) {
+                    mark(topic, 'through', ui.lesson.unit, true);
+                    chapterReady(topic, ui.lesson.unit);
+                }
                 goToStep(topic, ui.lesson.step + 1);
                 break;
             }
@@ -1243,6 +1669,7 @@
                 break;
             case 'done':
                 mark(topic, 'done', ui.unit, !has(topic, 'done', ui.unit));
+                if (has(topic, 'done', ui.unit)) chapterReady(topic, ui.unit);
                 draw('[data-learn="done"]');
                 if (has(topic, 'done', ui.unit)) Motion.cheer(root().querySelector('[data-learn="done"]'));
                 break;
@@ -1293,13 +1720,22 @@
                 break;
             }
             case 'relearn':
+                if (ui.daily) leaveDaily();
                 setWay('lesson');
                 openUnit(id);
                 break;
             case 'next':
+                if (ui.daily) {
+                    nextDaily();
+                    break;
+                }
                 sawQuestion(ui.quiz.ids[ui.quiz.index]);
                 ui.quiz.index++;
                 ui.quiz.picked = -1;
+                if (ui.quiz.index === ui.quiz.ids.length && ui.quiz.unit !== 'all' && !ui.quiz.mistakes) {
+                    if (ui.quiz.score * 2 >= ui.quiz.index) chapterReady(topic, ui.quiz.unit);
+                    else ui.quiz.stays = examPlan().exams.some(e => e.topic === topic && e.units.some(u => u.id === ui.quiz.unit && !has(topic, 'ready', `${e.exam.id}~${u.id}`)));
+                }
                 ['tries', 'draft', 'unread', 'shown', 'work', 'workOpen', 'found'].forEach(k => delete ui.quiz[k]);
                 draw('[data-typed], .learn-option, .learn-finish + p + .learn-row .btn');
                 showPaneStart();
@@ -1360,7 +1796,8 @@
     }
 
     function onInput(e) {
-        const { answer, paperAnswer, tick: point, typed, work } = e.target.dataset;
+        const { answer, paperAnswer, tick: point, typed, work, planUnit } = e.target.dataset;
+        if (planUnit) pickChapter(e.target);
         if (typed !== undefined || work !== undefined) tidyBox(e.target);
         if (typed?.startsWith('paper')) {
             ui.paper.picked[typed.slice(6)] = e.target.value;
@@ -1401,15 +1838,27 @@
         if (email) restorePaper();
     }
 
-    function open(topicId, unitId, tab) {
+    // A chapter from the plan or the weak spots. what: 'lesson', 'quiz' or 'paper'
+    function go({ topic, id, what, part }) {
+        if (what === 'lesson') setWay('lesson');
+        ui.lesson = null;
+        if (ui.quiz?.mistakes) ui.quiz = null;
+        ui.part = '';
+        open(topic, id, what === 'lesson' ? '' : what, part);
+        toTop();
+    }
+
+    function open(topicId, unitId, tab, part) {
         checkUser();
         const topic = TOPICS.find(t => t.id === topicId);
+        if (ui.daily) leaveDaily();
         if (topic) {
             if (ui.topic !== topic.id) {
                 ui.deck = ui.quiz = ui.lesson = null; // these belong to the topic you left
                 ui.part = '';
             }
             if (ui.part && unitOf(topic, unitId) && unitOf(topic, unitId).part !== ui.part) ui.part = '';
+            if (part && partsOf(topic).includes(part)) ui.part = part;
             ui.topic = topic.id;
             ui.unit = unitOf(topic, unitId) ? unitId : 'all';
             ui.tab = TABS[tab] ? tab : 'notes';
@@ -1425,8 +1874,8 @@
     // Called after every save: redraw only if the progress changed somewhere else (another device)
     function refresh() {
         checkUser();
-        if (!isOpen() || saveTimer || player?.isPlaying() || JSON.stringify(progress()) === drawnFrom) return;
-        if (ui.tab === 'paper' && topicNow()?.state === 'ready' && wayOf(topicNow()) === 'exam' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea, [data-typed]')) return;
+        if (!isOpen() || saveTimer || player?.isPlaying() || drawnOf() === drawnFrom) return;
+        if (ui.tab === 'paper' && topicNow()?.state === 'ready' && wayOf(topicNow()) === 'exam' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea, [data-typed], [data-question]')) return;
         draw();
     }
 
@@ -1443,8 +1892,9 @@
     el?.addEventListener('click', onClick);
     el?.addEventListener('input', onInput);
     el?.addEventListener('submit', onSubmit);
-    // Remember which working is open, so a redraw leaves it that way
+    // Remember which boxes are open, so a redraw leaves them that way
     el?.addEventListener('toggle', e => {
+        if (e.target.dataset.keep) ui.kept[e.target.dataset.keep] = e.target.open;
         const box = e.target.matches?.('.learn-work') && e.target.querySelector('[data-work]');
         if (box) (box.dataset.work ? (ui.works[box.dataset.work] ||= {}) : ui.quiz).workOpen = e.target.open;
     }, true);
