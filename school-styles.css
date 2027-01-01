@@ -2727,6 +2727,11 @@ button.notif-item:hover {
     align-items: start;
 }
 
+/* One card of its own in Classic; everywhere else its two lists sit straight in the grid */
+.ready-books {
+    display: contents;
+}
+
 .ready-uniform {
     padding: 0.9rem 1rem;
     border-radius: var(--radius);
@@ -4619,6 +4624,19 @@ li.completing .done-check {
     color: var(--text-3);
 }
 
+#pick-class-cancel { margin-top: 0.5rem; }
+#pick-class-cancel[hidden] { display: none; }
+
+#btn-change-class {
+    margin: -0.6rem 0 -0.6rem 0.15rem;
+    padding: 0.6rem 0.4rem;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+#btn-change-class:hover { text-decoration: underline; }
+
 .info-value {
     font-size: 1.02rem;
     font-weight: 600;
@@ -5356,7 +5374,6 @@ li.completing .done-check {
     margin-bottom: 0.3rem;
     border-radius: 12px;
     border: 1px solid transparent;
-    animation: bubbleIn 0.35s var(--ease-out) both;
     transition: background-color 0.2s, border-color 0.2s;
 }
 
@@ -6135,6 +6152,292 @@ li.completing .done-check {
     animation: fadeIn 0.3s ease;
 }
 
+/* ---------- Notebook: folders | notes | the open note, using the whole window ---------- */
+/* Let go of the page once it has slid in, or "full screen" stays inside the page */
+#notebook.active-view {
+    animation-fill-mode: backwards;
+}
+
+.nb-find .nb-search {
+    border: 1px solid var(--field-border);
+    background: var(--field);
+    color: var(--text);
+    font-size: 0.92rem;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.nb-rail {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0.75rem;
+    min-height: 0;
+}
+
+.nb-rail-title {
+    padding: 0 0.5rem;
+}
+
+.nb-find {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.nb-find .nb-search {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.nb-find .nb-new-btn {
+    margin: 0;
+    padding: 0.55rem 0.8rem;
+    flex-shrink: 0;
+}
+
+.notebook-sidebar-head h3 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nb-list-tools {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.nb-list-tools .btn {
+    padding-inline: 0.5rem;
+}
+
+.nb-sort {
+    padding: 0.35rem 0.1rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nb-sort option {
+    background: var(--surface-solid);
+    color: var(--text);
+}
+
+.nb-item-click-target p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.nb-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-3);
+}
+
+.nb-item-meta .nb-item-folder {
+    margin: 0;
+    min-width: 0;
+}
+
+.nb-full-btn {
+    padding-inline: 0.6rem;
+}
+
+#notebook .shared-notes-section {
+    max-height: 32%;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+@media (min-width: 901px) {
+    /* The window is the page: no big heading, and only the lists and the note scroll */
+    .app-container:has(#notebook.active-view) {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .content-area:has(#notebook.active-view) {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        width: min(1400px, 100%);
+        min-height: 0;
+        padding: 4px 20px var(--nb-dock-room, 96px);
+    }
+
+    #notebook.active-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    #notebook > .view-header {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .notebook-layout {
+        flex: 1;
+        height: auto;
+        min-height: 400px;
+        gap: 0.75rem;
+        grid-template-columns: clamp(250px, 27vw, 330px) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "folders note" "notes note";
+    }
+
+    .nb-rail { grid-area: folders; }
+    .notebook-sidebar { grid-area: notes; min-height: 0; padding: 1rem; }
+    .notebook-editor { grid-area: note; padding: 1.1rem 1.5rem 0.9rem; }
+
+    .notebook-layout.list-hidden {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "note";
+    }
+
+    .notebook-layout.list-hidden .nb-rail {
+        display: none;
+    }
+
+    #notebook-active-view {
+        gap: 0.7rem;
+    }
+
+    .notebook-toolbar {
+        gap: 0.4rem;
+        padding: 0.4rem;
+    }
+
+    .notebook-title-row {
+        padding-bottom: 0.6rem;
+    }
+
+    #notebook-content {
+        min-height: 180px;
+    }
+
+    [data-skin="classic"] {
+        --nb-dock-room: 86px; /* its menu is down the side, but the AI button is in the corner */
+    }
+}
+
+/* Not wide enough for three columns: folders are one row you can swipe, above the notes */
+@media (max-width: 1359px) {
+    .nb-rail {
+        padding: 0.6rem 0.75rem;
+    }
+
+    .nb-rail-title {
+        display: none;
+    }
+
+    .nb-rail .nb-folders {
+        flex-wrap: nowrap;
+        margin: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .nb-rail .nb-folders::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nb-rail .nb-folder-chip {
+        flex-shrink: 0;
+    }
+
+    .nb-rail .nb-folder-tools {
+        margin: 0.4rem 0 0;
+    }
+
+    .nb-rail .nb-folder-form {
+        margin: 0.5rem 0 0;
+    }
+}
+
+/* Wide: folders get their own column, as a list with counts */
+@media (min-width: 1360px) {
+    .notebook-layout {
+        grid-template-columns: 200px clamp(280px, 21vw, 360px) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "folders notes note";
+    }
+
+    .nb-rail .nb-folders {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 2px;
+        min-height: 0;
+        margin-bottom: 0.5rem;
+        overflow-y: auto;
+    }
+
+    .nb-rail .nb-folder-chip {
+        flex-shrink: 0;
+        width: 100%;
+        padding: 0.55rem 0.65rem;
+        border-radius: 10px;
+        border-color: transparent;
+        background: transparent;
+        font-size: 0.88rem;
+        text-align: left;
+    }
+
+    .nb-rail .nb-folder-chip small {
+        margin-left: auto;
+    }
+
+    .nb-rail .nb-folder-chip:hover {
+        background: var(--inset-hover);
+    }
+
+    .nb-rail .nb-folder-chip.active {
+        background: var(--accent-soft);
+    }
+
+    .nb-rail .nb-folder-add {
+        color: var(--accent);
+    }
+
+    .nb-rail .nb-folder-form,
+    .nb-rail .nb-folder-tools {
+        flex-wrap: wrap;
+        margin: 0;
+    }
+
+    .nb-rail .nb-folder-form input {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 900px) {
+    .notebook-layout {
+        gap: 0.75rem;
+    }
+
+    .notebook-layout.has-open-note .nb-rail {
+        display: none;
+    }
+}
+
 /* ---------- Friends and chat ---------- */
 .coming-soon-card {
     max-width: 520px;
@@ -6288,6 +6591,222 @@ li.completing .done-check {
     min-width: 0;
 }
 
+/* Rows only pop in when you switch lists, not every time a message arrives */
+.settled .friend-item-wrapper {
+    animation: none;
+}
+
+.friend-item-wrapper:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* The name with the time, then the newest message with how many are new */
+.friend-item-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.friend-item-line + .friend-item-line {
+    min-height: 20px;
+}
+
+.friend-item-line > :first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.friend-item-time {
+    flex: none;
+    font-size: 0.74rem;
+    color: var(--text-3);
+}
+
+.unread .friend-item-time {
+    color: var(--accent);
+}
+
+/* Your friend code: under the box you type a friend's code into, and with the QR code */
+.friend-code {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.45rem 0.5rem 0.45rem 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px dashed var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--inset);
+}
+
+.friend-code[hidden] {
+    display: none;
+}
+
+.friend-code .cls-code-value {
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+
+.invite-dialog .friend-code {
+    margin: 0.9rem 0 0;
+}
+
+/* Your phone number sits right under your code */
+.friend-code:not([hidden]) + #my-phone {
+    margin-top: -0.5rem;
+}
+
+#my-phone .cls-code-value {
+    letter-spacing: 0.03em;
+}
+
+/* People who found you by your number and are waiting for an answer */
+.friend-requests {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.friend-requests[hidden] {
+    display: none;
+}
+
+.friend-requests li {
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    animation: popIn 0.35s var(--ease-spring);
+}
+
+.friend-requests p {
+    margin-bottom: 0.55rem;
+    font-size: 0.88rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.friend-requests div {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.friend-requests .btn {
+    flex: 1;
+}
+
+.phone-dialog form > div:not(.confirm-actions) {
+    margin-top: 0.9rem;
+}
+
+.phone-dialog #phone-code {
+    font-size: 1.3rem;
+    letter-spacing: 0.25em;
+}
+
+.phone-dialog #phone-back,
+.phone-dialog .phone-remove {
+    margin-top: 0.6rem;
+}
+
+.phone-dialog .phone-remove {
+    width: 100%;
+}
+
+.phone-dialog .phone-remove[hidden] {
+    display: none;
+}
+
+.friends-cat-tab .notif-badge {
+    display: inline-block;
+    margin-left: 0.3rem;
+}
+
+.friends-cat-tab .notif-badge[hidden] {
+    display: none;
+}
+
+/* New messages, on the Friends button in the menu... */
+.nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    z-index: 2;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 0.66rem;
+    line-height: 18px;
+    pointer-events: none;
+}
+
+/* ...and a dot on the buttons that hide it: the phone's menu, and True Black's More */
+.nav-dot {
+    display: none;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--danger);
+    pointer-events: none;
+}
+
+.has-new-messages .nav-dot {
+    display: block;
+}
+
+.nav-toggle {
+    position: relative;
+}
+
+/* Days, and where the new messages start */
+.chat-day {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.76rem;
+    font-weight: 650;
+    color: var(--text-3);
+}
+
+.chat-day::before,
+.chat-day::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--hairline-strong);
+}
+
+.chat-day.chat-new {
+    color: var(--danger);
+}
+
+.chat-day.chat-new::before,
+.chat-day.chat-new::after {
+    background: currentColor;
+    opacity: 0.45;
+}
+
+.chat-back {
+    display: none;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-left: -0.35rem;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    background: var(--inset);
+}
+
 .friend-item-name {
     font-size: 0.94rem;
     font-weight: 650;
@@ -6381,6 +6900,10 @@ li.completing .done-check {
     display: flex;
     gap: 0.6rem;
     max-width: 78%;
+}
+
+.chat-msg-bubble-wrapper .friend-avatar {
+    flex: none;
 }
 
 .chat-msg-bubble-wrapper:last-child {
@@ -8731,6 +9254,17 @@ body.external-pip-body .pip-header {
         min-height: 0;
     }
 
+    /* Phones: your chats OR the open one, each with the whole screen */
+    .friends-layout.has-open-chat .friends-sidebar-card,
+    .friends-layout:not(.has-open-chat) .chat-window-card,
+    #friends:has(.has-open-chat) > .view-header {
+        display: none;
+    }
+
+    .chat-back {
+        display: flex;
+    }
+
     /* Phones: the notes list OR the open note, each with the whole screen */
     .notebook-sidebar {
         max-height: none;
@@ -8767,12 +9301,16 @@ body.external-pip-body .pip-header {
         display: inline;
     }
 
-    .friends-sidebar-card {
-        max-height: 340px;
+    /* The open chat reaches from the top bar to the menu; the robot would sit on its Send button */
+    #friends .chat-window-card {
+        height: calc(100vh - 190px);
+        height: calc(100dvh - 190px);
+        min-height: 420px;
+        padding: 0;
     }
 
-    .chat-window-card {
-        height: 520px;
+    body:has(#friends.active-view .has-open-chat) .ai-mascot-fab {
+        display: none;
     }
 }
 
@@ -8821,6 +9359,21 @@ body.external-pip-body .pip-header {
         flex-direction: column;
         align-items: stretch;
         gap: 3px;
+    }
+
+    #friends .chat-window-card {
+        height: calc(100vh - 86px);
+        height: calc(100dvh - 86px - env(safe-area-inset-bottom));
+    }
+
+    /* In this menu the number sits at the end of the Friends row */
+    .nav-badge {
+        top: calc(50% - 10px);
+        right: 14px;
+        min-width: 20px;
+        height: 20px;
+        line-height: 20px;
+        font-size: 0.72rem;
     }
 
     .dock-item {
@@ -10278,9 +10831,14 @@ body.external-pip-body .pip-header {
     accent-color: #3E4F6E;
 }
 
-/* No red dots asking for attention while you revise */
+/* No red dots asking for attention while you revise. In your chats the numbers stay, in a calm colour */
 [data-skin="exam"] .notif-badge {
     display: none !important;
+}
+
+[data-skin="exam"] .friends-sidebar-card .notif-badge:not([hidden]) {
+    display: inline-block !important;
+    background: #3E4F6E;
 }
 
 [data-skin="exam"] .dock {
@@ -10584,11 +11142,12 @@ body.external-pip-body .pip-header {
 }
 
 /* ---------- Classic: Procrastinote before the 19 Oct 2026 redesign (commit 87ef882) ----------
-   Slate and bright blue, Quicksand text with Montserrat headings, solid 12px cards,
-   blue and green glows, and a sidebar down the left on computers. Light and dark both work. */
+   Made to match the original side by side: slate and bright blue, Quicksand text with Montserrat headings, solid
+   12px cards, drifting blue and green circles, the old drawings, and the sidebar down the left on computers.
+   Light and dark both work. */
 [data-skin="classic"] {
     --font-sans: 'Quicksand', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-serif: Georgia, 'Times New Roman', serif; /* the old italic empty-state notes */
+    --font-serif: 'Cardo', Georgia, 'Times New Roman', serif; /* the old italic empty-state notes */
     --bg: #E9EEF5;
     --glow-1: #3B82F6;
     --glow-2: #10B981;
@@ -10625,6 +11184,9 @@ body.external-pip-body .pip-header {
     --radius-lg: 12px;
     --radius-xl: 16px;
     --classic-rail: rgba(238, 242, 248, 0.85);
+    --classic-hover: rgba(213, 222, 234, 0.5);
+    --classic-blue-text: #2563EB;
+    --classic-green-text: #047857;
 }
 
 [data-skin="classic"][data-theme="dark"] {
@@ -10647,6 +11209,9 @@ body.external-pip-body .pip-header {
     --accent-soft: rgba(59, 130, 246, 0.18);
     --shadow-lg: 0 10px 25px -8px rgba(0, 0, 0, 0.6);
     --classic-rail: rgba(15, 23, 42, 0.85);
+    --classic-hover: rgba(30, 41, 59, 0.5);
+    --classic-blue-text: #60A5FA;
+    --classic-green-text: #34D399;
 }
 
 [data-skin="classic"] h1,
@@ -10657,67 +11222,495 @@ body.external-pip-body .pip-header {
 [data-skin="classic"] .clock,
 [data-skin="classic"] .live-clock {
     font-family: 'Montserrat', system-ui, sans-serif;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
+}
+
+/* The old site's own words, icons and drawings sit in the page next to today's. Only Classic shows them. */
+:root:not([data-skin="classic"]) .classic-only,
+[data-skin="classic"] .not-classic {
+    display: none !important;
+}
+
+/* The original background: big soft blue and green circles, drifting. Gradients instead of a 100px blur, which
+   looks the same and is much easier on phones. */
+[data-skin="classic"] .fluid-bg {
+    background: #E3EAF3;
+}
+
+[data-skin="classic"][data-theme="dark"] .fluid-bg {
+    background: #0F172A;
+}
+
+[data-skin="classic"] .fluid-bg::after {
+    display: none;
+}
+
+[data-skin="classic"] .fluid-blob {
+    --size: 65vw;
+    --c: 59 130 246;
+    width: calc(var(--size) + 400px);
+    height: calc(var(--size) + 400px);
+    opacity: var(--glow-opacity);
+    background: radial-gradient(closest-side, rgb(var(--c)) calc(100% - 400px), rgb(var(--c) / 0.84) calc(100% - 300px),
+        rgb(var(--c) / 0.5) calc(100% - 200px), rgb(var(--c) / 0.16) calc(100% - 100px), rgb(var(--c) / 0));
+    animation: classic-fluid 25s infinite alternate ease-in-out;
+}
+
+[data-skin="classic"] .blob-blue {
+    top: calc(-15% - 200px);
+    left: calc(-15% - 200px);
+}
+
+[data-skin="classic"] .blob-green {
+    --c: 16 185 129;
+    bottom: calc(-15% - 200px);
+    right: calc(-15% - 200px);
+    animation-delay: -12s;
+}
+
+[data-skin="classic"] .blob-violet {
+    --size: 40vw;
+    top: calc(40% - 200px);
+    left: calc(30% - 200px);
+    animation-delay: -5s;
+}
+
+@keyframes classic-fluid {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(10vw, 6.5vw) scale(1.1); }
+    66% { transform: translate(-6.5vw, 13vw) scale(0.9); }
+    100% { transform: translate(6.5vw, -6.5vw) scale(1.05); }
+}
+
+[data-skin="classic"] ::-webkit-scrollbar-thumb {
+    background-color: rgba(59, 130, 246, 0.3);
+}
+
+[data-skin="classic"] ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
+}
+
+/* ----- Page headings ----- */
+[data-skin="classic"] .view-header {
+    margin: 0 0 2rem;
 }
 
 [data-skin="classic"] .view-header h2 {
-    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0;
 }
 
-/* "Welcome, Arjun!": the name in plain bright blue */
+[data-skin="classic"] .view-header .subtitle {
+    font-size: 1rem;
+}
+
+[data-skin="classic"] .view-header > .eyebrow {
+    display: none;
+}
+
 [data-skin="classic"] .highlight {
     font-family: 'Montserrat', system-ui, sans-serif;
     font-style: normal;
-    font-weight: 800;
+    font-weight: 700;
     background: none;
     color: var(--accent);
     -webkit-text-fill-color: currentColor;
 }
 
-[data-skin="classic"] .eyebrow {
-    font-size: 0.95rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--text-2);
+[data-skin="classic"] .top-clock {
+    border-radius: 12px;
+    background: rgba(248, 250, 252, 0.75);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
+[data-skin="classic"][data-theme="dark"] .top-clock {
+    background: rgba(30, 41, 59, 0.7);
+}
+
+/* ----- Cards, buttons and boxes ----- */
 [data-skin="classic"] .card {
     border: 1px solid var(--surface-border);
 }
 
-/* Card titles sit on a thin line, with a small icon and no tinted tile */
-[data-skin="classic"] .card-title-wrap {
-    padding-bottom: 0.7rem;
-    border-bottom: 1px solid var(--hairline);
-}
-
-[data-skin="classic"] .card-title-wrap h3 {
+[data-skin="classic"] .card h3 {
+    font-size: 1.25rem;
     font-weight: 700;
 }
 
+[data-skin="classic"] .card-title-wrap {
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--inset);
+}
+
+/* Headings with something beside them: the line goes under the whole row */
+[data-skin="classic"] :is(.tt-overview-head, .timeline-head, .music-head) {
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--inset);
+}
+
+[data-skin="classic"] :is(.tt-overview-head, .timeline-head, .music-head, .profile-card, .security-card, .privacy-card) > .card-title-wrap {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+[data-skin="classic"] :is(#homework, #timetable) .card > h3 {
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--inset);
+}
+
 [data-skin="classic"] .card-title-wrap .tile-icon {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    color: var(--accent);
+}
+
+[data-skin="classic"] .card-title-wrap .tile-icon svg {
     width: 26px;
     height: 26px;
-    background: transparent;
+    stroke-width: 2;
+}
+
+[data-skin="classic"] .card-title-wrap > svg.classic-only {
+    flex-shrink: 0;
+}
+
+[data-skin="classic"] .tile:hover,
+[data-skin="classic"] .tile:hover .tile-icon {
+    transform: none;
+}
+
+[data-skin="classic"] .tile:hover {
+    box-shadow: var(--shadow-md);
+}
+
+[data-skin="classic"] .btn:not(.icon-btn-large, .chat-attach-btn) {
+    border-radius: 6px;
 }
 
 [data-skin="classic"] .primary-btn,
 [data-skin="classic"] .primary-btn:hover {
     color: #FFFFFF;
+    box-shadow: none;
+    filter: none;
 }
 
 [data-skin="classic"] .primary-btn:hover {
     background: var(--accent-strong);
 }
 
+[data-skin="classic"] .secondary-btn {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--classic-blue-text);
+    border-color: var(--accent);
+    box-shadow: none;
+}
+
+[data-skin="classic"] .secondary-btn:hover {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+
+[data-skin="classic"] :is(input[type="text"], input[type="email"], input[type="password"], input[type="date"],
+    input[type="number"], input[type="time"], textarea) {
+    border-radius: 6px;
+}
+
+/* Lists to pick from: just a line under the words */
+[data-skin="classic"] .view .custom-select-display {
+    padding-left: 0;
+    border-width: 0 0 2px;
+    border-radius: 0;
+    background-color: transparent;
+}
+
 [data-skin="classic"] input[type="checkbox"] {
     accent-color: #3B82F6;
 }
 
-/* The open page is a solid blue square, like the old sidebar */
+[data-skin="classic"] .timetable-switch {
+    padding: 0.35rem;
+    border-radius: 14px;
+}
+
+[data-skin="classic"] .tt-tab {
+    border-radius: 10px;
+    font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+[data-skin="classic"] .tt-tab.active {
+    background: #2563EB;
+    color: #FFFFFF;
+    box-shadow: var(--shadow-accent);
+}
+
+[data-skin="classic"] .tt-tab.active svg {
+    color: inherit;
+}
+
+/* "Mark Done": a green outline */
+[data-skin="classic"] #active-homework-list .done-btn {
+    border-color: var(--success);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--classic-green-text);
+}
+
+[data-skin="classic"] #active-homework-list .done-btn:hover {
+    background: #047857;
+    border-color: #047857;
+    color: #FFFFFF;
+}
+
+[data-skin="classic"] #active-homework-list li.hw-item {
+    border-radius: 6px;
+}
+
+/* ----- Dashboard: Uniform Reminder, Backpack Checklist, then homework beside the study plan ----- */
+[data-skin="classic"] .dash-hero h2 {
+    font-size: 2rem;
+}
+
+[data-skin="classic"] .dash-planning {
+    gap: 0.5rem 0.75rem;
+    margin-top: 1.1rem;
+}
+
+[data-skin="classic"] .planning-chip {
+    flex-basis: 100%;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text);
+}
+
+[data-skin="classic"] .dash-planning .subtitle {
+    margin: 0;
+    font-size: 1rem;
+}
+
+[data-skin="classic"] .notif-btn {
+    border-radius: 8px;
+}
+
+[data-skin="classic"] .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+}
+
+[data-skin="classic"] .dashboard-grid .exams-card {
+    grid-column: 1 / -1;
+}
+
+[data-skin="classic"] .ready-card,
+[data-skin="classic"] .ready-body {
+    display: contents;
+}
+
+[data-skin="classic"] .ready-uniform,
+[data-skin="classic"] .ready-books {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 1.5rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+[data-skin="classic"] .ready-uniform .primary-text {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+}
+
+[data-skin="classic"] .ready-uniform .tile-foot {
+    display: none;
+}
+
+[data-skin="classic"] .ready-books {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+    align-items: start;
+}
+
+[data-skin="classic"] .ready-books > .card-title-wrap {
+    grid-column: 1 / -1;
+}
+
+[data-skin="classic"] :is(.pack-list, .leave-list) h4 {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-2);
+}
+
+[data-skin="classic"] .ready-card :is(.pack-list, .leave-list) ul,
+[data-skin="classic"] #dash-homework-list {
+    flex-flow: column nowrap;
+    gap: 0.5rem;
+}
+
+[data-skin="classic"] .ready-card :is(.pack-list, .leave-list) li,
+[data-skin="classic"] #dash-homework-list li {
+    padding: 0.75rem;
+    border-left: 3px solid var(--success);
+    border-radius: 6px;
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
+[data-skin="classic"] :is(.pack-list, .leave-list, #dash-homework-list) li::before {
+    display: none;
+}
+
+[data-skin="classic"] .ready-card .leave-list li {
+    border-left-color: var(--danger);
+    color: var(--text-2);
+    text-decoration-color: currentColor;
+    opacity: 0.85;
+}
+
+[data-skin="classic"] #dash-homework-list li {
+    border-left-color: var(--accent);
+}
+
+[data-skin="classic"] #dash-homework-list li.overdue {
+    border-left-color: var(--danger);
+}
+
+[data-skin="classic"] .ready-card :is(.pack-list, .leave-list) li:is(.empty-state, :has(> .dash-empty-action)),
+[data-skin="classic"] #dash-homework-list li.empty-state {
+    border-left: 0;
+}
+
+[data-skin="classic"] .homework-streak {
+    border-radius: 6px;
+}
+
+[data-skin="classic"] .study-daytype-badge {
+    border-radius: 6px;
+}
+
+/* The old moving pictures: a shirt that changes colour as it turns, books dropping into a backpack,
+   and a pencil writing the homework down */
+[data-skin="classic"] .anim-uniform {
+    perspective: 400px;
+}
+
+[data-skin="classic"] .shirt-path {
+    animation: classic-shirt 4s infinite linear;
+    transform-origin: center;
+}
+
+@keyframes classic-shirt {
+    0%, 18% { transform: rotateY(0deg); fill: url(#classic-checks); }
+    22%, 38% { transform: rotateY(180deg); fill: #38BDF8; }
+    42%, 58% { transform: rotateY(360deg); fill: #4ADE80; }
+    62%, 78% { transform: rotateY(540deg); fill: #FACC15; }
+    82%, 98% { transform: rotateY(720deg); fill: #F87171; }
+    100% { transform: rotateY(900deg); fill: url(#classic-checks); }
+}
+
+[data-skin="classic"] .bp-books {
+    animation: classic-books 4s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes classic-books {
+    0%, 10% { transform: translateY(-70px); opacity: 0; }
+    20%, 80% { transform: translateY(0); opacity: 1; }
+    90%, 100% { transform: translateY(-70px); opacity: 0; }
+}
+
+[data-skin="classic"] .hw-line {
+    animation: classic-line-1 4s infinite linear;
+}
+
+[data-skin="classic"] .hw-line.two {
+    animation-name: classic-line-2;
+}
+
+[data-skin="classic"] .hw-line.three {
+    animation-name: classic-line-3;
+}
+
+@keyframes classic-line-1 {
+    0%, 15% { stroke-dashoffset: 30; }
+    25%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes classic-line-2 {
+    0%, 35% { stroke-dashoffset: 30; }
+    45%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes classic-line-3 {
+    0%, 55% { stroke-dashoffset: 15; }
+    65%, 100% { stroke-dashoffset: 0; }
+}
+
+[data-skin="classic"] .hw-pen {
+    animation: classic-pen 4s infinite linear;
+    transform-origin: center;
+}
+
+@keyframes classic-pen {
+    0%, 15% { transform: translate(35px, 30px); opacity: 0; }
+    16% { transform: translate(35px, 30px); opacity: 1; }
+    25% { transform: translate(65px, 30px); opacity: 1; }
+    26%, 35% { transform: translate(35px, 50px); opacity: 1; }
+    45% { transform: translate(65px, 50px); opacity: 1; }
+    46%, 55% { transform: translate(35px, 70px); opacity: 1; }
+    65% { transform: translate(50px, 70px); opacity: 1; }
+    75%, 100% { transform: translate(80px, 90px); opacity: 0; }
+}
+
+/* They stand still on phones, and for people who ask their device for less motion */
+@media (prefers-reduced-motion: reduce), (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    [data-skin="classic"] :is(.shirt-path, .bp-books) {
+        animation: none;
+    }
+
+    [data-skin="classic"] .hw-line {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    [data-skin="classic"] .hw-pen {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+/* The old robot on its blue button */
+[data-skin="classic"] .ai-mascot-fab {
+    width: 60px;
+    height: 60px;
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.4);
+}
+
+/* ----- The menu ----- */
+/* The open page is a solid blue box, like the old sidebar */
 [data-skin="classic"] .dock-item.active {
     background: var(--accent);
     color: #FFFFFF;
@@ -10728,10 +11721,162 @@ body.external-pip-body .pip-header {
     display: none;
 }
 
-/* On computers the dock is the old sidebar: an icon rail down the left edge */
+[data-skin="classic"] .nav-links .dock-item:not(.active) {
+    color: var(--text);
+}
+
+[data-skin="classic"] .nav-links .nav-icon > svg:not(.classic-only) {
+    stroke-width: 2;
+}
+
+/* The old light/dark slider switch: blue with the knob on the right in light mode */
+[data-skin="classic"] .theme-toggle .nav-icon {
+    display: none;
+}
+
+[data-skin="classic"] .theme-toggle::before {
+    content: '';
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 24px;
+    background: var(--accent);
+    transition: background-color 0.4s;
+}
+
+[data-skin="classic"] .theme-toggle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 17px;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transform: translateX(20px);
+    transition: transform 0.4s;
+}
+
+[data-skin="classic"][data-theme="dark"] .theme-toggle::before {
+    background: #475569;
+}
+
+[data-skin="classic"][data-theme="dark"] .theme-toggle::after {
+    transform: none;
+}
+
+@media (max-width: 820px) {
+    [data-skin="classic"] :is(.view-header h2, .dash-hero h2, .planning-chip) {
+        font-size: 1.6rem;
+    }
+
+    [data-skin="classic"] .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    [data-skin="classic"] :is(.ready-uniform, .ready-books) {
+        padding: 1.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    [data-skin="classic"] .ready-books {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-skin="classic"] .ready-books .leave-list {
+        margin-top: 1rem;
+    }
+}
+
+/* On computers: the old sidebar down the left, with the logo at the top */
 @media (min-width: 821px) {
+    [data-skin="classic"] {
+        /* Squeezes up on short screens, so all the pages fit */
+        --classic-item: clamp(38px, calc((100dvh - 214px) / 11 - 6px), 50px);
+        --classic-logo: clamp(68px, 11.5dvh, 110px);
+        --page-pad: clamp(24px, 4vw, 48px);
+    }
+
+    /* Messages and Updates sit beside the heading, so the cards start as high as they used to */
+    [data-skin="classic"] .dash-planning {
+        position: relative;
+    }
+
+    [data-skin="classic"] .notif-wrap {
+        position: absolute;
+        top: 2px;
+        right: 0;
+    }
+
+    [data-skin="classic"] .notif-panel {
+        right: 0;
+        left: auto;
+    }
+
     [data-skin="classic"] .app-container {
         padding-left: 80px;
+        transition: padding-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Keep the buttons beside a subject's name clear of the clock */
+    [data-skin="classic"] .learn-head {
+        padding-right: 125px;
+    }
+
+    /* A long button label wraps instead of running out of its box */
+    [data-skin="classic"] .calendar-detail-section .btn {
+        white-space: normal;
+    }
+
+    /* No bar across the top: the logo lives in the sidebar and the clock floats in the corner */
+    [data-skin="classic"] .app-topbar {
+        position: static;
+        z-index: 901; /* above the sidebar, where the logo is */
+        height: 0;
+        padding: 0;
+    }
+
+    [data-skin="classic"] .app-topbar::before,
+    [data-skin="classic"] .app-topbar .brand-name {
+        display: none;
+    }
+
+    [data-skin="classic"] .app-topbar .brand {
+        position: fixed;
+        top: calc(var(--classic-logo) * 0.3);
+        left: 18px;
+        pointer-events: none;
+    }
+
+    [data-skin="classic"] .app-topbar .brand {
+        width: 44px;
+        justify-content: center;
+    }
+
+    [data-skin="classic"] .app-topbar .brand-mark {
+        width: auto;
+        height: clamp(36px, calc(var(--classic-logo) - 36px), 44px);
+    }
+
+    [data-skin="classic"] .top-clock {
+        top: 1.5rem;
+        right: 2rem;
+    }
+
+    [data-skin="classic"] .content-area {
+        padding-top: 2.5rem;
+    }
+
+    /* Keeps the clock off whatever sits on the right of a heading */
+    [data-skin="classic"] .view-header.with-actions {
+        padding-right: 130px;
+    }
+
+    [data-skin="classic"] .content-area:has(#notebook.active-view) {
+        padding-top: 76px;
     }
 
     [data-skin="classic"] .dock {
@@ -10742,9 +11887,9 @@ body.external-pip-body .pip-header {
         transform: none;
         animation: none;
         flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        padding: 24px 0 20px;
+        align-items: stretch;
+        gap: 0;
+        padding: var(--classic-logo) 8px 16px;
         border: 0;
         border-right: 1px solid var(--hairline);
         border-radius: 0;
@@ -10752,17 +11897,19 @@ body.external-pip-body .pip-header {
         -webkit-backdrop-filter: blur(12px);
         backdrop-filter: blur(12px);
         box-shadow: none;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
     }
 
     [data-skin="classic"] .nav-links,
     [data-skin="classic"] .dock-utils {
         flex-direction: column;
-        align-items: center;
-        gap: 4px;
+        align-items: stretch;
+        gap: 6px;
     }
 
     [data-skin="classic"] .dock-utils {
         margin-top: auto;
+        gap: 10px;
     }
 
     [data-skin="classic"] .dock-divider {
@@ -10770,152 +11917,129 @@ body.external-pip-body .pip-header {
     }
 
     [data-skin="classic"] .dock-item {
-        width: 56px;
-        height: 48px;
+        width: 100%;
+        height: var(--classic-item);
         border-radius: 12px;
     }
 
+    [data-skin="classic"] .dock-item:not(.active):hover {
+        background: var(--classic-hover);
+    }
+
     [data-skin="classic"] .dock-item .nav-icon {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
     }
 
-    /* Page names pop out to the right of the rail */
-    [data-skin="classic"] .dock-item .nav-label {
-        left: calc(100% + 12px);
-        bottom: auto;
-        top: 50%;
-        transform: translate(-6px, -50%);
+    [data-skin="classic"] .theme-toggle {
+        height: 32px;
     }
 
-    [data-skin="classic"] .dock-item:hover .nav-label {
-        transform: translate(0, -50%);
-    }
-
-    [data-skin="classic"] .app-credit {
-        left: 100px;
-    }
-}
-
-/* Classic's personality, borrowed from the original site: your name types itself out with a
-   blinking cursor, the sidebar opens out with page names when you point at it, and light/dark
-   is the old slider switch */
-[data-skin="classic"] .view-header .highlight {
-    display: inline-block;
-    animation: classic-type 0.9s steps(9, end) 0.2s both;
-}
-
-[data-skin="classic"] .view-header .highlight::after {
-    content: '';
-    display: inline-block;
-    width: 3px;
-    height: 0.85em;
-    margin-left: 4px;
-    vertical-align: -0.05em;
-    background: var(--accent);
-    animation: classic-caret 1s step-end infinite;
-}
-
-@keyframes classic-type {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes classic-caret {
-    50% { opacity: 0; }
-}
-
-/* The old light/dark slider switch */
-[data-skin="classic"] .theme-toggle .nav-icon {
-    display: none;
-}
-
-[data-skin="classic"] .theme-toggle::before {
-    content: '';
-    width: 44px;
-    height: 24px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: #CBD5E1;
-    transition: background-color 0.25s ease;
-}
-
-[data-skin="classic"] .theme-toggle::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 18px;
-    height: 18px;
-    margin-top: -9px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    transition: transform 0.25s var(--ease-out);
-}
-
-[data-skin="classic"][data-theme="dark"] .theme-toggle::before {
-    background: #3B82F6;
-}
-
-/* Knob on the left for light, slid right for dark (phone menu position; the rail moves it below) */
-[data-skin="classic"] .theme-toggle::after {
-    left: 17px;
-}
-
-[data-skin="classic"][data-theme="dark"] .theme-toggle::after {
-    transform: translateX(20px);
-}
-
-@media (min-width: 821px) {
     [data-skin="classic"] .theme-toggle::after {
-        left: 9px;
+        left: 13px;
     }
 
-    /* Point at the sidebar and it opens out with the page names, like the original */
-    [data-skin="classic"] .dock {
-        transition: width 0.3s var(--ease-out), box-shadow 0.3s ease;
+    [data-skin="classic"] .theme-toggle:not(.active):hover {
+        background: none;
     }
 
-    [data-skin="classic"] .dock:hover,
-    [data-skin="classic"] .dock:focus-within {
-        width: 230px;
-        align-items: stretch;
-        padding-left: 12px;
-        padding-right: 12px;
-        box-shadow: var(--shadow-lg);
+    [data-skin="classic"] #logout-btn {
+        width: 40px;
+        height: 40px;
+        align-self: center;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--classic-blue-text);
     }
 
-    [data-skin="classic"] .dock:hover .nav-links,
-    [data-skin="classic"] .dock:hover .dock-utils,
-    [data-skin="classic"] .dock:focus-within .nav-links,
-    [data-skin="classic"] .dock:focus-within .dock-utils {
-        align-items: stretch;
+    [data-skin="classic"] #logout-btn .nav-icon {
+        width: 20px;
+        height: 20px;
     }
 
-    [data-skin="classic"] .dock:hover .dock-item,
-    [data-skin="classic"] .dock:focus-within .dock-item {
-        width: 100%;
+    [data-skin="classic"] #logout-btn:hover {
+        background: #2563EB;
+        color: #FFFFFF;
+    }
+
+    [data-skin="classic"] .dock:not(:hover, :has(:focus-visible)) .nav-label {
+        display: none;
+    }
+
+    /* Point at the sidebar and it opens out with the page names */
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) {
+        width: 260px;
+    }
+
+    /* ...pushing the page across, and swapping the small logo for the full one */
+    [data-skin="classic"] .app-container:has(> .dock:is(:hover, :has(:focus-visible))) {
+        padding-left: 260px;
+    }
+
+    [data-skin="classic"] .app-container:has(> .dock:is(:hover, :has(:focus-visible))) .app-topbar .brand {
+        top: 14px;
+        width: auto;
+    }
+
+    [data-skin="classic"] .app-container:has(> .dock:is(:hover, :has(:focus-visible))) .app-topbar .brand-mark {
+        content: url("logo-full.png");
+        width: auto;
+        height: calc(var(--classic-logo) - 26px);
+    }
+
+    /* Opened: the number of new messages sits at the end of the Friends row */
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .nav-badge {
+        top: calc(50% - 9px);
+        right: 14px;
+    }
+
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .dock-item {
         justify-content: flex-start;
-        gap: 14px;
-        padding: 0 16px;
+        gap: 1rem;
+        padding: 0 20px;
     }
 
-    [data-skin="classic"] .dock:hover .dock-item .nav-label,
-    [data-skin="classic"] .dock:focus-within .dock-item .nav-label {
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .dock-item .nav-label {
         position: static;
         padding: 0;
         opacity: 1;
         transform: none;
         background: none;
+        border: 0;
         box-shadow: none;
         color: inherit;
-        font-size: 0.95rem;
+        font-size: 1rem;
         font-weight: 500;
+        white-space: nowrap;
     }
 
-    [data-skin="classic"] .dock:hover .theme-toggle::after,
-    [data-skin="classic"] .dock:focus-within .theme-toggle::after {
-        left: 19px;
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .theme-toggle::after {
+        left: 23px;
+    }
+
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) #logout-btn {
+        width: calc(100% - 24px);
+        justify-content: center;
+        gap: 8px;
+        padding: 0;
+    }
+
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) #logout-btn .nav-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    /* The credit goes under the page, so it never covers a card */
+    [data-skin="classic"] .app-credit {
+        position: static;
+        margin: 2.5rem 0 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 }
 
@@ -10955,6 +12079,20 @@ body.external-pip-body .pip-header {
 
     [data-skin="trueblack"] .dock.more-open {
         row-gap: 6px;
+    }
+
+    [data-skin="trueblack"] .dock.more-open .nav-dot {
+        display: none;
+    }
+
+    [data-skin="trueblack"] .nav-badge {
+        top: 3px;
+        right: 8px;
+    }
+
+    [data-skin="trueblack"] #friends .chat-window-card {
+        height: calc(100vh - 160px);
+        height: calc(100dvh - 160px - env(safe-area-inset-bottom));
     }
 
     [data-skin="trueblack"] .nav-links,
@@ -11656,8 +12794,9 @@ body.external-pip-body .pip-header {
 /* ---------- Phones: lighter and smoother ----------
    Frosted-glass blur makes the phone redraw everything behind each card on every scroll, and the
    moving glows repaint the whole screen, so on phones: solid cards (slightly see-through), still
-   glows, and a quick fade when switching pages instead of cards floating in one by one. */
-@media (max-width: 820px) {
+   glows, a quick fade when switching pages instead of cards floating in one by one, and no little
+   drawings that keep moving by themselves. lightMotion in school-app.js uses the same line. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
     :root {
         --blur: none;
     }
@@ -11678,9 +12817,27 @@ body.external-pip-body .pip-header {
         backdrop-filter: none !important;
     }
 
-    .fluid-blob {
-        animation: none;
+    .fluid-blob,
+    .fluid-bg.ocean-mode .fluid-blob.fluid-blob {
+        animation: none !important;
         will-change: auto;
+    }
+
+    .robot-eye,
+    .chip-dot,
+    .calendar-mini-badge.hw-due,
+    .study-plan-item.now .study-plan-tag {
+        animation: none !important;
+    }
+
+    /* The welcome cards still pop in, then stay put */
+    .landing-view.is-ready .float-card {
+        animation-name: cardPop, none !important;
+    }
+
+    /* Blossom: four petals instead of ten */
+    .petals i:not(:nth-child(3n + 1)) {
+        display: none;
     }
 
     .view.active-view {
@@ -12622,4 +13779,1584 @@ body.external-pip-body .pip-header {
 [data-skin="quest"] .xp-toast.big {
     background: var(--quest-pink);
     color: #FFFFFF;
+}
+
+/* ---------- Page widths (computers): roomy, but never edge to edge on a big screen ---------- */
+@media (min-width: 901px) {
+    .content-area {
+        width: min(1260px, 100%);
+    }
+
+    .content-area:has(:is(#settings, #security-view, #zen).active-view) {
+        width: min(1180px, 100%);
+    }
+}
+
+/* Friends, Classes and Calendar are as tall as the window, like the Notebook: the page itself doesn't scroll,
+   the chat, the list or the month inside it does. Very short windows keep the normal page. */
+/* Classic has no bar across the top, so on these pages the heading shares its line with the clock */
+@media (min-width: 901px) and (min-height: 640px) {
+    [data-skin="classic"] .content-area:has(:is(#friends, #classes, #calendar).active-view) {
+        padding-top: 20px;
+    }
+
+    [data-skin="classic"] :is(#friends, #classes, #calendar) > .view-header {
+        min-height: 46px;
+        padding-right: 125px;
+    }
+}
+
+@media (min-width: 901px) and (min-height: 640px) {
+    .app-container:has(:is(#friends, #classes, #calendar).active-view) {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .content-area:has(:is(#friends, #classes, #calendar).active-view) {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        width: min(1400px, 100%);
+        min-height: 0;
+        padding: 0 20px var(--nb-dock-room, 96px);
+    }
+
+    :is(#friends, #classes, #calendar).active-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        animation-fill-mode: backwards;
+    }
+
+    /* The heading is one short line */
+    :is(#friends, #classes, #calendar) > .view-header {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.9rem;
+        flex-shrink: 0;
+        margin: 0 0 10px;
+    }
+
+    :is(#friends, #classes, #calendar) > .view-header :is(.eyebrow, .subtitle) {
+        display: none;
+    }
+
+    :is(#friends, #classes, #calendar) > .view-header h2 {
+        font-size: 1.45rem;
+        letter-spacing: -0.03em;
+    }
+
+    #friends > .view-header .invite-header-btn {
+        margin: 0 0 0 auto;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    #friends .friends-layout,
+    #classes .classes-layout,
+    #calendar .calendar-layout {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        gap: 0.75rem;
+        align-items: stretch;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    #friends .friends-layout > *,
+    #classes .classes-layout > *,
+    #calendar .calendar-layout > * {
+        min-height: 0;
+    }
+
+    #friends .chat-window-card {
+        height: auto;
+    }
+
+    /* Classes: the list and the open tab scroll on their own; a chat takes all the room there is */
+    #classes .classes-sidebar {
+        padding: 1rem;
+        overflow: hidden;
+    }
+
+    #classes .classes-list {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+    }
+
+    #classes .classes-detail {
+        display: flex;
+        flex-direction: column;
+        padding: 1.1rem 1.25rem;
+        overflow: hidden;
+    }
+
+    #classes .cls-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #classes .cls-view > * {
+        flex-shrink: 0;
+    }
+
+    #classes .cls-view:has(> .cls-pane) {
+        overflow: hidden;
+    }
+
+    #classes .cls-view > .cls-pane {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #classes .cls-pane:has(> .cls-chat) {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #classes .cls-pane:has(> .cls-chat) > * {
+        flex-shrink: 0;
+    }
+
+    #classes .cls-pane > .cls-chat {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+    }
+
+    /* Calendar: the whole month fits, and the day you pick scrolls beside it */
+    #calendar .calendar-layout {
+        grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 400px);
+    }
+
+    #calendar .calendar-card {
+        padding: 0.9rem;
+        overflow-y: auto;
+    }
+
+    #calendar .calendar-days-grid {
+        flex: 1 0 auto;
+        height: 0;
+        min-height: 508px;
+        grid-auto-rows: minmax(0, 1fr);
+    }
+
+    #calendar .calendar-day-info {
+        display: flex;
+        flex-flow: row wrap;
+        align-items: center;
+        align-content: flex-start;
+        gap: 0.25rem;
+    }
+
+    /* The date sits beside its tags, so three tags fit. The uniform goes last: if a box is ever
+       too small, that's the one to lose, not the homework */
+    #calendar .calendar-day-cell {
+        flex-direction: row;
+        gap: 0.45rem;
+        overflow: hidden;
+    }
+
+    #calendar .calendar-day-num {
+        flex-shrink: 0;
+        min-width: 20px;
+    }
+
+    #calendar .calendar-day-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #calendar .calendar-mini-badge[class*="-uniform"] {
+        letter-spacing: 0;
+        order: 1;
+    }
+
+    #calendar .calendar-details-card {
+        overflow-y: auto;
+    }
+}
+
+/* ---------- Learn ---------- */
+.learn-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.learn-head-text {
+    flex: 1 1 240px;
+}
+
+/* Long chapter names wrap instead of running past the card */
+.learn-pane .btn {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.learn-head-text h3 {
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+}
+
+.learn-head-text p,
+.learn-muted,
+.learn-from {
+    color: var(--text-2);
+    font-size: 0.92rem;
+}
+
+/* Classes slides a highlight behind its tabs; here the open tab has its own */
+.learn-tabs .cls-tab.active {
+    background: var(--surface-solid) !important;
+    box-shadow: var(--shadow-sm);
+}
+
+.learn-topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.learn-topic {
+    margin: 0;
+    text-align: left;
+    color: inherit;
+}
+
+.learn-topic strong {
+    font-size: 1.15rem;
+}
+
+.learn-topic-text > :is(span, small) {
+    color: var(--text-2);
+}
+
+.learn-layout {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.learn-layout.no-units {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.learn-units {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: calc(100vh - 100px);
+    margin: 0;
+    padding: 0.6rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.learn-part {
+    padding: 0.75rem 0.75rem 0.25rem;
+    color: var(--text-3);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.learn-part-row th {
+    padding-top: 1.1rem;
+    color: var(--accent);
+}
+
+.learn-unit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 42px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    color: var(--text-2);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.learn-unit small {
+    color: var(--text-3);
+    font-weight: 500;
+}
+
+.learn-unit:hover {
+    background: var(--inset-hover);
+    color: var(--text);
+}
+
+.learn-unit.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.learn-unit .learn-tick {
+    color: var(--success);
+    font-weight: 800;
+}
+
+.learn-pane {
+    min-width: 0;
+    margin: 0;
+    /* Lines stay short enough to read easily, in the middle of however wide the card is */
+    padding: 1.75rem max(2rem, calc((100% - 800px) / 2));
+}
+
+.learn-pane h4 {
+    margin: 1.75rem 0 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.card .learn-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
+.card .learn-finish {
+    margin-top: 1.5rem;
+}
+
+.learn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1.1rem 0;
+}
+
+.learn-row[hidden] {
+    display: none;
+}
+
+.learn-row-end {
+    margin: 1.75rem 0 0;
+}
+
+.learn-sources {
+    margin-top: 1.75rem;
+}
+
+.learn-bar {
+    height: 6px;
+    margin: 0.5rem 0;
+    border-radius: 99px;
+    background: var(--inset-hover);
+    overflow: hidden;
+}
+
+.learn-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width 0.4s var(--ease-out);
+}
+
+.learn-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.learn-stats strong {
+    display: block;
+    font-size: 1.25rem;
+}
+
+.learn-stats span {
+    display: block;
+    color: var(--text-2);
+    font-size: 0.9rem;
+}
+
+.learn-stats .btn {
+    margin: 0.2rem 0 0 -0.85rem;
+    color: var(--accent);
+}
+
+/* Notes */
+.learn-pane .learn-points {
+    display: block;
+    margin: 0.5rem 0;
+    padding-left: 1.2rem;
+    list-style: disc;
+}
+
+.learn-pane .learn-points > li {
+    display: list-item;
+    margin: 0.5rem 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    line-height: 1.6;
+}
+
+.learn-pane .learn-points > li::before {
+    display: none;
+}
+
+.learn-table {
+    margin: 0.6rem 0 1rem;
+    overflow-x: auto;
+}
+
+.learn-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    line-height: 1.5;
+}
+
+.learn-table :is(th, td) {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--hairline);
+    text-align: left;
+    vertical-align: top;
+}
+
+.learn-table th {
+    background: var(--inset);
+    color: var(--text-2);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.learn-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-align: left;
+}
+
+.learn-link:hover {
+    text-decoration: underline;
+}
+
+.learn-note {
+    margin: 1rem 0;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: var(--inset);
+    line-height: 1.6;
+}
+
+.learn-key {
+    padding: 0 0.25em;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    font-weight: 700;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.hiding .learn-key {
+    cursor: pointer;
+}
+
+.hiding .learn-key:not(.shown) {
+    color: transparent;
+    background: var(--accent-ring);
+    user-select: none;
+}
+
+/* Flashcards */
+.learn-card {
+    height: 280px;
+    margin-top: 1rem;
+}
+
+.learn-card .flashcard-face {
+    font-size: 1.35rem;
+}
+
+.learn-card-answer {
+    justify-content: center;
+}
+
+.learn-card-answer .btn {
+    min-width: 130px;
+}
+
+/* Quiz and paper */
+.learn-modes {
+    margin: 0 0 1.1rem;
+}
+
+.learn-mode {
+    padding: 0.5rem 0.95rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 99px;
+    color: var(--text-2);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.learn-mode.active {
+    border-color: transparent;
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.card .learn-question {
+    margin: 1.25rem 0 0.25rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.learn-options {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.9rem 0;
+}
+
+.learn-option {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 48px;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--field);
+    color: var(--text);
+    line-height: 1.4;
+    text-align: left;
+}
+
+.learn-option:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.learn-option:disabled {
+    cursor: default;
+}
+
+.learn-letter {
+    flex-shrink: 0;
+    width: 1.1em;
+    color: var(--text-2);
+    font-weight: 700;
+}
+
+.learn-verdict {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.learn-option.picked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.learn-option.right {
+    border-color: var(--success);
+    background: var(--success-soft);
+}
+
+.learn-option.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.learn-option.right .learn-verdict { color: var(--success); }
+.learn-option.wrong .learn-verdict { color: var(--danger); }
+
+.learn-written {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--hairline);
+}
+
+.learn-pane .learn-written h4 {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.learn-q {
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.learn-q .learn-from {
+    font-weight: 400;
+}
+
+.learn-written textarea {
+    display: block;
+    width: 100%;
+    margin: 0.7rem 0;
+    resize: vertical;
+}
+
+.learn-ticks {
+    margin: 0.8rem 0 0.4rem;
+}
+
+.learn-ticks label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.4rem 0;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.learn-ticks input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0.1rem 0 0;
+    accent-color: var(--accent);
+}
+
+/* Learn it or Exam prep */
+.learn-ways {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.learn-way,
+.learn-lesson {
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 14px;
+    background: var(--surface-strong);
+    color: var(--text);
+    text-align: left;
+}
+
+.learn-way :is(strong, span),
+.learn-lesson :is(strong, span) {
+    display: block;
+}
+
+.learn-way > span,
+.learn-lesson > span {
+    color: var(--text-2);
+    font-size: 0.88rem;
+}
+
+.learn-way:hover,
+.learn-lesson:hover {
+    border-color: var(--accent);
+}
+
+.learn-way.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.learn-way.active strong {
+    color: var(--accent);
+}
+
+/* Lessons */
+.learn-part-name { margin: 1.5rem 0 0; color: var(--accent); }
+.learn-pick-part { margin: 1rem 0; }
+.learn-ask .learn-topics { margin: 1.25rem 0; }
+.learn-my-sixth { margin-top: 1.25rem; }
+
+.learn-lessons {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.learn-step-title {
+    margin-top: 1rem !important;
+    outline: none;
+}
+
+.learn-say p {
+    margin: 0.8rem 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.learn-say b {
+    color: var(--accent);
+}
+
+.learn-check {
+    margin-top: 1.5rem;
+}
+
+.learn-step-nav {
+    justify-content: space-between;
+}
+
+.learn-step-nav .btn:last-child {
+    margin-left: auto;
+}
+
+/* The time left stays in view while you scroll the paper */
+.learn-paper-bar {
+    position: sticky;
+    top: 78px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.7rem 0.6rem 1rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 14px;
+    background: var(--surface-solid);
+    font-variant-numeric: tabular-nums;
+}
+
+.cls-study-btn {
+    margin: 0.6rem 0 0.2rem;
+}
+
+/* Learn is only for Class 10 (learn.js) */
+.nav-links .dock-item[hidden] { display: none !important; }
+
+/* Learn: the exam plan, Daily 5, weak spots, and asking about a step */
+.learn-home {
+    display: grid;
+    gap: 1rem;
+}
+
+.learn-home .learn-pane {
+    padding: 1.4rem 1.6rem;
+}
+
+/* On phones the subjects come before the weak spots */
+.learn-side { display: contents; }
+.learn-weak-home { order: 1; }
+.learn-home .learn-my-sixth { order: 2; margin-top: 0.25rem; }
+
+/* Short rows on the first page, so the subjects stay near the top */
+.learn-weak-home .learn-bar { display: none; }
+.learn-weak-home .learn-weak > li { padding: 0.55rem 0.9rem; gap: 0; }
+.learn-weak-home .learn-weak .btn { padding: 0.25rem 0; border: 0; background: none; box-shadow: none; color: var(--accent); }
+.learn-weak-home .learn-weak .btn + .btn { margin-left: 1.25rem; }
+
+.learn-run {
+    margin-top: 0.9rem;
+    font-weight: 600;
+}
+
+.learn-home .learn-row {
+    margin: 0.9rem 0 0;
+}
+
+.learn-pane .learn-jobs,
+.learn-pane .learn-weak,
+.learn-pane .learn-done-list {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.learn-pane :is(.learn-jobs, .learn-weak, .learn-done-list) > li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border: 0;
+    border-radius: 12px;
+    background: var(--inset);
+    box-shadow: none;
+}
+
+.learn-pane :is(.learn-weak, .learn-done-list) > li {
+    padding: 0.75rem 1rem;
+}
+
+/* A little square that looks the same in every theme */
+.learn-job-tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -0.6rem;
+}
+
+.learn-job-tick::before {
+    content: '';
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--text-3);
+    border-radius: 7px;
+    color: var(--surface-solid);
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.learn-job-tick:hover::before {
+    border-color: var(--accent);
+}
+
+.learn-job-tick[aria-checked="true"]::before {
+    content: '✓';
+    border-color: var(--success);
+    background: var(--success);
+}
+
+.learn-job-go {
+    flex: 1;
+    min-width: 0;
+    padding: 0.35rem 0;
+    color: var(--text);
+    text-align: left;
+}
+
+.learn-job-go:hover strong {
+    color: var(--accent);
+}
+
+.learn-job-go span,
+.learn-exam span:not(.learn-part),
+.learn-weak span,
+.learn-done-list span:not(.learn-frac, .learn-frac *, .learn-root, .learn-root *) {
+    display: block;
+    color: var(--text-2);
+    font-size: 0.88rem;
+}
+
+.learn-job.ready strong {
+    color: var(--text-2);
+    text-decoration: line-through;
+}
+
+.learn-fold {
+    margin-top: 1rem;
+}
+
+.learn-fold > summary {
+    width: fit-content;
+    padding: 0.35rem 0;
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.learn-fold h4 {
+    margin: 1rem 0 0;
+    font-size: 0.95rem;
+}
+
+.learn-exam {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.learn-exam:last-child {
+    border-bottom: 0;
+}
+
+.learn-exam-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.learn-exam-units {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.learn-exam-units legend {
+    font-weight: 600;
+}
+
+.learn-exam-units .learn-part {
+    grid-column: 1 / -1;
+    padding-left: 0;
+}
+
+.learn-weak > li,
+.learn-done-list > li {
+    flex-wrap: wrap;
+}
+
+.learn-weak > li > div:first-child,
+.learn-done-list > li > div {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.learn-weak .learn-bar {
+    max-width: 320px;
+}
+
+.learn-done-list b {
+    font-size: 1.1rem;
+}
+
+.learn-done-list .right > b {
+    color: var(--success);
+}
+
+.learn-done-list .wrong > b {
+    color: var(--danger);
+}
+
+.learn-tutor {
+    margin-top: 1rem;
+}
+
+.learn-ask-form {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.learn-ask-form input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.learn-asked {
+    width: fit-content;
+    max-width: 85%;
+    margin: 0.8rem 0 0.8rem auto;
+    padding: 0.55rem 0.9rem;
+    border-radius: 14px 14px 4px 14px;
+    background: var(--accent-soft);
+    overflow-wrap: anywhere;
+}
+
+.learn-reply {
+    padding: 0.2rem 1rem;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--inset);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.learn-reply p {
+    margin: 0.6rem 0;
+}
+
+.learn-tutor .learn-muted {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+}
+
+@media (min-width: 1000px) {
+    .learn-home {
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+        align-items: start;
+    }
+
+    .learn-side {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .learn-home > :is(.learn-topics, .learn-my-sixth) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Learn on computers uses the whole window. Things sit side by side, so lines still stay short enough to read */
+@media (min-width: 901px) {
+    .content-area:has(#learn.active-view) {
+        width: 100%;
+    }
+
+    /* The subject's own name is heading enough */
+    #learn:has(.learn-head) > .view-header {
+        display: none;
+    }
+
+    .learn-topics {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+
+    .learn-layout:not(.no-units) {
+        grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    /* Ends above the dock and the creator badge */
+    .learn-units {
+        max-height: max(260px, calc(100vh - 345px));
+    }
+
+    .learn-pane {
+        padding: 1.6rem 2rem;
+    }
+
+    .learn-lessons {
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    }
+
+    .learn-pane > .learn-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .learn-card {
+        height: clamp(280px, 48vh, 520px);
+    }
+
+    .learn-card .flashcard-face {
+        font-size: 1.7rem;
+    }
+}
+
+@media (min-width: 1180px) {
+    .learn-notes,
+    .learn-list,
+    .learn-overview {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .learn-list {
+        gap: 0 2.5rem;
+    }
+
+    .learn-overview {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 2.5rem;
+    }
+
+    .learn-block {
+        min-width: 0;
+        padding: 1.1rem 1.4rem;
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+        background: var(--inset);
+    }
+
+    .learn-block:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .learn-block > h4 {
+        margin-top: 0;
+    }
+
+    /* A lesson step: words and the quick check on the left, the picture on the right */
+    .learn-step:has(> #learn-see) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        grid-template-rows: repeat(5, auto) 1fr;
+        column-gap: 2.5rem;
+    }
+
+    .learn-step:has(> #learn-see) > * {
+        grid-column: 1;
+    }
+
+    .learn-step:has(> #learn-see) > :is(.learn-muted, .learn-bar, .learn-step-nav) {
+        grid-column: 1 / -1;
+    }
+
+    .learn-step > #learn-see {
+        position: sticky;
+        top: 84px;
+        grid-column: 2;
+        grid-row: 3 / 7;
+        align-self: start;
+    }
+
+    .learn-step > .learn-check {
+        margin-top: 0.5rem;
+    }
+
+    .learn-step .lv {
+        padding: 1.4rem;
+    }
+
+    .learn-step .lv svg:not(.lv-tube) {
+        max-width: 720px;
+    }
+
+    .learn-say p {
+        font-size: 1.12rem;
+    }
+}
+
+@media (min-width: 2200px) {
+    .learn-notes,
+    .learn-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .learn-block:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+}
+@media (max-width: 820px) {
+    .learn-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    /* Units become one row you can swipe */
+    .learn-units {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .learn-unit {
+        flex-shrink: 0;
+    }
+
+    .learn-part {
+        align-self: center;
+        padding: 0 0.25rem 0 0.75rem;
+    }
+
+    .learn-unit small:not(.learn-tick) {
+        display: none;
+    }
+
+    .learn-pane {
+        padding: 1.2rem 1.1rem;
+    }
+
+    .learn-pane .btn-sm {
+        min-height: 42px;
+    }
+
+    .learn-stats {
+        gap: 0.75rem;
+    }
+
+    .learn-stats strong {
+        font-size: 1.05rem;
+    }
+
+    .learn-table table {
+        min-width: 460px;
+    }
+
+    .learn-verdict {
+        font-size: 0.75rem;
+    }
+
+    .learn-card-answer .btn {
+        flex: 1;
+    }
+
+    /* True Black's More menu: six pages in its row, and Log out in a slim row above them */
+    [data-skin="trueblack"] .nav-links .dock-item:nth-child(-n+5),
+    [data-skin="trueblack"] .dock-more {
+        grid-row: 3;
+    }
+
+    [data-skin="trueblack"] .nav-links .dock-item:nth-child(n+6) {
+        grid-row: 2;
+    }
+
+    [data-skin="trueblack"] #logout-btn {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        gap: 8px;
+        height: 42px !important;
+    }
+
+    [data-skin="trueblack"] body:has(.dock.more-open) .ai-assistant {
+        bottom: calc(env(safe-area-inset-bottom) + 210px);
+    }
+}
+
+/* ---------- Learn: movement (learn-motion.js adds these classes) ---------- */
+/* Boxes that fly in from the side mustn't make the page wider. The edges leave room for the ones that grow */
+#learn-root {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    overflow-x: clip;
+}
+
+.learn-ways,
+.learn-views,
+.learn-modes,
+.learn-tabs {
+    position: relative;
+}
+
+.learn-in {
+    animation: learn-in 0.55s var(--ease-out) calc(var(--n, 0) * 45ms) backwards;
+}
+
+.learn-wait {
+    opacity: 0;
+}
+
+@keyframes learn-in {
+    from { opacity: 0; translate: calc(var(--dx, 0) * 70px) calc(var(--dy, 0) * 34px); }
+}
+
+.learn-lesson.learn-in,
+.learn-option.learn-in,
+.learn-block.learn-in {
+    animation-name: learn-in-box;
+    animation-duration: 0.65s;
+    animation-timing-function: var(--ease-spring);
+}
+
+@keyframes learn-in-box {
+    from { opacity: 0; translate: calc(var(--dx, 0) * 70px) calc(var(--dy, 0) * 40px); scale: 0.9; }
+}
+
+.learn-in .learn-bar span,
+.learn-bar.learn-in span {
+    animation: learn-fill 1s var(--ease-out) calc(var(--n, 0) * 45ms + 250ms) backwards;
+}
+
+@keyframes learn-fill {
+    from { width: 0; }
+}
+
+/* The highlight that slides between tabs, chapters and ways */
+.learn-glide {
+    position: absolute !important;
+    z-index: 0 !important;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    padding: 0;
+    pointer-events: none;
+}
+
+.gliding > * {
+    position: relative;
+    z-index: 1;
+}
+
+.learn-ghosts {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.learn-pop {
+    display: inline-block;
+    animation: learn-pop 0.6s var(--ease-spring) backwards;
+}
+
+@keyframes learn-pop {
+    from { scale: 0; rotate: -60deg; }
+    60% { scale: 1.6; }
+}
+
+/* Subject boxes */
+.learn-topic {
+    position: relative;
+    display: flex; /* a button puts its content in the middle; this keeps the drawing at the top */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding: 0;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.3s var(--ease-out), scale 0.35s var(--ease-spring), border-color 0.25s, box-shadow 0.35s;
+    animation: learn-float 5.8s ease-in-out infinite alternate;
+}
+
+.learn-topic:nth-child(2n) { animation-delay: -2.9s; animation-duration: 6.8s; }
+.learn-topic:nth-child(3n) { animation-delay: -4.4s; animation-duration: 6.3s; }
+
+@keyframes learn-float {
+    from { translate: 0 4px; }
+    to { translate: 0 -5px; }
+}
+
+.learn-topic-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem 1.2rem;
+}
+
+.learn-art,
+.learn-art svg {
+    display: block;
+    width: 100%;
+}
+
+.learn-art {
+    overflow: hidden;
+}
+
+.learn-art svg {
+    aspect-ratio: 16 / 7;
+    transition: transform 0.6s var(--ease-out);
+}
+
+/* A soft light that follows the mouse */
+.learn-topic::after,
+.learn-lesson.film::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.2), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.learn-lesson {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.3s var(--ease-out), scale 0.35s var(--ease-spring), border-color 0.25s, box-shadow 0.35s;
+}
+
+@media (hover: hover) {
+    .learn-topic:hover {
+        scale: 1.035;
+        border-color: var(--accent);
+        box-shadow: var(--shadow-lg, var(--shadow-md));
+        animation-play-state: paused;
+    }
+
+    .learn-lesson:hover { scale: 1.02; }
+    .learn-topic:hover::after,
+    .learn-lesson.film:hover::after { opacity: 1; }
+    .learn-topic:hover .learn-art svg { transform: scale(1.07); }
+    .learn-unit:hover { translate: 4px; }
+    .learn-option:hover:not(:disabled) { translate: 5px; }
+    .learn-option:hover:not(:disabled) .learn-letter { scale: 1.3; color: var(--accent); }
+    .learn-way:hover { translate: 0 -3px; }
+    .learn-head .icon-btn:hover svg { translate: -4px; }
+}
+
+.learn-unit,
+.learn-option,
+.learn-mode,
+.learn-letter,
+.learn-head .icon-btn svg {
+    transition: translate 0.3s var(--ease-spring), scale 0.3s var(--ease-spring), color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.learn-topic:active { scale: 0.95; }
+.learn-lesson:active,
+.learn-way:active,
+.learn-unit:active,
+.learn-mode:active,
+.learn-option:active:not(:disabled) { scale: 0.97; }
+
+/* Learn it and Exam prep: a bulb that lights up and a pencil that writes */
+.learn-way {
+    position: relative;
+    padding-right: 4.2rem;
+    transition: translate 0.3s var(--ease-spring), scale 0.3s var(--ease-spring), border-color 0.25s, background-color 0.25s;
+}
+
+.learn-way svg {
+    position: absolute;
+    top: 50%;
+    right: 1.1rem;
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+    color: var(--text-3);
+    overflow: visible;
+}
+
+.learn-way.active svg { color: var(--accent); }
+.learn-way svg .ray { opacity: 0; }
+.learn-way.active svg .ray { animation: learn-ray 1.8s ease-in-out infinite; }
+.learn-way.active svg .pen { animation: learn-pen 1.6s ease-in-out infinite; }
+.learn-way.active svg .line { stroke-dasharray: 20; animation: learn-line 1.6s ease-in-out infinite; }
+
+@keyframes learn-ray {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 1; }
+}
+
+@keyframes learn-pen {
+    0% { translate: -9px 0; }
+    25% { translate: -4px -2px; }
+    50% { translate: 1px 0; }
+    75%, 100% { translate: 5px -1px; }
+}
+
+@keyframes learn-line {
+    0% { stroke-dashoffset: 20; }
+    75%, 100% { stroke-dashoffset: 0; }
+}
+
+/* Key words are coloured in like with a marker */
+.learn-key.learn-sweep {
+    animation: learn-sweep 0.5s ease-out calc(var(--n, 0) * 55ms + 250ms) backwards;
+}
+
+@keyframes learn-sweep {
+    from { background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0 / 0% 100% no-repeat; }
+    99% { background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0 / 100% 100% no-repeat; }
+}
+
+.hiding .learn-key { transition: scale 0.25s var(--ease-spring); }
+.hiding .learn-key:hover { scale: 1.06; }
+.hiding .learn-key.shown { animation: learn-word 0.45s var(--ease-spring); }
+
+@keyframes learn-word {
+    from { scale: 0.6; opacity: 0; }
+}
+
+.learn-pane details[open] > :not(summary) { animation: learn-in 0.45s var(--ease-out); --dy: 0.4; }
+
+/* Flashcards sit on a pile */
+.learn-card {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 1.1rem;
+}
+
+/* Solid, so the cards below don't show through */
+.learn-card .flashcard-face { background: linear-gradient(var(--inset), var(--inset)), var(--surface-solid); }
+.learn-card .flashcard-back { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-solid); }
+
+.learn-card .flashcard-inner {
+    transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.learn-card.pile::before,
+.learn-card.tall::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 20px 3% -8px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 20px;
+    background: linear-gradient(var(--inset), var(--inset)), var(--surface-solid);
+}
+
+.learn-card.tall::after { inset: 20px 6% -15px; z-index: -2; }
+
+.learn-card-answer:not([hidden]) .btn { animation: learn-in-box 0.45s var(--ease-spring) backwards; --dy: 0.6; }
+.learn-card-answer:not([hidden]) .btn:last-child { animation-delay: 90ms; }
+
+/* Quiz */
+.learn-options { position: relative; }
+.learn-verdict { animation: learn-pop 0.5s var(--ease-spring) 0.1s backwards; }
+.learn-option.old .learn-verdict { animation: none; }
+.learn-pane > .learn-note[role="status"] { animation: learn-in 0.5s var(--ease-out) 0.15s backwards; --dy: 0.6; }
+.learn-pane #learn-next { animation: learn-in-box 0.5s var(--ease-spring) 0.3s backwards; --dy: 0.5; }
+.learn-finish { position: relative; }
+
+#learn-clock.low { color: var(--danger); animation: learn-tick 1s ease-in-out infinite; }
+
+@keyframes learn-tick {
+    15% { scale: 1.08; }
+    35% { scale: 1; }
+}
+
+/* While a subject opens */
+.learn-opening { display: flex; gap: 0.5rem; padding: 1rem 0; }
+.learn-opening i { width: 13px; height: 13px; border-radius: 50%; background: var(--accent); animation: learn-hop 0.55s ease-in-out infinite alternate; }
+.learn-opening i:nth-child(2) { animation-delay: 0.14s; }
+.learn-opening i:nth-child(3) { animation-delay: 0.28s; }
+
+@keyframes learn-hop {
+    to { translate: 0 -14px; }
+}
+
+/* The drawings on the subject boxes */
+.learn-art svg * { transform-box: fill-box; transform-origin: center; }
+.learn-art .la-swing { transform-box: view-box; animation: la-swing 3.7s ease-in-out infinite alternate; }
+.learn-art .la-swing.small { animation-name: la-swing-small; }
+.la-steam { animation: la-steam 4.6s ease-out infinite; }
+.la-lid { animation: la-lid 0.85s ease-in-out infinite alternate; }
+.learn-art .la-flame { transform-origin: 50% 100%; animation: la-flame 0.6s ease-in-out infinite alternate; }
+.la-turn { animation: la-turn 24s linear infinite; }
+.la-turn.back { animation: la-turn 15s linear infinite reverse; }
+.la-orbit { offset-path: path('M54 0A54 19 0 0 1 -54 0A54 19 0 0 1 54 0'); offset-rotate: 0deg; animation: la-orbit 3.6s linear infinite; }
+.la-orbit.wide { offset-path: path('M92 0A92 28 0 0 1 -92 0A92 28 0 0 1 92 0'); offset-rotate: auto; animation-duration: 10s; }
+.la-beat { animation: la-beat 1.9s ease-in-out infinite alternate; }
+.la-bubble { animation: la-bubble 3.7s ease-in infinite; }
+.la-rise { animation: la-rise 6.8s ease-in-out infinite; }
+.la-draw { stroke-dasharray: 100; animation: la-draw 8.5s ease-in-out infinite; }
+.la-drift { animation: la-drift 12s ease-in-out infinite alternate; }
+.la-drift.back { animation-direction: alternate-reverse; }
+.la-world { animation: la-world 15s linear infinite; }
+.learn-art .la-page { transform-box: view-box; transform-origin: 160px 100px; animation: la-page 6.8s ease-in-out infinite; }
+.learn-art .la-flag { transform-origin: 0 50%; animation: la-flag 1.19s ease-in-out infinite alternate; }
+
+@keyframes la-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes la-swing-small { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes la-steam { 0% { opacity: 0; transform: translateY(14px) scaleY(0.6); } 35% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-20px) scaleY(1.2); } }
+@keyframes la-lid { from { transform: none; } to { transform: translateY(-5px) rotate(2.5deg); } }
+@keyframes la-flame { from { transform: scaleY(0.8); } to { transform: scale(1.1, 1.3); } }
+@keyframes la-turn { to { transform: rotate(360deg); } }
+@keyframes la-orbit { to { offset-distance: 100%; } }
+@keyframes la-beat { from { transform: scale(0.9); } to { transform: scale(1.12); } }
+@keyframes la-bubble { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1.3); } }
+@keyframes la-rise { 0% { opacity: 0; transform: translateY(26px) rotate(-14deg); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) rotate(14deg); } }
+@keyframes la-draw { 0% { stroke-dashoffset: 100; } 60%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+@keyframes la-drift { from { transform: translateX(-12px); } to { transform: translateX(26px); } }
+@keyframes la-world { from { transform: translate(-8px, 24px); } to { transform: translate(-124px, 24px); } }
+@keyframes la-page { 0%, 25% { transform: scaleX(1); } 60%, 100% { transform: scaleX(-1); } }
+@keyframes la-flag { from { transform: skewY(-7deg); } to { transform: skewY(9deg); } }
+
+/* Exam Mode keeps still, apart from the pictures in the lessons */
+[data-skin="exam"] :is(.learn-topic, .learn-art *, .learn-way *, .learn-opening i) {
+    animation: none;
+}
+
+/* Phones: the boxes and their drawings stand still */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    .learn-topic,
+    .learn-art *,
+    .learn-way * {
+        animation: none !important;
+    }
+
+    .learn-topic,
+    .learn-lesson { transform: none; }
+
+    /* The atom's electrons, spread out */
+    .learn-art g:nth-child(3) > .la-orbit { offset-distance: 35%; }
+    .learn-art g:nth-child(4) > .la-orbit { offset-distance: 70%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #learn *,
+    #learn *::before,
+    #learn *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .learn-topic,
+    .learn-lesson { transform: none; }
 }

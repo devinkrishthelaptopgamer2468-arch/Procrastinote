@@ -1,0 +1,88 @@
+/* The pictures in learn/pat/pictures.js */
+.mv {
+    display: block;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 0.9rem;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.mv .mv-beam,
+.mv .mv-ball {
+    display: none;
+}
+
+.mv.on-beam .mv-beam,
+.mv.with-ball .mv-ball {
+    display: block;
+}
+
+.mv.on-beam .mv-shade {
+    display: none;
+}
+
+.mv-shade {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* The equipment shelf */
+.pat-shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+}
+
+.pat-shelf button {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 0.6rem 0.3rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--inset);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-out), border-color 0.2s;
+}
+
+.pat-shelf button:hover {
+    transform: translateY(-3px);
+}
+
+.pat-shelf button.seen {
+    border-color: var(--accent);
+}
+
+.pat-shelf button.active {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.pat-shelf svg {
+    width: 46px;
+    height: 46px;
+    fill: none;
+}
+
+.pat-shelf button.active svg {
+    animation: pat-hop 0.5s var(--ease-out);
+}
+
+@keyframes pat-hop {
+    40% { transform: translateY(-9px) rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pat-shelf button,
+    .pat-shelf button.active svg {
+        animation: none;
+        transition: none;
+    }
+}

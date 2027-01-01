@@ -335,6 +335,46 @@ Storage. **Report** under an AI answer saves the reply, the question and a reaso
 Until both are done, deleting says it couldn't delete the account, and reports say they couldn't be
 sent.
 
+## 15. Turn on friend codes
+
+Everyone gets a code like K7QM-2XBT at the top of their Friends page. Typing a friend's code, or
+opening their invite link or QR code, puts you both in each other's list, so nobody needs to know
+an email address. A code can be swapped for a new one (**Invite friends → New code**), and after 10
+wrong codes in an hour you have to wait.
+
+1. In **SQL Editor** → **New query**, paste all of `supabase/add-friend-codes.sql` and press
+   **Run**. If Supabase warns about "destructive operations", press **Run** anyway.
+
+Until it's run, friends are still added by email, as before.
+
+## 16. Turn on phone numbers (costs money)
+
+People can add their own mobile number (Friends page -> **Your number**), proved with a code sent by
+text. A friend who types that number sends a request, and they become friends once it's accepted.
+Nobody can see a number, and nobody is told whether a number is on Procrastinote. Only Indian mobile
+numbers work. Run step 15 first.
+
+Every text costs money, so the limits are 3 codes a day for each person and each number, and 50 a day
+for the whole site (change the 50 in `start_phone_text` if you need more).
+
+1. Make a Twilio account (a parent should own it, because it needs a payment card). Add a little
+   money and leave **auto recharge off**, so it can never spend more than that.
+2. In Twilio: **Verify -> Services -> Create new**. Name it Procrastinote and turn on **SMS**. Copy its
+   **Service SID** (starts with VA).
+3. In Twilio: **Verify -> Settings -> Geo permissions**: leave only **India** on.
+4. In Twilio: **Account -> API keys -> Create API key** (Standard). Copy the **SID** (starts with SK)
+   and the **Secret**. The secret is shown only once. Never put it on the website or in GitHub.
+5. In Supabase: **Edge Functions -> Secrets**, add `TWILIO_VERIFY_SID`, `TWILIO_API_KEY` and
+   `TWILIO_API_SECRET`.
+6. **Edge Functions -> Deploy a new function -> Via Editor**. Name it exactly `verify-phone`, delete
+   the example code, paste all of `supabase/functions/verify-phone/index.ts`, and press **Deploy
+   function**. Leave **"Enforce JWT verification" ON**.
+7. Last: in **SQL Editor** -> **New query**, paste all of `supabase/add-phone-numbers.sql` and press
+   **Run**. This is what makes **Your number** appear on the Friends page.
+8. Test it with your own number. If no text comes, look in **Edge Functions -> verify-phone -> Logs**.
+
+To switch it off again, delete the three secrets: nobody can get a code, and no more money is spent.
+
 ## If something goes wrong
 
 - **"No Procrastinote account uses that email yet"**: your friend hasn't signed up (and

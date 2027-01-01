@@ -1,0 +1,418 @@
+/* The Maths pictures (pictures.js). one = blue, two = orange, neither = the theme's own colour */
+.lv .lm {
+    max-width: 520px;
+}
+
+.lm path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lm text {
+    fill: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.lm text.big { font-size: 22px; }
+.lm text.small { font-size: 13px; }
+.lm text.tiny { font-size: 10px; font-weight: 600; fill: var(--text-2); }
+.lm text:is(.small, .tiny):not(.dark) { paint-order: stroke; stroke: var(--surface-solid); stroke-width: 3px; stroke-linejoin: round; }
+.lm text.start { text-anchor: start; }
+.lm text.one { fill: #4F8FF0; }
+.lm text.two { fill: #EE8327; }
+.lm text.dark { fill: #0F1728; }
+
+.lm-formula {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.lm-formula .one { color: #4F8FF0; }
+.lm-formula .two { color: #EE8327; }
+
+.lm .lm-grid { stroke: var(--hairline); stroke-width: 1; }
+.lm .lm-axis { stroke: var(--text-3); stroke-width: 1.8; }
+
+/* Lines draw themselves */
+.lm .lm-line {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+}
+
+.lm .lm-line.one { stroke: #4F8FF0; }
+.lm .lm-line.two { stroke: #EE8327; }
+.lm .lm-line.over { stroke-dasharray: 14 14; }
+
+.lv-lines .lm-line:not(.over) {
+    stroke-dasharray: 700;
+    animation: lm-draw 1s ease-out both;
+}
+
+.lv-lines .lm-line.two:not(.over) { animation-delay: 0.45s; }
+
+@keyframes lm-draw {
+    from { stroke-dashoffset: 700; }
+    to { stroke-dashoffset: 0; }
+}
+
+.lm .lm-curve {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+}
+
+.lm .lm-leg {
+    stroke: var(--text-3);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 6;
+    animation: lm-march 0.9s linear infinite;
+}
+
+.lm .lm-leg.one { stroke: #4F8FF0; }
+.lm .lm-leg.two { stroke: #EE8327; }
+
+@keyframes lm-march {
+    to { stroke-dashoffset: -12; }
+}
+
+.lm-dot {
+    fill: var(--accent);
+    stroke: var(--surface-solid);
+    stroke-width: 2;
+}
+
+.lm-dot.ping {
+    fill: #E5484D;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-ping 1.3s ease-in-out infinite;
+}
+
+.lm-dot.late { animation-delay: 1.2s; }
+
+@keyframes lm-ping {
+    50% { transform: scale(1.45); }
+}
+
+.lm-tick { fill: var(--text-2); }
+
+.lm .lm-shape {
+    fill: color-mix(in srgb, var(--accent) 12%, transparent);
+    stroke: var(--text-3);
+    stroke-width: 2.5;
+}
+
+.lm .lm-shape.two {
+    fill: color-mix(in srgb, #EE8327 16%, transparent);
+    stroke: #EE8327;
+}
+
+.lm .lm-arc { stroke: var(--text-2); stroke-width: 2.5; }
+.lm .lm-arc.one { stroke: #E5484D; }
+
+/* Primes */
+.lm-ring { stroke-width: 3; }
+.lm-ring.one { fill: rgba(79, 143, 240, 0.14); stroke: #4F8FF0; }
+.lm-ring.two { fill: rgba(238, 131, 39, 0.14); stroke: #EE8327; }
+
+.lm-prime {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes lm-pop {
+    from { transform: scale(0); }
+}
+
+/* Bars */
+.lm-bar {
+    fill: #7FB0F5;
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: lm-grow 0.45s ease-out both;
+    transition: opacity 0.3s;
+}
+
+.lm-bar.two { fill: #F6B26B; transform-origin: top; }
+.lm-bar.still { animation: none; }
+.lm-bar.dim { opacity: 0.3; }
+
+.lm-drop .lm-bar { animation: none; }
+
+.lm-drop {
+    animation: lm-drop 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+@keyframes lm-grow {
+    from { transform: scaleY(0); }
+}
+
+@keyframes lm-drop {
+    from { opacity: 0; transform: translateY(-70px); }
+}
+
+.lm-track { fill: var(--hairline-strong); }
+.lm-fill { fill: var(--accent); }
+.lm-fill.one { fill: #4F8FF0; }
+.lm-fill.two { fill: #EE8327; }
+
+.lm-tower { fill: #9AA9BF; stroke: #64748B; stroke-width: 2; }
+
+.lm .lm-look {
+    stroke: #E8B923;
+    stroke-dasharray: 12 8;
+    animation: lm-look 0.9s linear infinite;
+}
+
+@keyframes lm-look {
+    to { stroke-dashoffset: -20; }
+}
+
+.lm .lm-slice { fill: rgba(79, 143, 240, 0.45); }
+.lm .lm-slice.two { fill: rgba(154, 169, 191, 0.4); }
+
+/* Solids */
+.lm-part {
+    transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.lm .lm-part :is(path, ellipse) {
+    fill: #9CC4FF;
+    fill-opacity: 0.85;
+    stroke: #3B6FB8;
+    stroke-width: 2;
+}
+
+.lm .lm-part.two :is(path, ellipse) {
+    fill: #F9C68E;
+    stroke: #B9722A;
+}
+
+/* Averages */
+.lm-pointer { transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.lm .lm-pointer path { stroke: #E5484D; stroke-width: 3; }
+.lm .lm-pointer .tip { fill: #E5484D; }
+
+/* Dice and coins */
+.lm-die { fill: #F8FAFC; stroke: #64748B; stroke-width: 2; }
+.lm-pip { fill: #0F1728; }
+.lm-coin { fill: #FFD84D; stroke: #A37A00; stroke-width: 2.5; }
+
+.lm-toss {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lm-toss 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes lm-toss {
+    from { transform: translateY(-26px) rotate(-200deg) scale(0.5); }
+}
+
+.lm .lm-fair {
+    stroke: #E5484D;
+    stroke-width: 2.5;
+    stroke-dasharray: 5 5;
+}
+
+/* Get a pen and paper */
+.learn-pen {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--accent-ring);
+    border-radius: 16px;
+    background: var(--accent-soft);
+}
+
+.learn-pen svg {
+    flex: none;
+    width: 76px;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.learn-pen .page { fill: #FFFDF6; stroke: #C9C2AE; stroke-width: 1.5; }
+.learn-pen .margin { stroke: #F0A3A3; stroke-width: 1.5; }
+.learn-pen .write { stroke: #3B5BDB; stroke-width: 2.6; stroke-dasharray: 1; animation: pen-write 0.7s ease-in-out 0.3s both; }
+.learn-pen .write:nth-of-type(3) { animation-delay: 1s; }
+.learn-pen .write:nth-of-type(4) { animation-delay: 1.7s; }
+.learn-pen .pen path { fill: #FFB703; stroke: #7A4B00; stroke-width: 1.5; }
+.learn-pen .pen .tip { fill: #33302A; }
+.learn-pen .pen { animation: pen-move 2.1s ease-in-out 0.3s both; }
+
+@keyframes pen-write { from { stroke-dashoffset: 1; } }
+
+@keyframes pen-move {
+    0% { transform: translate(-20px, -22px); }
+    32% { transform: translate(2px, -22px); }
+    34% { transform: translate(-20px, -11px); }
+    65% { transform: translate(-4px, -11px); }
+    67% { transform: translate(-20px, 0); }
+    100% { transform: none; }
+}
+
+.learn-pen > div { flex: 1; }
+.learn-pen p { margin: 0.2rem 0 0; color: var(--text-2); line-height: 1.5; }
+.learn-pen .btn { flex: none; }
+
+.learn-on-paper {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.5rem 0 0;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.learn-on-paper svg { flex: none; }
+
+.learn-note .learn-points { margin: 0.5rem 0; }
+
+/* What went wrong, and what usually does */
+.learn-slips,
+.learn-usual {
+    margin: 1.25rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+}
+
+.learn-slips .learn-row { margin-top: 0.7rem; }
+
+.learn-usual > div {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr) 2rem;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.6rem;
+}
+
+.learn-usual b { text-align: right; }
+
+/* Someone's page, with a wrong line in it */
+.lm-page {
+    counter-reset: line;
+    margin: 0 0 1rem;
+    padding: 0.35rem 0;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: linear-gradient(90deg, transparent 2.6rem, color-mix(in srgb, var(--danger) 45%, transparent) 2.6rem calc(2.6rem + 1.5px), transparent calc(2.6rem + 1.5px)) var(--field);
+    list-style: none;
+    overflow: hidden;
+}
+
+.lm-page li { counter-increment: line; border-bottom: 1px solid var(--hairline); }
+.lm-page li:last-child { border-bottom: 0; }
+
+.lm-line {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 0.45rem 1rem 0.45rem 0;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    text-align: left;
+}
+
+/* The words stay one piece, so a fraction keeps its place in the line */
+.lm-line::before {
+    content: counter(line);
+    flex: none;
+    width: 2.6rem;
+    margin-right: 0.9rem;
+    color: var(--text-3);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.lm-page button:not(:disabled):hover { background: var(--accent-soft); }
+.lm-page button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lm-page button:disabled { cursor: default; opacity: 1; }
+.lm-page .fine > .lm-line::before { content: '✓'; color: var(--success); font-weight: 700; }
+.lm-page .slipped { background: var(--danger-soft); }
+.lm-page .slipped .lm-line > span { text-decoration: line-through; text-decoration-color: var(--danger); text-decoration-thickness: 2px; }
+.lm-page .slipped > .lm-line::before { content: '✗'; color: var(--danger); font-weight: 700; }
+.lm-page .after button { color: var(--text-3); }
+.lm-page .fixed { background: var(--success-soft); animation: learn-arrive 0.4s var(--ease-out) calc(var(--i) * 0.15s) both; }
+.lm-page .fixed > .lm-line::before { content: '→'; color: var(--success); font-weight: 700; }
+
+@media (max-width: 600px) {
+    .learn-pen { flex-wrap: wrap; }
+    .learn-pen svg { width: 58px; }
+    .learn-pen > div { flex-basis: 60%; }
+    .learn-pen .btn { width: 100%; }
+    .learn-usual > div { grid-template-columns: 9rem minmax(0, 1fr) 1.6rem; }
+}
+
+/* ---------- Typing an answer, and your working ---------- */
+.learn-type { margin: 0.9rem 0; }
+.learn-type > div:first-child { display: flex; gap: 0.6rem; max-width: 34rem; }
+
+.learn-type input,
+.learn-work textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.1rem;
+}
+
+.learn-type input:focus,
+.learn-work textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.learn-type .btn { flex: none; }
+
+.learn-keys { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+
+.learn-keys button {
+    min-width: 2.75rem;
+    min-height: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+}
+
+.learn-keys button:hover { background: var(--accent-soft); }
+.learn-keys button:focus-visible { outline: 2px solid var(--accent); }
+
+.learn-tried {
+    display: flex;
+    gap: 0.6rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.learn-tried.right { background: var(--success-soft); }
+.learn-tried.right b { color: var(--success); }
+.learn-tried.wrong { background: var(--danger-soft); }
+.learn-tried.wrong b { color: var(--danger); }
+.learn-tried.wrong span { text-decoration: line-through; }
+.learn-tried:not(.old) { animation: lv-pop 0.45s var(--ease-out); }
+.learn-tried.wrong:not(.old) { animation: lv-shake-no 0.45s; }
+
+.learn-work { max-width: 40rem; margin: 0.9rem 0; }
+.learn-work summary { padding: 0.5rem 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.learn-work .lm-page { margin-top: 0.9rem; }

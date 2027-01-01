@@ -95,7 +95,7 @@ const cloud = (function createCloudClient() {
 // Planner sync state (see "Planner sync" near the friends chat code)
 const PLANNER_SYNC_FIELDS = ['settings', 'notebooks', 'noteFolders', 'activeNotebookId', 'uniforms', 'timetable', 'homeTimetable',
     'homeSchedule', 'homework', 'friendsList', 'holidays', 'halfdayDates', 'occasions', 'exams', 'streak', 'marks', 'focusLog',
-    'classFollow', 'classTimetableImported', 'classHomeworkAdded', 'notifSeen', 'rewards'];
+    'classFollow', 'classTimetableImported', 'classHomeworkAdded', 'notifSeen', 'rewards', 'learn'];
 let swRegistration = null;    // the notification helper (sw.js), see "Phone notifications"
 let plannerReady = false;     // false until this device has loaded the online copy after logging in
 let plannerDirty = false;     // local changes not saved online yet
@@ -131,6 +131,7 @@ let defaultState = {
     focusLog: {}, // study minutes from the Zen timer: { "2026-10-27": { "Physics": 50, "General": 25 } }
     notifSeen: {}, // what Messages and Updates you've seen (see "Notifications"), on every device
     rewards: null, // XP, streaks and achievements (see "Rewards"); filled in on first use
+    learn: {}, // Learn page progress (learn.js), e.g. { "food-production:known:1x2y": 1 }
     // Classes (classes.js)
     classFollow: {}, // { classId: true }: class homework is added to your homework automatically
     classTimetableImported: {}, // { classId: timetable_updated_at of the class timetable you imported }
@@ -182,6 +183,7 @@ function saveState() {
                 focusLog: appState.focusLog || {},
                 notifSeen: appState.notifSeen || {},
                 rewards: appState.rewards || null,
+                learn: appState.learn || {},
                 classFollow: appState.classFollow || {},
                 classTimetableImported: appState.classTimetableImported || {},
                 classHomeworkAdded: appState.classHomeworkAdded || {},
@@ -286,6 +288,8 @@ document.addEventListener('focusin', (e) => {
 // --- Navigation Logic ---
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const phoneNav = window.matchMedia('(max-width: 820px)');
+// Phones, also held sideways: fewer moving things, so nothing lags. The styles use the same line ("Phones: lighter and smoother")
+const lightMotion = window.matchMedia('(max-width: 820px), (max-height: 500px) and (pointer: coarse)');
 
 document.querySelectorAll('.nav-links li').forEach(link => {
     link.addEventListener('click', (e) => {
@@ -1868,6 +1872,7 @@ function renderAllViews() {
     renderMarks();
     renderFocusStats();
     renderEmailJSSettings();
+    window.Learn?.refresh();
     if (typeof renderFriends === 'function') {
         renderFriends();
     }
@@ -3073,6 +3078,7 @@ function celebrate(text, size, from) {
 
 function confetti(from, count) {
     if (reducedMotion.matches || document.documentElement.dataset.skin === 'exam') return;
+    if (lightMotion.matches) count = Math.ceil(count / 3);
     const rect = from?.getBoundingClientRect?.();
     const x = rect ? rect.left + rect.width / 2 : innerWidth / 2;
     const y = rect ? rect.top + rect.height / 2 : innerHeight * 0.35;
@@ -3719,6 +3725,7 @@ function showNoteSaving() {
 
 // Add text to the end of the open note and show it
 function appendToNote(note, text) {
+    note.updatedAt = Date.now();
     note.content = (note.content || '').trimEnd() + (note.content ? '\n\n' : '') + text.trim() + '\n';
     const contentInput = document.getElementById('notebook-content');
     if (contentInput) contentInput.value = note.content;
@@ -3943,6 +3950,9 @@ function openNoteFolderForm(mode) {
     const form = document.getElementById('nb-folder-form');
     const input = document.getElementById('nb-folder-name');
     if (!form || !input) return;
+    // With the folders out of sight (phones, or the list hidden), ask for the name above the note instead
+    const railShown = !!document.querySelector('.nb-rail')?.offsetParent;
+    document.querySelector(railShown ? '#nb-folders' : '.notebook-toolbar')?.after(form);
     form.hidden = false;
     input.value = mode === 'rename' ? (findNoteFolder(noteFolderView)?.name || '') : '';
     document.getElementById('nb-folder-save').innerText = mode === 'rename' ? 'Rename' : 'Add';
@@ -4071,8 +4081,47 @@ document.getElementById('nb-bulk-move')?.addEventListener('change', (e) => {
     saveState();
 });
 
-function renderNotebooks() {
-    const listEl = document.getElementById('notebook-list');
+// When a note was last changed. Notes from before this was kept count from when they were made
+// (their id is "nb_" and that time).
+function noteEditedAt(nb) {
+    return nb.updatedAt || Number(/^nb_(\d{12,})/.exec(nb.id)?.[1]) || 0;
+}
+
+function noteSort() {
+    try { return localStorage.getItem('pn-notes-sort') === 'title' ? 'title' : 'edited'; } catch (e) { return 'edited'; }
+}
+
+function noteEditedText(nb) {
+    const at = noteEditedAt(nb);
+    if (!at) return '';
+    const day = new Date(at);
+    const today = new Date();
+    if (day.toDateString() === today.toDateString()) return day.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    if (day.toDateString() === yesterday.toDateString()) return 'Yesterday';
+    return day.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: day.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+}
+
+document.getElementById('nb-sort')?.addEventListener('change', (e) => {
+    try { localStorage.setItem('pn-notes-sort', e.target.value); } catch (err) { /* private mode */ }
+    renderNotebooks();
+    document.querySelector('.notebook-list-item.active')?.scrollIntoView({ block: 'nearest' });
+});
+
+// The notes list works with the keyboard: up and down move, Enter opens
+document.getElementById('notebook-list')?.addEventListener('keydown', (e) => {
+    const item = e.target.closest('.notebook-list-item');
+    if (!item || e.target !== item) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        (e.key === 'ArrowDown' ? item.nextElementSibling : item.previousElementSibling)?.focus();
+    }
+});
+
+function renderNotebooks() {    const listEl = document.getElementById('notebook-list');
     const emptyState = document.getElementById('notebook-empty-state');
     const activeView = document.getElementById('notebook-active-view');
     const titleInput = document.getElementById('notebook-title');
@@ -4080,6 +4129,9 @@ function renderNotebooks() {
     const galleryEl = document.getElementById('notebook-image-gallery');
 
     if (!listEl) return;
+    // The list is redrawn after every change: keep your place in it
+    const listScroll = listEl.scrollTop;
+    const focusedNote = document.activeElement?.closest?.('.notebook-list-item')?.dataset.note;
     listEl.innerHTML = '';
     
     if (!appState.notebooks) appState.notebooks = [];
@@ -4098,12 +4150,26 @@ function renderNotebooks() {
     const shown = search
         ? appState.notebooks.filter(nb => `${nb.title || ''}\n${nb.content || ''}`.toLowerCase().includes(search))
         : appState.notebooks.filter(inView);
+    const sortBy = noteSort();
+    const sortSelect = document.getElementById('nb-sort');
+    if (sortSelect) sortSelect.value = sortBy;
+    shown.sort((a, b) => sortBy === 'title'
+        ? (a.title || 'Untitled note').localeCompare(b.title || 'Untitled note', undefined, { numeric: true, sensitivity: 'base' })
+        : noteEditedAt(b) - noteEditedAt(a));
+    const listTitle = document.getElementById('nb-list-title');
+    if (listTitle) {
+        listTitle.innerText = search ? `${shown.length} found`
+            : noteFolderView === 'none' ? 'No folder' : findNoteFolder(noteFolderView)?.name || 'All notes';
+    }
     shownNoteIds = shown.map(nb => nb.id);
     document.querySelector('.notebook-sidebar')?.classList.toggle('selecting', notebookSelecting);
 
     shown.forEach(nb => {
         const li = document.createElement('li');
         li.className = 'notebook-list-item' + (appState.activeNotebookId === nb.id ? ' active' : '');
+        li.dataset.note = nb.id;
+        li.tabIndex = 0;
+        if (appState.activeNotebookId === nb.id) li.setAttribute('aria-current', 'true');
 
         const isChecked = selectedNotebookIds.has(nb.id);
         const preview = (nb.content || '').replace(/\s+/g, ' ').trim();
@@ -4115,8 +4181,8 @@ function renderNotebooks() {
             ${notebookSelecting ? `<input type="checkbox" class="nb-item-checkbox" data-id="${nb.id}" aria-label="Select ${escapeHTML(nb.title || 'Untitled note')}" ${isChecked ? 'checked' : ''}>` : ''}
             <div class="nb-item-click-target">
                 <h4>${escapeHTML(nb.title || 'Untitled note')}</h4>
-                <p>${preview ? escapeHTML(preview.substring(0, 60)) : 'Empty note'}</p>
-                ${folderTag}
+                <p>${preview ? escapeHTML(preview.substring(0, 160)) : 'Empty note'}</p>
+                <span class="nb-item-meta"><time>${escapeHTML(noteEditedText(nb))}</time>${folderTag}</span>
             </div>
         `;
 
@@ -4152,6 +4218,9 @@ function renderNotebooks() {
             ? '<li class="empty-state">Every note is in a folder.</li>'
             : '<li class="empty-state">No notes in this folder yet. Press New note to write one here, or open a note and pick this folder at the top.</li>';
     }
+
+    listEl.scrollTop = listScroll;
+    if (focusedNote) [...listEl.children].find(li => li.dataset.note === focusedNote)?.focus({ preventScroll: true });
 
     updateBulkActionsBar();
 
@@ -4197,7 +4266,7 @@ function renderNotebooks() {
         const none = appState.notebooks.length === 0;
         document.getElementById('notebook-empty-text').innerText = none
             ? 'No notes yet. Make your first one: type, add pictures, or get the text from a photo or PDF.'
-            : 'Pick a note on the left, or make a new one.';
+            : 'Pick a note from the list, or make a new one.';
     }
     if (typeof renderSharedNotes === 'function') renderSharedNotes();
 }
@@ -4205,7 +4274,7 @@ function renderNotebooks() {
 document.getElementById('btn-new-notebook')?.addEventListener('click', () => {
     if (!appState.notebooks) appState.notebooks = [];
     const newId = 'nb_' + Date.now();
-    const note = { id: newId, title: '', content: '', images: [] };
+    const note = { id: newId, title: '', content: '', images: [], updatedAt: Date.now() };
     // Made while looking at a folder: the note goes in that folder
     if (findNoteFolder(loadNoteFolderView())) note.folderId = noteFolderView;
     appState.notebooks.unshift(note);
@@ -4214,6 +4283,7 @@ document.getElementById('btn-new-notebook')?.addEventListener('click', () => {
     const search = document.getElementById('notebook-search');
     if (search) search.value = '';
     saveState();
+    document.getElementById('notebook-list').scrollTop = 0;
     document.getElementById('notebook-title')?.focus(); // type the title straight away
 });
 
@@ -4236,6 +4306,13 @@ document.getElementById('btn-fullscreen-notebook')?.addEventListener('click', ()
     }
     const label = document.getElementById('fullscreen-label');
     if (label) label.innerText = isFullscreen ? 'Exit full screen' : 'Full screen';
+    document.getElementById('btn-fullscreen-notebook').title = isFullscreen ? 'Exit full screen (Esc)' : 'Full screen';
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !document.querySelector('#notebook.active-view .notebook-editor.fullscreen')) return;
+    if (document.getElementById('custom-confirm-overlay')?.style.display === 'flex') return;
+    document.getElementById('btn-fullscreen-notebook')?.click();
 });
 
 // Select All notes
@@ -4343,6 +4420,7 @@ document.getElementById('notebook-title')?.addEventListener('input', (e) => {
     const activeNb = appState.notebooks.find(n => n.id === appState.activeNotebookId);
     if (activeNb) {
         activeNb.title = e.target.value;
+        activeNb.updatedAt = Date.now();
         showNoteSaving();
         saveState();
     }
@@ -4352,6 +4430,7 @@ document.getElementById('notebook-content')?.addEventListener('input', (e) => {
     const activeNb = appState.notebooks.find(n => n.id === appState.activeNotebookId);
     if (activeNb) {
         activeNb.content = e.target.value;
+        activeNb.updatedAt = Date.now();
         showNoteSaving();
         updateNoteWordCount(activeNb.content);
         saveState();
@@ -4997,7 +5076,7 @@ const THEME_SKINS = {
     paper: { mode: 'light', bar: '#FBF6EA', fonts: 'family=Kalam:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400' },
     exam: { mode: 'light', bar: '#ECEEF1', fonts: 'family=Inter:wght@400;500;600;700;800' },
     // The look before the 19 Oct 2026 redesign; like Procrastinote it has light and dark (mode: null)
-    classic: { mode: null, bar: { dark: '#0F172A', light: '#E9EEF5' }, fonts: 'family=Quicksand:wght@400;500;600;700&family=Montserrat:wght@600;700;800' },
+    classic: { mode: null, bar: { dark: '#0F172A', light: '#E9EEF5' }, fonts: 'family=Quicksand:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Cardo:ital@1' },
     blossom: { mode: 'light', bar: '#FFF5F8', fonts: 'family=Quicksand:wght@500;600;700' },
     // Bright, bouncy and sticker-like, made for the XP and streaks; light and dark
     quest: { mode: null, bar: { dark: '#16132B', light: '#FFF6E5' }, fonts: 'family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800' },
@@ -5141,6 +5220,7 @@ function switchThemeWithReveal(nextTheme, originEl, skin = '') {
         applyTheme();
         saveState();
     };
+    if (lightMotion.matches) return change(); // fading every element at once is a lot for a phone
     if (!document.startViewTransition || reducedMotion.matches) {
         document.documentElement.classList.add('theme-fade');
         change();
@@ -5450,14 +5530,49 @@ async function finishRedirectLogin() {
     if (!appState.user.class) openPickClass();
 }
 
-function openPickClass() {
+// changing = true from Settings, where you already have a class and can go back without picking one
+function openPickClass(changing = false) {
     // The same themed dropdown and grades as the Sign Up form
     const grades = [...document.querySelectorAll('#grade-options .custom-option')].map(o => o.getAttribute('data-value'));
     setupCustomDropdown('pick-class-display', 'pick-class-options', 'pick-class-value',
         grades.map(g => ({ label: g, value: g })),
         () => { document.getElementById('pick-class-message').hidden = true; });
+    const now = changing && grades.includes(appState.user.class) ? appState.user.class : '', display = document.getElementById('pick-class-display');
+    document.getElementById('pick-class-value').value = now;
+    display.innerText = now || 'Select your grade';
+    display.classList.toggle('has-value', !!now);
+    document.getElementById('pick-class-title').innerText = changing ? 'Change your class' : 'One more step';
+    document.getElementById('pick-class-btn').innerText = changing ? 'Save' : 'Continue';
+    document.getElementById('pick-class-cancel').hidden = !changing;
     document.getElementById('pick-class-message').hidden = true;
     document.getElementById('pick-class-overlay').style.display = 'flex';
+}
+
+function closePickClass() {
+    const cancel = document.getElementById('pick-class-cancel'), changing = !cancel.hidden;
+    document.getElementById('pick-class-overlay').style.display = 'none';
+    cancel.hidden = true;
+    if (changing) document.getElementById('btn-change-class').focus({ preventScroll: true });
+}
+
+document.getElementById('btn-change-class')?.addEventListener('click', () => openPickClass(true));
+document.getElementById('pick-class-cancel')?.addEventListener('click', closePickClass);
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.getElementById('pick-class-cancel').hidden) closePickClass();
+});
+
+// The pages, the phone menu and the Learn button (learn.js) all follow the class
+function setUserClass(cls) {
+    appState.user.class = cls;
+    saveState();
+    document.getElementById('sidebar-user-class').innerText = `${appState.user.name} · ${cls}`;
+}
+
+// The class may have been changed on another device. The login saved here can be old, so this asks online
+async function refreshUserClass() {
+    const { data } = await cloud.auth.getUser();
+    const cls = data?.user?.user_metadata?.class;
+    if (cls && data.user.id === appState.user?.cloudId && cls !== appState.user.class) setUserClass(cls);
 }
 
 document.getElementById('pick-class-form')?.addEventListener('submit', async (e) => {
@@ -5472,20 +5587,25 @@ document.getElementById('pick-class-form')?.addEventListener('submit', async (e)
     const button = document.getElementById('pick-class-btn');
     button.disabled = true;
     // Saved on the account (other devices) and the profile (what friends see)
-    const [meta, profile] = await Promise.all([
-        cloud.auth.updateUser({ data: { class: cls } }),
-        cloud.from('profiles').update({ class: cls }).eq('id', appState.user.cloudId)
-    ]);
+    let meta = {}, profile = {};
+    if (cloud && appState.user.cloudId) {
+        try {
+            [meta, profile] = await Promise.all([
+                cloud.auth.updateUser({ data: { class: cls } }),
+                cloud.from('profiles').update({ class: cls }).eq('id', appState.user.cloudId)
+            ]);
+        } catch (err) {
+            meta = { error: err };
+        }
+    }
     button.disabled = false;
     if (meta.error || profile.error) {
         message.innerText = `Couldn't save your class: ${(meta.error || profile.error).message}`;
         message.hidden = false;
         return;
     }
-    appState.user.class = cls;
-    saveState();
-    checkAuth();
-    document.getElementById('pick-class-overlay').style.display = 'none';
+    setUserClass(cls);
+    closePickClass();
 });
 
 // Build appState from an online account, keeping this browser's planner data for that email
@@ -5496,7 +5616,7 @@ function loadUserFromCloud(user) {
     appState = { ...JSON.parse(JSON.stringify(defaultState)), ...(local ? local.data : {}) };
     appState.user = {
         name: local?.profile.name || meta.name || email.split('@')[0],
-        class: local?.profile.class || meta.class || '',
+        class: meta.class || local?.profile.class || '', // online first: you can change it on any device
         email,
         cloudId: user.id
     }; // no password stored locally anymore
@@ -5669,7 +5789,7 @@ function checkAuth() {
 
         // Greeting and the name in the phone menu
         const firstName = appState.user.name.split(' ')[0];
-        document.getElementById('greeting-header').innerHTML = `${greetingForNow()}, <span class="highlight">${escapeHTML(firstName)}</span>`;
+        document.getElementById('greeting-header').innerHTML = `<span class="not-classic">${greetingForNow()}</span><span class="classic-only">Welcome</span>, <span class="highlight">${escapeHTML(firstName)}</span><span class="classic-only">!</span>`;
         document.getElementById('sidebar-user-class').innerText = `${appState.user.name}${appState.user.class ? ' · ' + appState.user.class : ''}`;
 
         // Update day order if date has changed
@@ -5809,13 +5929,19 @@ document.getElementById('landing-view')?.addEventListener('mousemove', (e) => {
 // --- Robot Pupil Tracker ---
 let mouseX = 0, mouseY = 0;
 let pupilData = new Map();
+let pupilsAwake = false;
 
+// The eyes only do any work while the mouse moves, and never on phones, where there is nothing to follow
 document.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
+    if (pupilsAwake || lightMotion.matches) return;
+    pupilsAwake = true;
+    requestAnimationFrame(animatePupils);
 });
 
 function animatePupils() {
+    let moving = false;
     document.querySelectorAll('.robot-pupil').forEach(pupil => {
         const robot = pupil.closest('.robot-icon');
         if (!robot) return;
@@ -5840,10 +5966,11 @@ function animatePupils() {
         
         pupil.style.transform = `translate(${data.x}px, ${data.y}px)`;
         pupilData.set(pupil, data);
+        if (Math.hypot(targetX - data.x, targetY - data.y) > 0.05) moving = true;
     });
-    requestAnimationFrame(animatePupils);
+    pupilsAwake = moving;
+    if (moving) requestAnimationFrame(animatePupils);
 }
-requestAnimationFrame(animatePupils);
 
 // --- Celebrations ---
 // Confetti was removed in the redesign; finishing things now has its own quiet animations
@@ -6272,6 +6399,10 @@ const timerLabel = document.getElementById('timer-label');
 const timerStartBtn = document.getElementById('timer-start');
 const timerPauseBtn = document.getElementById('timer-pause');
 
+// The browser tab, with how many chat messages are new: "(3) Procrastinote | Educational Planner"
+let newMessagesInTitle = 0;
+const plainTitle = () => `${newMessagesInTitle ? `(${newMessagesInTitle}) ` : ""}Procrastinote | Educational Planner`;
+
 function updateTimerDisplay() {
     let displaySecs = timerSeconds;
     
@@ -6308,7 +6439,7 @@ function updateTimerDisplay() {
     if (isTimerRunning) {
         document.title = `(${mins}:${secs.toString().padStart(2, '0')}) Procrastinote`;
     } else {
-        document.title = "Procrastinote | Educational Planner";
+        document.title = plainTitle();
     }
 }
 
@@ -6492,7 +6623,7 @@ function getAudioCtx() {
 
 // Where each sound's highs are rounded off (Hz). Rain and sea need their highs to sound like water
 // instead of static; the tone and the forest birds stay softer.
-const SOUND_TOP = { default: 5500, rain: 4500, ocean: 10500 };
+const SOUND_TOP = { default: 5500, rain: 16000, ocean: 3200 };
 
 // Noise and drops take a moment to work out, so each is made once and reused
 const soundBuffers = new Map();
@@ -6682,13 +6813,103 @@ function updateToneWarning() {
     }
 }
 
-// Rain Sounds: soft rain, a low faraway roll of thunder now and then, and soft, slow music underneath
+// Rain Sounds: a real recording of light rain in a forest, with very quiet, slow music underneath
 function startRain(ctx) {
-    startSoftRain(ctx);
+    startRealRain(ctx);
     startMusicBed(ctx);
-    startDistantThunder(ctx);
 }
 
+// sounds/rain.mp3 is "Light Rain Distant Thunder July 5th 2016" by kvgarlic (freesound.org/s/349454,
+// via Wikimedia Commons), CC0: free to use. It's only downloaded (3 MB) the first time rain is played.
+const RAIN_RATE = 44100;   // samples a second: full quality, so the drops stay clear
+let rainRecording = null;  // promise of the cleaned-up recording
+
+function loadRainRecording() {
+    if (!rainRecording) {
+        rainRecording = fetch('sounds/rain.mp3')
+            .then(res => { if (!res.ok) throw new Error(`rain.mp3: ${res.status}`); return res.arrayBuffer(); })
+            .then(data => new OfflineAudioContext(2, 1, RAIN_RATE).decodeAudioData(data))
+            .then(calmRain);
+        rainRecording.catch(() => { rainRecording = null; }); // try again next time
+    }
+    return rainRecording;
+}
+
+// Makes the recording calm and loopable: takes off wind rumble and a little hiss, evens out the thumps of
+// drops hitting the microphone, and blends the end into the start
+async function calmRain(recording) {
+    const from = 8, seconds = 96, blend = 4; // the first seconds are busier than the rest
+    const total = Math.min(recording.length - from * RAIN_RATE, (seconds + blend) * RAIN_RATE);
+    const ctx = new OfflineAudioContext(2, total, RAIN_RATE);
+    const src = ctx.createBufferSource();
+    src.buffer = recording;
+    const filter = (type, freq, gain = 0) => {
+        const f = ctx.createBiquadFilter();
+        f.type = type; f.frequency.value = freq; f.gain.value = gain; f.Q.value = 0.5;
+        return f;
+    };
+    [filter('highpass', 120), filter('highshelf', 5000, -4)]
+        .reduce((last, f) => last.connect(f), src).connect(ctx.destination);
+    src.start(0, from);
+    const clean = await ctx.startRendering();
+    const channels = [clean.getChannelData(0), clean.getChannelData(1)];
+
+    // Loudest point in each 5 ms. Only real thumps, far above the usual, get turned down: ordinary
+    // drops are left alone, because squashing them makes the rain sound dull
+    const block = Math.round(RAIN_RATE / 200);
+    const peaks = new Float32Array(Math.floor(total / block));
+    channels.forEach(d => {
+        for (let i = 0; i < peaks.length * block; i++) {
+            const b = Math.floor(i / block);
+            const v = Math.abs(d[i]);
+            if (v > peaks[b]) peaks[b] = v;
+        }
+    });
+    const usual = Float32Array.from(peaks).sort()[Math.floor(peaks.length / 2)];
+    const turn = peaks.map(p => Math.min(1, usual * 4 / (p || 1)));
+    const smooth = turn.map((_, b) => Math.min(...turn.subarray(Math.max(0, b - 2), b + 3)));
+
+    const size = total - blend * RAIN_RATE;
+    const out = new AudioBuffer({ numberOfChannels: 2, length: size, sampleRate: RAIN_RATE });
+    let sum = 0;
+    const loops = channels.map(d => {
+        for (let i = 0; i < d.length; i++) {
+            const b = Math.min(smooth.length - 1, Math.floor(i / block));
+            const next = smooth[Math.min(smooth.length - 1, b + 1)];
+            d[i] *= smooth[b] + (next - smooth[b]) * Math.min(1, (i - b * block) / block);
+        }
+        const loop = d.slice(0, size);
+        for (let i = 0; i < blend * RAIN_RATE; i++) {
+            const x = (i / (blend * RAIN_RATE)) * Math.PI / 2;
+            loop[i] = d[i] * Math.sin(x) + d[size + i] * Math.cos(x);
+        }
+        for (let i = 0; i < size; i++) sum += loop[i] * loop[i];
+        return loop;
+    });
+    const scale = 0.045 / Math.sqrt(sum / (size * 2)); // a set, quiet level
+    loops.forEach((loop, ch) => out.copyToChannel(loop.map(v => v * scale), ch));
+    return out;
+}
+
+function startRealRain(ctx) {
+    const bus = soundBus;
+    loadRainRecording().then(rain => {
+        if (soundBus !== bus) return; // switched to another sound while it loaded
+        const src = ctx.createBufferSource();
+        src.buffer = rain;
+        src.loop = true;
+        const fade = ctx.createGain(); // its own fade in, in case it took a while to download
+        fade.gain.setValueAtTime(0, ctx.currentTime);
+        fade.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5);
+        src.connect(fade); fade.connect(bus);
+        src.start(0, Math.random() * rain.duration);
+        activeNodes.push(src, fade);
+    }).catch(() => {
+        if (soundBus === bus) startSoftRain(ctx); // no connection: the generated rain still works
+    });
+}
+
+// Backup rain for when the recording can't be downloaded, made on the spot.
 // Steady rain in three layers: clear drops nearby, a softer wash of rain further off, and a little
 // low rumble. It gets gently heavier and lighter, and now and then a drop plinks into a puddle.
 function startSoftRain(ctx) {
@@ -6740,7 +6961,7 @@ const MUSIC_CHORDS = [
 function startMusicBed(ctx) {
     const bus = soundBus;
     const music = ctx.createGain();
-    music.gain.value = 1;
+    music.gain.value = 0.35; // far in the background: the rain comes first
     const warm = ctx.createBiquadFilter(); // rounds off the top, so it stays soft
     warm.type = 'lowpass';
     warm.frequency.value = 2200;
@@ -6802,38 +7023,6 @@ function startMusicBed(ctx) {
         beatTimeoutId = setTimeout(chord, length * 1000);
     }
     chord();
-}
-
-// A low, faraway roll of thunder every 25 to 60 seconds (the first after 10 to 20): it rolls in
-// slowly over a second and fades over about 6, with no sharp crack
-function startDistantThunder(ctx) {
-    const bus = soundBus;
-    const rumble = createNoiseBuffer(ctx, 'brown');
-    function thunder() {
-        if (soundBus !== bus) return;
-        if (ctx.state === 'running') {
-            const t = ctx.currentTime + 0.05;
-            const src = ctx.createBufferSource();
-            src.buffer = rumble;
-            src.loop = true;
-            const tone = ctx.createBiquadFilter();
-            tone.type = 'lowpass';
-            tone.frequency.setValueAtTime(260, t);
-            tone.frequency.exponentialRampToValueAtTime(90, t + 6);
-            const g = ctx.createGain();
-            const level = 0.25 + Math.random() * 0.2;
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(level, t + 1.2);
-            g.gain.exponentialRampToValueAtTime(level * 0.6, t + 3);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 7);
-            const pan = ctx.createStereoPanner();
-            pan.pan.value = Math.random() * 1.2 - 0.6;
-            src.connect(tone); tone.connect(g); g.connect(pan); pan.connect(bus);
-            src.start(t); src.stop(t + 7.2);
-        }
-        birdTimeoutId = setTimeout(thunder, 25000 + Math.random() * 35000);
-    }
-    birdTimeoutId = setTimeout(thunder, 10000 + Math.random() * 10000);
 }
 
 // A quiet forest: wind that gusts through the trees, leaves that rustle, and the odd distant bird
@@ -6902,7 +7091,7 @@ function startOcean(ctx) {
     wave();
 }
 
-// One wave starting at time t: it swells up, breaks with a bright rush, then its foam fizzes away
+// One wave starting at time t: it swells up, breaks with a deep rush, then its foam washes away
 // up the beach. Returns how many seconds later the next wave should start.
 function oceanWave(ctx, bus, t) {
     const size = 0.65 + Math.random() * 0.35;
@@ -6932,27 +7121,28 @@ function oceanWave(ctx, bus, t) {
     // The body of the wave: low and far, then opening up as it reaches you
     const swell = layer(pink, 'lowpass', t, end);
     swell.tone.setValueAtTime(260, t);
-    swell.tone.exponentialRampToValueAtTime(1700, crest);
+    swell.tone.exponentialRampToValueAtTime(750, crest);
     swell.tone.exponentialRampToValueAtTime(320, end);
     swell.level.exponentialRampToValueAtTime(0.09 * size, t + rise * 0.5);
     swell.level.exponentialRampToValueAtTime(0.6 * size, crest);
     swell.level.exponentialRampToValueAtTime(0.0001, end);
 
-    // The break: a bright rush that arrives over a second and softens as it spreads out
+    // The break: a deep, full rush. Its tone hardly moves, because opening it up a lot sounds like
+    // the pitch climbing
     const crash = layer(pink, 'lowpass', crest - 1.1, crest + 4);
-    crash.tone.setValueAtTime(1200, crest - 1.1);
-    crash.tone.exponentialRampToValueAtTime(8000, crest + 0.15);
-    crash.tone.exponentialRampToValueAtTime(1400, crest + 4);
+    crash.tone.setValueAtTime(900, crest - 1.1);
+    crash.tone.exponentialRampToValueAtTime(1300, crest + 0.15);
+    crash.tone.exponentialRampToValueAtTime(600, crest + 4);
     crash.level.exponentialRampToValueAtTime(0.48 * size, crest + 0.15);
     crash.level.exponentialRampToValueAtTime(0.0001, crest + 4);
 
     // The foam: thousands of tiny bubbles popping as the water slides back
-    const fizz = createDropsBuffer(ctx, 'foam', { seconds: 13, perSecond: 2600, low: 2500, high: 11000, ring: 0.7 });
-    const foam = layer(fizz, 'highpass', crest - 0.3, end);
-    foam.tone.setValueAtTime(1800, crest - 0.3);
-    foam.tone.linearRampToValueAtTime(3200, end);
-    foam.level.exponentialRampToValueAtTime(0.38 * size, crest + 0.9);
-    foam.level.exponentialRampToValueAtTime(0.09 * size, crest + 3.5);
+    const fizz = createDropsBuffer(ctx, 'foam', { seconds: 13, perSecond: 2600, low: 700, high: 2600, ring: 1.6, attack: 1, contrast: 4 });
+    const foam = layer(fizz, 'lowpass', crest - 0.3, end);
+    foam.tone.setValueAtTime(2400, crest - 0.3);
+    foam.tone.linearRampToValueAtTime(1000, end);
+    foam.level.exponentialRampToValueAtTime(0.13 * size, crest + 0.9);
+    foam.level.exponentialRampToValueAtTime(0.045 * size, crest + 3.5);
     foam.level.exponentialRampToValueAtTime(0.0001, end);
 
     return rise + 4 + Math.random() * 3;
@@ -6974,7 +7164,7 @@ function clearBackgroundAnimations() {
 // 852 Hz: sound waves rippling across the page background, in the theme's two wave colours
 // (--tone-wave-1 and --tone-wave-2 on .tone-waves-bg). They grow in with the real sound (read
 // from the same listening tap as the player's wave) and settle flat when it stops. About 30 frames
-// a second is plenty for slow waves and easier on phones.
+// a second is plenty for slow waves, and phones get about 15.
 let toneWavesFrame = null;
 
 function startToneWaves() {
@@ -6994,9 +7184,9 @@ function startToneWaves() {
     ];
     const draw = now => {
         toneWavesFrame = requestAnimationFrame(draw);
-        if (now - last < 33) return;
+        if (now - last < (lightMotion.matches ? 66 : 33)) return;
         last = now;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, lightMotion.matches ? 1.5 : 2);
         const w = Math.round(innerWidth * dpr);
         const h = Math.round(innerHeight * dpr);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -7085,18 +7275,19 @@ function updateBackgroundAnimation() {
     if (!isMusicPlaying) return;
 
     const fluidBg = document.querySelector('.fluid-bg');
+    const few = lightMotion.matches;
 
     if (currentSound === 'forest') {
         bgAnimationInterval = setInterval(() => {
-            if (document.querySelectorAll('.bird-particle').length < 15) {
+            if (document.querySelectorAll('.bird-particle').length < (few ? 4 : 15)) {
                 spawnBird();
             }
         }, 1500);
     } else if (currentSound === 'rain') {
         bgAnimationInterval = setInterval(() => {
-            if (document.querySelectorAll('.rain-particle').length < 30) {
+            if (document.querySelectorAll('.rain-particle').length < (few ? 8 : 30)) {
                 spawnRain();
-                spawnRain(); 
+                if (!few) spawnRain();
             }
         }, 200);
     } else if (currentSound === 'ocean') {
@@ -8458,6 +8649,8 @@ const AI_BUDDIES = [
 
 let activeChatCategory = 'ai'; // 'ai' or 'humans'
 let activeChatId = null; // AI buddy ID or human email
+const friendsOneAtATime = window.matchMedia('(max-width: 900px)'); // the list or the chat, not side by side (see the styles)
+let chatCategoryPicked = false; // until you pick a tab yourself, the page opens on Friends (or AI Buddies, if you have no friends yet)
 
 function getChats() {
     return JSON.parse(localStorage.getItem(CHATS_KEY)) || {};
@@ -8523,6 +8716,98 @@ function mergeChatPartners() {
     return added;
 }
 
+// --- What's new in each chat ---
+// Every message and file this page knows of, with just enough to show each friend's newest one and how many
+// are new: id -> { id, friend, mine, text, ts }. A chat is read up to the latest of: when you last had it open
+// (chatsSeen), your own newest message in it, "Clear" in Messages, and where the counting began (chatsFrom).
+const chatLog = new Map();
+let chatLogReady = false;
+let chatOpened = null; // { email, at }: what was read before you opened this chat, for its "New" line
+
+function logChatRow(row) {
+    const me = appState.user.email.toLowerCase();
+    const mine = row.sender_email === me;
+    const isFile = !!row.file_name;
+    const id = isFile ? `file-${row.id}` : row.id;
+    chatLog.set(id, {
+        id,
+        mine,
+        friend: isFile ? (mine ? row.recipient_email : row.sender_email) : (row.member_a === me ? row.member_b : row.member_a),
+        text: isFile ? (mine ? `You sent ${row.file_name}` : `Sent a file: ${row.file_name}`) : (row.text ?? chatLog.get(id)?.text),
+        isNote: isFile, // says what happened, so it isn't shown as your words
+        ts: toTime(row.created_at)
+    });
+}
+
+const chatSeenAt = (email, seen = getNotifSeen()) =>
+    Math.max(seen.chatsSeen[email] || 0, seen.clearedAt, seen.chatsFrom || seen.messagesSeenAt);
+
+// friend's email -> { last: their chat's newest message, seenAt, unread }
+function chatSummaries() {
+    const seen = getNotifSeen();
+    const chats = new Map();
+    chatLog.forEach(m => {
+        if (!Number.isFinite(m.ts)) return;
+        if (!chats.has(m.friend)) chats.set(m.friend, { last: m, seenAt: chatSeenAt(m.friend, seen), unread: 0 });
+        const chat = chats.get(m.friend);
+        if (m.ts >= chat.last.ts) chat.last = m;
+        if (m.mine) chat.seenAt = Math.max(chat.seenAt, m.ts); // you answered, so you've read what came before
+    });
+    chatLog.forEach(m => { if (!m.mine && m.ts > chats.get(m.friend)?.seenAt) chats.get(m.friend).unread++; });
+    return chats;
+}
+
+// Counting starts from what Messages already showed you, so old chats don't all turn up as new.
+// Needs the planner (it holds what you've seen on other devices) and the chats
+function startCountingChats() {
+    if (!plannerReady || !chatLogReady) return;
+    const seen = getNotifSeen();
+    if (!seen.chatsFrom) setNotifSeen({ chatsFrom: Math.max(1, seen.messagesSeenAt) });
+}
+
+const isReadingChat = email => !document.hidden && activeChatId?.toLowerCase() === email &&
+    !!document.getElementById('friends')?.classList.contains('active-view');
+
+function markChatRead(email) {
+    const newest = Math.max(0, ...[...chatLog.values()].filter(m => m.friend === email && !m.mine && Number.isFinite(m.ts)).map(m => m.ts));
+    if (newest <= (getNotifSeen().chatsSeen[email] || 0)) return;
+    setNotifSeen({ chatsSeen: { [email]: newest } });
+    renderFriends();
+    renderNotifications();
+}
+
+// How many messages are new, where you can see it without opening Friends: on its button in the menu, on the
+// phone's menu button, in the browser tab and on the installed app's icon. Exam Mode leaves you alone
+function renderChatCounts(count) {
+    ['friends-badge', 'friends-tab-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = count === 0;
+        el.innerText = count > 99 ? '99+' : String(count);
+    });
+    const shown = document.documentElement.dataset.skin === 'exam' ? 0 : count;
+    document.body.classList.toggle('has-new-messages', shown > 0);
+    document.querySelector('.dock-item[data-tab="friends"]')?.setAttribute('aria-label', count ? `Friends, ${count} new` : 'Friends');
+    newMessagesInTitle = shown;
+    if (!/^\(\d+:/.test(document.title)) document.title = plainTitle(); // the study timer has the title while it runs
+    if (chatLogReady && navigator.setAppBadge) (shown ? navigator.setAppBadge(shown) : navigator.clearAppBadge()).catch(() => {});
+}
+
+// "2:14 pm" today, then "Yesterday", "Mon" and "3 Jan"
+function chatTime(ts) {
+    const days = Math.round((startOfToday() - new Date(ts).setHours(0, 0, 0, 0)) / 86400000);
+    if (days <= 0) return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (days === 1) return 'Yesterday';
+    return new Date(ts).toLocaleDateString(undefined, days < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' });
+}
+
+function chatDay(ts) {
+    const days = Math.round((startOfToday() - new Date(ts).setHours(0, 0, 0, 0)) / 86400000);
+    if (days <= 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    return new Date(ts).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
 function addFriendIfNew(email) {
     if (!email) return;
     chatPartners.add(email);
@@ -8546,6 +8831,289 @@ async function fetchFriendProfiles(emails) {
     renderNotifications(); // friends' names in message notifications
 }
 
+// --- Friend codes (supabase/add-friend-codes.sql) ---
+// Everyone has a code like K7QM-2XBT. Typing a friend's code, or opening their invite link (/#add=CODE),
+// puts you in each other's list. Until that file has been run in Supabase, friends are added by email as before.
+const PENDING_FRIEND_KEY = 'procrastinote_add_friend'; // from an invite link, kept until you're logged in
+let friendCode = '';
+let friendCodesOn = true;
+
+const cleanFriendCode = text => String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const showFriendCode = code => `${code.slice(0, 4)}-${code.slice(4)}`;
+const isMissingFunction = error => /PGRST202|42883|does not exist|schema cache/i.test(`${error?.code || ''} ${error?.message || ''}`);
+
+async function loadFriendCode(fresh = false) {
+    const { data, error } = await cloud.rpc('my_friend_code', { fresh });
+    if (error) {
+        if (isMissingFunction(error)) friendCodesOn = false;
+        else console.error('Could not load your friend code:', error.message);
+        if (fresh) alert(`Could not make a new code: ${error.message}`);
+    } else if (appState.user) {
+        friendCodesOn = true;
+        friendCode = data || '';
+    }
+    renderFriendCode();
+}
+
+function renderFriendCode() {
+    document.querySelectorAll('[data-friend-code]').forEach(box => { box.hidden = !friendCode; });
+    document.querySelectorAll('[data-friend-code-value]').forEach(el => { el.innerText = friendCode ? showFriendCode(friendCode) : ''; });
+    const input = document.getElementById('friend-search-input');
+    if (input) input.placeholder = phonesOn ? 'Code or number' : friendCodesOn ? "Friend's code" : "Friend's email";
+}
+
+// Friends added with a code, by you or by them. Someone who added you counts as new until you open their chat
+async function loadLinkedFriends() {
+    const { data, error } = await cloud.rpc('my_friends');
+    if (error || !appState.user) return [];
+    data.forEach(p => {
+        friendProfiles[p.email] = { id: p.id, name: p.name, class: p.class };
+        chatPartners.add(p.email);
+        chatLog.set(`link-${p.id}`, {
+            id: `link-${p.id}`, friend: p.email, mine: p.added_by_me, isNote: true, ts: toTime(p.added_at),
+            text: p.added_by_me ? 'You added them as a friend' : 'Added you as a friend'
+        });
+    });
+    if (mergeChatPartners()) saveState();
+    return data;
+}
+
+// Someone typed your code just now, or you typed theirs on another device
+async function friendLinkArrived(row) {
+    const friends = await loadLinkedFriends();
+    renderFriends();
+    if (row.added_by === appState.user?.cloudId) return;
+    const friend = friends.find(p => p.id === row.added_by);
+    if (friend) alert(`${friend.name || 'A friend'} added you as a friend.`);
+}
+
+// Puts someone in your list and opens their chat, so you can say hello
+function openNewFriend(person) {
+    const email = person.email;
+    friendProfiles[email] = { id: person.id, name: person.name, class: person.class };
+    if (!appState.friendsList) appState.friendsList = [];
+    if (!appState.friendsList.includes(email)) appState.friendsList.push(email);
+    saveState();
+    openChatFromNotification(email);
+}
+
+// add: false only asks whose code it is. Gives back { person } or { problem }
+async function askFriendCode(code, add) {
+    const { data, error } = await cloud.rpc('add_friend_by_code', { friend_code: code, add });
+    if (error) return { problem: isMissingFunction(error) ? "Friend codes aren't switched on yet." : error.message };
+    return data?.length ? { person: data[0] } : { problem: 'Nobody has that code. Check it with your friend and try again.' };
+}
+
+async function addFriendByCode(code) {
+    const { person, problem } = await askFriendCode(code, true);
+    if (problem) {
+        alert(problem);
+        return false;
+    }
+    await loadLinkedFriends();
+    openNewFriend(person);
+    alert(`You and ${person.name || 'your friend'} are friends now. Say hello!`);
+    return true;
+}
+
+// An invite link was opened: remember the code, and tidy the address
+function takeFriendLink() {
+    const code = cleanFriendCode(new URLSearchParams(location.hash.slice(1)).get('add'));
+    if (!code) return;
+    try { localStorage.setItem(PENDING_FRIEND_KEY, code); } catch (e) { /* they can still type the code */ }
+    history.replaceState(null, '', location.pathname);
+    if (appState.user?.cloudId) offerPendingFriend();
+    else setTimeout(() => alert('Log in or sign up, and your friend will be waiting for you here.'), 600);
+}
+
+// Asks first: opening a link should never add someone by itself
+async function offerPendingFriend() {
+    const code = localStorage.getItem(PENDING_FRIEND_KEY);
+    if (!code || !cloud || !appState.user?.cloudId) return;
+    localStorage.removeItem(PENDING_FRIEND_KEY);
+    const { person, problem } = await askFriendCode(code, false);
+    if (problem) {
+        alert(problem.startsWith('Nobody') ? 'That invite link has stopped working. Ask your friend for a new one.' : problem);
+        return;
+    }
+    if (appState.friendsList?.includes(person.email)) {
+        openChatFromNotification(person.email);
+        return;
+    }
+    showConfirm(`Add ${person.name || 'this person'}${person.class ? ` (${person.class})` : ''}? You'll both be in each other's Friends list.`,
+        () => addFriendByCode(code), { title: 'Add a friend', confirmLabel: 'Add friend', danger: false });
+}
+
+// --- Phone numbers (supabase/add-phone-numbers.sql and the verify-phone Edge Function) ---
+// You prove a number is yours with a code sent by text. A friend who types it sends you a request, and you're
+// friends once you accept. Nobody sees your number or is told if a number is on Procrastinote.
+// Nothing of this shows until that file has been run in Supabase.
+let phonesOn = false;
+let myPhone = ''; // like +919876543210
+let friendRequests = []; // { id, name, class }
+let phoneBeingChecked = ''; // the number a code was sent to
+
+// 98765 43210, 098765-43210 and +91 98765 43210 are the same number. '' means it isn't an Indian mobile number
+function cleanIndianMobile(typed) {
+    const match = String(typed || '').replace(/\D/g, '').match(/^(?:0|91)?([6-9]\d{9})$/);
+    return match ? `+91${match[1]}` : '';
+}
+const showPhone = phone => `${phone.slice(3, 8)} ${phone.slice(8)}`;
+// No letters and too long for a friend code
+const looksLikePhone = typed => /^[\d\s+().-]+$/.test(typed) && typed.replace(/\D/g, '').length > 8;
+
+async function loadMyPhone() {
+    const { data, error } = await cloud.rpc('my_phone');
+    if (!appState.user) return;
+    if (error) {
+        if (!isMissingFunction(error)) console.error('Could not load your phone number:', error.message);
+        return;
+    }
+    myPhone = data || '';
+    if (!phonesOn) {
+        phonesOn = true;
+        cloudChannels.push(cloud.channel('my-friend-requests')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'friend_requests' }, friendRequestArrived)
+            .subscribe());
+    }
+    renderMyPhone();
+    loadFriendRequests();
+}
+
+function renderMyPhone() {
+    const box = document.getElementById('my-phone');
+    if (!box) return;
+    box.hidden = !phonesOn;
+    document.getElementById('my-phone-value').innerText = myPhone ? showPhone(myPhone) : '';
+    document.getElementById('my-phone-btn').innerText = myPhone ? 'Change' : 'Add';
+    renderFriendCode();
+}
+
+async function loadFriendRequests() {
+    const { data, error } = await cloud.rpc('my_friend_requests');
+    if (error || !appState.user) return;
+    friendRequests = data || [];
+    renderFriendRequests();
+    renderFriends();
+}
+
+async function friendRequestArrived() {
+    await loadFriendRequests();
+    const newest = friendRequests[0];
+    if (newest) alert(`${newest.name || 'Someone'} wants to be friends. Answer on your Friends page.`);
+}
+
+function renderFriendRequests() {
+    const list = document.getElementById('friend-requests');
+    if (!list) return;
+    list.hidden = friendRequests.length === 0;
+    list.innerHTML = friendRequests.map(r => `
+        <li>
+            <p><strong>${escapeHTML(r.name || 'Someone')}</strong>${r.class ? ` (${escapeHTML(r.class)})` : ''} wants to be friends</p>
+            <div>
+                <button type="button" class="btn primary-btn btn-sm" data-request="${Number(r.id)}" data-accept="yes">Accept</button>
+                <button type="button" class="btn secondary-btn btn-sm" data-request="${Number(r.id)}">No</button>
+            </div>
+        </li>`).join('');
+}
+
+async function answerFriendRequest(id, accept) {
+    const { data, error } = await cloud.rpc('answer_friend_request', { request_id: id, accept });
+    if (error) alert(error.message);
+    else if (accept && data?.length) {
+        await loadLinkedFriends();
+        openNewFriend(data[0]);
+        alert(`You and ${data[0].name || 'your friend'} are friends now. Say hello!`);
+    }
+    await loadFriendRequests();
+}
+
+async function askFriendByPhone(typed) {
+    if (!cleanIndianMobile(typed)) {
+        alert('That isn\'t an Indian mobile number. It should have 10 digits.');
+        return false;
+    }
+    const { error } = await cloud.rpc('ask_friend_by_phone', { typed });
+    if (error) {
+        alert(error.message);
+        return false;
+    }
+    alert('Done! If your friend has added this number on Procrastinote, they can accept you now.');
+    return true;
+}
+
+// The dialog has two steps: your number, then the code from the text message
+function showPhoneStep(step, problem = '') {
+    const onCode = step === 'code';
+    document.getElementById('phone-step-number').hidden = onCode;
+    document.getElementById('phone-step-code').hidden = !onCode;
+    document.getElementById('phone-note').innerText = onCode
+        ? `We sent a text message to ${showPhone(phoneBeingChecked)}. It can take a minute.`
+        : 'Friends who have your number can find you with it. Nobody can see it here. Only add your own number, and ask a parent first if you\'re under 18.';
+    document.getElementById('phone-submit').innerText = onCode ? 'Check' : 'Text me a code';
+    document.getElementById('phone-remove').hidden = onCode || !myPhone;
+    const error = document.getElementById('phone-error');
+    error.innerText = problem;
+    error.hidden = !problem;
+    document.getElementById(onCode ? 'phone-code' : 'phone-number').focus();
+}
+
+function openPhoneDialog() {
+    document.getElementById('phone-number').value = '';
+    document.getElementById('phone-code').value = '';
+    document.getElementById('phone-dialog').showModal();
+    showPhoneStep('number');
+}
+
+async function submitPhoneDialog() {
+    const button = document.getElementById('phone-submit');
+    if (button.disabled) return;
+    const onCode = !document.getElementById('phone-step-code').hidden;
+    const phone = onCode ? phoneBeingChecked : cleanIndianMobile(document.getElementById('phone-number').value);
+    if (!phone) return showPhoneStep('number', 'That isn\'t an Indian mobile number. It should have 10 digits.');
+    if (!onCode && phone === myPhone) return showPhoneStep('number', 'You\'ve added this number already.');
+    button.disabled = true;
+    try {
+        const body = onCode ? { action: 'check', phone, code: document.getElementById('phone-code').value } : { action: 'send', phone };
+        const { data, error } = await cloud.functions.invoke('verify-phone', { body });
+        if (error || !data?.ok) {
+            showPhoneStep(onCode ? 'code' : 'number', data?.message || 'That didn\'t work just now. Try again in a minute.');
+        } else if (!onCode) {
+            phoneBeingChecked = phone;
+            document.getElementById('phone-code').value = '';
+            showPhoneStep('code');
+        } else {
+            myPhone = phone;
+            renderMyPhone();
+            document.getElementById('phone-dialog').close();
+            alert('Your number is added. Friends can find you with it now.');
+        }
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.getElementById('my-phone-btn')?.addEventListener('click', openPhoneDialog);
+document.getElementById('phone-form')?.addEventListener('submit', submitPhoneDialog);
+document.getElementById('phone-cancel')?.addEventListener('click', () => document.getElementById('phone-dialog').close());
+document.getElementById('phone-back')?.addEventListener('click', () => showPhoneStep('number'));
+document.getElementById('phone-remove')?.addEventListener('click', () => {
+    document.getElementById('phone-dialog').close();
+    showConfirm('Remove your number? Friends can\'t find you with it any more. Friends you already have stay.', async () => {
+        const { error } = await cloud.rpc('remove_my_phone');
+        if (error) return alert(`Could not remove your number: ${error.message}`);
+        myPhone = '';
+        renderMyPhone();
+        alert('Your number is removed.');
+    }, { title: 'Remove your number', confirmLabel: 'Remove' });
+});
+document.getElementById('friend-requests')?.addEventListener('click', async (e) => {
+    const button = e.target.closest('[data-request]');
+    if (!button) return;
+    button.closest('li').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    await answerFriendRequest(Number(button.dataset.request), button.dataset.accept === 'yes');
+});
+
 function addCloudMessage(row, render) {
     const myEmail = appState.user.email.toLowerCase();
     if (!cloudRooms[row.room_id]) cloudRooms[row.room_id] = [];
@@ -8554,8 +9122,17 @@ function addCloudMessage(row, render) {
     list.push({ id: row.id, sender: row.sender_email, text: row.text, timestamp: toTime(row.created_at) });
     list.sort((a, b) => a.timestamp - b.timestamp);
 
-    addFriendIfNew(row.member_a === myEmail ? row.member_b : row.member_a);
-    if (render && activeChatId && getRoomId(activeChatId) === row.room_id) renderChatWindow();
+    const friend = row.member_a === myEmail ? row.member_b : row.member_a;
+    logChatRow(row);
+    addFriendIfNew(friend);
+    if (render) showNewChatRow(friend, row);
+}
+
+// A message or file that just arrived (or that you just sent)
+function showNewChatRow(friend, row) {
+    if (isReadingChat(friend) && chatOpened) chatOpened.at = toTime(row.created_at); // you're watching it arrive, so no "New" line
+    renderFriends();
+    if (activeChatId && getRoomId(activeChatId) === row.room_id) renderChatWindow();
 }
 
 // --- Photos and documents in chat ---
@@ -8596,8 +9173,10 @@ function addCloudFile(row, render) {
     });
     list.sort((a, b) => a.timestamp - b.timestamp);
     const myEmail = appState.user.email.toLowerCase();
-    addFriendIfNew(row.sender_email === myEmail ? row.recipient_email : row.sender_email);
-    if (render && activeChatId && getRoomId(activeChatId) === row.room_id) renderChatWindow();
+    const friend = row.sender_email === myEmail ? row.recipient_email : row.sender_email;
+    logChatRow(row);
+    addFriendIfNew(friend);
+    if (render) showNewChatRow(friend, row);
 }
 
 // Links to private files work for an hour; reuse them until shortly before that
@@ -8819,23 +9398,41 @@ async function loadCloudRoom(roomId) {
         .order('created_at', { ascending: true })
         .limit(200);
     if (!files.error) files.data.forEach(row => addCloudFile(row, false));
+    renderFriends();
     if (activeChatId && getRoomId(activeChatId) === roomId) renderChatWindow();
 }
 
-// Friends who messaged you show up in your list even if you never added them
+// Friends who messaged you show up in your list even if you never added them. This also finds each chat's
+// newest message and how many are new
 async function loadCloudFriends() {
     const myEmail = appState.user.email.toLowerCase();
     const { data, error } = await cloud.from('messages')
-        .select('member_a, member_b')
+        .select('id, member_a, member_b, sender_email, created_at')
         .order('created_at', { ascending: false })
         .limit(1000);
     if (error) {
         console.error('Could not load chats:', error.message);
         return;
     }
-    data.forEach(row => chatPartners.add(row.member_a === myEmail ? row.member_b : row.member_a));
+    data.forEach(row => { chatPartners.add(row.member_a === myEmail ? row.member_b : row.member_a); logChatRow(row); });
     if (mergeChatPartners()) saveState();
     fetchFriendProfiles(appState.friendsList);
+    const files = await cloud.from('shared_files')
+        .select('id, sender_email, recipient_email, file_name, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
+    if (!files.error) files.data.forEach(logChatRow);
+    // Only the newest message of each chat is shown in the list, so only those words are fetched
+    const newest = [...chatSummaries().values()].map(c => c.last).filter(m => m.text === undefined);
+    if (newest.length) {
+        const words = await cloud.from('messages').select('id, text').in('id', newest.map(m => m.id));
+        if (!words.error) words.data.forEach(row => { const m = chatLog.get(row.id); if (m) m.text = row.text; });
+    }
+    await loadLinkedFriends();
+    if (!appState.user) return; // logged out while this was loading
+    chatLogReady = true;
+    startCountingChats();
+    renderFriends();
 }
 
 function startCloudChat() {
@@ -8881,8 +9478,16 @@ function startCloudChat() {
             })
         .subscribe();
 
-    cloudChannels = [messagesChannel, presenceChannel, sharedNotesChannel, filesChannel];
-    loadCloudFriends();
+    // Someone used your friend code: they appear in your list instantly
+    const friendsChannel = cloud.channel('my-friend-links')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'friend_links' },
+            payload => friendLinkArrived(payload.new))
+        .subscribe();
+
+    cloudChannels = [messagesChannel, presenceChannel, sharedNotesChannel, filesChannel, friendsChannel];
+    loadFriendCode();
+    loadMyPhone();
+    loadCloudFriends().then(offerPendingFriend);
     loadFriendNotifications();
     loadSharedNotes();
 
@@ -8894,6 +9499,18 @@ function stopCloudChat() {
     cloudChannels = [];
     cloudRooms = {};
     chatPartners.clear(); // the next account on this device has its own
+    chatLog.clear();
+    renderChatCounts(0);
+    chatLogReady = false;
+    chatOpened = null;
+    chatCategoryPicked = false;
+    activeChatId = null;
+    friendCode = '';
+    phonesOn = false;
+    myPhone = '';
+    friendRequests = [];
+    renderMyPhone();
+    renderFriendRequests();
     loadedRooms = new Set();
     friendProfiles = {};
     onlineUserIds = new Set();
@@ -8907,12 +9524,13 @@ function stopCloudChat() {
 // --- Notifications: new messages from friends + "What's new" (updates.js) ---
 // What each person has already seen:
 // { messagesSeenAt / sharedSeenAt / classSeenAt: time of the newest friend message / shared note /
-//   class event seen, updatesSeen: [update ids], clearedAt: when Messages was last cleared }
+//   class event seen, updatesSeen: [update ids], clearedAt: when Messages was last cleared,
+//   chatsSeen: { friend's email: time of their newest message you've read }, chatsFrom: see startCountingChats }
 // It's kept with the account (appState.notifSeen, synced like the planner), so seeing something on
 // one device counts on all of them, and on this device as a backup. Each time only ever moves
 // forward, so nothing seen can come back as new.
 const NOTIF_MESSAGE_LIMIT = 20;
-const NOTIF_TIMES = ['messagesSeenAt', 'sharedSeenAt', 'classSeenAt', 'clearedAt'];
+const NOTIF_TIMES = ['messagesSeenAt', 'sharedSeenAt', 'classSeenAt', 'clearedAt', 'chatsFrom'];
 
 function notifStorageKey() {
     return `procrastinote_notifications_${(appState.user?.email || '').toLowerCase()}`;
@@ -8925,6 +9543,9 @@ function mergeNotifSeen(a, b) {
     NOTIF_TIMES.forEach(k => { merged[k] = Math.max(time(a?.[k]), time(b?.[k])); });
     merged.updatesSeen = [...new Set([...(Array.isArray(a?.updatesSeen) ? a.updatesSeen : []),
         ...(Array.isArray(b?.updatesSeen) ? b.updatesSeen : [])])];
+    merged.chatsSeen = {};
+    [...new Set([...Object.keys(a?.chatsSeen || {}), ...Object.keys(b?.chatsSeen || {})])].sort()
+        .forEach(k => { merged.chatsSeen[k] = Math.max(time(a?.chatsSeen?.[k]), time(b?.chatsSeen?.[k])); });
     return merged;
 }
 
@@ -8966,7 +9587,9 @@ function showInMessages(ts, seenAt, seen) {
     return ts > seenAt || ts >= startOfToday();
 }
 
-const appUpdates = () => (Array.isArray(window.PROCRASTINOTE_UPDATES) ? window.PROCRASTINOTE_UPDATES : []);
+// Every note needs an id to be remembered as read. One without it would come back as new forever, so it gets one here
+const appUpdates = () => (Array.isArray(window.PROCRASTINOTE_UPDATES) ? window.PROCRASTINOTE_UPDATES : [])
+    .map(u => (u.id ? u : { ...u, id: `${u.date} ${u.title}` }));
 
 async function loadFriendNotifications() {
     if (!cloud || !appState.user?.cloudId) return;
@@ -9002,13 +9625,8 @@ function addFriendNotification(row) {
     friendNotifications.unshift(note);
     friendNotifications = friendNotifications.slice(0, NOTIF_MESSAGE_LIMIT);
 
-    // Already reading that chat: it doesn't need a notification badge
-    const readingIt = document.getElementById('friends')?.classList.contains('active-view') &&
-        activeChatId?.toLowerCase() === note.sender;
-    if (readingIt) {
-        const seen = getNotifSeen();
-        setNotifSeen({ ...seen, messagesSeenAt: Math.max(seen.messagesSeenAt, note.timestamp) });
-    } else {
+    // Already reading that chat: it has just been marked as read (see markChatRead)
+    if (!isReadingChat(note.sender)) {
         showPhoneNotification('friends', {
             title: getFriendProfile(note.sender).name,
             body: note.text,
@@ -9018,6 +9636,9 @@ function addFriendNotification(row) {
     }
     renderNotifications();
 }
+
+// A friend's message is seen once you've opened Messages or their chat
+const friendNoteSeenAt = (note, seen) => Math.max(seen.messagesSeenAt, seen.chatsSeen[note.sender] || 0);
 
 function timeAgo(timestamp) {
     const minutes = Math.round((Date.now() - timestamp) / 60000);
@@ -9060,13 +9681,13 @@ function renderNotifications(seenOverride) {
     const classItems = window.Classes ? Classes.notificationItems() : [];
 
     const badgeSeen = getNotifSeen();
-    setNotifBadge('messages', friendNotifications.filter(n => n.timestamp > badgeSeen.messagesSeenAt).length +
+    setNotifBadge('messages', friendNotifications.filter(n => n.timestamp > friendNoteSeenAt(n, badgeSeen)).length +
         sharedNotes.filter(n => n.timestamp > badgeSeen.sharedSeenAt).length +
         classItems.filter(n => n.ts > badgeSeen.classSeenAt).length);
     setNotifBadge('updates', updates.filter(u => !badgeSeen.updatesSeen.includes(u.id)).length);
 
     // Only today's messages and unread ones are listed (see showInMessages)
-    const shownFriends = friendNotifications.filter(n => showInMessages(n.timestamp, seen.messagesSeenAt, badgeSeen));
+    const shownFriends = friendNotifications.filter(n => showInMessages(n.timestamp, friendNoteSeenAt(n, seen), badgeSeen));
     const shownShared = sharedNotes.filter(n => showInMessages(n.timestamp, seen.sharedSeenAt, badgeSeen));
     const shownClass = classItems.filter(n => showInMessages(n.ts, seen.classSeenAt, badgeSeen));
 
@@ -9095,7 +9716,7 @@ function renderNotifications(seenOverride) {
             const li = document.createElement('li');
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'notif-item' + (note.timestamp > seen.messagesSeenAt ? ' unread' : '');
+            btn.className = 'notif-item' + (note.timestamp > friendNoteSeenAt(note, seen) ? ' unread' : '');
             const preview = note.text.length > 90 ? note.text.slice(0, 90) + '...' : note.text;
             btn.innerHTML = `<strong>${escapeHTML(getFriendProfile(note.sender).name)}</strong>: ${escapeHTML(preview)}` +
                 `<span class="notif-item-time">${escapeHTML(timeAgo(note.timestamp))}</span>`;
@@ -9195,6 +9816,7 @@ document.getElementById('notif-clear')?.addEventListener('click', (e) => {
     setNotifSeen({ messagesSeenAt: now, sharedSeenAt: now, classSeenAt: now, clearedAt: now });
     notifSeenWhileOpen = getNotifSeen();
     renderNotifications();
+    renderFriends(); // the counts beside each friend go too
 });
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.notif-wrap')) closeNotifications();
@@ -9730,7 +10352,9 @@ async function installApp() {
 // --- Invite friends ---
 // Always the real site, even from a test copy, so the QR code and messages work for friends
 const INVITE_URL = 'https://procrastinote.vercel.app/';
-const INVITE_MESSAGE = `I plan school with Procrastinote: day orders, homework and focus time in one place. It's free, try it: ${INVITE_URL}`;
+// The link adds you as a friend when they open it (they're asked first)
+const inviteLink = () => (friendCode ? `${INVITE_URL}#add=${friendCode}` : INVITE_URL);
+const inviteText = () => `I plan school with Procrastinote: day orders, homework and focus time in one place. It's free.${friendCode ? ` My friend code is ${showFriendCode(friendCode)}.` : ''}`;
 const QR_LIBRARY = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
 let qrLibraryLoading = null;
 
@@ -9749,11 +10373,12 @@ function loadQrLibrary() {
 // Draws the QR code as dark squares on white (always white, so phone cameras can read it in any theme)
 async function renderInviteQr() {
     const box = document.getElementById('invite-qr');
-    if (!box || box.dataset.ready) return;
+    const link = inviteLink();
+    if (!box || box.dataset.link === link) return;
     try {
         await loadQrLibrary();
         const qr = window.qrcode(0, 'M');
-        qr.addData(INVITE_URL);
+        qr.addData(link);
         qr.make();
         const n = qr.getModuleCount();
         let path = '';
@@ -9761,7 +10386,7 @@ async function renderInviteQr() {
             for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c} ${r}h1v1h-1z`;
         }
         box.innerHTML = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#FFFFFF"/><path d="${path}" fill="#0F1728"/></svg>`;
-        box.dataset.ready = '1';
+        box.dataset.link = link;
     } catch (e) {
         box.innerHTML = '<p class="invite-qr-error">The QR code needs the internet to appear. You can still send the link.</p>';
     }
@@ -9770,7 +10395,7 @@ async function renderInviteQr() {
 function openInviteDialog() {
     const dialog = document.getElementById('invite-dialog');
     if (!dialog) return;
-    document.getElementById('invite-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(INVITE_MESSAGE)}`;
+    document.getElementById('invite-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${inviteText()} ${inviteLink()}`)}`;
     document.getElementById('invite-share').hidden = !navigator.share;
     document.getElementById('invite-copy').textContent = 'Copy link';
     dialog.showModal();
@@ -9781,16 +10406,16 @@ document.querySelectorAll('[data-invite]').forEach(btn => btn.addEventListener('
 document.getElementById('invite-close')?.addEventListener('click', () => document.getElementById('invite-dialog').close());
 document.getElementById('invite-share')?.addEventListener('click', async () => {
     try {
-        await navigator.share({ title: 'Procrastinote', text: INVITE_MESSAGE.replace(INVITE_URL, '').trim(), url: INVITE_URL });
+        await navigator.share({ title: 'Procrastinote', text: inviteText(), url: inviteLink() });
     } catch (e) { /* closed without sharing */ }
 });
 document.getElementById('invite-copy')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     try {
-        await navigator.clipboard.writeText(INVITE_URL);
+        await navigator.clipboard.writeText(inviteLink());
         btn.textContent = 'Link copied';
     } catch (err) {
-        btn.textContent = INVITE_URL; // couldn't copy: show it so it can be copied by hand
+        btn.textContent = inviteLink(); // couldn't copy: show it so it can be copied by hand
     }
 });
 
@@ -9839,6 +10464,7 @@ async function restoreCloudSession() {
     }
     startCloudChat();
     startPlannerSync();
+    refreshUserClass();
     if (!appState.user.class) openPickClass(); // e.g. closed the page before picking after Google sign-in
 }
 
@@ -10009,6 +10635,7 @@ async function startPlannerSync() {
     plannerBase = {};
     await pullPlannerData();
     plannerReady = true;
+    startCountingChats();
     // Chat partners found while the planner was loading weren't saved online yet: save them now
     // (only if the online copy is actually missing someone)
     let online = [];
@@ -10080,70 +10707,80 @@ function syncIncomingFriends() {
     }
 }
 
+const initialsOf = name => name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+// One row in the list. chat: its newest message and how many are new (see chatSummaries)
+function friendRow({ id, name, initials, colours, online, about, chat }) {
+    const li = document.createElement('li');
+    const last = chat?.last;
+    li.className = `friend-item-wrapper${activeChatId === id ? ' active' : ''}${chat?.unread ? ' unread' : ''}`;
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    li.innerHTML = `
+        <div class="friend-item-avatar-wrapper">
+            <div class="friend-avatar" style="background: linear-gradient(135deg, ${colours});">${escapeHTML(initials)}</div>
+            <span class="friend-status-dot ${online ? 'online' : 'offline'}" title="${online ? 'Online' : 'Offline'}"></span>
+        </div>
+        <div class="friend-item-info">
+            <div class="friend-item-line">
+                <span class="friend-item-name">${escapeHTML(name)}</span>
+                ${last ? `<time class="friend-item-time">${escapeHTML(chatTime(last.ts))}</time>` : ''}
+            </div>
+            <div class="friend-item-line">
+                <span class="friend-item-subtext">${escapeHTML(last?.text ? `${last.mine && !last.isNote ? 'You: ' : ''}${last.text}` : about)}</span>
+                ${chat?.unread ? `<span class="notif-badge" aria-label="${chat.unread} new">${chat.unread > 99 ? '99+' : chat.unread}</span>` : ''}
+            </div>
+        </div>`;
+    const open = () => {
+        activeChatId = id;
+        chatOpened = null;
+        renderFriends();
+        renderChatWindow();
+    };
+    li.addEventListener('click', open);
+    li.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        open();
+    });
+    return li;
+}
+
 function renderFriends() {
     syncIncomingFriends();
     const list = document.getElementById('friends-list');
     if (!list) return;
-    list.innerHTML = '';
-    
-    if (activeChatCategory === 'ai') {
-        AI_BUDDIES.forEach(buddy => {
-            const isActive = activeChatId === buddy.id;
-            const li = document.createElement('li');
-            li.className = `friend-item-wrapper ${isActive ? 'active' : ''}`;
-            li.innerHTML = `
-                <div class="friend-item-avatar-wrapper">
-                    <div class="friend-avatar" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6);">${buddy.avatar}</div>
-                    <span class="friend-status-dot online"></span>
-                </div>
-                <div class="friend-item-info">
-                    <div class="friend-item-name">${buddy.name}</div>
-                    <div class="friend-item-subtext">${buddy.role} &bull; ${buddy.desc}</div>
-                </div>
-            `;
-            li.addEventListener('click', () => {
-                activeChatId = buddy.id;
-                renderFriends();
-                renderChatWindow();
-            });
-            list.appendChild(li);
-        });
-    } else {
-        // Human Friends
-        const friends = appState.friendsList || [];
-        if (friends.length === 0) {
-            list.innerHTML = '<li class="empty-state" style="padding: 2rem 1rem; text-align: center; color: var(--text-secondary);">No friends added yet. Add a friend using their email above!</li>';
-            return;
-        }
-        
-        friends.forEach(email => {
-            const isActive = activeChatId === email;
-            const isOnline = isFriendOnline(email);
-            const friendProfile = getFriendProfile(email);
-            const initials = friendProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-            
-            const li = document.createElement('li');
-            li.className = `friend-item-wrapper ${isActive ? 'active' : ''}`;
-            li.innerHTML = `
-                <div class="friend-item-avatar-wrapper">
-                    <div class="friend-avatar" style="background: linear-gradient(135deg, #3b82f6, #10b981);">${escapeHTML(initials)}</div>
-                    <span class="friend-status-dot ${isOnline ? 'online' : 'offline'}"></span>
-                </div>
-                <div class="friend-item-info">
-                    <div class="friend-item-name">${escapeHTML(friendProfile.name)}</div>
-                    <div class="friend-item-subtext">${friendProfile.class ? `${escapeHTML(friendProfile.class)} &bull; ` : ''}${isOnline ? 'Online' : 'Offline'}</div>
-                </div>
-            `;
-            li.addEventListener('click', () => {
-                activeChatId = email;
-                renderFriends();
-                renderChatWindow();
-            });
-            list.appendChild(li);
-        });
-    }
-}
+    const friends = appState.friendsList || [];
+    const chats = appState.user ? chatSummaries() : new Map();
+    renderChatCounts(friends.reduce((sum, email) => sum + (chats.get(email)?.unread || 0), friendRequests.length));
 
+    if (!chatCategoryPicked && !activeChatId) activeChatCategory = friends.length ? 'humans' : 'ai';
+    document.querySelectorAll('.friends-cat-tab').forEach(t => t.classList.toggle('active', t.dataset.category === activeChatCategory));
+    list.classList.toggle('settled', list.dataset.shown === activeChatCategory); // rows only pop in when you switch lists
+    list.dataset.shown = activeChatCategory;
+    list.innerHTML = '';
+
+    if (activeChatCategory === 'ai') {
+        AI_BUDDIES.forEach(buddy => list.appendChild(friendRow({
+            id: buddy.id, name: buddy.name, initials: buddy.avatar, colours: '#06b6d4, #8b5cf6', online: true, about: `${buddy.role} • ${buddy.desc}`
+        })));
+        return;
+    }
+    if (friends.length === 0) {
+        list.innerHTML = '<li class="empty-state" style="padding: 2rem 1rem; text-align: center; color: var(--text-secondary);">No friends here yet. Type a friend\'s code above, or give them yours and they\'ll show up here.</li>';
+        return;
+    }
+    // The chat with the newest message comes first
+    const newest = email => chats.get(email)?.last.ts || 0;
+    [...friends].sort((a, b) => newest(b) - newest(a)).forEach(email => {
+        const profile = getFriendProfile(email);
+        const online = isFriendOnline(email);
+        list.appendChild(friendRow({
+            id: email, name: profile.name, initials: initialsOf(profile.name), colours: '#3b82f6, #10b981', online,
+            about: `${profile.class ? `${profile.class} • ` : ''}${online ? 'Online' : 'Offline'}`, chat: chats.get(email)
+        }));
+    });
+}
 function renderChatWindow() {
     const container = document.getElementById('chat-messages-container');
     const headerName = document.getElementById('chat-active-name');
@@ -10153,6 +10790,8 @@ function renderChatWindow() {
     const typingIndicator = document.getElementById('chat-typing-indicator');
     
     if (!container) return;
+    // Phones show the list or the open chat, each with the whole screen
+    document.getElementById('friends-layout')?.classList.toggle('has-open-chat', !!activeChatId);
     
     if (!activeChatId) {
         container.innerHTML = `
@@ -10160,12 +10799,12 @@ function renderChatWindow() {
                 <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                 </svg>
-                <p>Select an AI Buddy or add a friend to start chatting!</p>
+                <p>Pick a chat on the left, or add a friend with their code.</p>
             </div>
         `;
-        if (headerName) headerName.innerText = 'Select a conversation';
+        if (headerName) headerName.innerText = 'Your chats';
         if (headerStatus) {
-            headerStatus.innerText = 'Offline';
+            headerStatus.innerText = '';
             headerStatus.className = 'chat-status-label';
         }
         if (headerAvatar) {
@@ -10239,13 +10878,32 @@ function renderChatWindow() {
                 <p>No messages yet. Say hello! 👋</p>
             </div>
         `;
+        if (!buddy && isReadingChat(activeChatId.toLowerCase())) markChatRead(activeChatId.toLowerCase());
         return;
     }
     
     const currentUserEmail = appState.user.email.toLowerCase();
-    
+    const friendEmail = activeChatId.toLowerCase();
+    if (!buddy && chatOpened?.email !== friendEmail) {
+        chatOpened = { email: friendEmail, at: chatSummaries().get(friendEmail)?.seenAt || 0 };
+    }
+    let day = '';
+    let newLine = null;
+    const line = (className, text) => {
+        const el = document.createElement('div');
+        el.className = className;
+        el.innerText = text;
+        container.appendChild(el);
+        return el;
+    };
+
     messages.forEach((msg, msgIndex) => {
         const isOutgoing = msg.sender.toLowerCase() === currentUserEmail;
+        if (Number.isFinite(msg.timestamp) && day !== chatDay(msg.timestamp)) {
+            day = chatDay(msg.timestamp);
+            line('chat-day', day);
+        }
+        if (!buddy && !newLine && !isOutgoing && msg.timestamp > chatOpened.at) newLine = line('chat-day chat-new', 'New');
         const msgWrapper = document.createElement('div');
         msgWrapper.className = `chat-msg-bubble-wrapper ${isOutgoing ? 'outgoing' : 'incoming'}`;
         
@@ -10285,7 +10943,9 @@ function renderChatWindow() {
         container.appendChild(msgWrapper);
     });
     
-    container.scrollTop = container.scrollHeight;
+    // Start at the first new message if there is one, otherwise at the end
+    container.scrollTop = newLine ? newLine.offsetTop - container.offsetTop - 12 : container.scrollHeight;
+    if (!buddy && isReadingChat(friendEmail)) markChatRead(friendEmail);
 }
 
 // Update only the Online/Offline label so presence changes don't redraw the messages
@@ -10397,53 +11057,58 @@ async function sendChatMessage() {
         if (layout) layout.style.display = '';
     }
 
-    // Add Friend
-    document.getElementById('btn-add-friend')?.addEventListener('click', async () => {
+    // Add a friend with their code (with their email until friend codes are switched on, see loadFriendCode)
+    const addFriendButton = document.getElementById('btn-add-friend');
+    addFriendButton?.addEventListener('click', async () => {
         const input = document.getElementById('friend-search-input');
-        const email = input.value.trim().toLowerCase();
-        if (!email) return;
-        
-        if (!appState.user || !appState.user.email) {
-            alert("Please log in first!");
+        const typed = input.value.trim();
+        if (!typed) return;
+        if (!appState.user?.cloudId) {
+            alert('Please log in first!');
             return;
         }
-        
-        if (email === appState.user.email.toLowerCase()) {
-            alert("You cannot add yourself as a friend!");
-            return;
-        }
-        
-        if (!email.includes('@')) {
-            alert("Please enter a valid email address!");
-            return;
-        }
-        
-        if (!appState.friendsList) appState.friendsList = [];
-        if (appState.friendsList.includes(email)) {
-            alert("You have already added this friend!");
-            return;
-        }
-
-        if (cloud) {
-            const { data, error } = await cloud.rpc('get_profiles', { emails: [email] });
-            if (error) {
-                alert(`Could not check that email: ${error.message}`);
+        addFriendButton.disabled = true;
+        try {
+            if (friendCodesOn) {
+                if (typed.includes('@')) alert("Friends are added with a code now, not an email. Ask for theirs: it's at the top of their Friends page.");
+                else if (phonesOn && looksLikePhone(typed)) { if (await askFriendByPhone(typed)) input.value = ''; }
+                else if (cleanFriendCode(typed).length !== 8) alert('A friend code has 8 letters and numbers, like K7QM-2XBT.');
+                else if (await addFriendByCode(cleanFriendCode(typed))) input.value = '';
                 return;
             }
-            if (!data || data.length === 0) {
-                alert("No Procrastinote account uses that email yet. Ask your friend to sign up first!");
-                return;
+            const email = typed.toLowerCase();
+            if (!email.includes('@')) alert('Please enter a valid email address!');
+            else if (email === appState.user.email.toLowerCase()) alert('You cannot add yourself as a friend!');
+            else if (appState.friendsList?.includes(email)) alert('You have already added this friend!');
+            else {
+                const { data, error } = await cloud.rpc('get_profiles', { emails: [email] });
+                if (error) alert(`Could not check that email: ${error.message}`);
+                else if (!data?.length) alert('No Procrastinote account uses that email yet. Ask your friend to sign up first!');
+                else {
+                    input.value = '';
+                    openNewFriend(data[0]);
+                    alert('Friend added successfully!');
+                }
             }
-            friendProfiles[email] = { id: data[0].id, name: data[0].name, class: data[0].class };
+        } finally {
+            addFriendButton.disabled = false;
         }
-
-        appState.friendsList.push(email);
-        saveState();
-        input.value = '';
-        alert("Friend added successfully!");
     });
-    
-    // Search Box Enter Key
+
+    document.querySelectorAll('[data-friend-code-copy]').forEach(btn => btn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(showFriendCode(friendCode));
+            btn.innerText = 'Copied';
+            setTimeout(() => { btn.innerText = 'Copy'; }, 1500);
+        } catch (e) { alert(`Your code is ${showFriendCode(friendCode)}`); }
+    }));
+    document.getElementById('friend-code-new')?.addEventListener('click', () => {
+        document.getElementById('invite-dialog').close();
+        showConfirm('Make a new friend code? Your old code and any invite links you sent will stop working. Friends you already have stay.',
+            async () => { await loadFriendCode(true); openInviteDialog(); }, { title: 'New friend code', confirmLabel: 'Make a new code', danger: false });
+    });
+
+        // Search Box Enter Key
     document.getElementById('friend-search-input')?.addEventListener('keyup', (e) => {
         if (e.key === 'Enter') {
             document.getElementById('btn-add-friend')?.click();
@@ -10453,15 +11118,32 @@ async function sendChatMessage() {
     // Category Tabs Switching
     document.querySelectorAll('.friends-cat-tab').forEach(tab => {
         tab.addEventListener('click', () => {
-            document.querySelectorAll('.friends-cat-tab').forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
             activeChatCategory = tab.getAttribute('data-category') || 'ai';
+            chatCategoryPicked = true;
             activeChatId = null; // Reset selection
             renderFriends();
             renderChatWindow();
         });
     });
     
+    // Coming (back) to Friends: phones start at the list, and a chat left open counts as read
+    const showFriends = () => {
+        chatOpened = null;
+        if (friendsOneAtATime.matches) activeChatId = null;
+        renderFriends();
+        renderChatWindow();
+    };
+    document.querySelector('.dock-item[data-tab="friends"]')?.addEventListener('click', showFriends);
+    document.getElementById('chat-back')?.addEventListener('click', () => {
+        activeChatId = null;
+        renderFriends();
+        renderChatWindow();
+    });
+    document.addEventListener('visibilitychange', () => {
+        const email = activeChatId?.toLowerCase();
+        if (email && appState.user && isReadingChat(email)) markChatRead(email);
+    });
+
     // Chat Send message
     document.getElementById('chat-send-btn')?.addEventListener('click', sendChatMessage);
     document.getElementById('chat-message-input')?.addEventListener('keypress', (e) => {
@@ -10477,5 +11159,8 @@ restoreCloudSession();
 finishRedirectLogin(); // after restoreCloudSession, which may first log out a different saved account
 // Opened by tapping a notification while the site was closed (/#open=...): go to that page
 if (/[#&]open=/.test(location.hash)) setTimeout(() => openFromNotificationLink(location.href), 1200);
+// Opened from a friend's invite link (/#add=CODE)
+takeFriendLink();
+window.addEventListener('hashchange', takeFriendLink);
 window.__procrastinoteStarted = true; // tells the browser check in index.html that startup worked
 

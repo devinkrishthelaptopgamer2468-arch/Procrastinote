@@ -1,0 +1,1038 @@
+/* The pictures in Learn it lessons (visuals.js). Loaded with the first subject you open. */
+.lv {
+    margin: 1.25rem 0;
+    padding: 1rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 16px;
+    background: var(--inset);
+}
+
+.lv svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.lv .lv-tube {
+    max-width: 300px;
+}
+
+.lv-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+}
+
+.lv-caption {
+    min-height: 3em;
+    margin: 0.5rem auto 0;
+    max-width: 34em;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.lv.solved .lv-caption {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.lv-atom circle {
+    stroke: rgba(15, 23, 42, 0.45);
+    stroke-width: 1.5;
+}
+
+.lv-atom text {
+    fill: #0F1728;
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.lv-glass {
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lv-liquid,
+.lv-solid,
+.lv-nail {
+    transition: fill 1s, opacity 0.8s;
+}
+
+.lv-bubble {
+    fill: rgba(255, 255, 255, 0.9);
+    stroke: rgba(15, 23, 42, 0.35);
+    opacity: 0;
+}
+
+.bubbling .lv-bubble {
+    animation: lv-rise 1.6s linear infinite;
+}
+
+@keyframes lv-rise {
+    0% { transform: translateY(0); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-92px); opacity: 0.8; }
+}
+
+.lv-splash {
+    fill: #F0844A;
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.splashing .lv-splash {
+    opacity: 1;
+}
+
+.lv-mercury {
+    fill: #E5484D;
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transform: scaleY(0.5);
+    transition: transform 1.2s var(--ease-out);
+}
+
+.lv-glow {
+    fill: #FFD84D;
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.lit .lv-glow {
+    opacity: 0.4;
+}
+
+.lit .lv-bulb {
+    fill: #FFD84D;
+}
+
+.lv-equation,
+.lv-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.lv-sign {
+    font-size: 1.3rem;
+    line-height: 44px;
+}
+
+.lv-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.lv-stepper strong {
+    min-width: 3.6em;
+    font-size: 1.15rem;
+    text-align: center;
+}
+
+.lv-stepper button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--surface-solid);
+    color: var(--text);
+    font-size: 1.2rem;
+}
+
+.lv-stepper button:hover {
+    border-color: var(--accent);
+}
+
+.lv-molecules {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 190px;
+    margin: 0.6rem auto 0;
+}
+
+.lv-molecules > span {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 104px;
+}
+
+.lv-molecules i {
+    width: 26px;
+    height: 26px;
+    margin: 0 -2px;
+    border: 1px solid rgba(15, 23, 42, 0.45);
+    border-radius: 50%;
+    color: #0F1728;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+    text-align: center;
+}
+
+.lv-counts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.lv-counts span {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 99px;
+    font-size: 0.88rem;
+}
+
+.lv-counts .ok {
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.lv-ph {
+    text-align: center;
+}
+
+.lv-ph strong {
+    display: block;
+    font-size: 1.5rem;
+}
+
+.lv-ph input,
+.lv-ph + .lv-ends {
+    width: 100%;
+}
+
+.lv input[type="range"] {
+    width: 100%;
+    margin: 0.75rem 0 0.4rem;
+}
+
+.lv-ends {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-2);
+    font-size: 0.82rem;
+}
+
+.lv-ions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin: 0.9rem 0;
+}
+
+.lv-ions i {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #A9C7FF;
+    color: #0F1728;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 36px;
+    text-align: center;
+    transition: background 0.3s;
+}
+
+.lv-ions .acid {
+    background: #FFA8A8;
+}
+
+.lv-rust ellipse {
+    fill: #B4531F;
+    transition: opacity 0.5s;
+}
+
+.lv-rust text {
+    fill: var(--text-2);
+    font-size: 14px;
+    text-anchor: middle;
+}
+
+.lv-days {
+    display: block;
+    max-width: 480px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.lv-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.lv-arrow {
+    margin: 0.5rem 0;
+    color: var(--text-2);
+    font-size: 0.88rem;
+    text-align: center;
+}
+
+.lv-branch {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline-strong);
+}
+
+.lv-box {
+    min-width: 130px;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--surface-solid);
+    color: var(--text);
+    text-align: center;
+}
+
+.lv-box :is(strong, span) {
+    display: block;
+}
+
+.lv-box span {
+    color: var(--text-2);
+    font-size: 0.85rem;
+}
+
+.lv-box:hover,
+.lv-box.active {
+    border-color: var(--accent);
+}
+
+.lv-box.active {
+    background: var(--accent-soft);
+}
+
+/* ---------- Movement ---------- */
+.lv,
+.learn-check,
+.learn-pane {
+    position: relative;
+}
+
+/* Things sliding in never make the page scroll sideways */
+.learn-pane {
+    overflow-x: clip;
+}
+
+/* A step slides in from the side you're heading to, and its lines follow one by one */
+.learn-step {
+    --side: 0;
+}
+
+.learn-step.next { --side: 1; }
+.learn-step.back { --side: -1; }
+
+.learn-step.next > *,
+.learn-step.back > * {
+    animation: learn-arrive 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.learn-say p {
+    animation: learn-arrive 0.55s var(--ease-out) both;
+    animation-delay: calc(120ms + var(--i, 0) * 160ms);
+}
+
+.learn-step > :nth-child(2) { --i: 1; }
+.learn-step > :nth-child(3) { --i: 2; }
+.learn-step > :nth-child(n+4) { --i: 3; }
+
+@keyframes learn-arrive {
+    from { opacity: 0; transform: translate(calc(var(--side, 0) * 46px), 12px); }
+}
+
+.learn-bar.grow span {
+    animation: learn-grow 0.7s var(--ease-out);
+}
+
+@keyframes learn-grow {
+    from { width: var(--from); }
+}
+
+.learn-option.right:not(.old) { animation: lv-pop 0.45s var(--ease-out); }
+.learn-option.wrong:not(.old) { animation: lv-shake-no 0.45s; }
+.learn-check .learn-note { animation: learn-arrive 0.4s var(--ease-out) both; }
+
+@keyframes lv-pop {
+    40% { transform: scale(1.035); }
+}
+
+@keyframes lv-shake-no {
+    20%, 60% { translate: -7px 0; }
+    40%, 80% { translate: 7px 0; }
+}
+
+.lv-confetti {
+    position: absolute;
+    z-index: 6;
+    top: 45%;
+    left: 50%;
+    pointer-events: none;
+}
+
+.lv-confetti i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    animation: lv-burst 1.3s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+
+.lv-confetti i:nth-child(3n) {
+    border-radius: 50%;
+}
+
+@keyframes lv-burst {
+    0% { transform: none; opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--r)); opacity: 0; }
+}
+
+.lv-caption.fresh {
+    animation: learn-arrive 0.45s var(--ease-out);
+}
+
+/* The first button to press glows softly until you press it */
+.lv-nudge {
+    animation: lv-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes lv-nudge {
+    50% { box-shadow: 0 0 0 7px var(--accent-soft); border-color: var(--accent); }
+}
+
+/* Atoms */
+.lv-atom {
+    transition: transform 1.4s cubic-bezier(0.55, -0.15, 0.25, 1.18);
+}
+
+.lv-atom circle {
+    transition: fill 1s;
+}
+
+.lv-jiggle {
+    animation: lv-jiggle 2.4s ease-in-out infinite;
+}
+
+@keyframes lv-jiggle {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(1.6px, -2.2px); }
+    50% { transform: translate(-1.4px, 1px); }
+    75% { transform: translate(1px, 2px); }
+}
+
+.lv-flash {
+    fill: #FFE58A;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.flash .lv-flash {
+    animation: lv-flash 0.9s 0.45s ease-out;
+}
+
+@keyframes lv-flash {
+    0% { opacity: 0; transform: scale(0.2); }
+    35% { opacity: 0.4; }
+    100% { opacity: 0; transform: scale(3.6); }
+}
+
+.lv-rings circle {
+    fill: none;
+    stroke: #F58A2E;
+    stroke-width: 3;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.lv-rings.in circle {
+    stroke: #3B82D6;
+}
+
+.done .lv-rings.out circle { animation: lv-ring 1.6s ease-out infinite; }
+.done .lv-rings.in circle { animation: lv-ring 1.6s ease-in infinite reverse; }
+
+@keyframes lv-ring {
+    0% { opacity: 0.7; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* Test tube */
+.lv-liquid {
+    animation: lv-wave 2.6s linear infinite;
+}
+
+.bubbling .lv-liquid {
+    animation-duration: 1s;
+}
+
+@keyframes lv-wave {
+    to { transform: translateX(-40px); }
+}
+
+.lv-drop {
+    opacity: 0;
+}
+
+.dropping .lv-drop {
+    animation: lv-drop 0.42s ease-in;
+}
+
+@keyframes lv-drop {
+    0% { opacity: 1; transform: translateY(-45px); }
+    100% { opacity: 1; transform: translateY(50px); }
+}
+
+.splashing .lv-splash circle {
+    animation: lv-spit 0.9s ease-out infinite;
+}
+
+@keyframes lv-spit {
+    from { transform: translateY(50px); opacity: 0.9; }
+    to { transform: translateY(-14px); opacity: 0; }
+}
+
+.lv-current {
+    fill: none;
+    stroke: #FFD84D;
+    stroke-width: 3;
+    stroke-dasharray: 5 11;
+    stroke-linecap: round;
+    opacity: 0;
+}
+
+.lit .lv-current {
+    opacity: 1;
+    animation: lv-current 0.6s linear infinite;
+}
+
+@keyframes lv-current {
+    to { stroke-dashoffset: -16; }
+}
+
+.lit .lv-glow {
+    animation: lv-glow 1.4s ease-in-out infinite;
+}
+
+@keyframes lv-glow {
+    50% { opacity: 0.6; }
+}
+
+/* Balancing */
+.lv .lv-beam {
+    max-width: 260px;
+    margin-bottom: 0.75rem;
+}
+
+.lv-tilt {
+    transform-origin: 150px 24px;
+    transition: transform 0.9s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+
+.lv-beam path:not(.lv-glass),
+.lv-beam circle {
+    fill: var(--accent);
+}
+
+.solved .lv-beam path:not(.lv-glass),
+.solved .lv-beam circle {
+    fill: var(--success);
+}
+
+.lv-molecules > span {
+    animation: lv-in 0.35s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+@keyframes lv-in {
+    from { opacity: 0; transform: scale(0.3); }
+}
+
+.lv-ions i {
+    animation: lv-jiggle 2s ease-in-out infinite;
+}
+
+.lv-rain path {
+    stroke: #6FA8DC;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    animation: lv-rain 1.4s linear infinite;
+}
+
+@keyframes lv-rain {
+    0% { transform: translateY(-14px); opacity: 0; }
+    30% { opacity: 0.8; }
+    100% { transform: translateY(42px); opacity: 0; }
+}
+
+/* Maps */
+.lv-row {
+    animation: learn-arrive 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--n) * 180ms);
+}
+
+.lv-arrow i {
+    display: inline-block;
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 700;
+    animation: lv-bounce 1.3s ease-in-out infinite;
+}
+
+@keyframes lv-bounce {
+    50% { transform: translateY(5px); }
+}
+
+.lv-box {
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.lv-box:hover { transform: translateY(-2px); }
+.lv-box.active { animation: lv-pop 0.4s var(--ease-out); }
+
+/* How heat travels */
+.lv .lv-heat {
+    max-width: 380px;
+}
+
+.lv-arrive {
+    animation: learn-arrive 0.5s var(--ease-out);
+}
+
+.lv-flame path {
+    fill: #F58A2E;
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: lv-flicker 0.7s ease-in-out infinite alternate;
+}
+
+.lv-flame path:nth-child(2) {
+    fill: #FFC53D;
+}
+
+@keyframes lv-flicker {
+    from { transform: scale(0.9, 0.8) skewX(-4deg); }
+    to { transform: scale(1.05, 1.15) skewX(4deg); }
+}
+
+.lv-shake {
+    fill: #D5DBE5;
+    animation: lv-heat-up 3s ease-in-out infinite, lv-jiggle 0.35s linear infinite;
+}
+
+@keyframes lv-heat-up {
+    0%, 15% { fill: #D5DBE5; }
+    45%, 85% { fill: #FF6B4A; }
+    100% { fill: #D5DBE5; }
+}
+
+.lv-loop {
+    animation: lv-loop 4s linear infinite;
+}
+
+@keyframes lv-loop {
+    0% { offset-distance: 0%; fill: #FF5A3C; }
+    40% { fill: #FF9A6B; }
+    60% { fill: #5B9BE8; }
+    100% { offset-distance: 100%; fill: #3B82D6; }
+}
+
+.lv-hot {
+    fill: #FF6B4A;
+    animation: lv-hot 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes lv-hot {
+    to { fill: #FFB03D; }
+}
+
+.lv-ray,
+.lv-pulse {
+    fill: none;
+    stroke: #F58A2E;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.lv-ray {
+    stroke-dasharray: 10 8;
+    animation: lv-ray 0.8s linear infinite;
+}
+
+@keyframes lv-ray {
+    to { stroke-dashoffset: -18; }
+}
+
+.lv-pulse {
+    animation: lv-pulse 1.2s ease-out infinite;
+}
+
+@keyframes lv-pulse {
+    0% { transform: translateY(0); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translateY(-26px); opacity: 0; }
+}
+
+/* Sorting */
+.lv-card-space {
+    display: grid;
+    place-items: center;
+    min-height: 84px;
+    transition: min-height 0.4s;
+}
+
+.lv-card-space.empty {
+    min-height: 0;
+}
+
+.lv-card-space.empty .lv-card {
+    display: none;
+}
+
+.lv-card {
+    z-index: 2;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    background: var(--surface-solid);
+    font-weight: 700;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.45s ease-in, opacity 0.45s ease-in;
+}
+
+.lv-card.dealt {
+    animation: lv-in 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+    transition: none;
+}
+
+.lv-card.shake {
+    animation: lv-shake-no 0.4s;
+}
+
+.lv-baskets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.6rem;
+}
+
+.lv-basket {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 92px;
+    padding: 0.7rem;
+    border: 2px dashed var(--hairline-strong);
+    border-radius: 14px;
+    background: var(--surface-strong);
+    color: var(--text);
+    text-align: center;
+}
+
+.lv-basket:hover {
+    border-color: var(--accent);
+}
+
+.lv-basket.bump {
+    animation: lv-pop 0.35s var(--ease-out);
+}
+
+.lv-basket > span {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+}
+
+.lv-basket i {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 0.15rem 0.55rem;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    font-size: 0.8rem;
+    font-style: normal;
+}
+
+/* Layers */
+.lv .lv-layers {
+    max-width: 330px;
+}
+
+.lv-layer {
+    opacity: 0;
+    transform: translateY(-70px);
+    transition: transform 0.3s, opacity 0.2s;
+}
+
+.lv-layer.on {
+    opacity: 1;
+    transform: none;
+    transition: transform 0.65s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s;
+}
+
+.lv-layer text {
+    fill: #0F1728;
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.lv-plate {
+    fill: var(--text-3);
+    opacity: 0.45;
+}
+
+/* Sliding lines */
+.lv-scale .lv-ph strong {
+    display: inline-block;
+    padding: 0.1rem 0.9rem;
+    border-radius: 99px;
+    box-shadow: inset 0 -5px 0 var(--now, var(--accent));
+    transition: box-shadow 0.3s;
+}
+
+.lv-scale .lv-ph span {
+    display: block;
+    margin-top: 0.3rem;
+    font-weight: 600;
+}
+
+/* Rings */
+.lv-ring {
+    position: relative;
+    max-width: 480px;
+    height: 300px;
+    margin: 0 auto;
+}
+
+.lv-ring svg {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    height: 100%;
+}
+
+.lv-ring ellipse {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 6 7;
+    vector-effect: non-scaling-stroke;
+    animation: lv-ray 1.2s linear infinite;
+}
+
+.lv-node {
+    position: absolute;
+    max-width: 118px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--surface-solid);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.25;
+    transform: translate(-50%, -50%);
+    transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), border-color 0.2s;
+}
+
+.lv-node:hover {
+    border-color: var(--accent);
+}
+
+.lv-node.active {
+    z-index: 2;
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface-solid));
+    transform: translate(-50%, -50%) scale(1.12);
+}
+
+.lv-token {
+    position: absolute;
+    width: 74px;
+    height: 74px;
+    margin: -37px 0 0 -37px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent), transparent 68%);
+    opacity: 0;
+    transition: left 0.9s ease-in-out, top 0.9s ease-in-out, opacity 0.4s;
+}
+
+.lv-token.on {
+    opacity: 0.75;
+}
+
+.lv-centre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    max-width: 40%;
+    color: var(--text-2);
+    font-size: 0.9rem;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+
+.lv-sliders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 0.75rem 0;
+}
+
+.lv-sliders span {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+}
+/* Working, one line at a time */
+.lv-task {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+}
+
+.lv-working {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.lv-working li:not([hidden]) {
+    padding: 0.55rem 0.8rem;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    font-size: 1.05rem;
+    animation: learn-arrive 0.4s var(--ease-out) both;
+}
+
+/* Fractions and roots */
+.learn-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 0.15em;
+    font-size: 0.88em;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
+.learn-frac > span:last-child {
+    align-self: stretch;
+    padding: 0 0.2em;
+    border-top: 1.5px solid currentColor;
+    text-align: center;
+}
+
+/* The highlight goes round the whole fraction */
+.learn-key:has(.learn-frac) {
+    display: inline-block;
+    max-width: 100%;
+    padding-block: 0.1em;
+}
+
+.learn-over {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.learn-root {
+    white-space: nowrap;
+}
+
+.learn-root > span {
+    padding: 0 0.15em 0 0.1em;
+    border-top: 1.5px solid currentColor;
+}
+
+/* Worked examples in the notes */
+.learn-example {
+    margin: 0.75rem 0;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+}
+
+.learn-example p {
+    margin: 0;
+}
+
+.learn-example summary {
+    margin-top: 0.5rem;
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.learn-example ol {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+    padding-left: 1.3rem;
+}
+@media (max-width: 820px) {
+    .lv {
+        padding: 0.85rem 0.7rem;
+    }
+
+    .lv-node {
+        max-width: 96px;
+        padding: 0.45rem 0.5rem;
+        font-size: 0.78rem;
+    }
+}
+
+/* Phones: what the picture explains still moves; the trembling just for looks doesn't, so it doesn't lag */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    .lv-jiggle,
+    .lv-ions i { animation: none; }
+    .lv-shake { animation-name: lv-heat-up, none; }
+    .lv-rain path:nth-child(even) { display: none; }
+}
+
+/* People who ask their device for less motion get the same pictures, standing still */
+@media (prefers-reduced-motion: reduce) {
+    .lv *,
+    .learn-step *,
+    .learn-step > *,
+    .learn-lessons > *,
+    .learn-option {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .bubbling .lv-bubble {
+        opacity: 1;
+    }
+
+    .lv-loop:nth-of-type(odd) { offset-distance: 20%; }
+    .lv-loop:nth-of-type(even) { offset-distance: 70%; }
+}

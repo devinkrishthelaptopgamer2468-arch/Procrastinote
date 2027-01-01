@@ -29,6 +29,8 @@ self.addEventListener('push', (event) => {
             tag: data.tag || undefined, // the same tag replaces an older notification instead of stacking
             data: { url: data.url || '/' }
         });
+        // A mark on the installed app's icon; the site puts the real number there when it opens
+        await self.navigator.setAppBadge?.().catch(() => {});
     })());
 });
 
