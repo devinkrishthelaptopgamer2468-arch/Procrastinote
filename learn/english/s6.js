@@ -58,8 +58,8 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['Richard Ebright was an only child in a small American town.', { at: 'garden', richie: '40 sad' }],
                     ['richie: I can\'t play football with a team of one. But I can collect things!', { richie: '40 happy up' }],
-                    ['By the second grade, he had caught all 25 kinds of butterfly near his home.', { richie: '34 love run', things: [['butterfly', 54, -90, 1.1, 'float'], ['butterfly', 72, -40, 0.9, 'float'], ['butterfly', 86, -130, 0.8, 'float']] }],
-                    ['His father had died. His mother became his best friend and helper.', { at: 'room', richie: '38 happy sit', mum: '62 love left' }],
+                    ['By the second grade, he had caught all 25 kinds of butterfly near his home.', { do: 'butterfly flutter, richie run 66 > richie jump', richie: '34 love run', things: [['butterfly', 54, -90, 1.1, 'float'], ['butterfly', 72, -40, 0.9, 'float'], ['butterfly', 86, -130, 0.8, 'float']] }],
+                    ['His father had died. His mother became his best friend and helper.', { do: 'mum hug richie', at: 'room', richie: '38 happy sit', mum: '62 love left' }],
                     ['mum: Let\'s see what we can learn tonight.', { mum: '62 happy left', things: [['book', 50, 0, 1, 'pop']] }]
                 ] },
                 ask: ['Why did Richie start collecting?', ['His school asked him to', 'To earn money', 'He had nobody to play team games with', 'He was ill'], 2, 'Did he have brothers or sisters?', 'He was an only child, so he found something he could do alone.']
@@ -68,11 +68,11 @@ LearnAdd('english', {
                 title: 'The book that opened a door',
                 say: ['**The Travels of Monarch X** told of butterflies that fly to Central America. He began to **tag** them for a scientist.'],
                 see: { kind: 'toon', shots: [
-                    ['He had caught every kind. That could have been the end of it.', { at: 'room', richie: '40 sad think' }],
+                    ['He had caught every kind. That could have been the end of it.', { do: '-', at: 'room', richie: '40 sad think' }],
                     ['mum: I found you a book. It\'s about a butterfly that travels to Central America!', { mum: '66 happy in-right point left', things: [['book', 52, 0, 1.2, 'pop']] }],
-                    ['A scientist, Dr Urquhart, wanted people to put tags on monarch butterflies.', { at: 'lab', doc: '34 happy', things: [['butterfly', 58, -40, 1.4, 'float']] }],
-                    ['Richie raised thousands of them in his basement. From egg, to caterpillar, to pupa, to butterfly.', { at: 'room', richie: '26 happy work', things: [['butterfly', 46, -40, 0.8, 'float'], ['butterfly', 62, -120, 0.8, 'float'], ['butterfly', 78, -50, 0.8, 'float']] }],
-                    ['But only two of his tagged butterflies were ever found.', { richie: '30 sad', things: [['butterfly', 56, -60, 1], ['butterfly', 74, -60, 1]] }]
+                    ['A scientist, Dr Urquhart, wanted people to put tags on monarch butterflies.', { do: 'butterfly flutter, doc reach', at: 'lab', doc: '34 happy', things: [['butterfly', 58, -40, 1.4, 'float']] }],
+                    ['Richie raised thousands of them in his basement. From egg, to caterpillar, to pupa, to butterfly.', { do: 'butterfly rise', at: 'room', richie: '26 happy work', things: [['butterfly', 46, -40, 0.8, 'float'], ['butterfly', 62, -120, 0.8, 'float'], ['butterfly', 78, -50, 0.8, 'float']] }],
+                    ['But only two of his tagged butterflies were ever found.', { do: 'butterfly flutter', richie: '30 sad', things: [['butterfly', 56, -60, 1], ['butterfly', 74, -60, 1]] }]
                 ] },
                 ask: ['What did the book do for him?', ['It taught him to draw', 'It opened the world of real science', 'It won him a prize', 'It made him sleepy'], 1, 'What did he do after reading it?', 'He stopped only collecting and started helping real research.']
             },
@@ -83,7 +83,7 @@ LearnAdd('english', {
                     ['In the seventh grade, he took slides of frog tissue to a science fair.', { at: 'class', richie: '34 happy', judge2: '66 plain left' }],
                     ['He won nothing.', { richie: '34 cry', things: [['no', 50, 0, 0.9, 'pop']] }],
                     ['richie: The winners did real experiments. I only made a neat display.', { richie: '34 think plain', things: [['bulb', 50, 0, 1, 'pop']] }],
-                    ['He wrote to Dr Urquhart, who sent him lots of ideas.', { at: 'lab', richie: '34 happy write', things: [['letter', 52, 0, 1.1, 'pop']] }],
+                    ['He wrote to Dr Urquhart, who sent him lots of ideas.', { do: 'richie write', at: 'lab', richie: '34 happy write', things: [['letter', 52, 0, 1.1, 'pop']] }],
                     ['He tested whether a beetle carried a disease that kills caterpillars. It didn\'t work, but he had really tried it. This time he won!', { at: 'class', sky: 'party', richie: '40 love up', judge2: '66 happy left' }]
                 ] },
                 ask: ['Why did he lose the first time?', ['He was late', 'His slides were dirty', 'The judges disliked frogs', 'He had shown something, but tested nothing'], 3, 'What had the winners done?', 'Science asks a question and tests it. A display alone isn\'t science.']
@@ -103,9 +103,9 @@ LearnAdd('english', {
                 title: 'Reading the code of life',
                 say: ['At Harvard he and his roommate made a **new theory** about how cells read **DNA**.'],
                 see: { kind: 'toon', shots: [
-                    ['At Harvard, he was looking at X-ray photos of a hormone when an idea came to him.', { at: 'office', ebright: '34 think plain', things: [['screen', 54, 0, 1.1]] }],
+                    ['At Harvard, he was looking at X-ray photos of a hormone when an idea came to him.', { do: 'ebright look', at: 'office', ebright: '34 think plain', things: [['screen', 54, 0, 1.1]] }],
                     ['ebright: I think I know how a cell reads its DNA!', { ebright: '34 shock point', things: [['screen', 54, 0, 1.1], ['bulb', 20, 0, 1, 'pop']] }],
-                    ['He and his roommate James Wong drew pictures and built models all night.', { at: 'office', sky: 'late', ebright: '30 happy work', wong: '68 happy work left', things: [['chain', 50, -20, 1.2, 'pop']] }],
+                    ['He and his roommate James Wong drew pictures and built models all night.', { do: 'ebright write, wong write', at: 'office', sky: 'late', ebright: '30 happy work', wong: '68 happy work left', things: [['chain', 50, -20, 1.2, 'pop']] }],
                     ['He also loved debating, photography and canoeing.', { at: 'river', ebright: '30 happy wave' }],
                     ['A good mind, curiosity, and the will to win for the right reasons. That makes a scientist.', { at: 'lab', ebright: '40 love', things: [['bulb', 58, 0, 1.1, 'pop'], ['heart', 76, 0, 1, 'pop']] }]
                 ] },

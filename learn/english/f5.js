@@ -65,10 +65,10 @@ LearnAdd('english', {
                 title: 'The baker of Goa',
                 say: ['Every morning, the **jhang jhang** of a bamboo staff tells the children that the baker, the **pader**, is here.'],
                 see: { kind: 'toon', shots: [
-                    ['Long ago, the Portuguese taught the people of Goa to bake bread. They left, but the bakers stayed.', { at: 'shore', baker: '46 happy', things: [['bread', 64, 0, 1.2, 'pop']] }],
-                    ['Jhang, jhang! He banged his bamboo on the ground as he walked.', { at: 'village', baker: '40 happy in-left' }],
+                    ['Long ago, the Portuguese taught the people of Goa to bake bread. They left, but the bakers stayed.', { do: 'baker hold bread', at: 'shore', baker: '46 happy', things: [['bread', 64, 0, 1.2, 'pop']] }],
+                    ['Jhang, jhang! He banged his bamboo on the ground as he walked.', { do: 'baker knock', at: 'village', baker: '40 happy in-left' }],
                     ['kid: The baker is here!', { kid: '78 love in-right run left', sis: '88 love in-right run left' }],
-                    ['The loaves were for the elders. The children wanted the bread-bangles.', { kid: '62 love up left', sis: '76 love up left', things: [['bread', 51, 0, 0.9, 'pop']] }],
+                    ['The loaves were for the elders. The children wanted the bread-bangles.', { do: 'kid jump, sis jump', kid: '62 love up left', sis: '76 love up left', things: [['bread', 51, 0, 0.9, 'pop']] }],
                     ['kid: Brush my teeth first? The tiger never brushes his teeth!', { kid: '62 sly left' }]
                 ] },
                 ask: ['Why did the children run to the baker?', ['For loaves', 'For bread-bangles', 'For money', 'To help him'], 1, 'Who got the ordinary loaves?', 'The servants bought the loaves. The children only wanted the bangles.']
@@ -77,7 +77,7 @@ LearnAdd('english', {
                 title: 'No feast without bread',
                 say: ['Weddings need **bol**, engagements need **sandwiches**, and Christmas needs **cakes and bolinhas**.'],
                 see: { kind: 'toon', shots: [
-                    ['A wedding without sweet bread? Impossible! It is called bol.', { at: 'village', sky: 'party', baker: '30 happy', woman: '58 happy left', things: [['bread', 44, 0, 1, 'pop']] }],
+                    ['A wedding without sweet bread? Impossible! It is called bol.', { do: 'baker give bread woman', at: 'village', sky: 'party', baker: '30 happy', woman: '58 happy left', things: [['bread', 44, 0, 1, 'pop']] }],
                     ['And at Christmas there must be cakes, and bolinhas.', { things: [['cake', 44, 0, 1, 'pop']] }],
                     ['The baker wrote what people owed him on a wall, in pencil.', { sky: '', at: 'village', baker: '40 plain write' }],
                     ['He was always plump and happy. A baker never went hungry.', { baker: '44 love hips size=1.35', things: [['coins', 64, 0, 0.9, 'pop']] }]
@@ -103,7 +103,7 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['Two school friends were on a train to Assam.', { at: 'rail', rajvir: '22 happy', pranjol: '36 happy left' }],
                     ['rajvir: People drink more than eighty crore cups of tea every day!', { rajvir: '22 shock point', things: [['tea', 50, 0, 0.9, 'pop']] }],
-                    ['Pranjol read his detective book. He had grown up in a tea garden.', { pranjol: '36 plain', things: [['book', 50, 0, 0.9, 'pop']] }],
+                    ['Pranjol read his detective book. He had grown up in a tea garden.', { do: 'pranjol read book', pranjol: '36 plain', things: [['book', 50, 0, 0.9, 'pop']] }],
                     ['rajvir: Look! It\'s green everywhere!', { at: 'teagarden', rajvir: '30 love up', pranjol: '46 happy left' }],
                     ['Women with bamboo baskets were picking the new leaves.', { plucker: '70 happy work left' }]
                 ] },
@@ -114,10 +114,10 @@ LearnAdd('english', {
                 say: ['Two legends: an **emperor\'s** pot in China, and **Bodhidharma\'s** eyelids in India.'],
                 see: { kind: 'toon', shots: [
                     ['rajvir: A Chinese emperor always boiled his drinking water.', { at: 'garden', emperor: '64 plain left', rajvir: '20 happy point', things: [['fire', 46, 0, 0.9]] }],
-                    ['One day some leaves fell into the pot. The water tasted wonderful!', { emperor: '64 love left', things: [['fire', 46, 0, 0.9], ['tea', 80, 0, 1, 'pop']] }],
-                    ['Our own legend is about a monk, Bodhidharma, who kept falling asleep while meditating.', { at: 'temple', priest: '46 sleep sit pray' }],
-                    ['He cut off his eyelids. Ten tea plants grew from them, and their leaves drove sleep away.', { priest: '40 shock sit', things: [['plant', 60, 0, 1, 'pop'], ['plant', 74, 0, 0.8, 'pop']] }],
-                    ['Tea reached Europe only in the sixteenth century. People there drank it as medicine.', { at: 'harbour', euro: '34 happy', things: [['tea', 50, 0, 1, 'pop'], ['medicine', 64, 0, 0.9, 'pop']] }]
+                    ['One day some leaves fell into the pot. The water tasted wonderful!', { do: 'emperor eat tea', emperor: '64 love left', things: [['fire', 46, 0, 0.9], ['tea', 80, 0, 1, 'pop']] }],
+                    ['Our own legend is about a monk, Bodhidharma, who kept falling asleep while meditating.', { do: '-', at: 'temple', priest: '46 sleep sit pray' }],
+                    ['He cut off his eyelids. Ten tea plants grew from them, and their leaves drove sleep away.', { do: 'plant grow', priest: '40 shock sit', things: [['plant', 60, 0, 1, 'pop'], ['plant', 74, 0, 0.8, 'pop']] }],
+                    ['Tea reached Europe only in the sixteenth century. People there drank it as medicine.', { do: 'euro eat tea', at: 'harbour', euro: '34 happy', things: [['tea', 50, 0, 1, 'pop'], ['medicine', 64, 0, 0.9, 'pop']] }]
                 ] },
                 ask: ['In both legends, how was tea found?', ['By scientists', 'By traders', 'By farmers', 'By accident'], 3, 'Did the emperor or the monk plan it?', 'Neither of them was looking for tea.']
             }

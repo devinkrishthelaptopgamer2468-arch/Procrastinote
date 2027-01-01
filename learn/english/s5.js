@@ -60,10 +60,10 @@ LearnAdd('english', {
                 title: 'Feet with nobody',
                 say: ['Two boys see **muddy footprints** appearing by themselves. An invisible man is walking past them.'],
                 see: { kind: 'toon', shots: [
-                    ['Two boys in London were staring at the ground.', { at: 'town', kid1: '16 shock', kid2: '27 shock' }],
-                    ['Muddy footprints of bare feet. And new ones kept appearing!', { things: [['feet', 48, 4, 1.1, 'pop']] }],
+                    ['Two boys in London were staring at the ground.', { do: 'kid1 look, kid2 look', at: 'town', kid1: '16 shock', kid2: '27 shock' }],
+                    ['Muddy footprints of bare feet. And new ones kept appearing!', { do: 'feet grow', things: [['feet', 48, 4, 1.1, 'pop']] }],
                     ['kid1: But where\'s the man?', { kid1: '16 scared point', things: [['feet', 48, 4, 1.1], ['feet', 72, 4, 1.1, 'pop']] }],
-                    ['They followed the prints down the street, until the mud wore off and they faded away.', { kid1: '40 think', kid2: '52 shock', things: [] }],
+                    ['They followed the prints down the street, until the mud wore off and they faded away.', { do: 'kid1 walk 70, kid2 walk 84', kid1: '40 think', kid2: '52 shock', things: [] }],
                     ['The boys had been following a scientist called Griffin. Nobody could see him.', { things: [['no', 76, 0, 1, 'pop']] }]
                 ] },
                 ask: ['Why could the boys see the footprints but not the man?', ['The man was hiding', 'Mud isn\'t invisible, but he was', 'He was very fast', 'It was dark'], 1, 'What was on his feet?', 'His body was as clear as glass, but the mud he left behind could be seen.']
@@ -73,9 +73,9 @@ LearnAdd('english', {
                 say: ['Griffin drank **rare drugs** and became invisible. Then he burned his landlord\'s house and ran, with **no clothes on**.'],
                 see: { kind: 'toon', shots: [
                     ['Griffin had worked for a long time to find out if a human body could become invisible.', { at: 'lab', scientist: '34 happy think' }],
-                    ['At last he swallowed some rare drugs.', { scientist: '34 shock hold', things: [['medicine', 52, 0, 1.1, 'pop']] }],
-                    ['And his body became as clear as a sheet of glass.', { scientist: 'off', things: [['medicine', 52, 0, 1.1], ['bulb', 34, 0, 1, 'pop']] }],
-                    ['His landlord wanted him out. In revenge, Griffin set fire to the house.', { at: 'town', sky: 'fire', boss: '60 scared up' }],
+                    ['At last he swallowed some rare drugs.', { do: 'scientist eat medicine', scientist: '34 shock hold', things: [['medicine', 52, 0, 1.1, 'pop']] }],
+                    ['And his body became as clear as a sheet of glass.', { do: 'scientist vanish', scientist: 'off', things: [['medicine', 52, 0, 1.1], ['bulb', 34, 0, 1, 'pop']] }],
+                    ['His landlord wanted him out. In revenge, Griffin set fire to the house.', { do: 'boss flee', at: 'town', sky: 'fire', boss: '60 scared up' }],
                     ['He ran away. But clothes can be seen, so he had to leave them behind. In winter!', { at: 'snow', sky: 'snow', things: [['feet', 40, 4, 1.1, 'pop'], ['feet', 64, 4, 1.1, 'pop']] }]
                 ] },
                 ask: ['What does burning the house tell us about Griffin?', ['He was careless with matches', 'He was cold', 'He was poor', 'He was selfish and lawless'], 3, 'Did he think about anyone else?', 'He wanted revenge. He is clever, but he doesn\'t care who he hurts.']
@@ -84,11 +84,11 @@ LearnAdd('english', {
                 title: 'Clothes and a false nose',
                 say: ['He sleeps in a **store**, is chased out, and then robs a theatre shop for a **disguise**.'],
                 see: { kind: 'toon', shots: [
-                    ['He slipped into a big store to get warm. When it closed, he helped himself.', { at: 'shop', sky: 'late', griffin: '40 happy', things: [['food', 58, 0, 1, 'pop'], ['cloth', 78, 0, 0.9, 'pop']] }],
-                    ['He fell asleep on a pile of quilts, and woke up too late.', { griffin: '40 shock up', clerk: '80 angry in-right run left', things: [] }],
+                    ['He slipped into a big store to get warm. When it closed, he helped himself.', { do: 'griffin eat food', at: 'shop', sky: 'late', griffin: '40 happy', things: [['food', 58, 0, 1, 'pop'], ['cloth', 78, 0, 0.9, 'pop']] }],
+                    ['He fell asleep on a pile of quilts, and woke up too late.', { do: 'griffin jump', griffin: '40 shock up', clerk: '80 angry in-right run left', things: [] }],
                     ['clerk: Hey! Stop, thief!', { clerk: '66 angry point left', griffin: '24 scared run left' }],
-                    ['He had to throw off all his new clothes to escape. Cold again!', { griffin: 'off', clerk: '50 shock up', things: [['cloth', 28, 0, 0.9, 'drop']] }],
-                    ['In a theatre shop he found bandages, dark glasses, a false nose and a hat. He hit the shopkeeper, and robbed him too.', { at: 'shop', griffin: '44 plain hips', things: [['money', 64, 0, 0.9, 'pop']] }]
+                    ['He had to throw off all his new clothes to escape. Cold again!', { do: 'griffin vanish, cloth fall', griffin: 'off', clerk: '50 shock up', things: [['cloth', 28, 0, 0.9, 'drop']] }],
+                    ['In a theatre shop he found bandages, dark glasses, a false nose and a hat. He hit the shopkeeper, and robbed him too.', { do: 'griffin pick money', at: 'shop', griffin: '44 plain hips', things: [['money', 64, 0, 0.9, 'pop']] }]
                 ] },
                 ask: ['Why did he need bandages and glasses?', ['He was in a play', 'He had been hurt', 'To hide the empty space where his face should be', 'To keep warm'], 2, 'What would people see above his collar?', 'Without them, people would see clothes with no head.']
             },
@@ -96,12 +96,12 @@ LearnAdd('english', {
                 title: 'Strange things at the inn',
                 say: ['In the village of **Iping**, money disappears and furniture attacks **Mrs Hall**.'],
                 see: { kind: 'toon', shots: [
-                    ['Griffin took two rooms at an inn in the village of Iping.', { at: 'room', griffin: '30 plain in-left', hall: '66 happy left' }],
+                    ['Griffin took two rooms at an inn in the village of Iping.', { do: 'griffin give money hall', at: 'room', griffin: '30 plain in-left', hall: '66 happy left' }],
                     ['griffin: I wish to be left alone. An accident has hurt my face.', { griffin: '30 angry', hall: '66 think plain left' }],
-                    ['Then his money ran out. That night, the clergyman heard coins in his study.', { at: 'office', sky: 'dark', clergy: '26 scared in-left', things: [['coins', 60, -10, 1.1, 'shake']] }],
+                    ['Then his money ran out. That night, the clergyman heard coins in his study.', { do: 'clergy look', at: 'office', sky: 'dark', clergy: '26 scared in-left', things: [['coins', 60, -10, 1.1, 'shake']] }],
                     ['clergy: Surrender! ... But there\'s nobody here!', { clergy: '34 shock point', things: [['no', 60, 0, 0.9, 'pop']] }],
-                    ['Next morning, Mrs Hall looked into the scientist\'s empty room. And the hat flew at her!', { at: 'bedroom', hall: '30 scared up', things: [['chair', 56, 0, 1]] }],
-                    ['Then the chair jumped up and pushed her out.', { hall: '20 scared run left', things: [['chair', 38, -50, 1, 'shake']] }],
+                    ['Next morning, Mrs Hall looked into the scientist\'s empty room. And the hat flew at her!', { do: 'chair shake, hall jump', at: 'bedroom', hall: '30 scared up', things: [['chair', 56, 0, 1]] }],
+                    ['Then the chair jumped up and pushed her out.', { do: 'chair bounce, hall flee', hall: '20 scared run left', things: [['chair', 38, -50, 1, 'shake']] }],
                     ['hall: Spirits! There are spirits in my furniture!', { hall: '14 cry up' }]
                 ] },
                 ask: ['Who was really moving the chair?', ['Spirits', 'Mr Hall', 'The wind', 'Griffin, invisible'], 3, 'Whose clothes were lying about the room?', 'His clothes and bandages were lying there, so he was in the room, unseen.']
@@ -112,11 +112,11 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['hall: What have you done to my chair? And how did you get into a locked room?', { at: 'room', hall: '26 angry hips', griffin: '64 angry left' }],
                     ['griffin: You don\'t know who I am. Very well, I\'ll show you!', { griffin: '64 angry up left' }],
-                    ['He threw off the glasses, the bandages and the nose. And there was no head!', { griffin: 'off', nohead: '64 angry up', hall: '20 scared up' }],
+                    ['He threw off the glasses, the bandages and the nose. And there was no head!', { do: 'nohead throw cloth', griffin: 'off', nohead: '64 angry up', hall: '20 scared up' }],
                     ['Then the constable, Mr Jaffers, arrived.', { jaffers: '40 shock in-left', hall: '14 scared' }],
                     ['jaffers: Head or no head, I have to arrest you!', { jaffers: '46 angry point' }],
-                    ['But Griffin pulled off his clothes, one by one, until nobody could see him at all.', { nohead: 'off', things: [['cloth', 66, 0, 0.9, 'drop']], jaffers: '50 shock up' }],
-                    ['Blows came from nowhere. Jaffers fell, and the invisible man was free.', { jaffers: '46 sleep lie', hall: '14 scared up' }]
+                    ['But Griffin pulled off his clothes, one by one, until nobody could see him at all.', { do: 'nohead vanish, cloth fall', nohead: 'off', things: [['cloth', 66, 0, 0.9, 'drop']], jaffers: '50 shock up' }],
+                    ['Blows came from nowhere. Jaffers fell, and the invisible man was free.', { do: 'jaffers fall', jaffers: '46 sleep lie', hall: '14 scared up' }]
                 ] },
                 ask: ['What is the lesson of the story?', ['Never go to an inn', 'Science misused becomes dangerous', 'Policemen are weak', 'Wear warm clothes'], 1, 'What did Griffin do with his great discovery?', 'He used it to steal, frighten and hurt. Cleverness without goodness is dangerous.']
             }

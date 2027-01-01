@@ -65,7 +65,7 @@ LearnAdd('english', {
                     ['A young seagull stood alone on a ledge, high above the sea.', { at: 'cliff', gull: '60 scared y=-92 left' }],
                     ['His brothers and his little sister had flown away the day before.', { sis: '26 happy y=-200', dad: '10 happy y=-150' }],
                     ['gull: It\'s miles down! My wings will never hold me up.', { gull: '56 scared y=-92 left' }],
-                    ['He ran to the edge, and ran back again.', { gull: '78 scared y=-92' }],
+                    ['He ran to the edge, and ran back again.', { do: 'gull run 60 > gull run 80', gull: '78 scared y=-92' }],
                     ['dad: Fly, or you can starve on that ledge!', { dad: '30 angry y=-180', gull: '74 sad y=-92 left' }],
                     ['For a whole day, nobody came near him with food.', { dad: 'off', sis: 'off', gull: '62 cry y=-92 left' }]
                 ] },
@@ -75,10 +75,10 @@ LearnAdd('english', {
                 title: 'Just out of reach',
                 say: ['His mother comes close with a fish, then stops. He dives at it, falls, and his **wings open**.'],
                 see: { kind: 'toon', shots: [
-                    ['His mother stood nearby, tearing at a piece of fish. How hungry he was!', { at: 'cliff', gull: '56 sad y=-92 left', mum: '78 happy y=-92 left', things: [['food', 70, -88, 0.6]] }],
-                    ['She picked up the fish and flew towards him. He leaned out, full of joy.', { mum: '30 happy y=-130', things: [['food', 38, -110, 0.6, 'float']], gull: '50 happy y=-92 left' }],
+                    ['His mother stood nearby, tearing at a piece of fish. How hungry he was!', { do: 'mum eat fish', at: 'cliff', gull: '56 sad y=-92 left', mum: '78 happy y=-92 left', things: [['fish', 70, -88, 0.6]] }],
+                    ['She picked up the fish and flew towards him. He leaned out, full of joy.', { do: 'mum hold fish', mum: '30 happy y=-130', things: [['fish', 38, -110, 0.6, 'float']], gull: '50 happy y=-92 left' }],
                     ['But she stopped in the air, with the fish almost in reach.', { gull: '49 shock y=-92 left' }],
-                    ['Mad with hunger, he dived at it.', { gull: '38 scared y=-20 left run', mum: '14 happy y=-200', things: [] }],
+                    ['Mad with hunger, he dived at it.', { do: 'gull jump', gull: '38 scared y=-20 left run', mum: '14 happy y=-200', things: [] }],
                     ['He fell and fell. Then he felt his wings spread, and the wind beneath them.', { gull: '30 shock y=-130 left' }],
                     ['gull: Ga, ga, ga! I\'m not falling. I\'m flying!', { gull: '40 happy y=-210 right' }]
                 ] },
@@ -88,11 +88,11 @@ LearnAdd('english', {
                 title: 'The green floor',
                 say: ['He lands on the sea, sinks a little, and **floats**. His family cheer. He has made his first flight.'],
                 see: { kind: 'toon', shots: [
-                    ['Now he forgot that he had ever been afraid. He dived and soared and turned.', { at: 'sea', gull: '66 happy y=-240 in-left', dad: '30 happy y=-250', sis: '46 happy y=-200' }],
+                    ['Now he forgot that he had ever been afraid. He dived and soared and turned.', { do: '-', at: 'sea', gull: '66 happy y=-240 in-left', dad: '30 happy y=-250', sis: '46 happy y=-200' }],
                     ['His family landed on what looked like a green floor. He put down his legs to stand on it.', { dad: '20 happy y=-20', sis: '34 happy y=-14', mum: '80 happy y=-20 left', gull: '56 happy y=-60' }],
                     ['His feet sank! He screamed with fright.', { gull: '56 scared y=10' }],
-                    ['Then his belly touched the water, and he sank no further. He was floating.', { gull: '56 happy y=-10' }],
-                    ['His family praised him, and gave him scraps of fish. He had made his first flight.', { gull: '56 happy y=-10', sky: 'party', things: [['food', 66, -6, 0.7, 'pop']] }]
+                    ['Then his belly touched the water, and he sank no further. He was floating.', { do: '-', gull: '56 happy y=-10' }],
+                    ['His family praised him, and gave him scraps of fish. He had made his first flight.', { do: 'mum give fish gull > gull eat', gull: '56 happy y=-10', sky: 'party', things: [['fish', 66, -6, 0.7, 'pop']] }]
                 ] },
                 ask: ['What was the green floor?', ['The sea', 'A field', 'The ledge', 'A boat'], 0, 'What did his feet do when he landed?', 'It was the sea. He sank a little, then floated like his family.']
             },
@@ -102,10 +102,10 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['The second story. It is half past one at night, and a pilot is flying from France to England.', { at: 'cockpit', sky: 'dark', pilot: '50 happy' }],
                     ['pilot: I\'ll be home in time for breakfast. A big one!', { pilot: '50 love', things: [['food', 70, -190, 1, 'pop']] }],
-                    ['Then he saw storm clouds, standing like black mountains across the sky.', { at: 'storm', things: [['plane', 24, -120, 1.3, 'float']] }],
+                    ['Then he saw storm clouds, standing like black mountains across the sky.', { do: 'plane come', at: 'storm', things: [['plane', 24, -120, 1.3, 'float']] }],
                     ['He should have turned back to Paris. There wasn\'t enough fuel to fly around them.', { at: 'cockpit', sky: 'dark', pilot: '50 think plain' }],
                     ['pilot: I\'ll take the risk. I want that breakfast!', { pilot: '50 happy point' }],
-                    ['Inside the clouds everything went black. The compass, the radio, all of it was dead.', { at: 'cockpit', sky: 'dark rain', pilot: '50 scared up', things: [['no', 74, -170, 0.9, 'pop']] }]
+                    ['Inside the clouds everything went black. The compass, the radio, all of it was dead.', { do: 'pilot knock', at: 'cockpit', sky: 'dark rain', pilot: '50 scared up', things: [['no', 74, -170, 0.9, 'pop']] }]
                 ] },
                 ask: ['Why did he fly into the storm?', ['He didn\'t see it', 'Paris Control told him to', 'He wanted to test his plane', 'He wanted to get home to his family'], 3, 'What was he dreaming about?', 'He was thinking about breakfast with his family. It was a risky choice.']
             },
@@ -113,11 +113,11 @@ LearnAdd('english', {
                 title: 'Who was that pilot?',
                 say: ['A black plane with no lights leads him down to a runway. But radar showed **no other plane**.'],
                 see: { kind: 'toon', shots: [
-                    ['Then he saw another aeroplane beside him. It was black, and had no lights.', { at: 'storm', things: [['plane', 26, -90, 1.2, 'float']], ghost: '72 plain y=-120 left' }],
+                    ['Then he saw another aeroplane beside him. It was black, and had no lights.', { do: '-', at: 'storm', things: [['plane', 26, -90, 1.2, 'float']], ghost: '72 plain y=-120 left' }],
                     ['ghost: Follow me.', { ghost: '72 plain y=-120 wave left' }],
-                    ['He followed it like an obedient child, with fuel for only a few more minutes.', { at: 'cockpit', sky: 'dark rain', pilot: '50 happy' }],
-                    ['Suddenly he saw two long lines of lights. A runway! He was safe.', { at: 'night', things: [['plane', 50, -60, 1.6, 'pop']] }],
-                    ['He turned to thank his friend. But the sky was empty.', { pilot: '30 shock in-left', things: [] }],
+                    ['He followed it like an obedient child, with fuel for only a few more minutes.', { do: 'pilot look', at: 'cockpit', sky: 'dark rain', pilot: '50 happy' }],
+                    ['Suddenly he saw two long lines of lights. A runway! He was safe.', { do: 'plane come', at: 'night', things: [['plane', 50, -60, 1.6, 'pop']] }],
+                    ['He turned to thank his friend. But the sky was empty.', { do: 'pilot look', pilot: '30 shock in-left', things: [] }],
                     ['pilot: Who was the other pilot? I want to thank him.', { at: 'office', pilot: '34 happy in-left', radio: '66 plain left' }],
                     ['radio: Another plane? In this storm? Yours was the only one on the radar!', { radio: '66 shock left', pilot: '34 shock' }]
                 ] },

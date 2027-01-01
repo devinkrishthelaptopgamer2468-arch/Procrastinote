@@ -67,7 +67,7 @@ LearnAdd('english', {
                     ['The tenth of May 1994 dawned bright and clear in Pretoria, South Africa.', { at: 'parliament', mandela: '30 happy in-left', zenani: '18 happy in-left' }],
                     ['For decades, only white people had held power here. The system was called apartheid.', { mandela: '34 think plain', zenani: '20 plain', things: [['split', 66, 0, 1.4, 'pop']] }],
                     ['Now leaders from more than 140 countries had come to see it end.', { crowd: 'up', things: [], mandela: '40 happy wave', zenani: '24 happy' }],
-                    ['Mandela promised to obey the Constitution and work for all the people.', { mandela: '50 happy up', things: [['scroll', 66, 0, 1.2, 'pop']] }],
+                    ['Mandela promised to obey the Constitution and work for all the people.', { do: 'mandela read scroll', mandela: '50 happy up', things: [['scroll', 66, 0, 1.2, 'pop']] }],
                     ['mandela: Never again will one people crush another in this beautiful land.', { mandela: '50 happy point' }]
                 ] },
                 ask: ['What was apartheid?', ['A new flag', 'A kind of election', 'A system that separated people by race', 'A national song'], 2, 'Think about who had power, and why.', 'It gave power to white people and took rights away from everyone else.']
@@ -76,9 +76,9 @@ LearnAdd('english', {
                 title: 'The generals salute',
                 say: ['Jets roar over the buildings. Generals who once would have arrested Mandela now **salute** him.'],
                 see: { kind: 'toon', shots: [
-                    ['Then everyone looked up. Jets and helicopters roared over in perfect order.', { at: 'clouds', things: [['plane', 26, -230, 1.2, 'float'], ['plane', 52, -160, 1.4, 'float'], ['plane', 78, -230, 1.2, 'float']] }],
+                    ['Then everyone looked up. Jets and helicopters roared over in perfect order.', { do: 'plane go', at: 'clouds', things: [['plane', 26, -230, 1.2, 'float'], ['plane', 52, -160, 1.4, 'float'], ['plane', 78, -230, 1.2, 'float']] }],
                     ['The highest generals of the army saluted Mandela.', { at: 'parliament', mandela: '34 happy', general: '66 plain in-right wave left' }],
-                    ['Not many years before, they wouldn\'t have saluted him. They would have arrested him.', { at: 'prison', mandela: '34 sad', guard: '66 angry point left' }],
+                    ['Not many years before, they wouldn\'t have saluted him. They would have arrested him.', { do: 'guard walk 48', at: 'prison', mandela: '34 sad', guard: '66 angry point left' }],
                     ['Two anthems were played. White people sang the Black anthem, and Black people sang the white one.', { at: 'parliament', crowd: 'up', zenani: '30 happy up', general: '66 happy up', mandela: '48 happy' }]
                 ] },
                 ask: ['Why were two anthems sung?', ['To join two divided groups into one nation', 'Because one was too short', 'The band made a mistake', 'For the foreign guests'], 0, 'What had divided these people before?', 'Singing each other\'s songs was a sign of respect and unity.']
@@ -90,7 +90,7 @@ LearnAdd('english', {
                     ['Mandela thought of the thousands who had suffered and died for this day.', { at: 'ruins', mandela: '40 sad think', things: [['dead', 66, 0, 1], ['dead', 80, 0, 0.8]] }],
                     ['friend: I was afraid too. But I didn\'t let the fear stop me.', { friend: '20 happy in-left point' }],
                     ['mandela: Courage isn\'t having no fear. It is winning over it.', { mandela: '44 happy', things: [['heart', 66, 0, 1.2, 'pop']] }],
-                    ['Even in prison, on the worst days, a guard would sometimes show a little kindness.', { at: 'prison', mandela: '34 sad sit', guard: '66 happy hold left', things: [['tea', 52, 0, 0.8, 'pop']] }],
+                    ['Even in prison, on the worst days, a guard would sometimes show a little kindness.', { do: 'guard give tea mandela', at: 'prison', mandela: '34 sad sit', guard: '66 happy hold left', things: [['tea', 52, 0, 0.8, 'pop']] }],
                     ['mandela: Nobody is born hating. If people can learn to hate, they can be taught to love.', { mandela: '34 happy point' }]
                 ] },
                 ask: ['For Mandela, who is a brave person?', ['Someone who never feels fear', 'Someone who wins over fear', 'Someone who is strong', 'Someone who never cries'], 1, 'Does a brave person feel fear at all?', 'Brave people do feel afraid. They go on anyway.']
@@ -100,7 +100,7 @@ LearnAdd('english', {
                 say: ['As a boy he thought he was free. As a man he saw that **none of his people were free**, and that changed his life.'],
                 see: { kind: 'toon', shots: [
                     ['As a boy, he felt completely free. Free to run in the fields and swim in the stream.', { at: 'river', kid: '24 happy in-left run' }],
-                    ['As a student, he wanted small freedoms. To stay out at night, and to read what he liked.', { at: 'night', young: '44 happy', things: [['book', 62, 0, 1.1, 'pop']] }],
+                    ['As a student, he wanted small freedoms. To stay out at night, and to read what he liked.', { do: 'young read book', at: 'night', young: '44 happy', things: [['book', 62, 0, 1.1, 'pop']] }],
                     ['Then he wanted a job, a family and a life with dignity.', { at: 'town', young: '40 think', zenani: '58 happy left' }],
                     ['But he saw that all his brothers and sisters were in chains too.', { young: '30 shock', friend: '52 sad', zenani: '72 sad', things: [['chain', 62, -40, 1.7, 'pop']] }],
                     ['young: I can\'t enjoy my small freedom while my people aren\'t free.', { young: '30 angry point' }],

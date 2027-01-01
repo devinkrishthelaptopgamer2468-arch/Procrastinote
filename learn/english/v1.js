@@ -44,7 +44,7 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['It is a cold winter day. The poet is walking alone, and he is in a bad mood.', { at: 'snow', poet: '40 sad in-left' }],
                     ['poet: I wish this day had never happened.', { poet: '40 sad think' }],
-                    ['Above him is a hemlock, a poisonous tree. And in it sits a crow.', { crow: '54 happy y=-210 left' }],
+                    ['Above him is a hemlock, a poisonous tree. And in it sits a crow.', { do: '-', crow: '54 happy y=-210 left' }],
                     ['Most poets choose a rose and a nightingale. Frost chose a crow and a hemlock.', { poet: '40 plain', things: [['no', 84, 0, 0.9, 'pop']] }]
                 ] },
                 ask: ['What do a crow and a hemlock usually stand for?', ['Wealth', 'Sadness and bad luck', 'Love', 'Spring'], 1, 'One is black and noisy, the other is poisonous.', 'They usually mean something gloomy, so what they do here is a surprise.']
@@ -53,8 +53,8 @@ LearnAdd('english', {
                 title: 'A dust of snow',
                 say: ['The crow moves, and fine snow falls on the poet. His mood **changes at once**.'],
                 see: { kind: 'toon', shots: [
-                    ['The crow moved, and shook some fine snow down on him.', { at: 'snow', sky: 'snow', poet: '44 shock', crow: '56 happy y=-210 left' }],
-                    ['It was cold and soft, and it took him by surprise.', { poet: '44 happy up' }],
+                    ['The crow moved, and shook some fine snow down on him.', { do: 'crow jump', at: 'snow', sky: 'snow', poet: '44 shock', crow: '56 happy y=-210 left' }],
+                    ['It was cold and soft, and it took him by surprise.', { do: 'poet laugh', poet: '44 happy up' }],
                     ['poet: Oh! Suddenly I feel much better.', { poet: '44 happy dance', things: [['heart', 26, 0, 1.1, 'pop']] }],
                     ['The rest of his day was saved, by one small moment.', { poet: '44 love', things: [['bulb', 26, 0, 1, 'pop']] }]
                 ] },
@@ -169,11 +169,11 @@ LearnAdd('english', {
                 title: 'A few steps in a cage',
                 say: ['The tiger walks up and down in his cage. He is angry, but **quietly**, because he can do nothing.'],
                 see: { kind: 'toon', shots: [
-                    ['In the zoo, a tiger walks up and down. His cage is only a few steps long.', { at: 'zoo', zoot: '26 sad' }],
-                    ['His paws are as soft as velvet, so nobody hears him.', { zoot: '72 sad' }],
-                    ['He is full of anger. But what can he do? It is a quiet rage.', { zoot: '34 angry' }],
+                    ['In the zoo, a tiger walks up and down. His cage is only a few steps long.', { do: 'zoot walk 74 > zoot walk 26 > zoot walk 74', at: 'zoo', zoot: '26 sad' }],
+                    ['His paws are as soft as velvet, so nobody hears him.', { do: 'zoot walk 28 > zoot walk 72', zoot: '72 sad' }],
+                    ['He is full of anger. But what can he do? It is a quiet rage.', { do: 'zoot walk 70 > zoot walk 34', zoot: '34 angry' }],
                     ['girl2: Look at me, tiger!', { girl2: '84 happy wave in-right left' }],
-                    ['He takes no notice of the visitors.', { zoot: '30 sad left' }]
+                    ['He takes no notice of the visitors.', { do: '-', zoot: '30 sad left' }]
                 ] },
                 ask: ['Why is his rage "quiet"?', ['He is happy', 'He is asleep', 'He is locked up and can\'t do anything', 'He has lost his voice'], 2, 'What stops him from showing his power?', 'The bars. Two opposite words together like this make an oxymoron.']
             },
@@ -181,9 +181,9 @@ LearnAdd('english', {
                 title: 'Where he should be',
                 say: ['He **should** be in the jungle, hiding in long grass and hunting deer near the water.'],
                 see: { kind: 'toon', shots: [
-                    ['He should be hiding in the shadows, sliding through long grass.', { at: 'forest', zoot: '26 sly in-left' }],
-                    ['He should be near the water hole, where fat deer pass by.', { at: 'river', zoot: '18 sly', deer: '74 happy in-right left' }],
-                    ['He should be growling around houses at the edge of the jungle, frightening the village.', { at: 'village', zoot: '30 angry', farmer: '72 scared up run' }],
+                    ['He should be hiding in the shadows, sliding through long grass.', { do: 'zoot walk 62', at: 'forest', zoot: '26 sly in-left' }],
+                    ['He should be near the water hole, where fat deer pass by.', { do: 'deer eat', at: 'river', zoot: '18 sly', deer: '74 happy in-right left' }],
+                    ['He should be growling around houses at the edge of the jungle, frightening the village.', { do: 'farmer flee', at: 'village', zoot: '30 angry', farmer: '72 scared up run' }],
                     ['But all of that is only a dream.', { at: 'zoo', sky: 'dark', zoot: '50 sad' }]
                 ] },
                 ask: ['Which word tells us that the wild is only a wish?', ['Should', 'Stripes', 'Velvet', 'Visitors'], 0, 'It is the word at the start of the jungle stanzas.', '"Should be" means he isn\'t there now. It shows what he has lost.']
@@ -252,8 +252,8 @@ LearnAdd('english', {
                     ['Going to the jungle? Here is a guide to the animals. It is a terrible guide.', { at: 'forest', kid: '24 happy in-left' }],
                     ['Is it large and yellowish brown? If it roars while you are dying, it is the Asian Lion.', { lion: '70 angry in-right left', kid: '22 scared up' }],
                     ['kid: Thank you, that\'s very useful!', { kid: '22 scared' }],
-                    ['Black stripes on yellow? Just notice if it eats you. Then it is a Bengal Tiger.', { lion: 'off', tiger: '64 sly in-right left', kid: '20 shock run left' }],
-                    ['Spots? If it leaps on you, and leaps again, it is a Leopard.', { tiger: 'off', leopard: '56 happy in-right left dance', kid: '22 scared lie' }]
+                    ['Black stripes on yellow? Just notice if it eats you. Then it is a Bengal Tiger.', { do: 'tiger walk 46, kid flee', lion: 'off', tiger: '64 sly in-right left', kid: '20 shock run left' }],
+                    ['Spots? If it leaps on you, and leaps again, it is a Leopard.', { do: 'leopard jump', tiger: 'off', leopard: '56 happy in-right left dance', kid: '22 scared lie' }]
                 ] },
                 ask: ['Why is this guide funny?', ['It has no rhymes', 'You know the animal only after it attacks', 'The animals talk', 'It is about pets'], 1, 'When exactly do you get the answer?', 'By then it is too late to use the answer. This is called dark humour.']
             },
@@ -261,8 +261,8 @@ LearnAdd('english', {
                 title: 'Hugs, laughs and tears',
                 say: ['Bears **hug**, hyenas **laugh**, crocodiles **weep**. And the chameleon can\'t be seen at all.'],
                 see: { kind: 'toon', shots: [
-                    ['Has someone in your garden hugged you very, very hard? It must be a Bear.', { at: 'garden', kid: '44 shock up', bear: '58 love in-right left' }],
-                    ['Not sure? It will give you one more hug.', { bear: '52 love left', kid: '43 scared' }],
+                    ['Has someone in your garden hugged you very, very hard? It must be a Bear.', { do: 'bear hug kid', at: 'garden', kid: '44 shock up', bear: '58 love in-right left' }],
+                    ['Not sure? It will give you one more hug.', { do: 'bear hug kid', bear: '52 love left', kid: '43 scared' }],
                     ['Hyenas come with merry smiles.', { at: 'forest', hyena: '30 happy in-left dance' }],
                     ['If it is crying, it is a Crocodile. Don\'t trust those tears!', { croc: '72 cry in-right left' }],
                     ['And the Chameleon? It has no ears and no wings, and it takes the colour of the tree.', { at: 'green', cham: '50 happy y=-60', hyena: 'off', croc: 'off' }],
@@ -314,10 +314,10 @@ LearnAdd('english', {
                 title: 'There it goes',
                 say: ['A boy\'s ball bounces down the street and into the water. He stands there, **trembling**.'],
                 see: { kind: 'toon', shots: [
-                    ['A boy is playing with his ball.', { at: 'town', kid: '30 happy', things: [['ball', 40, 0, 1, 'float']] }],
-                    ['It goes bouncing down the street, over the edge, and into the harbour.', { kid: '56 shock run', things: [['ball', 84, 0, 1, 'float']] }],
+                    ['A boy is playing with his ball.', { do: 'ball bounce, kid jump', at: 'town', kid: '30 happy', things: [['ball', 40, 0, 1, 'float']] }],
+                    ['It goes bouncing down the street, over the edge, and into the harbour.', { do: 'ball go, kid run 76', kid: '56 shock run', things: [['ball', 84, 0, 1, 'float']] }],
                     ['kid: My ball! It\'s in the water!', { at: 'harbour', kid: '44 shock up', things: [['ball', 74, 30, 0.8, 'float']] }],
-                    ['He stands stiff and shaking, staring at the place where it went.', { kid: '44 cry', things: [] }]
+                    ['He stands stiff and shaking, staring at the place where it went.', { do: '-', kid: '44 cry', things: [] }]
                 ] },
                 ask: ['How does the boy react?', ['He laughs', 'He jumps in', 'He stands still, full of grief', 'He runs home'], 2, 'Look at how he stands at the water.', 'He is stiff and trembling. For him this is a very big loss.']
             },
@@ -325,9 +325,9 @@ LearnAdd('english', {
                 title: 'Not just a ball',
                 say: ['The poet could give him a coin for a new one. But the ball holds his **childhood**, and nobody can buy that back.'],
                 see: { kind: 'toon', shots: [
-                    ['The poet is watching. He could say, there are other balls.', { at: 'harbour', kid: '58 sad', poet: '22 think plain in-left', things: [['coins', 34, 0, 0.8, 'pop']] }],
+                    ['The poet is watching. He could say, there are other balls.', { do: '-', at: 'harbour', kid: '58 sad', poet: '22 think plain in-left', things: [['coins', 34, 0, 0.8, 'pop']] }],
                     ['But he doesn\'t. A new ball would be worth nothing to the boy.', { poet: '22 sad', things: [['no', 34, 0, 0.8, 'pop']] }],
-                    ['This ball was all his summer days, and all his games.', { at: 'green', kid: '46 happy dance', things: [['ball', 62, -40, 1.1, 'float']] }],
+                    ['This ball was all his summer days, and all his games.', { do: 'ball bounce', at: 'green', kid: '46 happy dance', things: [['ball', 62, -40, 1.1, 'float']] }],
                     ['poet: Nobody can buy that back. Money is outside us.', { at: 'harbour', kid: '58 sad', poet: '22 plain point' }]
                 ] },
                 ask: ['What does the ball stand for?', ['A lot of money', 'The boy\'s childhood', 'The harbour', 'A birthday gift'], 1, 'What did he do with it for years?', 'It holds the memories of his young days.']

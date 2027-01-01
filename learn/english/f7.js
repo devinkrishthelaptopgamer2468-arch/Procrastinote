@@ -62,7 +62,7 @@ LearnAdd('english', {
                     ['Every hour, the town bus came by. It was the best thing of all!', { at: 'road', valli: '14 love up' }],
                     ['valli: I want to ride on that bus. Just once!', { valli: '14 love pray' }],
                     ['She listened to the grown-ups. Thirty paise to the town. Forty-five minutes.', { at: 'village', valli: '26 think plain', uncle: '58 happy', aunt: '76 happy left', things: [['clock', 42, 0, 0.8, 'pop']] }],
-                    ['At the fair, she didn\'t buy sweets, or a toy, or a ride. She saved every coin.', { at: 'market', valli: '46 sad hold', things: [['coins', 60, 0, 0.8, 'pop']] }]
+                    ['At the fair, she didn\'t buy sweets, or a toy, or a ride. She saved every coin.', { do: 'valli hold coins', at: 'market', valli: '46 sad hold', things: [['coins', 60, 0, 0.8, 'pop']] }]
                 ] },
                 ask: ['How did Valli pay for the trip?', ['Her father gave her the money', 'She found it', 'She saved sixty paise', 'The conductor paid'], 2, 'What did she not buy at the fair?', 'She gave up all small pleasures until she had the fare for both ways.']
             },
@@ -70,7 +70,7 @@ LearnAdd('english', {
                 title: 'Stop the bus!',
                 say: ['While her mother sleeps, Valli gets on. The jolly **conductor** calls her madam.'],
                 see: { kind: 'toon', shots: [
-                    ['One afternoon, her mother lay down for her nap. Valli slipped out.', { at: 'bedroom', amma: '74 sleep lie y=-46', valli: '30 sly run left' }],
+                    ['One afternoon, her mother lay down for her nap. Valli slipped out.', { do: 'valli leave', at: 'bedroom', amma: '74 sleep lie y=-46', valli: '30 sly run left' }],
                     ['valli: Stop the bus! Stop the bus!', { at: 'road', valli: '14 happy up' }],
                     ['cond: Make way for madam, please!', { at: 'bus', cond: '64 happy left', valli: '30 plain in-left' }],
                     ['uncle: Sit down, child. You could fall.', { uncle: '84 plain left', valli: '34 happy up y=-50' }],
@@ -83,9 +83,9 @@ LearnAdd('english', {
                 title: 'Green, green, green',
                 say: ['She sees fields, mountains, shops, and a funny **young cow** running in front of the bus.'],
                 see: { kind: 'toon', shots: [
-                    ['Outside there were palm trees, blue mountains, and green fields as far as she could see.', { at: 'mountain', valli: '40 love up' }],
+                    ['Outside there were palm trees, blue mountains, and green fields as far as she could see.', { do: 'valli look', at: 'mountain', valli: '40 love up' }],
                     ['Then a young cow ran down the middle of the road, right in front of the bus!', { at: 'road', cow: '20 happy run' }],
-                    ['The driver honked. The more he honked, the faster it ran.', { cow: '12 shock run dance left' }],
+                    ['The driver honked. The more he honked, the faster it ran.', { do: 'cow flee', cow: '12 shock run dance left' }],
                     ['Valli laughed until there were tears in her eyes.', { at: 'bus', valli: '40 love dance', cond: '66 happy left' }],
                     ['cond: Madam, save some of that laughter for tomorrow!', { cond: '66 love left' }]
                 ] },
@@ -95,7 +95,7 @@ LearnAdd('english', {
                 title: 'In the town',
                 say: ['In town she **stays in the bus**. She won\'t take a free drink. She buys her ticket home.'],
                 see: { kind: 'toon', shots: [
-                    ['A train thundered past. Then came big, bright shops, and crowds of people.', { at: 'town', crowd: 'up', valli: '46 shock' }],
+                    ['A train thundered past. Then came big, bright shops, and crowds of people.', { do: 'valli look', at: 'town', crowd: 'up', valli: '46 shock' }],
                     ['cond: We are here, madam. Aren\'t you getting off?', { at: 'bus', crowd: '', cond: '64 happy left', valli: '36 plain' }],
                     ['valli: No. I\'m going back on this same bus. Here are thirty paise.', { valli: '36 happy point', things: [['coins', 50, 0, 0.8, 'pop']] }],
                     ['cond: Shall I bring you a cold drink? It won\'t cost you anything.', { cond: '64 happy hold left', things: [] }],
@@ -108,9 +108,9 @@ LearnAdd('english', {
                 say: ['On the way home, the young cow lies **dead** by the road. Valli\'s joy is gone.'],
                 see: { kind: 'toon', shots: [
                     ['On the way back, everything was just as wonderful.', { at: 'bus', valli: '40 love up', cond: '66 happy left' }],
-                    ['Then she saw something lying at the side of the road.', { at: 'road', cow: '20 sleep lie' }],
+                    ['Then she saw something lying at the side of the road.', { do: '-', at: 'road', cow: '20 sleep lie' }],
                     ['valli: Is that the same cow?', { at: 'bus', valli: '40 shock', cond: '66 sad left' }],
-                    ['The conductor nodded. A moment ago, it had been so beautiful and full of life.', { valli: '40 cry', cond: '66 sad left' }],
+                    ['The conductor nodded. A moment ago, it had been so beautiful and full of life.', { do: 'cond nod', valli: '40 cry', cond: '66 sad left' }],
                     ['She didn\'t look out of the window any more.', { valli: '40 sad sit' }],
                     ['At home, her mother was talking to her aunt.', { at: 'room', amma: '58 plain', aunt: '78 happy left', valli: '24 plain in-left' }],
                     ['amma: So many things happen in the world, and we don\'t even know about them.', { amma: '58 think plain' }],

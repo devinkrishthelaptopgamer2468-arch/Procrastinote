@@ -107,10 +107,10 @@ LearnAdd('english', {
                 title: 'Trees in the house',
                 say: ['The forest is **empty**, because the trees are inside, like decoration. They want to go **home**.'],
                 see: { kind: 'toon', shots: [
-                    ['Outside, there is a forest with no trees. A bird has nowhere to sit.', { at: 'desert', bird1: '50 sad' }],
+                    ['Outside, there is a forest with no trees. A bird has nowhere to sit.', { do: '-', at: 'desert', bird1: '50 sad' }],
                     ['The trees are inside a house. They are only decoration.', { at: 'room', poet: '24 plain sit', things: [['plant', 46, 0, 1.2], ['plant', 62, 0, 1.5], ['plant', 80, 0, 1.2]] }],
-                    ['All night, their roots pull free from the cracks in the floor.', { sky: 'dark', things: [['plant', 46, 0, 1.2, 'shake'], ['plant', 62, 0, 1.5, 'shake'], ['plant', 80, 0, 1.2, 'shake']] }],
-                    ['The branches are stiff, like patients who have just left the hospital.', { at: 'hospital', things: [['plant', 40, 0, 1.4, 'shake'], ['plant', 56, 0, 1.3, 'shake']] }]
+                    ['All night, their roots pull free from the cracks in the floor.', { do: 'plant grow', sky: 'dark', things: [['plant', 46, 0, 1.2, 'shake'], ['plant', 62, 0, 1.5, 'shake'], ['plant', 80, 0, 1.2, 'shake']] }],
+                    ['The branches are stiff, like patients who have just left the hospital.', { do: 'plant shake', at: 'hospital', things: [['plant', 40, 0, 1.4, 'shake'], ['plant', 56, 0, 1.3, 'shake']] }]
                 ] },
                 ask: ['Why are the branches like patients?', ['They are weak and stiff after being shut in', 'They are clean', 'They are white', 'They are asleep'], 0, 'How do you walk after many days in bed?', 'They have been cramped inside for so long that they move slowly and half dazed.']
             },
@@ -118,9 +118,9 @@ LearnAdd('english', {
                 title: 'The glass breaks',
                 say: ['The trees **break out** into the night. The poet writes letters, and hardly mentions it.'],
                 see: { kind: 'toon', shots: [
-                    ['The poet sits writing long letters.', { at: 'room', sky: 'late', poet: '30 plain write', things: [['letter', 46, 0, 0.9], ['plant', 74, 0, 1.4, 'shake']] }],
+                    ['The poet sits writing long letters.', { do: '-', at: 'room', sky: 'late', poet: '30 plain write', things: [['letter', 46, 0, 0.9], ['plant', 74, 0, 1.4, 'shake']] }],
                     ['She hardly says a word about what is happening.', { poet: '30 think plain' }],
-                    ['Crash! The glass breaks, and the trees stumble out into the night.', { poet: '30 shock up', things: [['plant', 60, 0, 1.4, 'shake'], ['bolt', 84, -20, 1, 'pop']] }],
+                    ['Crash! The glass breaks, and the trees stumble out into the night.', { do: 'plant go', poet: '30 shock up', things: [['plant', 60, 0, 1.4, 'shake'], ['bolt', 84, -20, 1, 'pop']] }],
                     ['Behind their branches, the moon looks like a broken mirror.', { at: 'forest', sky: 'dark', things: [['moon', 66, -230, 1]] }],
                     ['By morning, the forest is full again. The bird has a home.', { at: 'forest', sky: '', things: [], bird1: '50 love y=-130' }]
                 ] },
@@ -230,7 +230,7 @@ LearnAdd('english', {
                     ['belinda: I\'m as brave as a barrel full of bears!', { belinda: '18 happy hips' }],
                     ['The kitten and the mouse said they chased lions down the stairs.', { ink: '34 sly', blink: '45 sly' }],
                     ['custard: I\'d like a nice safe cage, please.', { custard: '82 cry left' }],
-                    ['They laughed until the house shook.', { belinda: '18 love dance', ink: '34 love dance', blink: '45 love dance', mustard: '58 love dance' }]
+                    ['They laughed until the house shook.', { do: 'belinda laugh, ink jump, blink jump, mustard jump', belinda: '18 love dance', ink: '34 love dance', blink: '45 love dance', mustard: '58 love dance' }]
                 ] },
                 ask: ['Why did everyone laugh at Custard?', ['He was small', 'He wanted a safe cage', 'He couldn\'t fly', 'He was green'], 1, 'What did he cry for?', 'A dragon who is afraid seemed very funny to them.']
             },
@@ -242,8 +242,8 @@ LearnAdd('english', {
                     ['belinda: Help! Help!', { belinda: '54 scared up left' }],
                     ['Mustard ran away with a yelp. The kitten and the mouse hid.', { mustard: '112 scared run right', ink: '112 scared run right', pirate: '24 angry point' }],
                     ['But up jumped Custard, snorting like an engine!', { custard: '56 angry in-right left', belinda: '86 shock left' }],
-                    ['The pirate fired twice, and missed.', { pirate: '24 scared up', custard: '48 angry left', things: [['bolt', 36, -90, 0.7, 'pop']] }],
-                    ['Gulp! Custard ate him up, every bit.', { pirate: 'off', custard: '34 love left', things: [['heart', 60, 0, 0.9, 'pop']], belinda: '80 love up left' }]
+                    ['The pirate fired twice, and missed.', { do: 'pirate reach, bolt go', pirate: '24 scared up', custard: '48 angry left', things: [['bolt', 36, -90, 0.7, 'pop']] }],
+                    ['Gulp! Custard ate him up, every bit.', { do: 'custard jump', pirate: 'off', custard: '34 love left', things: [['heart', 60, 0, 0.9, 'pop']], belinda: '80 love up left' }]
                 ] },
                 ask: ['Who was truly brave?', ['Mustard', 'Belinda', 'Custard', 'The pirate'], 2, 'Who did something when danger came?', 'The one they called a coward saved them all.']
             },

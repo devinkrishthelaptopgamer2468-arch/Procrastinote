@@ -70,7 +70,7 @@ LearnAdd('english', {
                 title: 'Why get married?',
                 say: ['Alone, Lomov explains. He is **35**, and wants a quiet life. **Love** isn\'t one of his reasons.'],
                 see: { kind: 'toon', shots: [
-                    ['Lomov waited, shaking all over.', { at: 'room', lomov: '44 scared' }],
+                    ['Lomov waited, shaking all over.', { do: '-', at: 'room', lomov: '44 scared' }],
                     ['lomov: She keeps house well. She isn\'t bad-looking. What more do I want?', { lomov: '44 think plain' }],
                     ['lomov: I\'m already thirty-five. And my heart jumps, and my eyebrow twitches!', { lomov: '44 scared up' }],
                     ['He didn\'t say one word about love.', { lomov: '44 plain', things: [['heart', 64, 0, 1.1], ['no', 64, 0, 1, 'pop']] }]
@@ -81,13 +81,13 @@ LearnAdd('english', {
                 title: 'Whose meadows?',
                 say: ['Before he can propose, they fight about **Oxen Meadows**. Lomov is thrown out.'],
                 see: { kind: 'toon', shots: [
-                    ['Natalya came in. Nobody had told her why he was there.', { at: 'room', natalya: '64 happy left', lomov: '34 scared' }],
+                    ['Natalya came in. Nobody had told her why he was there.', { do: 'natalya come', at: 'room', natalya: '64 happy left', lomov: '34 scared' }],
                     ['lomov: You know, my Oxen Meadows are next to your woods...', { lomov: '34 happy' }],
                     ['natalya: Your Oxen Meadows? They are ours!', { natalya: '60 angry hips left' }],
                     ['lomov: Mine!', { lomov: '38 angry point' }],
                     ['natalya: Ours!', { natalya: '56 angry point left' }],
                     ['chub: What\'s all this shouting? Darling, the Meadows are ours.', { chub: '82 angry in-right left' }],
-                    ['They insulted each other\'s families, down to the grandparents. Lomov limped out.', { lomov: '6 cry run left', chub: '72 angry up left', natalya: '52 angry up left' }]
+                    ['They insulted each other\'s families, down to the grandparents. Lomov limped out.', { do: 'lomov leave', lomov: '6 cry run left', chub: '72 angry up left', natalya: '52 angry up left' }]
                 ] },
                 ask: ['What is foolish about this quarrel?', ['The land is worth little, and nobody asks why he came', 'The land is in another country', 'They are all deaf', 'The land is under water'], 0, 'What had Lomov come for?', 'A small piece of land makes them forget everything important.']
             },
@@ -101,7 +101,7 @@ LearnAdd('english', {
                     ['natalya: The Meadows are yours. Of course they are! Let\'s talk about something else.', { natalya: '50 happy left' }],
                     ['lomov: My dog Guess is the best dog in the district.', { lomov: '22 happy', guess: '36 happy' }],
                     ['natalya: Our Squeezer is a hundred times better!', { natalya: '64 angry point left', squeezer: '50 plain left' }],
-                    ['And they were shouting again.', { lomov: '20 angry up', natalya: '66 angry up left', guess: '36 angry', squeezer: '50 angry left' }]
+                    ['And they were shouting again.', { do: 'lomov hit, natalya hit', lomov: '20 angry up', natalya: '66 angry up left', guess: '36 angry', squeezer: '50 angry left' }]
                 ] },
                 ask: ['Why did Natalya suddenly say the land was his?', ['She found the papers', 'She was tired', 'She wanted him to propose', 'Her father told her to'], 2, 'What had she just learned?', 'The land didn\'t matter any more once she knew he wanted to marry her.']
             },
@@ -110,11 +110,11 @@ LearnAdd('english', {
                 say: ['Lomov **faints**. When he wakes, Chubukov joins their hands. They are engaged, and still **quarrelling**.'],
                 see: { kind: 'toon', shots: [
                     ['lomov: My heart! My foot! I\'m dying!', { at: 'room', lomov: '34 scared fall', natalya: '62 angry left', chub: '82 angry left' }],
-                    ['He fell down and didn\'t move.', { lomov: '34 sleep lie', natalya: '56 shock left', chub: '78 shock up left' }],
+                    ['He fell down and didn\'t move.', { do: 'lomov fall', lomov: '34 sleep lie', natalya: '56 shock left', chub: '78 shock up left' }],
                     ['natalya: He\'s dead! Papa, he\'s dead!', { natalya: '56 cry up left' }],
-                    ['But Lomov opened one eye.', { lomov: '34 plain sit' }],
+                    ['But Lomov opened one eye.', { do: '-', lomov: '34 plain sit' }],
                     ['chub: Quick! She agrees! Get married, and leave me in peace!', { chub: '62 happy point left', lomov: '34 shock stand', natalya: '48 shock left' }],
-                    ['He pushed their hands together. They were engaged!', { sky: 'party', lomov: '36 love', natalya: '48 love left', chub: '72 love up left', things: [['heart', 42, -150, 0.8, 'pop']] }],
+                    ['He pushed their hands together. They were engaged!', { do: 'lomov hug natalya', sky: 'party', lomov: '36 love', natalya: '48 love left', chub: '72 love up left', things: [['heart', 42, -150, 0.8, 'pop']] }],
                     ['natalya: But Squeezer is still better than Guess!', { sky: '', natalya: '50 angry point left', lomov: '34 angry', things: [] }]
                 ] },
                 ask: ['What will their marriage be like?', ['Very quiet', 'Full of silly quarrels', 'Very short', 'Romantic'], 1, 'What are they doing in the last moment?', 'They argue even while they are getting engaged. That is the final joke.']

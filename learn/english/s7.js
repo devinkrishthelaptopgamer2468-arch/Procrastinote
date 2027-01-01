@@ -62,9 +62,9 @@ LearnAdd('english', {
                     ['Matilda Loisel was pretty, but she wasn\'t happy.', { at: 'poor', matilda: '40 sad think' }],
                     ['loisel: Oh, a good pie! I know nothing better than this!', { loisel: '66 love in-right left', things: [['food', 52, 0, 0.9, 'pop']] }],
                     ['But she was dreaming of silver plates and grand dinners.', { matilda: '36 sad think left', things: [['crown', 20, 0, 1, 'pop']] }],
-                    ['One evening, he came home with an invitation to the Minister\'s ball.', { at: 'poor', loisel: '62 happy up left', matilda: '34 plain', things: [['letter', 48, 0, 1, 'pop']] }],
+                    ['One evening, he came home with an invitation to the Minister\'s ball.', { do: 'loisel give letter matilda', at: 'poor', loisel: '62 happy up left', matilda: '34 plain', things: [['letter', 48, 0, 1, 'pop']] }],
                     ['matilda: And what am I supposed to wear?', { matilda: '34 cry' }],
-                    ['He gave her the 400 francs he had saved for a gun, so she could buy a dress.', { loisel: '58 plain hold left', matilda: '34 happy', things: [['money', 48, 0, 0.9, 'pop']] }]
+                    ['He gave her the 400 francs he had saved for a gun, so she could buy a dress.', { do: 'loisel give money matilda', loisel: '58 plain hold left', matilda: '34 happy', things: [['money', 48, 0, 0.9, 'pop']] }]
                 ] },
                 ask: ['What does giving up the gun show about her husband?', ['He loves her and wants her happy', 'He is afraid of guns', 'He is rich', 'He is careless'], 0, 'Whose wish did he give up?', 'He gave up his own small dream for hers.']
             },
@@ -76,8 +76,8 @@ LearnAdd('english', {
                     ['loisel: How silly we are! Ask your friend, Madame Forestier.', { loisel: '62 happy point left' }],
                     ['jeanne: Choose anything you like, my dear.', { at: 'room', jeanne: '66 happy left', matilda: '30 happy in-left' }],
                     ['matilda: This one! Only this one!', { matilda: '32 love point', things: [['necklace', 48, 0, 1.2, 'pop']] }],
-                    ['At the ball, she was the prettiest of all. Everyone wanted to dance with her.', { at: 'palace', sky: 'party', ball: '44 love dance', gent: '66 love left' }],
-                    ['She danced until four in the morning.', { ball: '40 love dance', gent: '58 happy dance left' }]
+                    ['At the ball, she was the prettiest of all. Everyone wanted to dance with her.', { do: 'gent walk 58 > gent bow', at: 'palace', sky: 'party', ball: '44 love dance', gent: '66 love left' }],
+                    ['She danced until four in the morning.', { do: 'ball dance, gent dance', ball: '40 love dance', gent: '58 happy dance left' }]
                 ] },
                 ask: ['Why did she want a necklace?', ['It was a rule of the ball', 'Her husband told her to', 'She was afraid of looking poor', 'She wanted to sell it'], 2, 'What did she say about the rich women?', 'She was ashamed of being ordinary. That is her vanity.']
             },
@@ -85,12 +85,12 @@ LearnAdd('english', {
                 title: 'Gone!',
                 say: ['Back home, the necklace is **missing**. They hide the truth and buy a new one for **36,000 francs**.'],
                 see: { kind: 'toon', shots: [
-                    ['They hurried home in an old cab. She took one last look in the mirror.', { at: 'bedroom', sky: 'late', ball: '40 happy', things: [['mirror', 52, 0, 1.1, 'pop']] }],
+                    ['They hurried home in an old cab. She took one last look in the mirror.', { do: 'ball look', at: 'bedroom', sky: 'late', ball: '40 happy', things: [['mirror', 52, 0, 1.1, 'pop']] }],
                     ['ball: The necklace! It\'s gone!', { ball: '40 shock up', loisel: '70 shock left', things: [] }],
-                    ['He searched the streets until morning. He asked the police, and the cab offices. Nothing.', { at: 'town', loisel: '46 sad think in-left' }],
+                    ['He searched the streets until morning. He asked the police, and the cab offices. Nothing.', { do: 'loisel walk 80 > loisel walk 30', at: 'town', loisel: '46 sad think in-left' }],
                     ['loisel: Write to your friend. Say that the clasp broke and we are having it mended.', { at: 'poor', loisel: '60 scared left', matilda: '34 cry write' }],
-                    ['In a shop they found one just like it. The price was 36,000 francs.', { at: 'shop', loisel: '28 scared', matilda: '16 sad', things: [['necklace', 50, 0, 1.3, 'pop']] }],
-                    ['He gave everything his father had left him, and borrowed the rest.', { loisel: '34 sad hold', things: [['necklace', 50, 0, 1.3], ['money', 70, 0, 1.2, 'pop']] }]
+                    ['In a shop they found one just like it. The price was 36,000 francs.', { do: 'loisel look', at: 'shop', loisel: '28 scared', matilda: '16 sad', things: [['necklace', 50, 0, 1.3, 'pop']] }],
+                    ['He gave everything his father had left him, and borrowed the rest.', { do: 'loisel hold money', loisel: '34 sad hold', things: [['necklace', 50, 0, 1.3], ['money', 70, 0, 1.2, 'pop']] }]
                 ] },
                 ask: ['What should they have done?', ['Run away', 'Told Mme Forestier the truth', 'Blamed the cab driver', 'Bought a cheap one'], 1, 'What would her friend have said?', 'She would have told them it was false. One honest sentence would have saved them.']
             },
@@ -100,9 +100,9 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['Now Matilda learned what being poor really means.', { at: 'poor', worn: '34 sad work' }],
                     ['She washed the dishes, the clothes and the floors, and carried water up the stairs.', { at: 'kitchen', worn: '40 sad work', things: [['drop', 60, 0, 0.8, 'pop']] }],
-                    ['He worked at night, copying pages for a few coins.', { at: 'poor', sky: 'late', loisel: '56 sleepy write', things: [['clock', 26, 0, 1, 'pop']] }],
-                    ['It went on for ten years. At last, everything was paid.', { loisel: '62 happy', worn: '36 happy in-left', things: [['coins', 50, 0, 0.9, 'pop']] }],
-                    ['She looked old now. But sometimes she sat by the window, and thought of that one evening.', { at: 'poor', worn: '38 sad think' }]
+                    ['He worked at night, copying pages for a few coins.', { do: 'loisel write', at: 'poor', sky: 'late', loisel: '56 sleepy write', things: [['clock', 26, 0, 1, 'pop']] }],
+                    ['It went on for ten years. At last, everything was paid.', { do: 'loisel hold coins', loisel: '62 happy', worn: '36 happy in-left', things: [['coins', 50, 0, 0.9, 'pop']] }],
+                    ['She looked old now. But sometimes she sat by the window, and thought of that one evening.', { do: 'worn sit', at: 'poor', worn: '38 sad think' }]
                 ] },
                 ask: ['How did the debt change Matilda?', ['She became famous', 'She became lazy', 'She stayed the same', 'She lost her beauty but learned to work hard'], 3, 'Compare her with the woman at the ball.', 'She became strong and rough. She paid the debt bravely, but it cost her youth.']
             },

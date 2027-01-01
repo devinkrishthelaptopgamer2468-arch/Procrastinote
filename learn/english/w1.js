@@ -49,10 +49,10 @@ LearnAdd('english', {
                 title: 'Every day, or right now?',
                 say: ['A habit takes the **simple present**. Something happening now takes **is, am or are + ing**.'],
                 see: { kind: 'toon', shots: [
-                    ['Ravi plays cricket every day. It is his habit.', { at: 'green', ravi: '40 happy up', things: [['ball', 56, 0, 0.9, 'float']] }],
+                    ['Ravi plays cricket every day. It is his habit.', { do: 'ravi hit', at: 'green', ravi: '40 happy up', things: [['ball', 56, 0, 0.9, 'float']] }],
                     ['A habit takes the simple present.', { at: 'class', miss: '9 happy point', write: ['Ravi **plays** every day.', 'habit = simple present'] }],
                     ['But look at him now. What is he doing?', { at: 'bedroom', ravi: '74 sleep lie y=-46' }],
-                    ['He is sleeping! It is happening right now.', { at: 'class', miss: '9 happy point', write: ['Ravi **is sleeping** now.', 'now = is / am / are + ing'] }]
+                    ['He is sleeping! It is happening right now.', { do: '-', at: 'class', miss: '9 happy point', write: ['Ravi **is sleeping** now.', 'now = is / am / are + ing'] }]
                 ] },
                 ask: ['Listen! Someone ___ at the door.', ['knocks', 'is knocking', 'knocked', 'has knocked'], 1, 'Is it a habit, or is it happening now?', '"Listen!" tells you it is happening at this moment.']
             },
@@ -265,7 +265,7 @@ LearnAdd('english', {
                 title: 'Look at the nearer word',
                 say: ['With **either or** and **neither nor**, the verb matches the word **closest** to it.'],
                 see: { kind: 'toon', shots: [
-                    ['Who ate the cake? Not Ravi. And not his friends.', { at: 'kitchen', ravi: '30 shock', boy: '64 shock left', girl: '78 shock left', things: [['cake', 48, 0, 1]] }],
+                    ['Who ate the cake? Not Ravi. And not his friends.', { do: '-', at: 'kitchen', ravi: '30 shock', boy: '64 shock left', girl: '78 shock left', things: [['cake', 48, 0, 1]] }],
                     ['Friends is nearer to the verb, so the verb is plural.', { at: 'class', miss: '9 happy point', write: ['Neither Ravi nor his **friends**', '**were** hungry.'] }],
                     ['Turn it around, and the verb changes.', { write: ['Neither his friends nor **Ravi**', '**was** hungry.'] }]
                 ] },

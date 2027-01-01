@@ -62,7 +62,7 @@ LearnAdd('english', {
                     ['Her name was Sulekha. But everyone called her Bholi. It means simpleton.', { at: 'village', bholi: '40 sad' }],
                     ['As a baby she fell on her head. Then small-pox left marks on her face.', { bholi: '40 sad think' }],
                     ['bholi: I w-w-want to p-play.', { bholi: '34 sad', girlb: '62 happy left', boy: '76 happy left' }],
-                    ['The other children copied her stammer and laughed. So she stopped talking.', { girlb: '62 sly point left', boy: '76 happy dance left', bholi: '30 cry left' }],
+                    ['The other children copied her stammer and laughed. So she stopped talking.', { do: 'girlb laugh, boy laugh', girlb: '62 sly point left', boy: '76 happy dance left', bholi: '30 cry left' }],
                     ['Then a school for girls opened in the village.', { at: 'village', tehsil: '66 happy left', ramlal: '32 plain' }],
                     ['tehsil: Ramlal, you must set an example. Send your daughters to school!', { tehsil: '62 plain point left' }]
                 ] },
@@ -73,8 +73,8 @@ LearnAdd('english', {
                 say: ['Her parents send her to school only because they think she won\'t find a husband. There she meets a **kind teacher**.'],
                 see: { kind: 'toon', shots: [
                     ['amma: If girls go to school, who will marry them? Send only Bholi.', { at: 'room', amma: '62 angry left', ramlal: '34 think plain' }],
-                    ['Bholi was terrified. A few days ago, their old cow had been taken away and sold.', { at: 'village', ramlal: '56 plain', bholi: '38 scared' }],
-                    ['But that day she got a clean dress, and a bath. It must be a better place than home!', { bholi: '40 happy', things: [['heart', 22, 0, 0.8, 'pop']] }],
+                    ['Bholi was terrified. A few days ago, their old cow had been taken away and sold.', { do: '-', at: 'village', ramlal: '56 plain', bholi: '38 scared' }],
+                    ['But that day she got a clean dress, and a bath. It must be a better place than home!', { do: '-', bholi: '40 happy', things: [['heart', 22, 0, 0.8, 'pop']] }],
                     ['teacher: What\'s your name, little one?', { at: 'class', teacher: '62 happy left', bholi: '36 scared' }],
                     ['bholi: Bh-Bho-Bho...', { bholi: '36 cry' }],
                     ['teacher: Well done! Put the fear out of your heart, and you will speak like everyone else.', { teacher: '54 love hug left', bholi: '38 shock' }],
@@ -100,10 +100,10 @@ LearnAdd('english', {
                     ['Bishamber Nath was a rich grocer. He was old and lame, with grown-up children.', { at: 'village', groom: '50 happy in-left' }],
                     ['amma: He isn\'t asking for any dowry! We\'re so lucky.', { at: 'room', sky: 'late', amma: '60 happy left', ramlal: '36 think plain' }],
                     ['On the wedding day there was a band, and a decorated horse.', { at: 'village', crowd: 'up', sky: 'party', groom: '64 happy left', sulekha: '36 plain', things: [['fire', 50, 0, 0.9]] }],
-                    ['He lifted the garland. Then he saw her face.', { sky: '', groom: '64 shock left', things: [['fire', 50, 0, 0.9], ['garland', 78, -30, 0.8, 'pop']] }],
+                    ['He lifted the garland. Then he saw her face.', { do: 'groom hold garland > groom look', sky: '', groom: '64 shock left', things: [['fire', 50, 0, 0.9], ['garland', 78, -30, 0.8, 'pop']] }],
                     ['groom: She has pock-marks! I want five thousand rupees, or I\'m going back.', { groom: '64 angry point left', crowd: '' }],
                     ['ramlal: Please! Don\'t shame me in front of everyone.', { ramlal: '20 cry pray', groom: '64 sly hips left' }],
-                    ['With tears on his face, Ramlal brought the money.', { ramlal: '26 cry', things: [['fire', 50, 0, 0.9], ['money', 80, 0, 0.9, 'pop']] }]
+                    ['With tears on his face, Ramlal brought the money.', { do: 'ramlal hold money', ramlal: '26 cry', things: [['fire', 50, 0, 0.9], ['money', 80, 0, 0.9, 'pop']] }]
                 ] },
                 ask: ['What does his demand show?', ['He is greedy and mean', 'He is poor', 'He loves Bholi', 'He is joking'], 0, 'Did he need the money?', 'He already had a shop, a house and savings. He used her marks to get more.']
             },
@@ -111,10 +111,10 @@ LearnAdd('english', {
                 title: 'No, I won\'t',
                 say: ['Bholi throws the garland into the **fire** and speaks clearly. She will **teach**, and look after her parents.'],
                 see: { kind: 'toon', shots: [
-                    ['He smiled and lifted the garland again. But Bholi was looking straight at him.', { at: 'village', groom: '66 sly left', sulekha: '38 angry', things: [['fire', 52, 0, 1], ['garland', 80, -30, 0.8]] }],
-                    ['She threw the garland into the fire.', { sulekha: '42 angry up', groom: '70 shock left', things: [['fire', 52, 0, 1.3, 'shake'], ['garland', 52, -20, 0.6, 'drop']] }],
+                    ['He smiled and lifted the garland again. But Bholi was looking straight at him.', { do: 'groom hold garland', at: 'village', groom: '66 sly left', sulekha: '38 angry', things: [['fire', 52, 0, 1], ['garland', 80, -30, 0.8]] }],
+                    ['She threw the garland into the fire.', { do: 'sulekha hold garland > sulekha throw garland fire', sulekha: '42 angry up', groom: '70 shock left', things: [['fire', 52, 0, 1.3, 'shake'], ['garland', 52, -20, 0.6, 'drop']] }],
                     ['sulekha: Pitaji, take back your money. I will not marry this man!', { sulekha: '38 angry point', ramlal: '18 shock', things: [['fire', 52, 0, 1]] }],
-                    ['Everyone was amazed. She hadn\'t stammered even once.', { crowd: 'up', groom: '92 scared run right', sulekha: '38 plain hips' }],
+                    ['Everyone was amazed. She hadn\'t stammered even once.', { do: 'groom flee', crowd: 'up', groom: '92 scared run right', sulekha: '38 plain hips' }],
                     ['ramlal: But who will marry you now?', { crowd: '', ramlal: '20 cry', groom: 'off' }],
                     ['sulekha: Don\'t worry, Pitaji. I\'ll look after you both. And I\'ll teach in my school.', { sulekha: '38 happy', teacher: '74 love in-right left' }]
                 ] },

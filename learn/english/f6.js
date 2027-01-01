@@ -60,10 +60,10 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['Gavin Maxwell lived near the sea in Scotland. His dog had died, and he was lonely.', { at: 'shore', max: '40 sad think' }],
                     ['max: I can\'t think of having another dog. What about an otter?', { max: '40 happy', things: [['bulb', 56, 0, 1, 'pop']] }],
-                    ['On a trip to Iraq, he found two men sitting in his bedroom. Next to them was a sack that moved!', { at: 'bedroom', max: '20 shock in-left', arab: '58 happy sit left', things: [['sack', 42, 0, 0.9, 'shake']] }],
+                    ['On a trip to Iraq, he found two men sitting in his bedroom. Next to them was a sack that moved!', { do: '-', at: 'bedroom', max: '20 shock in-left', arab: '58 happy sit left', things: [['sack', 42, 0, 0.9, 'shake']] }],
                     ['arab: A letter from your friend. Here is your otter!', { arab: '58 happy point left' }],
                     ['Out came something like a tiny dragon, covered in mud.', { arab: 'off', mij: '46 plain left', max: '22 love', things: [] }],
-                    ['He called him Mijbil. No scientist had ever described this kind of otter before.', { mij: '46 happy left', things: [['book', 70, 0, 1, 'pop']] }]
+                    ['He called him Mijbil. No scientist had ever described this kind of otter before.', { do: 'max reach', mij: '46 happy left', things: [['book', 70, 0, 1, 'pop']] }]
                 ] },
                 ask: ['What was in the sack?', ['A dog', 'A dragon', 'Letters', 'An otter'], 3, 'What had Maxwell wished for?', 'His friend had found him an otter, in a country where they were common.']
             },
@@ -74,8 +74,8 @@ LearnAdd('english', {
                     ['On the first day, Mij kept away from him.', { at: 'bedroom', max: '24 sad', mij: '80 plain left' }],
                     ['On the second night, he crept onto the bed and slept behind his knees.', { sky: 'late', max: '74 sleep lie y=-46', mij: '56 sleep y=-60' }],
                     ['Then Maxwell took him to the bathroom. He went wild with joy!', { at: 'bath', max: '20 love', mij: '58 love dance y=-90' }],
-                    ['Splash! He threw enough water around for a hippo.', { mij: '64 love dance y=-90', sky: 'rain', max: '20 shock up' }],
-                    ['Two days later, Mij ran off to the bath and turned on the tap by himself.', { sky: '', mij: '74 happy y=-90', max: '20 shock' }]
+                    ['Splash! He threw enough water around for a hippo.', { do: '-', mij: '64 love dance y=-90', sky: 'rain', max: '20 shock up' }],
+                    ['Two days later, Mij ran off to the bath and turned on the tap by himself.', { do: 'mij flee', sky: '', mij: '74 happy y=-90', max: '20 shock' }]
                 ] },
                 ask: ['What did the tap show about Mij?', ['He was clever', 'He was thirsty', 'He was naughty', 'He was afraid'], 0, 'Did anyone teach him?', 'He worked out by himself how to get the water he loved.']
             },
@@ -83,12 +83,12 @@ LearnAdd('english', {
                 title: 'The terrible box',
                 say: ['For the flight, Mij must travel in a **box**. He is so scared that he **hurts himself**.'],
                 see: { kind: 'toon', shots: [
-                    ['Mij loved to play with a ball. And he could juggle marbles on his tummy.', { at: 'room', mij: '50 love', max: '26 love', things: [['ball', 66, 0, 0.9, 'float']] }],
+                    ['Mij loved to play with a ball. And he could juggle marbles on his tummy.', { do: 'ball bounce, mij jump', at: 'room', mij: '50 love', max: '26 love', things: [['ball', 66, 0, 0.9, 'float']] }],
                     ['But then they had to fly to England. The airline said that Mij must travel in a box.', { max: '26 sad', mij: '50 plain', things: [['safe', 72, 0, 0.9, 'pop']] }],
-                    ['Maxwell put him in, and went to eat something quickly.', { mij: 'off', max: '26 plain', things: [['safe', 60, 0, 1, 'shake']] }],
-                    ['When he came back, everything was silent. And there was blood on the box.', { max: '36 shock', things: [['safe', 60, 0, 1]] }],
+                    ['Maxwell put him in, and went to eat something quickly.', { do: 'max eat food', mij: 'off', max: '26 plain', things: [['safe', 60, 0, 1, 'shake']] }],
+                    ['When he came back, everything was silent. And there was blood on the box.', { do: 'max look', max: '36 shock', things: [['safe', 60, 0, 1]] }],
                     ['Mij had torn the lining to pieces and hurt himself.', { mij: '52 cry', max: '34 cry hug', things: [['no', 76, 0, 0.8, 'pop']] }],
-                    ['There were ten minutes left. They raced to the airport.', { at: 'road', things: [['car', 24, 10, 1.2, 'shake'], ['clock', 82, 0, 0.8, 'pop']] }]
+                    ['There were ten minutes left. They raced to the airport.', { do: 'car go', at: 'road', things: [['car', 24, 10, 1.2, 'shake'], ['clock', 82, 0, 0.8, 'pop']] }]
                 ] },
                 ask: ['Why did Mij tear the box?', ['He was hungry', 'He was playing', 'He was terrified of being shut in', 'He hated wood'], 2, 'How would you feel in a small dark box?', 'He was desperate to get out.']
             },
@@ -97,11 +97,11 @@ LearnAdd('english', {
                 say: ['On the plane, Mij **escapes**. There is panic, and then he comes back to Maxwell by himself.'],
                 see: { kind: 'toon', shots: [
                     ['hostess: Why don\'t you keep him on your knee?', { at: 'cabin', hostess: '60 happy left', max: '32 love' }],
-                    ['He opened the box. In a flash, Mij was gone!', { max: '32 shock up', mij: '84 happy run right' }],
+                    ['He opened the box. In a flash, Mij was gone!', { do: 'max reach, mij flee', max: '32 shock up', mij: '84 happy run right' }],
                     ['lady: A rat! A rat!', { lady: '66 scared up y=-60', hostess: 'off', mij: '48 happy run left' }],
-                    ['Maxwell jumped after him. He missed, and got a face full of curry.', { max: '46 shock lie', mij: 'off', things: [['food', 58, 0, 0.9, 'pop']] }],
+                    ['Maxwell jumped after him. He missed, and got a face full of curry.', { do: 'food fall, max lie', max: '46 shock lie', mij: 'off', things: [['food', 58, 0, 0.9, 'pop']] }],
                     ['hostess: Please sit down, sir. I\'ll find him and bring him to you.', { hostess: '64 happy left', lady: 'off', max: '32 sad', things: [] }],
-                    ['But Mij had already come back. He jumped on Maxwell\'s knee and rubbed his face.', { mij: '42 love left y=-40', max: '32 love hug' }]
+                    ['But Mij had already come back. He jumped on Maxwell\'s knee and rubbed his face.', { do: 'mij jump, max hug mij', mij: '42 love left y=-40', max: '32 love hug' }]
                 ] },
                 ask: ['What does Mij\'s return show?', ['He was hungry', 'He was tired', 'He loved and trusted Maxwell', 'The hostess caught him'], 2, 'Whom did he look for in all that noise?', 'Even in a strange place, he came back to his friend.']
             },
@@ -109,9 +109,9 @@ LearnAdd('english', {
                 title: 'What on earth is that?',
                 say: ['In **London**, nobody knows what Mij is. They guess a seal, a squirrel, a hippo.'],
                 see: { kind: 'toon', shots: [
-                    ['In London, Mij invented a game. He rolled a ball down a broken suitcase and caught it.', { at: 'room', mij: '40 love', things: [['ball', 56, 0, 0.8, 'float']], max: '78 happy left' }],
+                    ['In London, Mij invented a game. He rolled a ball down a broken suitcase and caught it.', { do: 'ball come, mij jump', at: 'room', mij: '40 love', things: [['ball', 56, 0, 0.8, 'float']], max: '78 happy left' }],
                     ['He went for walks on a lead, like a dog.', { at: 'town', max: '34 happy in-left', mij: '50 happy in-left' }],
-                    ['On the way home, he always ran along the low wall of a school. The children stopped working to watch.', { mij: '58 love run', kid: '80 love up left' }],
+                    ['On the way home, he always ran along the low wall of a school. The children stopped working to watch.', { do: 'kid look', mij: '58 love run', kid: '80 love up left' }],
                     ['lady: Is it a baby seal? Or a squirrel?', { at: 'town', max: '24 sly', mij: '40 happy', lady: '66 think plain left' }],
                     ['Others said a bear cub, a walrus, even a hippo!', { lady: '66 shock left', euro: '82 think plain left' }],
                     ['digger: Here, mister. What is that supposed to be?', { at: 'road', digger: '68 angry hips left', max: '24 happy', mij: '40 happy' }]

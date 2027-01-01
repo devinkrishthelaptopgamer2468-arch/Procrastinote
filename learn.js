@@ -1231,7 +1231,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
         const answered = quiz.picked >= 0;
         const last = at === of - 1;
         return `
-            <p class="learn-muted">Question ${at + 1} of ${of} · ${daily ? esc(topic.title) : `Score ${quiz.score}`}</p>
+            <p class="learn-muted learn-at">Question ${at + 1} of ${of} · ${daily ? esc(topic.title) : `Score ${quiz.score}`}</p>
             ${barHtml(at + (answered ? 1 : 0), of, 'Questions answered')}
             <h3 class="learn-question">${rich(q.q)}</h3>
             <p class="learn-from">${esc(q.from)}${q.id ? ' · New numbers, just for you' : ''}</p>
@@ -1506,7 +1506,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
         keepPaper();
         if (ui.tab === 'paper' && ui.topic === topic.id && wayOf(topic) === 'exam' && isOpen() && !ui.daily) {
             draw();
-            toTop();
+            showPaneStart();
         }
     }
 
@@ -1538,10 +1538,15 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
     // ---------- Actions ----------
     const toTop = () => window.scrollTo({ top: 0, behavior: 'auto' });
 
-    // After picking a unit or tab further down the page, bring its start back into view
+    // After the next question, a finished paper, or picking a chapter further down the page: keep what's new in view.
+    // The page only moves if it has to, and only as far as the new part, never all the way up
     function showPaneStart() {
-        const tabs = root()?.querySelector('.learn-ways, .learn-tabs');
-        if (tabs && tabs.getBoundingClientRect().top < 0) toTop();
+        const start = root()?.querySelector('#learn-result, .learn-at, .learn-finish') || root()?.querySelector('.learn-pane');
+        if (!start) return;
+        const bar = (document.querySelector('.app-topbar')?.getBoundingClientRect().bottom || 0) + 16;
+        let top = -window.scrollY; // where it will rest: it may still be sliding in
+        for (let e = start; e; e = e.offsetParent) top += e.offsetTop;
+        if (top < bar || top > innerHeight * 0.5) window.scrollTo({ top: window.scrollY + top - bar, behavior: 'instant' });
     }
 
     function onClick(e) {
@@ -1640,7 +1645,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
                 ui.tab = 'quiz';
                 newQuiz(topic);
                 draw();
-                toTop();
+                showPaneStart();
                 break;
             case 'unit':
                 openUnit(id);
