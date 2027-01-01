@@ -14394,6 +14394,11 @@ body.external-pip-body .pip-header {
 }
 
 /* Lessons */
+.learn-part-name { margin: 1.5rem 0 0; color: var(--accent); }
+.learn-pick-part { margin: 1rem 0; }
+.learn-ask .learn-topics { margin: 1.25rem 0; }
+.learn-my-sixth { margin-top: 1.25rem; }
+
 .learn-lessons {
     display: grid;
     gap: 0.75rem;

@@ -60,7 +60,7 @@
                 return [`Work out (${x} + √${r})(${x} − √${r}).`, n(x * x - r), `It is ${x}² − (√${r})² = ${x * x} − ${r} = ${x * x - r}, which is rational.`, [[n(x * x + r), 'sign', `(√${r})² is taken away here, not added.`], [n(x * x - r * r), 'calc', `(√${r})² is ${r}, not ${r * r}.`]]]; },
             () => { const g = pick([2, 4, 6]), [p, q] = pick(PARTS), x = g * p, y = g * q, l = lcm(x, y);
                 return [`Plates come in packs of ${x} and cups in packs of ${y}. You want the same number of both, and as few as you can. How many packs of plates do you buy?`, n(l / x), `The LCM is ${l}, and ${l} ÷ ${x} = ${l / x} packs.`, [[n(l), 'stop', `That's how many plates. Divide by ${x} to get the packs.`], [n(l / y), 'read', 'That\'s the packs of cups.']]]; },
-            () => { const [p, q] = two(1, 4), [s, t] = two(1, 4), up = k => '⁰¹²³⁴'[k].replace('¹', ''), best = Math.max, big = `a${up(best(p, s))}b${up(best(q, t))}`, small = `a${up(Math.min(p, s))}b${up(Math.min(q, t))}`;
+            () => { const [p, s] = two(1, 4), [q, t] = two(1, 4), up = k => '⁰¹²³⁴'[k].replace('¹', ''), best = Math.max, big = `a${up(best(p, s))}b${up(best(q, t))}`, small = `a${up(Math.min(p, s))}b${up(Math.min(q, t))}`;
                 return [`a and b are primes. Find the LCM of a${up(p)}b${up(q)} and a${up(s)}b${up(t)}.`, big, `Take the greatest power of each: ${big}.`, [[small, 'idea', 'That\'s the HCF. For the LCM take the greatest power of each.']]]; }
         ],
         2: [
@@ -158,10 +158,10 @@
                 return [`ABC ~ PQR. AB = ${a} cm, PQ = ${n(a * m)} cm and BC = ${s} cm. Find QR in cm.`, n(s * m), `The scale is ${n(m)}, and ${s} × ${n(m)} = ${n(s * m)}.`, [[n(s + a * m - a), 'idea', 'Multiply by the scale. Don\'t add.'], [n(s / m), 'idea', 'PQR is the bigger one, so multiply.']]]; },
             () => { const p = R(4, 9) * 5, m = pick([1.2, 1.4, 1.6, 2]), s = R(1, 5) * 5;
                 return [`The perimeters of two similar triangles are ${p} cm and ${n(p * m)} cm. A side of the first is ${s} cm. Find the matching side of the second, in cm.`, n(s * m), `The scale is {${n(p * m)}|${p}} = ${n(m)}, and ${s} × ${n(m)} = ${n(s * m)}.`, [[n(s / m), 'idea', 'The second one is bigger, so multiply.'], [n(s + p * m - p), 'idea', 'Multiply by the scale. Don\'t add.']]]; },
-            () => { const h = R(2, 8), s = R(2, 8), m = R(4, 12);
+            () => { const [h, s] = two(2, 8), m = R(4, 12);
                 return [`A ${h} m pole has a ${s} m shadow. At the same time, a tower has a ${s * m} m shadow. How high is the tower, in m?`, n(h * m), `{${h}|${s}} = {h|${s * m}}, so h = ${h * m}.`, [[n(s * m * s / h), 'idea', 'Upside down. Height over shadow is the same for both.'], [n(h + s * m - s), 'idea', 'Use the ratio. Don\'t add.']]]; },
-            () => { const x = R(3, 12), p = R(2, 6), k = R(1, 6);
-                return [`In triangle ABC, DE ∥ BC. AD = x, DB = ${x * 1}, AE = x + ${k} and EC = ${x + k}. Find x.`, n(x), `{x|${x}} = {x + ${k}|${x + k}}, so ${x + k}x = ${x}x + ${x * k} and x = ${x}.`, [[n(x + k), 'read', `That's AE, which is x + ${k}.`]], p].slice(0, 4); },
+            () => { const [a, d] = pick(PARTS), [i, j] = two(1, 4, (p, q) => q > p), x = a * i, k = a * (j - i), DB = d * i, EC = d * j;
+                return [`In triangle ABC, DE ∥ BC. AD = x, DB = ${DB}, AE = x + ${k} and EC = ${EC}. Find x.`, n(x), `{x|${DB}} = {x + ${k}|${EC}}, so ${EC}x = ${DB}x + ${DB * k} and x = ${x}.`, [[n(x + k), 'read', `That's AE, which is x + ${k}.`], [n(x * (EC - DB)), 'stop', `That's ${EC - DB}x. Divide by ${EC - DB}.`], [fr(k, EC - DB), 'calc', `The ${DB} multiplies the ${k} too: ${DB}(x + ${k}).`]]]; },
             () => { const [p, q] = pick(PARTS), m = pick([1.5, 2, 2.5, 3]);
                 return [`In trapezium ABCD, AB ∥ DC, and the diagonals meet at O. OA = ${p} cm, OC = ${q} cm and OB = ${n(p * m)} cm. Find OD in cm.`, n(q * m), `{OA|OC} = {OB|OD}, so OD = ${n(q * m)}.`, [[n(p * m * p / q), 'idea', 'Upside down: {OA|OC} = {OB|OD}.'], [n(p * m + q - p), 'idea', 'It\'s a ratio. Don\'t add.']]]; },
             () => { const [p, q] = pick(PARTS);

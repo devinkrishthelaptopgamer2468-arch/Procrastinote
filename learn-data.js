@@ -23,12 +23,15 @@
 // toons: true lets a subject without videos use the cartoon drawings in its steps.
 // handsOn: true is for Maths: it asks for a pen and paper, its answers are typed, and it has the Fix
 // mistakes tab (learn/maths/slips.js). For written answers you type your working, to have it checked.
+// sixth: true is for the subjects only some people take. The page asks which one is yours and shows only that.
+// pickPart: true lets you pick one part of a subject (each chapter has a part). Put a part's chapters next to each other.
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
 window.LEARN_TOPICS = [
     {
         id: 'food-production',
         title: 'Food Production',
+        sixth: true,
         about: 'CBSE Class 10, code 409. All six units, plus Employability Skills.',
         sources: 'Questions come from CBSE sample papers (2019-20, 2022-23, and 2024-25 to 2026-27), the Employability textbook, and extra practice. They are sample papers, not real board papers.',
         files: ['learn/food-production.js', 'learn/food-production-lessons.js'],
@@ -45,7 +48,8 @@ window.LEARN_TOPICS = [
     {
         id: 'science',
         title: 'Science',
-        about: 'CBSE Class 10, all 13 chapters.',
+        about: 'CBSE Class 10. Physics, Chemistry and Biology, all 13 chapters.',
+        pickPart: true,
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 Science textbook, in our own words. These are practice questions, not real board questions.',
         files: [
@@ -77,19 +81,19 @@ window.LEARN_TOPICS = [
             }
         },
         units: [
-            { id: '1', title: 'Chemical Reactions and Equations', short: '1. Reactions', note: 'Start with balancing and naming the type of reaction.' },
-            { id: '2', title: 'Acids, Bases and Salts', short: '2. Acids', note: 'Know pH, and the salts made from common salt, really well.' },
-            { id: '3', title: 'Metals and Non-metals', short: '3. Metals', note: 'The activity series explains almost everything here.' },
-            { id: '4', title: 'Carbon and its Compounds', short: '4. Carbon', note: 'Focus on naming, the ethanol reactions and how soap cleans.' },
-            { id: '5', title: 'Life Processes', short: '5. Life processes', note: 'A big chapter. Digestion, the heart and the nephron give the long answers.' },
-            { id: '6', title: 'Control and Coordination', short: '6. Control', note: 'Learn the reflex arc, the brain parts and the hormones first.' },
-            { id: '7', title: 'How do Organisms Reproduce?', short: '7. Reproduction', note: 'Learn the flower, both human systems and contraception.' },
-            { id: '8', title: 'Heredity', short: '8. Heredity', note: 'Short and scoring. Practise the crosses until they are automatic.' },
-            { id: '9', title: 'Light: Reflection and Refraction', short: '9. Light', note: 'Lots of sums. Get the signs right and they are easy marks.' },
-            { id: '10', title: 'The Human Eye and the Colourful World', short: '10. The eye', note: 'Defects of vision, the prism, and why the sky is blue.' },
-            { id: '11', title: 'Electricity', short: '11. Electricity', note: 'Learn the formulas, then practise circuits and power sums.' },
-            { id: '12', title: 'Magnetic Effects of Electric Current', short: '12. Magnetism', note: 'Field patterns, the two hand rules and wiring at home.' },
-            { id: '13', title: 'Our Environment', short: '13. Environment', note: 'Short and easy. Know the 10% rule and the ozone layer.' }
+            { id: '9', title: 'Light: Reflection and Refraction', short: '9. Light', part: 'Physics', note: 'Lots of sums. Get the signs right and they are easy marks.' },
+            { id: '10', title: 'The Human Eye and the Colourful World', short: '10. The eye', part: 'Physics', note: 'Defects of vision, the prism, and why the sky is blue.' },
+            { id: '11', title: 'Electricity', short: '11. Electricity', part: 'Physics', note: 'Learn the formulas, then practise circuits and power sums.' },
+            { id: '12', title: 'Magnetic Effects of Electric Current', short: '12. Magnetism', part: 'Physics', note: 'Field patterns, the two hand rules and wiring at home.' },
+            { id: '1', title: 'Chemical Reactions and Equations', short: '1. Reactions', part: 'Chemistry', note: 'Start with balancing and naming the type of reaction.' },
+            { id: '2', title: 'Acids, Bases and Salts', short: '2. Acids', part: 'Chemistry', note: 'Know pH, and the salts made from common salt, really well.' },
+            { id: '3', title: 'Metals and Non-metals', short: '3. Metals', part: 'Chemistry', note: 'The activity series explains almost everything here.' },
+            { id: '4', title: 'Carbon and its Compounds', short: '4. Carbon', part: 'Chemistry', note: 'Focus on naming, the ethanol reactions and how soap cleans.' },
+            { id: '5', title: 'Life Processes', short: '5. Life processes', part: 'Biology', note: 'A big chapter. Digestion, the heart and the nephron give the long answers.' },
+            { id: '6', title: 'Control and Coordination', short: '6. Control', part: 'Biology', note: 'Learn the reflex arc, the brain parts and the hormones first.' },
+            { id: '7', title: 'How do Organisms Reproduce?', short: '7. Reproduction', part: 'Biology', note: 'Learn the flower, both human systems and contraception.' },
+            { id: '8', title: 'Heredity', short: '8. Heredity', part: 'Biology', note: 'Short and scoring. Practise the crosses until they are automatic.' },
+            { id: '13', title: 'Our Environment', short: '13. Environment', part: 'Biology', note: 'Short and easy. Know the 10% rule and the ozone layer.' }
         ]
     },
     {
@@ -103,7 +107,7 @@ window.LEARN_TOPICS = [
             'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/check.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js',
             'learn/maths/4.js', 'learn/maths/5.js', 'learn/maths/6.js', 'learn/maths/7.js', 'learn/maths/8.js',
             'learn/maths/9.js', 'learn/maths/10.js', 'learn/maths/11.js', 'learn/maths/12.js', 'learn/maths/13.js',
-            'learn/maths/14.js', 'learn/maths/slips.js'
+            'learn/maths/14.js', 'learn/maths/slips.js', 'learn/maths/make.js'
         ],
         essentials: [
             '**HCF × LCM** = product of the numbers, for two numbers only.',
@@ -152,7 +156,8 @@ window.LEARN_TOPICS = [
     {
         id: 'social',
         title: 'Social Science',
-        about: 'CBSE Class 10, all 22 chapters.',
+        about: 'CBSE Class 10. History, Geography, Political Science and Economics, all 22 chapters.',
+        pickPart: true,
         films: true,
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 History, Geography, Political Science and Economics textbooks, in our own words. These are practice questions, not real board questions.',
