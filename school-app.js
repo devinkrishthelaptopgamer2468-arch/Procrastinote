@@ -1873,6 +1873,7 @@ function renderAllViews() {
     renderFocusStats();
     renderEmailJSSettings();
     window.Learn?.refresh();
+    window.refreshSpotify?.();
     if (typeof renderFriends === 'function') {
         renderFriends();
     }
@@ -7279,6 +7280,7 @@ function startSound(soundKey) {
 
 function setPlayingUI(playing) {
     isMusicPlaying = playing;
+    if (playing) window.stopSpotify?.();
     musicPlayIcon.style.display  = playing ? 'none'  : 'block';
     musicPauseIcon.style.display = playing ? 'block' : 'none';
     musicPlayerUI?.classList.toggle('playing', playing);
@@ -7324,6 +7326,173 @@ document.querySelectorAll('.noise-btn').forEach(btn => {
     });
 });
 updateToneWarning();
+
+// --- Spotify (Spotify's own player, opened from a pasted link) ---
+// No Spotify login here: Spotify only lets a small app sign in 5 people. Its player uses whoever is
+// signed in to Spotify in this browser, and plays short previews if nobody is.
+(function setupSpotify() {
+    const form = document.getElementById('spotify-form');
+    const input = document.getElementById('spotify-link');
+    const note = document.getElementById('spotify-note');
+    const list = document.getElementById('spotify-list');
+    const player = document.getElementById('spotify-player');
+    if (!form || !input || !note || !list || !player) return;
+
+    const MAX_LINKS = 12;
+    const KINDS = { playlist: 'Playlist', album: 'Album', track: 'Song', artist: 'Artist', show: 'Podcast', episode: 'Episode' };
+    const HELP = note.textContent;
+    let openId = null;      // "playlist/abc...", the link in the player
+    let shownFor = null;    // the account the list on screen belongs to
+
+    // Saved per account on this device
+    const storageKey = () => `procrastinote_spotify_${(appState.user?.email || 'guest').toLowerCase()}`;
+    const isId = (id) => /^(playlist|album|track|artist|show|episode)\/[A-Za-z0-9]{22}$/.test(id);
+
+    function getLinks() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(storageKey()) || '[]');
+            return Array.isArray(saved) ? saved.filter(l => l && isId(l.id)) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function saveLinks(links) {
+        try { localStorage.setItem(storageKey(), JSON.stringify(links)); } catch (e) { /* storage blocked */ }
+    }
+
+    // "https://open.spotify.com/intl-de/playlist/<id>?si=..." or "spotify:playlist:<id>" -> "playlist/<id>"
+    function readLink(text) {
+        const m = text.match(/^(?:https?:\/\/)?open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?([a-z]+)\/([A-Za-z0-9]{22})(?:[/?#]|$)/i)
+            || text.match(/^spotify:([a-z]+):([A-Za-z0-9]{22})$/i);
+        const id = m ? `${m[1].toLowerCase()}/${m[2]}` : '';
+        return isId(id) ? id : null;
+    }
+
+    function say(message, isError) {
+        note.textContent = message;
+        note.classList.toggle('error', !!isError);
+        input.toggleAttribute('aria-invalid', !!isError);
+    }
+
+    function render() {
+        const links = getLinks();
+        list.hidden = links.length === 0;
+        list.innerHTML = links.map(l => {
+            const name = escapeHTML(l.name || KINDS[l.id.split('/')[0]]);
+            const open = l.id === openId;
+            return `<li>
+                <button type="button" class="spotify-open${open ? ' active' : ''}" data-open="${l.id}" aria-pressed="${open}">
+                    <span class="spotify-name">${name}</span>${l.name ? `<span class="spotify-kind">${KINDS[l.id.split('/')[0]]}</span>` : ''}
+                </button>
+                <button type="button" class="icon-btn spotify-remove" data-remove="${l.id}" title="Remove" aria-label="Remove ${name}">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </li>`;
+        }).join('');
+    }
+
+    function closePlayer() {
+        openId = null;
+        player.hidden = true;
+        player.innerHTML = '';
+    }
+
+    function openLink(id) {
+        openId = id;
+        const kind = id.split('/')[0];
+        const frame = document.createElement('iframe');
+        frame.title = 'Spotify player';
+        frame.height = kind === 'track' || kind === 'episode' ? 152 : 352;
+        // Without encrypted-media Spotify only plays previews
+        frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+        frame.src = `https://open.spotify.com/embed/${id}`;
+        const hint = document.createElement('p');
+        hint.className = 'spotify-note';
+        hint.innerHTML = 'Only hearing short previews? <a href="https://open.spotify.com/" target="_blank" rel="noopener">Log in to Spotify</a> in this browser, then open the link again.';
+        player.replaceChildren(frame, hint);
+        player.hidden = false;
+        render();
+    }
+
+    async function lookUpName(id) {
+        try {
+            const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${id}`)}`);
+            return res.ok ? String((await res.json()).title || '').slice(0, 120) : '';
+        } catch (e) {
+            return ''; // offline, or Spotify can't find it (the player says so itself)
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) { say('Paste a link first. In Spotify, press Share, then Copy link.', true); return; }
+        const id = readLink(text);
+        if (!id) {
+            say(/spotify\.(link|app\.link)/i.test(text)
+                ? 'That\'s a short link. Open it in your browser, then copy the address from there.'
+                : 'That isn\'t a Spotify link. It should start with open.spotify.com.', true);
+            return;
+        }
+        const key = storageKey();
+        const links = getLinks();
+        if (!links.some(l => l.id === id)) {
+            if (links.length >= MAX_LINKS) { say(`You can keep ${MAX_LINKS} links. Remove one to add another.`, true); return; }
+            saveLinks([{ id, name: '' }, ...links]);
+        }
+        input.value = '';
+        say(HELP);
+        openLink(id);
+
+        const name = await lookUpName(id);
+        if (!name || key !== storageKey()) return; // no name, or someone else signed in meanwhile
+        saveLinks(getLinks().map(l => l.id === id ? { ...l, name } : l));
+        render();
+    });
+
+    input.addEventListener('input', () => { if (note.classList.contains('error')) say(HELP); });
+
+    list.addEventListener('click', (e) => {
+        const remove = e.target.closest('[data-remove]');
+        if (remove) {
+            const id = remove.dataset.remove;
+            saveLinks(getLinks().filter(l => l.id !== id));
+            if (openId === id) closePlayer();
+            render();
+            input.focus();
+            return;
+        }
+        const open = e.target.closest('[data-open]');
+        if (!open) return;
+        const id = open.dataset.open;
+        if (id === openId) { closePlayer(); render(); } else openLink(id);
+        list.querySelector(`[data-open="${id}"]`)?.focus();
+    });
+
+    // Only one thing plays at a time. The page can't see inside Spotify's player, so a click into it
+    // counts as pressing play there, and starting a Zen sound reloads the player, which stops it.
+    let spotifyUsed = false;
+    window.addEventListener('blur', () => setTimeout(() => {
+        if (!openId || document.activeElement !== player.firstElementChild) return;
+        spotifyUsed = true;
+        if (isMusicPlaying) toggleMusic();
+    }));
+    window.stopSpotify = () => {
+        if (!openId || !spotifyUsed) return;
+        spotifyUsed = false;
+        openLink(openId);
+    };
+
+    // Another account signed in: show its links, not the last person's
+    window.refreshSpotify = () => {
+        if (shownFor === storageKey()) return;
+        shownFor = storageKey();
+        closePlayer();
+        say(HELP);
+        render();
+    };
+    window.refreshSpotify();
+})();
 
 // --- Real-time Clock Logic ---
 function updateClock() {

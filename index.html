@@ -7,7 +7,7 @@
          EmailJS, Supabase for accounts and chat, and the CDN for the text-recognition files),
          so injected code can't leak keys elsewhere. Pictures may load from any https site
          (for picture links in notes). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://api.groq.com https://api.emailjs.com https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://api.groq.com https://api.emailjs.com https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://open.spotify.com data: blob:; frame-src 'self' https://open.spotify.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#EEF1F7">
     <title>Procrastinote | Educational Planner</title>
@@ -1428,6 +1428,18 @@
                                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
                                 <span><strong>Keep it low.</strong> Loud tones can hurt your ears.</span>
                             </p>
+                        </div>
+
+                        <!-- Spotify's own player, from a pasted link. Nothing loads from Spotify until a link is opened. -->
+                        <div class="spotify-box" id="spotify-box">
+                            <h4>Your Spotify</h4>
+                            <form id="spotify-form" class="spotify-form" novalidate>
+                                <input type="text" id="spotify-link" inputmode="url" placeholder="Paste a Spotify link" aria-label="Spotify link" aria-describedby="spotify-note" autocomplete="off" autocapitalize="off" spellcheck="false">
+                                <button type="submit" class="btn primary-btn btn-sm">Add</button>
+                            </form>
+                            <p id="spotify-note" class="spotify-note" role="status">In Spotify, press Share, then Copy link.</p>
+                            <ul id="spotify-list" class="spotify-list" hidden></ul>
+                            <div id="spotify-player" class="spotify-player" hidden></div>
                         </div>
                     </div>
 
