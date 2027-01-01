@@ -11,7 +11,22 @@
 
     const kit = window.LearnVisuals.kit;
     const { escape, rich } = kit;
-    const INK = '#2B2A3A';
+    const INK = '#2A2730';
+
+    // ---------- Colours ----------
+    // The drawings are written in plain bright colours and calmed down here, so every place, thing and person matches
+    const full = c => (/^#[0-9a-f]{3}$/i.test(c) ? `#${[...c.slice(1)].map(x => x + x).join('')}` : c);
+    const rgb = c => [1, 3, 5].map(i => parseInt(full(c).slice(i, i + 2), 16));
+    const hex = a => `#${a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
+    const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+    const light = c => { const [r, g, b] = rgb(c); return (r * 0.3 + g * 0.59 + b * 0.11) / 255; };
+    const dim = (c, t = 0.25) => mix(c, '#1A1420', t);
+    const calm = (c, keep = 0.6) => { // less colour, a little warmer and darker
+        const g = light(c) * 255, soft = rgb(c).map(v => g + (v - g) * keep);
+        return mix(hex(soft), '#6B5D50', light(c) > 0.9 ? 0.05 : 0.13);
+    };
+    const calmed = new Map();
+    const toned = s => s.replace(/#(?:[0-9a-f]{6}|fff)(?![0-9a-z])/gi, c => { if (!calmed.has(c)) calmed.set(c, calm(c)); return calmed.get(c); });
 
     // ---------- Places ----------
     // On an 800 x 450 board. People stand at y = 412
@@ -19,38 +34,53 @@
     const dot = (x, y, r, fill, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}></circle>`;
     const oval = (x, y, rx, ry, fill, more = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${more}></ellipse>`;
     const path = (d, fill = 'none', more = '') => `<path d="${d}" fill="${fill}" ${more}></path>`;
-    const line = (d, colour, width = 4) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"></path>`;
+    const line = (d, colour, width = 4, more = '') => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}></path>`;
     const put = (x, y, s, inside, cls = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">${inside}</g></g>`;
     const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+    // Light and shadow. stops: [[how far, colour, how strong], ...]
+    let washes = 0;
+    const fade = (kind, where, stops, draw) => { const id = `tn-wash-${++washes}`; return `<${kind} id="${id}" ${where}>${stops.map(([at, c, o]) => `<stop offset="${at}" stop-color="${c}" stop-opacity="${o}"></stop>`).join('')}</${kind}>${draw(`url(#${id})`)}`; };
+    const wash = (x, y, w, h, stops, across) => fade('linearGradient', across ? 'x1="0" y1="0" x2="1" y2="0"' : 'x1="0" y1="0" x2="0" y2="1"', stops, f => box(x, y, w, h, f));
+    const glow = (x, y, r, c, strong = 0.6) => fade('radialGradient', '', [[0, c, strong], [0.35, c, strong * 0.45], [1, c, 0]], f => dot(x, y, r, f));
 
-    const air = (a = '#9BDCFF', b = '#D9F3FF') => box(-400, -400, 1600, 900, a) + oval(400, 330, 760, 190, b);
-    const sun = (x = 690, y = 70) => `<g class="tn-sun">${dot(x, y, 58, '#FFE58A', 'opacity=".45"')}${dot(x, y, 38, '#FFD23F')}</g>`;
-    const cloud = (x, y, s = 1, c = '#fff') => put(x, y, s, oval(0, 0, 50, 21, c) + dot(-20, -13, 21, c) + dot(12, -20, 26, c), 'tn-cloud');
-    const hills = (c1, c2, y = 300) => oval(170, y + 90, 330, 130, c1) + oval(610, y + 100, 380, 150, c2);
-    const ground = (c, y = 340, d = '') => box(-400, y, 1600, 600, c) + (d ? oval(400, y + 2, 640, 9, d) : '');
-    const tree = (x, y, s = 1, c = '#4FAE5B') => put(x, y, s, box(-8, -64, 16, 66, '#8A5A3C', 5) + `<g class="tn-sway">${dot(-24, -84, 32, c)}${dot(24, -84, 32, c)}${dot(0, -112, 38, c)}${dot(-10, -118, 14, '#fff', 'opacity=".14"')}</g>`);
-    const pine = (x, y, s = 1, c = '#2F7D5B') => put(x, y, s, box(-6, -22, 12, 24, '#7A4E34') + path('M0 -140 L34 -76 H-34Z M0 -108 L42 -44 H-42Z M0 -76 L50 -14 H-50Z', c));
-    const palm = (x, y, s = 1) => put(x, y, s, line('M0 0 Q14 -60 4 -120', '#9A6B43', 12) + `<g class="tn-sway">${['M4 -120 Q-40 -150 -70 -110', 'M4 -120 Q50 -152 78 -112', 'M4 -120 Q-28 -170 -62 -160', 'M4 -120 Q36 -172 68 -160'].map(d => line(d, '#3F9E5A', 13)).join('')}</g>`);
-    const windowOf = (x, y, w = 24, h = 26, c = '#BDE7FF') => box(x, y, w, h, c, 3, `stroke="${INK}" stroke-opacity=".25" stroke-width="3"`);
-    const house = (x, y, s = 1, wall = '#FFE3B8', roof = '#D9694B') => put(x, y, s, box(-60, -80, 120, 80, wall, 3) + path('M-76 -76 L0 -132 L76 -76Z', roof) + box(-13, -46, 26, 46, '#8A5A3C', 3) + windowOf(-48, -58) + windowOf(24, -58));
-    const hut = (x, y, s = 1) => put(x, y, s, box(-52, -62, 104, 62, '#D9A066', 4) + path('M-78 -56 Q0 -150 78 -56Z', '#C08A3E') + line('M-50 -74 L-60 -58 M-22 -96 L-28 -58 M8 -100 L6 -58 M36 -84 L42 -58', '#A8742E', 4) + box(-14, -44, 28, 44, '#6E4529', 3));
-    const block = (x, y, w, h, c) => box(x, y - h, w, h, c, 4) + many(Math.floor(h / 38), r => many(Math.floor(w / 30), i => windowOf(x + 9 + i * 30, y - h + 12 + r * 36, 14, 18, (r + i) % 3 ? '#FFF1B0' : '#BDE7FF')));
-    const crops = (y, c = '#F2C14E', stem = '#8BA63A') => many(4, r => many(17, i => `<g class="tn-sway" style="animation-delay:-${(i * 7 + r * 5) % 13 / 4}s">${line(`M${-20 + i * 52 + r * 18} ${y + r * 21} v-28`, stem, 4)}${oval(-20 + i * 52 + r * 18, y - 32 + r * 21, 6, 13, c)}</g>`));
-    const flag = (x, y, c = '#E5484D', s = 1) => put(x, y, s, line('M0 0 V-120', '#7A5A44', 6) + `<g class="tn-flag">${path('M2 -118 q22 -12 42 0 t42 0 v44 q-20 12 -42 0 t-42 0z', c)}</g>`);
-    const dome = (x, y, s, c) => put(x, y, s, box(-150, -84, 300, 84, c, 3) + many(9, i => box(-138 + i * 32, -74, 12, 74, '#fff', 3, 'opacity=".75"')) + box(-164, -98, 328, 18, '#fff', 4) + path('M-62 -98 Q-62 -176 0 -182 Q62 -176 62 -98Z', c) + box(-5, -212, 10, 34, '#fff') + box(-170, -8, 340, 12, '#EADFC8', 3));
-    const wave = (y, c, slow = '') => `<g class="tn-wave ${slow}">${path(`M-500 ${y} ${'q 30 -16 60 0 t 60 0 '.repeat(15)} V900 H-500Z`, c)}</g>`;
-    const ship = (x, y, s = 1) => put(x, y, s, path('M-110 -28 H112 L84 26 H-80Z', '#8A4F34') + box(-110, -36, 222, 10, '#B9714B', 4) + line('M-30 -34 V-168 M46 -34 V-138', '#6E4529', 7) + path('M-26 -160 Q34 -124 -26 -60Z M50 -132 Q94 -104 50 -54Z', '#FFF6E3') + path('M-34 -150 Q-84 -112 -34 -60Z', '#F3E2BF') + path('M-30 -186 l28 9 l-28 9z', '#E5484D'), 'tn-bob');
+    const air = (a = '#9BDCFF', b = '#D9F3FF') => box(-400, -400, 1600, 900, b) + wash(-400, -60, 1600, 400, [[0, a, 1], [0.55, a, 0.55], [1, b, 0]]) + box(-400, -400, 1600, 341, a);
+    const sun = (x = 690, y = 70) => `<g class="tn-sun">${glow(x, y, 230, '#FFE9B0', 0.85)}</g>${dot(x, y, 25, '#FFF4D2')}`;
+    const cloud = (x, y, s = 1, c = '#fff') => put(x, y, s, path('M-92 12 C-84 2 -66 4 -56 -4 C-46 -18 -24 -16 -16 -8 C-6 -24 24 -24 32 -8 C46 -14 62 -8 66 0 C78 0 90 4 96 12 C60 17 -56 17 -92 12Z', c, 'opacity=".82"') + path('M-92 12 C-50 6 50 7 96 12 C60 18 -56 18 -92 12Z', '#7D8796', 'opacity=".22"'), 'tn-cloud');
+    const hills = (c1, c2, y = 300) => path(`M-400 ${y + 20} C-260 ${y - 30} -120 ${y - 6} 10 ${y - 30} S230 ${y + 6} 370 ${y - 20} S640 ${y - 58} 800 ${y - 22} S1080 ${y + 4} 1200 ${y - 10} V900 H-400Z`, c1, 'opacity=".72"')
+        + path(`M-400 ${y + 40} C-220 ${y + 4} -60 ${y + 30} 90 ${y + 10} S360 ${y + 34} 520 ${y + 12} S780 ${y - 6} 920 ${y + 16} S1120 ${y + 30} 1200 ${y + 20} V900 H-400Z`, c2)
+        + (rgb(c2)[1] <= rgb(c2)[0] ? '' : line(many(46, i => `M${-30 + i * 19} ${y + 27 + Math.sin(i * 0.45) * 7} v-${4 + (i * 7) % 8}`), '#4E6B45', 9, 'opacity=".55"'));
+    const ground = (c, y = 340, d = '') => box(-400, y, 1600, 600, c) + (d ? box(-400, y, 1600, 7, d) : '') + wash(-400, y, 1600, 130, [[0, '#FFF2D8', 0.16], [0.3, '#000000', 0], [1, '#000000', 0.34]]);
+    const LEAVES = 'M-46 -76 C-62 -92 -50 -116 -32 -116 C-30 -140 2 -150 16 -132 C38 -138 56 -114 44 -98 C58 -84 42 -62 24 -68 C12 -54 -10 -56 -18 -66 C-32 -56 -48 -62 -46 -76Z';
+    const tree = (x, y, s = 1, c = '#4FAE5B') => put(x, y, s, path('M-7 2 C-4 -24 -5 -44 -9 -70 H9 C5 -44 5 -24 9 2Z', '#7A5A45') + line('M0 -48 L-18 -74 M1 -56 L18 -80', '#7A5A45', 5) + `<g class="tn-sway">${path(LEAVES, c)}${path('M-46 -76 C-34 -70 -22 -76 -14 -70 C2 -62 22 -74 44 -84 C52 -72 40 -62 24 -68 C12 -54 -10 -56 -18 -66 C-32 -56 -48 -62 -46 -76Z', '#000000', 'opacity=".2"')}${path('M-26 -112 C-22 -132 2 -140 12 -126 C4 -124 -8 -120 -12 -108 C-18 -112 -22 -112 -26 -112Z M20 -122 C34 -124 46 -110 38 -100 C34 -108 28 -114 20 -122Z', '#fff', 'opacity=".16"')}</g>`);
+    const pine = (x, y, s = 1, c = '#2F7D5B') => put(x, y, s, box(-4, -22, 8, 24, '#6E4E3C') + path('M0 -152 C4 -136 12 -126 20 -116 L10 -118 C16 -102 26 -92 34 -82 L18 -86 C26 -66 36 -54 46 -44 L26 -50 C32 -34 40 -24 50 -14 H-50 C-40 -24 -32 -34 -26 -50 L-46 -44 C-36 -54 -26 -66 -18 -86 L-34 -82 C-26 -92 -16 -102 -10 -118 L-20 -116 C-12 -126 -4 -136 0 -152Z', c) + path('M0 -152 C-4 -136 -12 -126 -20 -116 L-10 -118 C-16 -102 -26 -92 -34 -82 L-18 -86 C-26 -66 -36 -54 -46 -44 L-26 -50 C-32 -34 -40 -24 -50 -14 H0Z', '#000000', 'opacity=".16"'));
+    const palm = (x, y, s = 1) => put(x, y, s, path('M-5 2 Q6 -60 0 -122 L8 -122 Q18 -60 7 2Z', '#8A6A4C') + `<g class="tn-sway">${['M4 -120 Q-34 -150 -72 -104 Q-36 -128 4 -112Z', 'M4 -120 Q46 -152 80 -106 Q44 -130 4 -112Z', 'M4 -120 Q-24 -172 -66 -162 Q-28 -152 2 -114Z', 'M4 -120 Q34 -174 72 -162 Q38 -152 6 -114Z', 'M4 -120 Q0 -96 -32 -76 Q-14 -106 4 -116Z', 'M4 -120 Q16 -96 44 -78 Q24 -106 6 -116Z'].map((d, i) => path(d, i % 2 ? '#3F8A55' : '#347548')).join('')}</g>`);
+    const windowOf = (x, y, w = 24, h = 26, c = '#BDE7FF') => box(x - 2, y - 2, w + 4, h + 4, '#FFF8EA', 1, 'opacity=".55"') + box(x, y, w, h, c, 1) + path(`M${x} ${y + h} L${x} ${y} H${x + w}Z`, '#000000', 'opacity=".14"') + line(`M${x + w / 2} ${y} v${h}`, '#FFF8EA', 1.5);
+    const house = (x, y, s = 1, wall = '#FFE3B8', roof = '#D9694B') => put(x, y, s, box(-60, -80, 120, 80, wall) + box(18, -80, 42, 80, '#000000', 0, 'opacity=".12"') + path('M-74 -76 L-22 -128 H42 L74 -76Z', roof) + path('M-74 -76 H74 L71 -82 H-68Z', '#000000', 'opacity=".28"') + line('M-52 -92 H60 M-40 -104 H52 M-28 -116 H46', '#000000', 1.5, 'opacity=".16"') + box(30, -140, 12, 26, roof) + box(-13, -46, 24, 46, '#6E4A36') + windowOf(-48, -58, 22, 24) + windowOf(28, -58, 22, 24));
+    const hut = (x, y, s = 1) => put(x, y, s, box(-52, -62, 104, 62, '#D0A070') + box(16, -62, 36, 62, '#000000', 0, 'opacity=".13"') + path('M-76 -52 C-54 -84 -30 -122 0 -128 C30 -122 54 -84 76 -52 C40 -60 -40 -60 -76 -52Z', '#B08A4C') + line('M-56 -62 L-20 -112 M-34 -62 L-10 -118 M-10 -62 L-2 -122 M14 -62 L6 -122 M36 -62 L14 -116 M58 -60 L24 -108', '#7E5F30', 2, 'opacity=".55"') + box(-14, -44, 26, 44, '#4E3426') + windowOf(24, -42, 16, 14, '#5B4A3C'));
+    const block = (x, y, w, h, c) => box(x, y - h, w, h, c) + box(x + w * 0.72, y - h, w * 0.28, h, '#000000', 0, 'opacity=".1"') + box(x - 4, y - h - 5, w + 8, 9, c) + box(x - 4, y - h + 3, w + 8, 3, '#000000', 0, 'opacity=".22"') + many(Math.floor(h / 38), r => many(Math.floor(w / 28), i => box(x + 9 + i * 28, y - h + 15 + r * 36, 12, 19, (r * 3 + i) % 4 ? '#5F7386' : '#F3DFA8') + box(x + 8 + i * 28, y - h + 34 + r * 36, 14, 2.5, '#FFF8EA', 0, 'opacity=".5"')));
+    const crops = (y, c = '#F2C14E', stem = '#8BA63A') => many(5, r => { // one drawing for each row, so it's light to move
+        const at = many(64, i => { const x = -60 + i * 15 + (r * 7) % 15, h = 30 + (i * 13 + r * 5) % 12; return `M${x} ${y + r * 21} q3 -${h / 2} ${(i % 3) - 1} -${h} `; });
+        const ears = many(64, i => { const x = -60 + i * 15 + (r * 7) % 15, h = 30 + (i * 13 + r * 5) % 12; return `M${x + (i % 3) - 1} ${y + r * 21 - h} l${(i % 3) - 1} -11 `; });
+        return `<g class="tn-blow" style="animation-delay:-${r * 0.7}s">${line(at, stem, 2.4)}${line(ears, c, 5)}</g>`;
+    });
+    const flag = (x, y, c = '#E5484D', s = 1) => put(x, y, s, line('M0 0 V-120', '#7A5A44', 4) + `<g class="tn-flag">${path('M2 -118 q22 -10 42 0 t42 0 v44 q-20 10 -42 0 t-42 0z', c)}${path('M2 -118 q22 -10 42 0 v44 q-20 -10 -42 0z', '#000000', 'opacity=".1"')}</g>`);
+    const dome = (x, y, s, c) => put(x, y, s, box(-150, -84, 300, 84, c) + many(9, i => box(-138 + i * 32, -74, 12, 74, '#FFF8EA', 0, 'opacity=".8"') + box(-130 + i * 32, -74, 4, 74, '#000000', 0, 'opacity=".16"')) + box(-164, -98, 328, 16, '#FFF8EA') + box(-164, -84, 328, 4, '#000000', 0, 'opacity=".2"') + path('M-62 -98 Q-62 -176 0 -182 Q62 -176 62 -98Z', c) + path('M12 -181 Q62 -172 62 -98 H24 Q34 -150 12 -181Z', '#000000', 'opacity=".14"') + box(-4, -206, 8, 28, '#FFF8EA') + box(-170, -8, 340, 12, '#EADFC8'));
+    const wave = (y, c, slow = '') => `<g class="tn-wave ${slow}">${path(`M-500 ${y} ${'q 30 -12 60 0 t 60 0 '.repeat(15)} V900 H-500Z`, c)}${line(`M-500 ${y + 1} ${'q 30 -12 60 0 t 60 0 '.repeat(15)}`, '#EAF6FF', 2, 'opacity=".4"')}</g>`;
+    const ship = (x, y, s = 1) => put(x, y, s, path('M-110 -28 C-60 -18 60 -18 116 -34 L88 26 H-78Z', '#6E4331') + line('M-98 -14 C-50 -6 50 -6 106 -18 M-90 2 C-50 8 50 8 98 0', '#4A2C20', 2) + line('M-30 -24 V-172 M46 -24 V-142 M-66 -140 H6 M14 -116 H80', '#5A3C2A', 5) + path('M-64 -138 H4 Q16 -100 2 -52 H-62 Q-46 -100 -64 -138Z', '#F4EAD2') + path('M16 -114 H78 Q88 -84 76 -46 H16 Q28 -82 16 -114Z', '#E9DCBE') + path('M-34 -138 H4 Q16 -100 2 -52 H-34 Q-20 -96 -34 -138Z', '#000000', 'opacity=".08"') + path('M-30 -188 l28 8 l-28 8z', '#C4443C'), 'tn-bob');
     const smoke = (x, y, c = '#8C93A3') => many(4, i => dot(x, y, 15, c, `class="tn-smoke" style="animation-delay:-${i * 0.9}s"`));
-    const gear = (x, y, r, c) => `<g transform="translate(${x} ${y})"><g class="tn-spin">${many(8, i => box(-r * 0.17, -r * 1.22, r * 0.34, r * 0.5, c, 3, `transform="rotate(${i * 45})"`))}${dot(0, 0, r, c)}${dot(0, 0, r * 0.42, '#fff', 'opacity=".55"')}</g></g>`;
-    const inside = (wall, floor, trim = '#fff') => box(-400, -400, 1600, 900, wall) + box(-400, 326, 1600, 600, floor) + box(-400, 318, 1600, 11, trim, 0, 'opacity=".55"');
-    const frame = (x, y, w, h, c = '#BDE7FF', inner = '') => box(x - 7, y - 7, w + 14, h + 14, '#A36B45', 5) + box(x, y, w, h, c, 2) + inner;
+    const gear = (x, y, r, c) => `<g transform="translate(${x} ${y})"><g class="tn-spin">${many(12, i => box(-r * 0.12, -r * 1.16, r * 0.24, r * 0.4, c, 1, `transform="rotate(${i * 30})"`))}${dot(0, 0, r, c)}${dot(0, 0, r * 0.78, 'none', 'stroke="#000000" stroke-width="2" opacity=".25"')}${dot(0, 0, r * 0.3, '#2A2730')}</g></g>`;
+    const inside = (wall, floor, trim = '#fff') => box(-400, -400, 1600, 900, wall) + wash(-400, -400, 1600, 726, [[0, '#FFF2D8', 0.2], [0.45, '#FFF2D8', 0.06], [1, '#000000', 0.26]], true) + wash(-400, -230, 1600, 380, [[0, '#000000', 0.34], [1, '#000000', 0]])
+        + box(-400, 326, 1600, 600, floor) + line(many(13, i => `M${400 + (i - 6) * 84} 330 L${400 + (i - 6) * 190} 470 `), '#000000', 1.6, 'opacity=".14"') + wash(-400, 326, 1600, 130, [[0, '#000000', 0.2], [0.25, '#000000', 0.02], [1, '#000000', 0.3]]) + box(-400, 312, 1600, 15, trim, 0, 'opacity=".4"') + box(-400, 326, 1600, 2, '#000000', 0, 'opacity=".3"');
+    const frame = (x, y, w, h, c = '#BDE7FF', inner = '') => box(x - 5, y - 2, w + 14, h + 12, '#000000', 1, 'opacity=".18"') + box(x - 7, y - 7, w + 14, h + 14, '#7A5440', 1) + box(x, y, w, h, c) + inner;
     let late = false; // windows show the night when the scene's sky is 'dark' or 'late' ('late' leaves the lights on)
-    const pane = (x, y) => frame(x, y, 110, 100, late ? '#2B3566' : '#AEE3FF', dot(x + 84, y + 24, 13, late ? '#FFF2C2' : '#FFD23F') + (late ? dot(x + 20, y + 20, 2, '#fff') + dot(x + 38, y + 34, 2, '#fff') + dot(x + 66, y + 14, 2, '#fff') : '') + oval(x + 40, y + 98, 40, 26, late ? '#3E5B5E' : '#7CC576') + box(x + 52, y, 6, 100, '#A36B45') + box(x, y + 47, 110, 6, '#A36B45'));
-    const table = (x, y, w, c = '#B9774A') => box(x - w / 2, y, w, 15, c, 5) + box(x - w / 2 + 12, y + 14, 12, 66, '#8E5633') + box(x + w / 2 - 24, y + 14, 12, 66, '#8E5633');
-    const shelf = (x, y, w, rows = 3) => box(x, y, w, rows * 54 + 8, '#9C6440', 5) + many(rows, r => box(x + 7, y + 7 + r * 54, w - 14, 46, '#6E4529', 2) + many(Math.floor((w - 20) / 15), i => box(x + 11 + i * 15, y + 14 + r * 54 + (i * 7 + r * 5) % 11, 11, 39 - (i * 7 + r * 5) % 11, ['#E5484D', '#5B8DEF', '#FFD23F', '#3DB88B', '#B07BE0'][(i + r * 2) % 5], 1)));
-    const lamp = (x, y = 0) => line(`M${x} -20 V${y + 46}`, INK, 3) + path(`M${x - 28} ${y + 70} Q${x} ${y + 22} ${x + 28} ${y + 70}Z`, '#FFB84D') + oval(x, y + 72, 20, 6, '#FFF6CF');
-    const bars = many(15, i => box(-10 + i * 58, -20, 9, 380, '#59616F', 3));
-    const engine = put(520, 372, 1.05, box(-300, -92, 130, 76, '#3DB88B', 6) + box(-160, -92, 130, 76, '#FFB84D', 6) + many(6, i => windowOf(-288 + i * 40 + (i > 2 ? 20 : 0), -78, 26, 30)) + box(-20, -78, 128, 62, '#D9483B', 8) + box(-20, -124, 54, 100, '#B8372B', 6) + windowOf(-8, -112, 30, 28) + box(74, -112, 20, 40, INK, 4) + path('M108 -40 l26 26 h-26z', INK) + many(8, i => dot(-282 + i * 55, -10, 16, INK) + dot(-282 + i * 55, -10, 6, '#C8CEDA')) + smoke(84, -124), 'tn-chug');
+    const pane = (x, y) => frame(x, y, 110, 100, late ? '#2B3566' : '#C4E2F2', (late ? dot(x + 84, y + 24, 10, '#FFF2C2') + dot(x + 20, y + 20, 1.5, '#fff') + dot(x + 38, y + 34, 1.5, '#fff') + dot(x + 66, y + 14, 1.5, '#fff') : '')
+        + path(`M${x} ${y + 100} V${y + 74} C${x + 24} ${y + 62} ${x + 44} ${y + 78} ${x + 66} ${y + 68} S${x + 98} ${y + 66} ${x + 110} ${y + 72} V${y + 100}Z`, late ? '#34465A' : '#8FB08A') + box(x + 53, y, 4, 100, '#7A5440') + box(x, y + 48, 110, 4, '#7A5440') + box(x - 11, y + 104, 132, 7, '#8E6650'))
+        + path(`M${x} ${y} H${x + 110} L${x + 330} 450 H${x + 130}Z`, late ? '#8FA5D8' : '#FFEFC4', `opacity="${late ? 0.06 : 0.13}"`);
+    const table = (x, y, w, c = '#A9734F') => box(x - w / 2, y, w, 10, c, 1) + box(x - w / 2, y + 9, w, 4, '#000000', 0, 'opacity=".3"') + box(x - w / 2 + 12, y + 13, 9, 68, '#6E4836') + box(x + w / 2 - 21, y + 13, 9, 68, '#6E4836');
+    const shelf = (x, y, w, rows = 3) => box(x, y, w, rows * 54 + 8, '#7E5440', 1) + many(rows, r => box(x + 7, y + 7 + r * 54, w - 14, 46, '#4A3026') + many(Math.floor((w - 20) / 11), i => box(x + 11 + i * 11, y + 14 + r * 54 + (i * 7 + r * 5) % 13, 9, 39 - (i * 7 + r * 5) % 13, ['#A4483F', '#4E6E96', '#C4A05A', '#5B8570', '#7A6490', '#8E7A62'][(i * 5 + r * 2) % 6])) + box(x + 7, y + 53 + r * 54, w - 14, 3, '#000000', 0, 'opacity=".3"'));
+    const lamp = (x, y = 0) => line(`M${x} -400 V${y + 46}`, INK, 2) + path(`M${x - 24} ${y + 68} C${x - 20} ${y + 50} ${x - 8} ${y + 44} ${x} ${y + 44} S${x + 20} ${y + 50} ${x + 24} ${y + 68}Z`, '#4A5058') + oval(x, y + 68, 20, 3, '#FFF1C4') + glow(x, y + 78, 190, '#FFE6B0', 0.36);
+    const bars = many(15, i => box(-10 + i * 58, -400, 6, 760, '#454B57') + box(-9 + i * 58, -400, 1.5, 760, '#fff', 0, 'opacity=".25"'));
+    const engine = put(520, 372, 1.05, box(-300, -92, 130, 76, '#5B7A6C', 2) + box(-160, -92, 130, 76, '#A98A5B', 2) + many(6, i => windowOf(-288 + i * 40 + (i > 2 ? 20 : 0), -78, 26, 26)) + box(-300, -24, 270, 6, '#000000', 0, 'opacity=".22"') + box(-20, -74, 128, 56, '#3E3A42', 3) + box(-20, -62, 128, 4, '#A4483F') + box(-20, -120, 50, 96, '#4E4650', 2) + box(-26, -126, 64, 8, '#2F2B33', 2) + windowOf(-8, -108, 26, 26) + box(78, -106, 16, 34, INK, 1) + box(74, -110, 24, 6, INK) + oval(52, -76, 12, 9, '#8A7448') + path('M108 -40 l26 26 h-26z', INK) + many(8, i => dot(-282 + i * 55, -10, 15, INK) + dot(-282 + i * 55, -10, 11, '#6B6F78') + dot(-282 + i * 55, -10, 4, INK)) + smoke(86, -118), 'tn-chug');
 
     const PLACES = {
         field: () => air() + sun() + cloud(150, 80) + cloud(430, 56, 0.8) + hills('#A8DB8F', '#8FCF7C') + house(610, 336, 0.7) + tree(700, 340, 0.8) + ground('#A8763E', 336) + crops(366),
@@ -75,7 +105,7 @@
         parliament: () => air() + sun(120, 66) + cloud(600, 60) + dome(400, 344, 1.28, '#E9CFA0') + flag(150, 344, '#FF9A3C', 1.1) + flag(630, 344, '#3DB88B', 1.1) + ground('#A9D98C', 342, '#BFE6A6') + path('M340 344 H460 L560 460 H240Z', '#EADFC8'),
         meeting: () => inside('#4F6D9C', '#3C4F78', '#FFD23F') + many(7, i => flag(70 + i * 112, 236, ['#E5484D', '#5B8DEF', '#FFD23F', '#3DB88B', '#B07BE0', '#FF9A3C', '#fff'][i], 0.95)) + oval(400, 440, 400, 74, '#8E5633') + oval(400, 428, 400, 70, '#B9774A'),
         court: () => inside('#E8D3B0', '#A36B45') + box(240, 200, 320, 130, '#8E5633', 6) + box(224, 188, 352, 20, '#6E4529', 4) + put(400, 128, 1, line('M0 -72 V26 M-60 -52 H60 M-28 28 H28', '#C99A2E', 7) + path('M-88 -4 a28 18 0 0 0 56 0z M32 -4 a28 18 0 0 0 56 0z', '#FFD23F') + line('M-60 -52 L-86 -4 M-60 -52 L-34 -4 M60 -52 L34 -4 M60 -52 L86 -4', '#C99A2E', 3)) + pane(70, 90) + pane(620, 90),
-        prison: () => inside('#8B93A2', '#6B7280') + many(6, r => many(10, i => box(i * 84 - (r % 2) * 42, 20 + r * 50, 80, 46, '#969EAD', 3))) + bars + box(-20, 100, 840, 9, '#59616F'),
+        prison: () => inside('#8B93A2', '#6B7280') + many(10, r => many(10, i => box(i * 84 - (r % 2) * 42, r * 50 - 180, 80, 46, '#969EAD', 3))) + bars + box(-20, 100, 840, 9, '#59616F'),
         room: () => inside('#FFE1C2', '#C98E5E') + pane(110, 90) + frame(560, 86, 96, 74, '#FFF6E3', path('M566 156 l28 -40 20 24 14 -16 22 32z', '#7CC576')) + lamp(400) + box(596, 246, 130, 84, '#6F9BE8', 14) + box(580, 280, 162, 56, '#5B8DEF', 14) + oval(400, 412, 220, 26, '#E99A8B'),
         poor: () => inside('#C9B79C', '#9A7B58') + pane(120, 100) + line('M330 60 l24 30 -14 24 20 26 M620 210 l-18 26 16 20', '#A08B6C', 5) + table(600, 300, 170, '#A9774D') + box(560, 288, 26, 14, '#E8D3B0', 3) + line('M690 20 q-40 40 -90 0', '#8C7A5E', 3),
         bedroom: () => inside('#B9C8F0', '#A98BC4') + pane(90, 80) + lamp(380) + box(470, 220, 24, 130, '#8E5633', 6) + box(480, 290, 270, 62, '#F7F3FF', 10) + box(560, 284, 196, 72, '#7F9CF0', 12) + box(494, 268, 74, 34, '#fff', 14) + box(740, 262, 20, 100, '#8E5633', 6),
@@ -89,10 +119,10 @@
         road: () => air() + sun(120, 66) + cloud(420, 60) + hills('#A8DB8F', '#8FCF7C') + tree(60, 340, 0.8) + tree(740, 340, 0.9) + ground('#8D94A3', 342) + `<g class="tn-road">${many(12, i => box(-100 + i * 104, 424, 56, 6, '#fff', 3))}</g>` + put(520, 400, 1.05, box(-190, -120, 170, 96, '#F0A03C', 6) + path('M-14 -94 H38 L62 -56 V-24 H-14Z', '#D9483B') + path('M-2 -84 H32 L46 -56 H-2Z', '#BDE7FF') + many(3, i => dot([-150, -70, 32][i], -20, 20, INK) + dot([-150, -70, 32][i], -20, 8, '#C8CEDA')), 'tn-chug'),
         battle: () => air('#F2B48C', '#F9D9B8') + smoke(140, 230, '#B79C93') + smoke(640, 220, '#B79C93') + hills('#B99A6C', '#A5875B') + ground('#9A7B52', 340) + flag(90, 350, '#3D6FE5', 1.2) + flag(640, 350, '#D9483B', 1.2) + put(330, 390, 0.9, box(-20, -50, 110, 26, '#4A4F5B', 12, 'transform="rotate(-14)"') + dot(0, -14, 26, '#7A4E34') + dot(0, -14, 9, '#C8CEDA')),
         polling: () => inside('#FFE9C7', '#CDA274') + box(120, 40, 560, 54, '#5B8DEF', 8) + `<text x="400" y="78" class="tn-sign">VOTE HERE</text>` + many(2, i => box(110 + i * 440, 126, 140, 206, '#8FB8F0', 5) + box(120 + i * 440, 138, 120, 90, '#6E97DA', 4)) + table(400, 316, 200) + box(352, 236, 96, 82, '#EDF2FA', 5, 'stroke="#8D94A3" stroke-width="5"') + box(380, 230, 40, 8, INK, 3) + `<g class="tn-vote">${box(386, 196, 28, 38, '#FFFBEF', 2, 'stroke="#8D94A3" stroke-width="2"')}</g>`,
-        globe: () => box(-400, -400, 1600, 900, '#33407A') + many(34, i => dot((i * 137) % 820, (i * 71) % 420, 1.5 + i % 3, '#fff', 'class="tn-twinkle"')) + dot(400, 215, 156, '#5BB5EE') + `<g>${path('M300 120 q40 -44 90 -24 q18 26 -20 42 q-6 40 -46 34 q-34 -14 -24 -52z M430 150 q50 -34 88 6 q14 50 -28 62 q-10 54 -40 40 q-6 -40 -26 -52 q-14 -30 6 -56z M320 250 q36 -10 46 26 q0 46 -26 56 q-30 -36 -20 -82z', '#6CC36A')}</g>` + dot(346, 160, 60, '#fff', 'opacity=".12"') + ground('#5C6AAE', 390),
+        globe: () => box(-400, -400, 1600, 900, '#33407A') + many(44, i => dot((i * 137) % 820, (i * 71) % 590 - 180, 1.5 + i % 3, '#fff', 'class="tn-twinkle"')) + dot(400, 215, 156, '#5BB5EE') + `<g>${path('M300 120 q40 -44 90 -24 q18 26 -20 42 q-6 40 -46 34 q-34 -14 -24 -52z M430 150 q50 -34 88 6 q14 50 -28 62 q-10 54 -40 40 q-6 -40 -26 -52 q-14 -30 6 -56z M320 250 q36 -10 46 26 q0 46 -26 56 q-30 -36 -20 -82z', '#6CC36A')}</g>` + dot(346, 160, 60, '#fff', 'opacity=".12"') + ground('#5C6AAE', 390),
         hospital: () => inside('#DDF3F0', '#B7CFD4') + box(336, 44, 128, 86, '#fff', 8) + box(388, 56, 24, 62, '#E5484D', 3) + box(369, 75, 62, 24, '#E5484D', 3) + pane(100, 90) + pane(590, 90) + box(500, 286, 240, 40, '#fff', 10) + box(490, 240, 14, 110, '#9AA1AE', 4) + box(736, 260, 14, 90, '#9AA1AE', 4) + box(560, 280, 180, 48, '#8FD1C6', 10),
         temple: () => air('#FFD9A8', '#FFEFD6') + sun() + put(210, 344, 1.1, box(-90, -90, 180, 90, '#F0B27A', 4) + path('M-74 -90 Q-40 -200 0 -222 Q40 -200 74 -90Z', '#E59A5C') + dot(0, -230, 10, '#FFD23F') + path('M-22 0 V-46 a22 22 0 0 1 44 0 V0Z', '#8E5633')) + put(590, 344, 1.1, box(-80, -84, 160, 84, '#EAF3EC', 4) + path('M-52 -84 Q-60 -150 0 -168 Q60 -150 52 -84Z', '#8FD1C6') + box(-98, -140, 16, 140, '#EAF3EC', 4) + box(82, -140, 16, 140, '#EAF3EC', 4) + path('M-20 0 V-42 a20 20 0 0 1 40 0 V0Z', '#5B9A8D')) + ground('#D9B77A', 342, '#E6C88F'),
-        night: () => box(-400, -400, 1600, 900, '#25305E') + many(30, i => dot((i * 137) % 820, (i * 53) % 270, 1.4 + i % 3, '#fff', 'class="tn-twinkle"')) + dot(660, 80, 40, '#FFF2C2') + dot(644, 70, 36, '#25305E') + block(20, 344, 110, 180, '#3B4678') + block(160, 344, 120, 230, '#435089') + block(520, 344, 100, 170, '#3B4678') + block(650, 344, 130, 240, '#435089') + ground('#39406B', 342),
+        night: () => box(-400, -400, 1600, 900, '#25305E') + many(44, i => dot((i * 137) % 820, (i * 53) % 440 - 180, 1.4 + i % 3, '#fff', 'class="tn-twinkle"')) + dot(660, 80, 40, '#FFF2C2') + dot(644, 70, 36, '#25305E') + block(20, 344, 110, 180, '#3B4678') + block(160, 344, 120, 230, '#435089') + block(520, 344, 100, 170, '#3B4678') + block(650, 344, 130, 240, '#435089') + ground('#39406B', 342),
         clouds: () => air('#8FD2FF', '#CDEEFF') + sun() + cloud(110, 110, 1.2) + cloud(420, 70) + cloud(660, 210, 1.3) + cloud(200, 300, 1.5) + cloud(520, 370, 1.8) + cloud(60, 430, 1.8),
         storm: () => air('#4C5673', '#66718F') + cloud(120, 90, 1.8, '#39415A') + cloud(400, 70, 2.1, '#2F364D') + cloud(680, 110, 1.8, '#39415A') + `<g class="tn-flash">${path('M420 110 l-34 80 h30 l-24 82 70 -104 h-34 l30 -58z', '#FFE58A')}</g>`,
         cockpit: () => air('#8FD2FF', '#CDEEFF') + cloud(200, 120, 1.2) + cloud(560, 90, 1.4) + path('M-400 -400 H1200 V900 H-400Z M70 40 Q400 -10 730 40 L770 250 H30Z', '#4A5570', 'fill-rule="evenodd"') + box(-400, 250, 1600, 400, '#39425A') + many(7, i => dot(110 + i * 98, 306, 30, '#1F2536') + dot(110 + i * 98, 306, 30, 'none', 'stroke="#8D94A3" stroke-width="5"') + line(`M${110 + i * 98} 306 l${i % 2 ? 14 : -10} -14`, '#FF7A59', 4)),
@@ -100,11 +130,11 @@
         lab: () => inside('#DCE6F7', '#A7B0C4') + shelf(50, 60, 180, 3) + box(280, 60, 230, 120, '#fff', 6) + line('M310 150 l40 -50 36 30 50 -54', '#5B8DEF', 6) + table(560, 300, 340, '#8D9CB8') + put(500, 300, 1, path('M-10 -62 h20 v24 l24 38 h-68 l24 -38z', '#BDE7FF') + path('M-20 -18 h40 l14 18 h-68z', '#6CC36A')) + put(610, 300, 1, box(-10, -58, 20, 58, '#FF9A9A', 9)),
         garden: () => air() + sun() + cloud(260, 76) + hills('#A8DB8F', '#8FCF7C') + tree(700, 340, 1.15) + ground('#7FC766', 334, '#98D880') + many(13, i => line(`M${20 + i * 62} 352 v-34`, '#fff', 11)) + line('M-10 330 H820', '#fff', 7) + many(16, i => put(30 + i * 52, 432 - (i % 3) * 13, 1, line('M0 0 v-18', '#4E9A4A', 4) + many(5, k => dot(Math.cos(k * 1.257) * 7, -22 + Math.sin(k * 1.257) * 7, 5, ['#FF7AA2', '#FFD23F', '#B07BE0', '#fff'][i % 4])) + dot(0, -22, 4, '#F0A03C'))),
         cliff: () => air() + sun(120, 74) + cloud(330, 74) + wave(330, '#5BB5EE', 'slow') + wave(376, '#3E9BDC') + path('M330 460 L352 340 Q360 326 380 326 H1200 V460Z', '#9A7B58') + box(368, 318, 800, 20, '#7CC576', 9),
-        space: () => box(-400, -400, 1600, 900, '#1E1B4B') + many(46, i => dot((i * 137) % 820, (i * 61) % 430, 1.3 + i % 3, '#fff', 'class="tn-twinkle"')) + dot(660, 100, 58, '#E2724F') + dot(640, 84, 11, '#C95C3C') + dot(680, 122, 15, '#C95C3C') + ground('#5D4B8C', 356, '#7461A8') + box(80, 190, 200, 166, '#8D94A3', 14) + many(9, i => dot(110 + (i % 3) * 34, 220 + Math.floor(i / 3) * 34, 9, ['#FF7A59', '#FFD23F', '#6CC36A'][i % 3], 'class="tn-twinkle"')),
+        space: () => box(-400, -400, 1600, 900, '#1E1B4B') + many(60, i => dot((i * 137) % 820, (i * 61) % 600 - 180, 1.3 + i % 3, '#fff', 'class="tn-twinkle"')) + dot(660, 100, 58, '#E2724F') + dot(640, 84, 11, '#C95C3C') + dot(680, 122, 15, '#C95C3C') + ground('#5D4B8C', 356, '#7461A8') + box(80, 190, 200, 166, '#8D94A3', 14) + many(9, i => dot(110 + (i % 3) * 34, 220 + Math.floor(i / 3) * 34, 9, ['#FF7A59', '#FFD23F', '#6CC36A'][i % 3], 'class="tn-twinkle"')),
         zoo: () => inside('#A9BBA7', '#C2B08D') + tree(130, 330, 0.9) + bars,
         ruins: () => air('#F2B48C', '#F9D9B8') + many(5, i => box(70 + i * 150, 190 + (i % 2) * 60, 40, 160 - (i % 2) * 60, '#D8C3A0', 4)) + box(60, 176, 210, 20, '#C6AE87', 4) + ground('#C6A06A', 344),
         board: () => box(-400, -400, 1600, 900, '#5667C9') + oval(400, 150, 560, 300, '#6B7CE0') + ground('#4756B0', 372, '#5667C9'),
-        bath: () => inside('#CFEDF2', '#9CC6CF') + many(5, r => many(11, i => box(i * 76 - 16, 10 + r * 62, 70, 56, '#DDF5F8', 4))) + line('M610 250 V200 q0 -20 24 -20 h20 v16', '#8D94A3', 9) + box(330, 262, 330, 100, '#fff', 40) + oval(495, 270, 152, 13, '#8FD2FF') + box(360, 354, 24, 18, '#8D94A3', 6) + box(606, 354, 24, 18, '#8D94A3', 6),
+        bath: () => inside('#CFEDF2', '#9CC6CF') + many(8, r => many(11, i => box(i * 76 - 16, r * 62 - 176, 70, 56, '#DDF5F8', 4))) + line('M610 250 V200 q0 -20 24 -20 h20 v16', '#8D94A3', 9) + box(330, 262, 330, 100, '#fff', 40) + oval(495, 270, 152, 13, '#8FD2FF') + box(360, 354, 24, 18, '#8D94A3', 6) + box(606, 354, 24, 18, '#8D94A3', 6),
         cabin: () => box(-400, -400, 1600, 900, '#E6ECF5') + many(6, i => box(30 + i * 134, 80, 72, 100, late ? '#2B3566' : '#9BDCFF', 34, 'stroke="#B4BECB" stroke-width="8"') + (late ? '' : oval(66 + i * 134, 162, 26, 10, '#fff'))) + box(-400, 24, 1600, 22, '#C2CCDA') + box(-400, 340, 1600, 400, '#7C88A3') + many(6, i => box(6 + i * 140, 232, 104, 124, '#3D6FE5', 16) + box(20 + i * 140, 232, 76, 30, '#fff', 10)),
         teagarden: () => air() + sun() + cloud(240, 70) + path('M-400 300 L120 140 L330 260 L560 120 L800 250 L1200 300Z', '#8FB98A') + ground('#5FA45A', 280) + many(5, r => many(10, i => oval(i * 96 - 20 + (r % 2) * 46, 306 + r * 34, 44, 20, ['#3F8A4B', '#4B9A55'][r % 2]) + oval(i * 96 - 26 + (r % 2) * 46, 299 + r * 34, 24, 8, '#7CC576'))) + tree(120, 310, 0.8) + tree(660, 306, 0.9),
         kitchen: () => inside('#FFF0C9', '#D09B66') + box(40, 50, 210, 100, '#E99A8B', 6) + box(48, 58, 94, 84, '#D9796A', 5) + box(148, 58, 94, 84, '#D9796A', 5) + pane(340, 70) + box(480, 250, 280, 84, '#C98E5E', 5) + box(470, 238, 300, 16, '#EADFC8', 4) + put(570, 238, 1, box(-34, -40, 68, 40, '#8D94A3', 6) + smoke(0, -50, '#E8EDF3'))
@@ -181,66 +211,113 @@
     };
 
     // ---------- People ----------
-    const TOP = 'M-31 -138 A31 32 0 0 1 31 -138 Q22 -156 2 -153 Q-20 -157 -31 -138Z';
+    // About six heads tall, turned a little to the right. Feet at (0, 0), hips at -100, shoulders at -153, the head's middle at -184.
+    // Heads are drawn around (0, 0): the top at -20, the chin at 19, and the face looks right
+    const SKULL = 'M-14 -4 C-15 -17 -7 -21 1 -20.5 C11 -20 15.4 -12 15 -3 C15 2 14.6 6 13.2 10 C11.4 15.6 7.6 19 4 19 C-2 19 -9 14 -12 7 C-13.5 3 -14 0 -14 -4Z';
+    const FRONT = 'M-14.6 5 C-18 -12 -11 -25.5 2 -25 C13 -24.6 17.8 -16 15.8 -4.5 C14.8 -10 11 -14.6 5 -16 C-1 -12.6 -8 -9 -10 -1 C-10.6 2.6 -11.4 5.6 -12.4 8Z'; // parted hair, for women
+    const shine = c => path('M-8 -17 C-3 -22 6 -22 11 -17 C5 -19.6 -2 -19.6 -8 -17Z', '#FFFFFF', `opacity="${light(c) > 0.5 ? 0.3 : 0.13}"`);
     const HAIR = {
-        short: c => path(TOP, c), bald: () => '', side: c => oval(-29, -134, 6, 12, c) + oval(29, -134, 6, 12, c),
-        long: c => path(TOP, c), bun: c => path(TOP, c) + dot(0, -174, 13, c), plait: c => path(TOP, c), curly: c => [[-27, -148], [-15, -162], [2, -168], [19, -161], [28, -147]].map(([x, y]) => dot(x, y, 13, c)).join(''),
-        messy: c => path('M-33 -134 L-40 -154 L-25 -154 L-25 -174 L-9 -163 L2 -180 L11 -163 L27 -172 L26 -154 L40 -152 L32 -134 Q20 -156 0 -152 Q-20 -156 -33 -134Z', c)
+        short: c => path('M-14.4 3 C-18 -13 -10 -25 3 -24.4 C14 -24 18 -15.4 15.8 -6.6 C14.4 -11 12 -13.8 7.4 -13.6 C1 -12.8 -4.6 -13.4 -8 -9.6 C-10 -6 -9.4 -1 -11.4 3.4Z', c) + shine(c),
+        bald: () => '', side: c => path('M-13.6 5 C-17 -4 -15.4 -13 -10.6 -16 C-10.8 -9 -9.4 -3 -11 4.6Z', c) + path('M15 -3 C16.6 -7 16 -11 14 -14 C13.8 -10 14.2 -6 15 -3Z', c),
+        long: c => path(FRONT, c) + shine(c), bun: c => path(FRONT, c) + shine(c), plait: c => path(FRONT, c) + shine(c),
+        curly: c => [[-13, -2, 5], [-15, -9, 6], [-11.6, -16, 6.6], [-5, -21, 7], [3, -22.6, 7], [10.6, -19, 6.6], [15, -12.6, 5], [-4, -14, 6], [4, -15.4, 5]].map(([x, y, r]) => dot(x, y, r, c)).join(''),
+        messy: c => path('M-14.4 3 C-19 -9 -14.6 -19 -9 -21 L-11 -25 L-3 -23.4 L1 -28 L5 -24 L12 -26 L12 -21 C17 -18 18.4 -12 16 -6 C14.4 -8 13.4 -11 11 -12 L8 -8.6 L4.6 -13 L0 -9 L-3.4 -12.6 L-8 -8 C-9.6 -5 -9.6 -1 -11.4 3.4Z', c)
     };
-    const BACK = { long: c => box(-35, -156, 70, 70, c, 28), plait: c => line('M-25 -130 Q-40 -108 -33 -78', c, 13) + dot(-33, -74, 6, '#E5484D') };
+    const BACK = { // hair behind the head and shoulders
+        long: c => path('M-13 -14 C-20 -2 -19 20 -20 37 C-12 43 0 41 9 35 C14 20 15 2 13 -12Z', c) + path('M-13 -14 C-20 -2 -19 20 -20 37 C-15 41 -10 41 -6 41 C-10 20 -10 0 -6 -14Z', '#000000', 'opacity=".18"'),
+        bun: c => dot(-15.4, -1, 7.4, c) + line('M-20 -3 Q-16 -7 -11 -5', '#000000', 1.2, 'opacity=".25"'),
+        plait: c => line('M-11 6 Q-19 16 -18 34 T-17 56', c, 6.4) + line('M-20 20 l5 3 M-21 29 l6 3 M-20 38 l5 3 M-20 46 l5 3', '#000000', 1.3, 'opacity=".3"') + box(-20, 55, 6, 4, '#A4483F')
+    };
     const HATS = {
-        crown: () => put(0, -160, 0.55, THINGS.crown()), straw: () => oval(0, -154, 52, 10, '#E8C36A') + path('M-26 -156 Q-24 -186 0 -186 Q24 -186 26 -156Z', '#F2D488') + box(-26, -163, 52, 7, '#D9483B'),
-        cap: () => path('M-32 -148 A32 28 0 0 1 32 -148Z', '#3D6FE5') + box(4, -153, 42, 8, '#2F56B8', 4), helmet: () => path('M-35 -146 A35 34 0 0 1 35 -146Z', '#6B7A4C') + box(-39, -150, 78, 8, '#56633B', 4),
-        hard: () => path('M-33 -148 A33 32 0 0 1 33 -148Z', '#FFC21F') + box(-39, -152, 78, 8, '#F0A81E', 4) + box(-5, -180, 10, 30, '#F0A81E', 4), turban: () => oval(0, -158, 37, 19, '#F0803C') + line('M-31 -154 Q0 -182 31 -160 M-26 -148 Q6 -168 34 -152', '#D9651E', 4),
-        tophat: () => oval(0, -154, 42, 7, INK) + box(-26, -206, 52, 52, INK, 4) + box(-26, -168, 52, 9, '#D9483B'), bicorne: () => path('M-54 -150 Q0 -210 54 -150 Q0 -168 -54 -150Z', '#27305A') + dot(0, -172, 7, '#E5484D'),
-        police: () => path('M-34 -150 Q-38 -176 0 -178 Q38 -176 34 -150Z', '#2F56B8') + box(-36, -154, 72, 8, INK, 4) + dot(0, -164, 6, '#FFD23F'), topi: () => path('M-33 -148 L-26 -176 L28 -178 L33 -150Z', '#fff', 'stroke="#D5DBE5" stroke-width="3"'),
-        scarf: () => path('M-36 -128 Q-40 -174 0 -174 Q40 -174 36 -128 Q24 -156 0 -156 Q-24 -156 -36 -128Z', '#E5694D'), bonnet: () => path('M-36 -128 Q-42 -176 0 -176 Q42 -176 36 -128 Q24 -154 0 -154 Q-24 -154 -36 -128Z', '#F5D7E3'),
-        pilot: () => path('M-34 -134 Q-38 -174 0 -174 Q38 -174 34 -134 Q24 -154 0 -154 Q-24 -154 -34 -134Z', '#8E5633') + dot(-12, -160, 10, '#BDE7FF', 'stroke="#59616F" stroke-width="4"') + dot(12, -160, 10, '#BDE7FF', 'stroke="#59616F" stroke-width="4"'),
-        space: () => dot(0, -140, 44, '#BDE7FF', 'opacity=".45" stroke="#C8CEDA" stroke-width="6"') + line('M0 -184 V-204', '#C8CEDA', 5) + dot(0, -206, 6, '#FF7A59')
+        crown: () => path('M-14.6 -11 L-16.6 -27 L-8 -19 L-1 -31 L6 -19 L15 -27 L16 -10.6 C6 -15 -6 -15 -14.6 -11Z', '#D9AE48') + path('M-14.6 -11 C-6 -15 6 -15 16 -10.6 L15.8 -14 C6 -18.6 -6 -18.6 -15 -14Z', '#9C7726') + dot(0, -17.4, 2, '#A4303A') + dot(-9, -16.2, 1.4, '#35578F') + dot(9, -16.2, 1.4, '#35578F'),
+        straw: () => path('M-30 -11 C-20 -19 20 -20 31 -12 C22 -6 -18 -5 -30 -11Z', '#CDAA62') + path('M-14 -13 C-15 -27 -8 -32 1 -32 C10 -32 16 -27 15.6 -14 C6 -11 -6 -11 -14 -13Z', '#DDBD7A') + path('M-14 -13 C-14.2 -16 -14 -17 -14 -18 C-5 -15.6 8 -15.6 15.6 -18.6 L15.6 -14 C6 -11 -6 -11 -14 -13Z', '#7E4A3A'),
+        cap: () => path('M-15 -8 C-17 -23 -6 -28 3 -27 C13 -26 17 -19 16 -11 C6 -15 -6 -14 -15 -8Z', '#3E567E') + path('M6 -14 C14 -15.4 24 -12 27 -7.6 C20 -9.4 12 -9.6 5 -9.6Z', '#2A3C5C'),
+        helmet: () => path('M-17 -3 C-20 -22 -8 -30 2 -29.6 C14 -29 20 -20 18 -6 C12 -9 -8 -10 -17 -3Z', '#5C6648') + path('M-17 -3 C-8 -10 12 -9 18 -6 L18.4 -9 C10 -13 -8 -13 -17.6 -6.6Z', '#3D4630') + line('M-12.6 -2 Q-10 14 2 20', '#3A3228', 1.5),
+        hard: () => path('M-16 -7 C-18 -24 -7 -29 2 -28.6 C13 -28 18 -20 17 -9 C6 -13 -7 -12 -16 -7Z', '#D9A93E') + path('M-3 -28 C0 -30 5 -30 8 -28 L9 -12 H-2Z', '#E6BC5A') + path('M-16 -7 C-7 -12 10 -13 21 -7.4 C22 -5.6 20 -5 18 -5.6 C8 -9 -6 -8 -16 -4Z', '#B58A2C'),
+        turban: () => path('M-16 -4 C-22 -20 -12 -32 2 -31.6 C17 -31 22 -19 16.6 -6 C8 -13 -6 -14 -16 -4Z', '#C4703C') + line('M-15 -9 C-6 -20 10 -24 17 -20 M-16.4 -15 C-8 -26 6 -29 12 -28 M-10 -9.6 C0 -15 12 -16 18 -13', '#8E4A22', 1.5, 'opacity=".7"') + path('M-14.6 -5 C-18 2 -19 12 -17 19 L-12 17 C-13 10 -12 2 -11 -4Z', '#A85C2E'),
+        tophat: () => path('M-13 -14 L-14.6 -44 H16 L15 -14Z', '#26232B') + path('M8 -44 H16 L15 -14 H8Z', '#000000', 'opacity=".25"') + path('M-13.4 -20 H15.2 L15 -14 H-13Z', '#7A2F32') + path('M-23 -12 C-14 -17 16 -18 25 -12.6 C16 -9 -14 -8 -23 -12Z', '#26232B'),
+        bicorne: () => path('M-28 -9 C-20 -32 -4 -36 3 -35.6 C12 -35 24 -27 30 -11 C16 -17 -12 -17 -28 -9Z', '#232A45') + line('M-27 -10 C-12 -17.4 16 -17.4 29 -11.6', '#C9A24A', 1.6) + dot(4, -25, 3, '#A4303A') + dot(4, -25, 1.3, '#E9E2D0'),
+        police: () => path('M-17 -14 C-22 -25 -8 -30 3 -29.4 C16 -29 22 -23 17.6 -14 C6 -18 -6 -18 -17 -14Z', '#33466A') + path('M-15.4 -8 L-17 -14 C-6 -18 6 -18 17.6 -14 L16.6 -8.6 C6 -12 -6 -12 -15.4 -8Z', '#1E2740') + path('M4 -10.4 C12 -10.6 20 -8 22 -4.6 C15 -6.6 9 -6.6 3 -6.6Z', '#15151C') + dot(5, -20, 2.4, '#D0B060'),
+        topi: () => path('M-15.6 -8 L-12 -25 C-2 -29 8 -28.6 14 -25.6 L17 -10 C6 -14 -6 -13.6 -15.6 -8Z', '#F1ECE0') + line('M-14 -15 C-4 -20 8 -20 15.6 -17', '#B9B2A2', 1.2),
+        scarf: o => { const c = o.robe ? '#E6DCC8' : calm(o.top || '#B5563F', 0.7); return path('M-14 8 C-22 -14 -10 -28 2 -27 C15 -26 19 -16 16.6 -5 C14 -12 9 -16 3 -16.4 C-4 -15 -9 -8 -9 0 C-9 9 -6 15 0 20 C-6 26 -18 30 -24 26 C-20 20 -15 14 -14 8Z', dim(c, 0.06)) + path('M-14 8 C-22 -14 -10 -28 2 -27 C-8 -22 -13 -10 -11 4 C-10 14 -12 22 -24 26 C-20 20 -15 14 -14 8Z', '#000000', 'opacity=".16"'); },
+        bonnet: () => path('M-15 9 C-23 -12 -12 -28 2 -27.4 C15 -27 20 -16 17.4 -4 C14 -12 9 -16 4 -16 C-4 -15 -9 -8 -9.4 0 C-9.6 5 -10 8 -11 11Z', '#D8C9C4') + line('M16.6 -5 C14 -12 9 -16 4 -16.4 C-4 -15 -9 -8 -9.4 0', '#F4ECE4', 2.6) + line('M-10 9 Q-4 18 2 20', '#A98F94', 1.8),
+        pilot: () => path('M-14 10 C-20 -10 -12 -26 2 -25.4 C14 -25 18.6 -16 16.4 -5 C14 -10 10 -13 5 -13.4 C-3 -13 -8 -8 -8.4 0 C-8.6 5 -8 8 -10 12Z', '#6A4632') + dot(-1, -17, 5.4, '#9DB8C4', 'stroke="#3A332E" stroke-width="2"') + dot(10.6, -17, 4.6, '#9DB8C4', 'stroke="#3A332E" stroke-width="2"'),
+        space: () => dot(1, -2, 27, '#BFD8E4', 'opacity=".3"') + dot(1, -2, 27, 'none', 'stroke="#AEB6C2" stroke-width="2.4"') + line('M-14 -18 Q-8 -26 2 -26', '#FFFFFF', 2.4, 'opacity=".7"') + line('M1 -29 V-42', '#AEB6C2', 2.4) + dot(1, -43, 3, '#C4603C')
     };
-    const MOUTHS = { happy: 'M-11 -124 Q0 -111 11 -124', plain: 'M-8 -121 H8', sad: 'M-10 -117 Q0 -127 10 -117', angry: 'M-10 -118 Q0 -126 10 -118', scared: 'M-10 -118 q5 -6 10 0 t10 0', shock: 'M-6 -119 a6 8 0 1 0 12 0 a6 8 0 1 0 -12 0Z', cry: 'M-10 -116 Q0 -128 10 -116', love: 'M-12 -125 Q0 -109 12 -125Z', sleep: 'M-5 -120 h10', sly: 'M-10 -121 Q4 -112 12 -126' };
+    const MOUTHS = { happy: 'M.6 10 Q4.8 13.4 9 9.8', plain: 'M1.2 11 Q5 11.4 8.6 10.8', sad: 'M1.4 12.4 Q5 9.8 8.6 12', angry: 'M1 11.8 Q4.8 10 8.8 11.4', scared: 'M1.6 11.8 Q5 9.6 8.4 11.6 Q5 13 1.6 11.8Z', shock: 'M2.6 11.6 a2.5 3.1 0 1 0 5 0 a2.5 3.1 0 1 0 -5 0Z', cry: 'M1 12.8 Q5 9 9 12.4', love: 'M.4 9.8 Q4.8 15 9.4 9.4 Q5 11 .4 9.8Z', sleep: 'M2 11.4 H7.6', sly: 'M1.4 11.2 Q5.6 12.4 9.4 8.8' };
     const MOODS = Object.keys(MOUTHS);
     const POSES = ['stand', 'up', 'wave', 'point', 'pray', 'think', 'sit', 'lie', 'write', 'hug', 'run', 'hips', 'work', 'fall', 'sleepy', 'dance', 'hold'];
 
-    const FACE = `<g class="tn-face"><g class="tn-eyes">${dot(-11, -139, 4.2, INK)}${dot(11, -139, 4.2, INK)}${dot(-9.6, -140.6, 1.4, '#fff')}${dot(12.4, -140.6, 1.4, '#fff')}</g>
-        <g class="tn-shut">${line('M-15 -138 q4 4 8 0 M7 -138 q4 4 8 0', INK, 2.6)}</g>
-        ${oval(-19, -128, 5.5, 3.6, '#FF7A7A', 'opacity=".38"')}${oval(19, -128, 5.5, 3.6, '#FF7A7A', 'opacity=".38"')}
-        <path class="tn-brow l" d="M-17 -149 h11" stroke="${INK}" stroke-width="3" stroke-linecap="round"></path><path class="tn-brow r" d="M6 -149 h11" stroke="${INK}" stroke-width="3" stroke-linecap="round"></path>
-        <path class="tn-mouth" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"></path><ellipse class="tn-open" cx="0" cy="-119" rx="7" ry="7" fill="#8C2F39"></ellipse>
-        <g class="tn-tears">${oval(-13, -126, 3, 5, '#5BB5EE')}${oval(13, -126, 3, 5, '#5BB5EE')}</g></g>`;
+    function faceOf(skin, hair, o) {
+        const deep = dim(skin, 0.42), her = o.kind === 'woman', brow = light(hair) > 0.6 ? dim(hair, 0.35) : hair, lip = mix(skin, '#8C2F39', her ? 0.5 : 0.34);
+        const eye = (x, s) => `<g transform="translate(${x} -2.4) scale(${s} 1)">${path('M-3.5 .3 C-2 -2.5 2 -2.6 3.5 -.1 C2 1.9 -2 2 -3.5 .3Z', '#F6F1EA')}${dot(0.6, -0.3, 1.75, '#2E1F1A')}${dot(1.2, -0.9, 0.5, '#FFFFFF')}${line('M-3.7 .3 C-2 -2.7 2 -2.8 3.7 -.2', her ? '#1F1718' : deep, her ? 1.3 : 1)}</g>`;
+        return `<g class="tn-face">${path('M6.4 -4 C8 0 9.6 3 9 5 C8 6.8 6 6.6 4.6 5.8', 'none', `stroke="${deep}" stroke-width="1.15" stroke-linecap="round" opacity=".75"`)}
+            <g class="tn-eyes">${eye(-1.6, 1)}${eye(10.2, 0.78)}</g><g class="tn-shut">${line('M-5 -2 Q-1.6 .4 1.8 -2 M7.6 -2 Q10.2 .2 12.6 -2', dim(skin, 0.6), 1.2)}</g>
+            <path class="tn-brow l" d="M-6 -7.6 Q-2.4 -9.8 1.6 -7.8" fill="none" stroke="${brow}" stroke-width="${her ? 1.2 : 1.9}" stroke-linecap="round"></path><path class="tn-brow r" d="M7.6 -8 Q10.4 -9.6 13 -7.6" fill="none" stroke="${brow}" stroke-width="${her ? 1.1 : 1.7}" stroke-linecap="round"></path>
+            ${light(hair) > 0.52 && !o.small && /^(bald|side|short|bun|messy|undefined)$/.test(String(o.style)) ? line('M-5.6 2.6 q2.4 1.4 4.6 .6 M-1.8 7.4 q-1.6 2.4 -1.2 5 M-3 -13 q5 -1.4 11 0', deep, 0.8, 'opacity=".55"') : ''}
+            <path class="tn-mouth" fill="none" stroke="${o.beard ? mix(lip, '#FFFFFF', 0.15) : lip}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><g class="tn-open">${oval(5, 11.4, 3.4, 2.9, '#4A1E22')}${path('M2.3 10 Q5 9 7.7 10 L7.4 11 H2.6Z', '#F1EAE0')}</g>
+            <g class="tn-tears">${oval(-2.4, 2, 1, 2, '#BFE0F2')}${oval(10.6, 2, 1, 2, '#BFE0F2')}</g></g>`;
+    }
 
-    function person(o) {
-        const skin = o.skin || '#C98A5B', top = o.top || '#5B8DEF', low = o.low || '#4A5570', hair = o.hair || '#2B2430', long = o.dress || o.robe;
-        const leg = x => `<g transform="translate(${x} -52)"><g class="tn-leg ${x < 0 ? 'l' : 'r'}">${line('M0 0 V44', low, 15)}${oval(3, 49, 12, 6.5, o.shoes || '#3A3340')}</g></g>`;
-        const arm = x => `<g transform="translate(${x} -96)"><g class="tn-arm ${x < 0 ? 'l' : 'r'}">${line('M0 0 V28', top, 14)}${line('M0 27 V38', skin, 11)}${dot(0, 43, 8, skin)}${x > 0 && o.hold ? put(0, 48, 0.5, THINGS[o.hold]()) : ''}</g></g>`;
-        const style = HAIR[o.style] ? o.style : 'short';
-        return `<g class="tn-legs">${leg(-10)}${leg(10)}</g><g class="tn-body">${(BACK[style] || (() => ''))(hair)}
-            ${box(-23, -108, 46, 62, top, 15)}${long ? path(`M-23 -84 H23 L36 ${o.robe ? -8 : -26} Q0 ${o.robe ? 0 : -16} -36 ${o.robe ? -8 : -26}Z`, o.dress || o.robe) : box(-22, -58, 44, 14, low, 6)}
-            ${o.sash ? path('M-22 -102 L4 -108 L24 -56 L6 -48Z', o.sash) : ''}${o.tie ? path('M-5 -106 H5 L7 -78 L0 -70 L-7 -78Z', o.tie) : ''}${o.apron ? box(-16, -88, 32, 46, o.apron, 5) : ''}
-            ${arm(-23)}${arm(23)}
-            ${o.headless ? '</g>' : `<g class="tn-head"><g transform="translate(0 -108) scale(${o.big || 1}) translate(0 108)">${box(-7, -114, 14, 12, skin)}${dot(-31, -134, 6, skin)}${dot(31, -134, 6, skin)}${dot(0, -138, 31, skin)}
-            ${o.beard ? path('M-29 -134 Q-28 -98 0 -96 Q28 -98 29 -134 Q18 -122 0 -127 Q-18 -122 -29 -134Z', o.beard) : ''}${FACE}${o.tache ? path('M-15 -124 Q-6 -133 0 -127 Q6 -133 15 -124 Q5 -121 0 -124 Q-5 -121 -15 -124Z', o.tache) : ''}
-            ${HAIR[style](hair)}${o.bindi ? dot(0, -151, 2.6, '#D9483B') : ''}${o.glasses ? `<g fill="none" stroke="${INK}" stroke-width="2.6">${dot(-11, -139, 9, 'none')}${dot(11, -139, 9, 'none')}${line('M-2 -139 H2', INK, 2.6)}</g>` : ''}${o.hat ? HATS[o.hat]() : ''}</g></g></g>`}`;
+    // far: part of the crowd, so paler
+    function person(o, far) {
+        const air = c => (far ? mix(c, '#A9ACB0', 0.24) : c), cloth = (c, or) => air(calm(c || or, 0.66));
+        const skin = air(mix(o.skin || '#B9805A', '#8A6552', 0.1)), hair = air(calm(o.hair || '#2B2430', 0.75));
+        const top = cloth(o.top, '#5B8DEF'), low = cloth(o.low, '#4A5570'), gown = (o.dress || o.robe) && cloth(o.dress || o.robe), sash = o.sash && cloth(o.sash);
+        const her = o.kind === 'woman', kid = !!o.small, w = her ? 18 : kid ? 19 : 23, sari = her && !kid && sash && o.bindi;
+        const suit = !!o.tie, tunic = !gown && /turban|topi/.test(o.hat || ''), bare = kid || (her && (sari || o.hat === 'scarf')) || /straw/.test(o.hat || '');
+        const shoe = air(calm(o.shoes || '#3A2E2A')), trouser = gown ? dim(gown, 0.28) : low, shin = gown && !o.robe ? dim(skin, 0.06) : low;
+        // A leg in two parts, with a knee. The far one is darker
+        const leg = (x, side) => { const t = side === 'l' ? 0.22 : 0.06; return `<g transform="translate(${x} -100)"><g class="tn-leg ${side}">${path('M-9.6 -5 H9.6 C9.4 18 8 34 7.4 50 A7.3 7.3 0 0 1 -7.2 50 C-8 34 -9.6 18 -9.6 -5Z', dim(trouser, t))}<g transform="translate(0 49)"><g class="tn-shin ${side}">${path('M-7.3 0 A7.3 7.3 0 0 1 7.3 0 C7.2 18 6 30 5.6 43 H-5.6 C-6.2 30 -7.4 18 -7.3 0Z', dim(kid && !gown ? skin : shin, t))}${path('M-6.4 41 H5.6 C8 44.6 13 45 16 47 C18 48.6 18 51 17 51.6 H-6.6 C-7.4 48 -7 44 -6.4 41Z', dim(shoe, t / 2))}</g></g></g></g>`; };
+        // An arm in two parts, with an elbow and a hand
+        const arm = side => { const near = side === 'r', c = dim(top, near ? 0.03 : 0.24), s = dim(skin, near ? 0 : 0.18), g = her || kid ? 0.84 : 1;
+            return `<g transform="translate(${near ? w - 4 : 4 - w} -152)"><g class="tn-arm ${side}"><g transform="scale(${g} 1)">${path('M-7 -3 A7 7 0 0 1 7 -3 C7.4 10 6 22 5.6 33 A5.5 5.5 0 0 1 -5.5 33 C-6.4 22 -7.6 10 -7 -3Z', bare ? s : c)}${bare ? path('M-7.6 -3 A7.6 7.6 0 0 1 7.6 -3 C7.8 6 7.4 11 7 16 H-7 C-7.6 11 -8 6 -7.6 -3Z', sari ? dim(top, near ? 0.3 : 0.42) : c) : ''}</g>
+            <g transform="translate(0 33)"><g class="tn-fore ${side}"><g transform="scale(${g} 1)">${path('M-4 26 C-5.4 31 -4.6 37 -2.6 40 C-.6 42.6 2.6 41.6 4 38 C5 34.6 4.8 30 4 26Z', s)}${path('M3.4 28 C6.6 29.4 7.4 32.6 6 35.4 C4.6 35.6 3.6 33.6 3 32Z', s)}${path('M-5.5 0 A5.5 5.5 0 0 1 5.5 0 C5.6 10 4.8 20 4.3 28 H-4.3 C-5 20 -5.8 10 -5.5 0Z', bare ? s : c)}${suit && !bare ? box(-4.6, 26, 9.2, 2.6, '#EEE8DC') : ''}${her && bare ? line('M-4 24 Q0 26 4 24', '#D0A84E', 1.8) : ''}</g>${near && o.hold ? put(2, 46, 0.42, toned(THINGS[o.hold]())) : ''}</g></g></g></g>`; };
+        const hem = suit ? -82 : tunic ? -62 : her ? -92 : -94, torso = her
+            ? 'M-5 -166 C-13 -164 -18 -160 -18.6 -152 C-19 -140 -14 -132 -13 -121 H13 C14 -132 19 -140 18.6 -152 C18 -160 13 -164 5 -166Z'
+            : `M-6 -167 C-16 -164 -${w} -162 -${w + 1} -152 C-${w + 1.6} -136 -${w - 3} -118 -${w - 4} ${hem} H${w - 4} C${w - 3} -118 ${w + 1.6} -136 ${w + 1} -152 C${w} -162 16 -164 6 -167Z`;
+        const skirt = o.robe ? `M-${w - 1} -140 C-${w} -100 -${w + 1} -50 -${w + 4} -7 C-10 -2 10 -2 ${w + 4} -7 C${w + 1} -50 ${w} -100 ${w - 1} -140Z` : kid ? 'M-13 -123 H13 C20 -96 25 -74 27 -54 C10 -49 -10 -49 -27 -54 C-25 -74 -20 -96 -13 -123Z' : 'M-13 -123 H13 C22 -96 24 -50 27 -8 C10 -3 -10 -3 -27 -8 C-24 -50 -22 -96 -13 -123Z';
+        const folds = o.robe || !kid ? 'M-8 -108 C-10 -70 -13 -40 -14 -9 M3 -104 C4 -70 5 -40 5 -6 M12 -100 C15 -70 17 -40 18 -9' : 'M-7 -110 C-10 -90 -12 -70 -13 -54 M8 -110 C11 -90 13 -70 14 -54';
+        const style = HAIR[o.style] ? o.style : 'short', s = (o.big || 1) * (kid ? 1.2 : 1);
+        const body = `${path(torso, sari ? dim(top, 0.34) : top)}${gown ? `<g class="tn-skirt">${path(skirt, gown)}${line(folds, '#000000', 1.3, 'opacity=".2"')}${sari ? line('M-26.6 -12 C-10 -7 10 -7 26.6 -12', sash, 4) : ''}</g>` : ''}
+            ${path(`M-6 -167 C-16 -164 -${w} -162 -${w + 1} -152 C-${w + 1.6} -136 -${w - 3} -118 -${w - 4} ${her ? -121 : hem} H-${w - 13} C-${w - 10} -130 -${w - 11} -152 -4 -167Z`, '#000000', 'opacity=".15"')}
+            ${!gown && !tunic ? box(5 - w, suit ? -96 : -97, w * 2 - 10, suit ? 0 : 3.6, '#2A221E') : ''}
+            ${suit ? path('M-6.4 -167 L1 -124 L8 -167Z', '#EEE8DC') + path('M-1.6 -163 H3.8 L3.2 -159 L5 -134 L1.2 -127 L-2.4 -134 L-1 -159Z', cloth(o.tie)) + line('M-7 -167 L-11 -150 L1 -122 M8.6 -167 L13 -150 L1 -122 V-84', '#000000', 1.5, 'opacity=".35"') : gown && !o.robe ? path('M-5.4 -167 Q1 -152 7 -167Z', skin) : path('M-4.6 -167.6 L1.4 -154 L7 -167.6Z', skin) + line(`M-5 -167 L1.4 -153.6 L7.4 -167 M1.4 -153.6 V${tunic || o.robe ? -124 : hem + 4}`, '#000000', 1.3, 'opacity=".28"')}
+            ${sari ? path('M13.6 -124 L-16.6 -159 C-14 -163 -9 -165.6 -4 -166 L18 -138 C18 -132 15 -128 13.6 -124Z', sash) + line('M13.6 -124 L-16.6 -159', dim(sash, 0.3), 1.6) : sash && her ? box(-13.6, -126, 27.2, 6, sash) : sash ? path(`M-${w - 2} -158 L-${w - 10} -165 L${w - 2} -108 L${w - 4} -96Z`, sash) + line(`M-${w - 2} -158 L${w - 4} -96`, '#000000', 1.2, 'opacity=".25"') : ''}
+            ${o.apron ? path('M-10 -146 H10 L11 -122 C18 -96 19 -70 20 -44 C8 -40 -8 -40 -20 -44 C-19 -70 -18 -96 -11 -122Z', air(calm(o.apron))) + line('M-12 -122 H12', '#000000', 1.4, 'opacity=".25"') : ''}`;
+        const head = o.headless ? '' : `${path('M-5.6 -176 H7 L8.4 -162 C3 -156 -2 -156 -6.6 -162Z', dim(skin, 0.2))}<g class="tn-head"><g transform="translate(0 -184) translate(0 18) scale(${s}) translate(0 -18)">${(BACK[style] || (() => ''))(hair)}
+            ${path(SKULL, skin)}${path('M-14 -4 C-15 -17 -7 -21 1 -20.5 C-5 -15 -7.6 -7 -7 1 C-6.4 10 -3 16 4 19 C-2 19 -9 14 -12 7 C-13.5 3 -14 0 -14 -4Z', '#000000', 'opacity=".09"')}
+            ${o.beard ? path('M-12 2 C-12 14 -7 23 4 24.6 C12 23.6 15 14 14.4 5 C12 9 9.6 8 5 8 C1 8 -1 10.6 -4.6 9.6 C-8 8.6 -9.6 5 -10 1Z', air(calm(o.beard, 0.75))) : ''}${oval(-12, 1.4, 3.1, 4.8, skin)}${line('M-12.8 -.8 Q-10.8 1 -12 3.6', dim(skin, 0.4), 0.9)}
+            ${faceOf(skin, hair, o)}${o.tache ? path('M-1.6 9.8 C.6 6.6 3.4 6.4 5 7.6 C6.8 6.4 9.6 6.6 11.4 9.4 C8.6 9.4 7 9 5 8.8 C3 9.2 1 9.8 -1.6 9.8Z', air(calm(o.tache, 0.75))) : ''}
+            ${HAIR[style](hair)}${o.bindi ? dot(4.8, -9.6, 1.2, '#8E2630') : ''}${o.glasses ? `<g fill="none" stroke="#2A2730" stroke-width="1.05">${dot(-1.6, -2.2, 4.9, 'none')}${oval(10.2, -2.2, 4, 4.9, 'none')}${line('M3.3 -2.8 Q4.8 -3.8 6.2 -2.8 M-6.4 -2.8 L-12 -1.6', '#2A2730', 1.05)}</g>` : ''}${o.hat ? toned(HATS[o.hat](o)) : ''}</g></g>`;
+        return `<g class="tn-seat">${box(-20, -47, 38, 7, '#7A5440', 1)}${box(-16, -40, 5, 40, '#5A3C2E')}${box(9, -40, 5, 40, '#5A3C2E')}</g><g class="tn-man"><g class="tn-legs">${leg(-7, 'l')}${leg(7, 'r')}</g><g class="tn-body">${arm('l')}${body}${head}${arm('r')}</g></g>`;
     }
 
     // ---------- Animals ----------
-    // Facing right. ears: 'floppy', 'point' or 'round', plus stripes, wings, spikes, fat, collar, horns, tail: 'long', 'curl' or 'thick'
+    // From the side, facing right. ears: 'floppy', 'point', 'round' or 'none', snout: 'short' (cats, bears) or 'long' (crocodiles), plus stripes, spots, mane, trunk, wings, spikes, fat, collar, horns, tail: 'long', 'curl' or 'thick'
+    const beastEyes = (x, y) => `<g class="tn-face"><g class="tn-eyes">${oval(x, y, 3, 2.5, '#2A1C16')}${dot(x + 1, y - 0.9, 0.8, '#FFFFFF')}</g><g class="tn-shut">${line(`M${x - 3} ${y} q3 2.4 6 0`, '#2A1C16', 1.5)}</g><path class="tn-brow r" d="M${x - 5} ${y - 6} q5 -2 9 1" fill="none" stroke="#2A1C16" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"></path><g class="tn-tears">${oval(x, y + 6, 1.4, 2.8, '#BFE0F2')}</g></g>`;
     function beast(o) {
-        const c = o.top || '#C98E5E', dark = o.low || '#A06C42', fat = o.fat || 1;
-        const leg = (x, cls) => `<g transform="translate(${x} -34)"><g class="tn-leg ${cls}">${line('M0 0 V28', dark, 13)}${oval(3, 31, 9, 5, dark)}</g></g>`;
-        const ears = { floppy: path('M18 -114 Q2 -112 6 -84 Q18 -84 24 -104Z', dark) + path('M60 -114 Q78 -112 72 -86 Q60 -86 56 -104Z', dark), point: path('M16 -104 L18 -134 L38 -114Z M62 -104 L62 -134 L42 -114Z', c) + path('M21 -112 L22 -124 L31 -116Z', '#FFB8B8'), round: dot(18, -112, 11, c) + dot(60, -112, 11, c) + dot(18, -112, 5, '#FFB8B8') + dot(60, -112, 5, '#FFB8B8') }[o.ears || 'floppy'] || '';
-        const tail = { long: line('M-46 -60 Q-84 -60 -78 -100', c, 9), curl: line('M-46 -62 Q-76 -66 -70 -86 Q-60 -96 -58 -82', c, 9), thick: path('M-40 -66 Q-96 -56 -112 -18 Q-78 -26 -40 -40Z', c) }[o.tail || 'long'];
-        return `<g class="tn-legs">${leg(-32, 'l')}${leg(-16, 'r')}${leg(16, 'r')}${leg(32, 'l')}</g><g class="tn-body"><g class="tn-tail">${tail}</g>
-            ${o.wings ? `<g class="tn-wing">${path('M-10 -76 Q-60 -150 -84 -96 Q-62 -100 -54 -82 Q-40 -90 -30 -72Z', dark)}</g>` : ''}
-            ${oval(0, -54, 52, 27 * fat, c)}${oval(4, -44, 36, 14 * fat, '#fff', 'opacity=".28"')}${o.stripes ? line('M-32 -76 v24 M-14 -80 v28 M6 -80 v26', dark, 7) : ''}${o.spikes ? path('M-44 -72 l8 -18 10 14 8 -18 10 14 8 -17 10 16', '#F0803C') : ''}
-            <g class="tn-head">${ears}${dot(39, -90, 29, c)}${o.stripes ? line('M39 -118 v12 M28 -115 l3 11 M50 -115 l-3 11', dark, 4) : ''}${oval(44, -80, 17, 12, '#fff', 'opacity=".75"')}
-            <g transform="translate(40 45) ">${FACE}</g>${oval(44, -86, 5, 3.6, INK)}${o.horns ? line('M26 -114 q-10 -8 -6 -22 M54 -114 q10 -8 6 -22', '#EADFC8', 6) : ''}${o.collar ? line('M18 -72 Q30 -60 48 -62', o.collar, 7) : ''}${o.hat ? put(39, 47, 0.95, HATS[o.hat]()) : ''}</g></g>`;
+        const c = calm(o.top || '#C98E5E', 0.72), dark = calm(o.low || '#A06C42', 0.7), fat = o.fat || 1, cat = o.snout === 'short', croc = o.snout === 'long';
+        const leg = (x, cls, far) => `<g transform="translate(${x} -50)"><g class="tn-leg ${cls}">${path('M-9 -8 C-4 -12 6 -12 9 -6 C8 10 5 22 4.6 42 H-4.4 C-4.6 24 -8 10 -9 -8Z', dim(c, far ? 0.34 : 0.08))}${path('M-5 40 H5.4 C9 42 11 46 10 50 H-5.4Z', dim(dark, far ? 0.34 : 0.1))}</g></g>`;
+        const belly = 50 - 16 * (fat - 1) * 1.6, back = 88 + 10 * (fat - 1);
+        const headPath = cat ? 'M40 -116 C39 -132 54 -140 67 -133 C76 -129 82 -122 85 -114 C87 -106 82 -100 74 -99 C62 -95 50 -95 44 -103 C41 -107 40 -112 40 -116Z' : croc ? 'M38 -110 C40 -122 54 -126 64 -120 C84 -116 108 -112 122 -107 C124 -102 120 -100 114 -100 C92 -98 66 -94 50 -96 C42 -98 38 -104 38 -110Z' : 'M40 -118 C41 -132 56 -138 68 -130 C76 -126 90 -118 97 -111 C100 -104 94 -99 86 -99 C74 -96 58 -94 50 -99 C43 -103 40 -110 40 -118Z';
+        const nose = cat ? [84, -114] : croc ? [119, -107] : [96, -110], ear = {
+            floppy: path('M50 -131 C38 -130 32 -112 38 -98 C47 -99 55 -112 58 -126Z', dark), point: path('M44 -126 L44 -150 L57 -134Z', dim(c, 0.2)) + path('M54 -133 L62 -152 L68 -131Z', c) + path('M58 -135 L62 -146 L65 -133Z', '#C99A8C', 'opacity=".7"'), round: dot(47, -131, 6.6, dim(c, 0.18)) + dot(62, -135, 7, c) + dot(62, -134, 3.6, '#B98A7C', 'opacity=".7"') }[o.ears || 'floppy'] || '';
+        const tail = { long: line('M-52 -74 C-76 -74 -82 -50 -80 -30', dim(c, 0.12), 6) + line('M-80 -36 L-80 -24', dark, 8), curl: path('M-50 -80 C-66 -86 -74 -100 -64 -112 C-62 -100 -54 -92 -44 -86Z', dim(c, 0.08)), thick: path('M-44 -82 C-84 -78 -112 -46 -132 -14 C-100 -30 -74 -46 -44 -54Z', dim(c, 0.08)) }[o.tail || 'long'];
+        return `<g class="tn-legs">${leg(-30, 'r', 1)}${leg(36, 'l', 1)}</g><g class="tn-body"><g class="tn-tail">${tail}</g>
+            ${o.wings ? `<g transform="translate(-6 -84)"><g class="tn-wing">${path('M0 0 C-20 -40 -56 -64 -92 -60 C-80 -50 -78 -40 -80 -30 C-66 -34 -58 -28 -56 -18 C-44 -22 -30 -16 -24 -4Z', dim(dark, 0.1))}</g></g>` : ''}
+            ${path(`M-54 -78 C-34 -${back + 2} 16 -${back + 2} 36 -${back - 4} C52 -82 56 -66 48 -52 C30 -${belly - 8} -30 -${belly - 12} -48 -46 C-62 -54 -64 -70 -54 -78Z`, c)}${path(`M-56 -58 C-30 -46 20 -46 50 -60 C50 -56 49 -54 48 -52 C30 -${belly - 8} -30 -${belly - 12} -48 -46 C-52 -49 -55 -53 -56 -58Z`, '#000000', 'opacity=".16"')}
+            ${o.stripes ? line('M-38 -84 q5 14 1 26 M-22 -87 q5 15 1 28 M-5 -88 q5 15 1 28 M12 -88 q5 14 1 26', dark, 4.6) : ''}${o.spots ? [[-40, -72], [-28, -80], [-24, -64], [-12, -76], [-4, -62], [6, -80], [14, -66], [26, -78], [30, -62]].map(([x, y]) => dot(x, y, 4, 'none', `stroke="${dark}" stroke-width="2.6"`)).join('') : ''}${o.spikes ? path('M-54 -78 l6 -12 8 8 6 -13 9 10 6 -13 9 11 6 -13 9 11 7 -12 8 12 7 -10 5 12Z', dark) : ''}</g>
+            <g class="tn-legs">${leg(-40, 'l')}${leg(26, 'r')}</g><g class="tn-body"><g class="tn-head"><g transform="translate(${o.mane || o.trunk ? 0 : cat ? -6 : -3} ${o.mane || o.trunk ? 0 : cat ? 15 : 8})">${path('M12 -86 C22 -104 32 -118 46 -126 L66 -98 C58 -84 54 -70 48 -56 C34 -56 18 -68 12 -86Z', c)}${o.mane ? path('M30 -142 C44 -156 66 -152 72 -138 C64 -134 62 -126 64 -114 C66 -100 60 -84 50 -70 C36 -62 16 -70 10 -86 C8 -108 16 -130 30 -142Z', dark) : ''}${/floppy/.test(o.ears || 'floppy') ? '' : ear}
+            ${path(headPath, c)}${o.trunk ? path('M84 -122 C104 -118 108 -92 104 -66 C102 -50 108 -40 116 -42 C118 -36 110 -32 102 -34 C92 -38 92 -54 93 -68 C94 -84 90 -98 78 -100Z', c) + path('M78 -100 Q92 -92 104 -98 Q92 -86 76 -94Z', '#F1EAE0') : ''}${o.stripes ? line('M52 -136 l3 9 M60 -138 l1 9 M44 -116 l8 2 M44 -108 l8 0', dark, 2.8) : ''}${croc || o.trunk ? '' : path(cat ? 'M70 -108 C76 -114 84 -112 85 -108 C84 -102 78 -100 72 -100 C68 -102 68 -105 70 -108Z' : 'M80 -112 C88 -114 98 -110 97 -106 C95 -100 86 -99 78 -99 C74 -104 76 -109 80 -112Z', '#F1E8DA', 'opacity=".55"')}
+            ${o.trunk ? '' : oval(nose[0], nose[1], croc ? 2 : 4, croc ? 1.6 : 3, '#2A1C16') + `<g class="tn-jaw">${line(cat ? 'M84 -110 Q80 -103 72 -105' : croc ? 'M120 -102 Q96 -100 72 -105' : 'M95 -106 Q86 -101 76 -105', '#2A1C16', 1.7)}</g><g class="tn-open">${path(cat ? 'M72 -105 Q80 -103 84 -108 Q82 -95 74 -97Z' : croc ? 'M72 -105 Q96 -100 118 -102 Q96 -86 74 -95Z' : 'M76 -105 Q86 -101 94 -105 Q88 -91 78 -96Z', '#5E2428')}</g>`}
+            ${/floppy/.test(o.ears || 'floppy') ? (o.trunk ? path('M54 -130 C30 -136 14 -116 20 -90 C32 -80 50 -92 58 -112Z', dim(c, 0.14)) : ear) : ''}${beastEyes(cat ? 69 : croc ? 62 : 71, croc ? -116 : -119)}${o.horns ? line('M52 -133 C44 -140 44 -150 52 -156 M62 -134 C66 -142 74 -146 78 -154', '#D8CBB0', 4.4) : ''}${o.collar ? line('M26 -96 Q40 -80 58 -84', calm(o.collar, 0.75), 5.4) : ''}${o.hat ? put(56, -116, 1, toned(HATS[o.hat](o))) : ''}</g></g></g>`;
     }
     function bird(o) {
-        const c = o.top || '#F6F8FC', dark = o.low || '#A9B4C4';
-        return `<g class="tn-legs">${line('M-5 -20 V0 M7 -20 V0', '#F0A03C', 4)}</g><g class="tn-body">${path('M-26 -40 L-58 -50 L-54 -30Z', dark)}${oval(0, -42, 34, 24, c)}
-            <g transform="translate(-4 -50)"><g class="tn-wing">${path('M0 0 Q-30 -46 -56 -34 Q-34 -6 0 8Z', dark)}</g></g>
-            <g class="tn-head">${dot(26, -66, 18, c)}${path('M41 -70 L62 -62 L41 -58Z', '#F0A03C')}<g transform="translate(28 14) scale(.58)"><g transform="translate(0 0)">${FACE}</g></g></g></g>`;
+        const c = calm(o.top || '#F6F8FC', 0.75), dark = calm(o.low || '#A9B4C4', 0.75);
+        return `<g class="tn-legs">${line('M-4 -22 V-1 M5 -22 V-1 M-4 -1 h7 M5 -1 h7', '#B98A4A', 2.6)}</g><g class="tn-body">${path('M-34 -38 L-66 -32 L-62 -24 L-30 -28Z', dark)}${path('M-44 -34 C-32 -54 -8 -62 12 -60 C18 -72 26 -78 36 -76 C46 -73 48 -62 42 -55 C34 -48 32 -36 20 -26 C4 -14 -28 -18 -44 -34Z', c)}${path('M-44 -34 C-24 -28 8 -28 30 -42 C27 -35 25 -30 20 -26 C4 -14 -28 -18 -44 -34Z', '#000000', 'opacity=".12"')}
+            <g transform="translate(4 -54)"><g class="tn-wing">${path('M0 0 C-18 -8 -42 -2 -66 18 C-44 24 -16 24 2 12 C8 8 6 2 0 0Z', dark)}${line('M-54 15 C-36 12 -18 10 -4 6 M-44 19 C-30 18 -16 16 -4 11', '#000000', 1.3, 'opacity=".25"')}</g></g>
+            <g class="tn-head">${path('M44 -70 L66 -65 L45 -62Z', '#C9964A')}<g class="tn-jaw">${path('M45 -63 L62 -63 L44 -58Z', '#A87A36')}</g><g class="tn-open">${path('M45 -63 L60 -57 L44 -57Z', '#A87A36')}</g>${beastEyes(37, -67)}</g></g>`;
     }
 
     // People that turn up often
@@ -253,6 +330,11 @@
         judge: { top: '#2B2A3A', robe: '#2B2A3A', style: 'curly', hair: '#EDF2FA', tie: '#fff', glasses: 1 }, police: { top: '#C9A46A', low: '#A8854E', hat: 'police', tache: '#2B2430' }, teacher: { kind: 'woman', top: '#3DB88B', dress: '#3DB88B', sash: '#FFD23F', style: 'bun', glasses: 1, bindi: 1 }, doctor: { top: '#fff', low: '#5B8DEF', robe: '#fff', glasses: 1 }, priest: { top: '#F0803C', robe: '#F0803C', style: 'bald', beard: '#EDF2FA' }, scientist: { top: '#fff', robe: '#fff', style: 'messy', hair: '#C8CEDA', glasses: 1 }, old: { top: '#8D94A3', low: '#59616F', style: 'side', hair: '#EDF2FA', glasses: 1 }, tiger: { kind: 'beast', top: '#F0A03C', low: '#7A4A1E', stripes: 1, ears: 'round', size: 1.15 }, weaver: { top: '#D9A066', low: '#8E5633', style: 'short', tache: '#59616F' }
     };
     const specOf = (id, cast) => ({ ...(CAST[cast?.[id]?.like || id] || {}), ...(cast?.[id] || {}) });
+    const placeOf = name => toned((PLACES[name] || PLACES.board)());
+    const thingOf = name => (THINGS[name] ? toned(THINGS[name]()) : '');
+    const skyOf = sky => (sky ? sky.split(' ').map(s => toned(WEATHER[s]?.() || '')).join('') : '');
+    const LENS = fade('radialGradient', 'cx=".5" cy=".46" r=".74"', [[0.5, '#0E0B14', 0], [1, '#0E0B14', 0.46]], f => box(0, 0, 800, 450, f)); // darker corners, like a film
+    const SMALL = 0.82; // things next to people
     const drawOf = o => (o.kind === 'beast' ? beast(o) : o.kind === 'bird' ? bird(o) : person(o));
 
     // ---------- The stage ----------
@@ -270,8 +352,19 @@
     };
 
     function stage(root, cast = {}) {
-        root.innerHTML = `<div class="tn"><svg class="tn-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="tn-place"></g><g class="tn-write"></g><g class="tn-crowd"></g><g class="tn-things"></g><g class="tn-people"></g><g class="tn-weather"></g></svg><div class="tn-bubble" hidden></div></div>`;
+        root.innerHTML = `<div class="tn"><svg class="tn-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="tn-place"></g><g class="tn-write"></g><g class="tn-crowd"></g><g class="tn-things"></g><g class="tn-people"></g><g class="tn-weather"></g><g class="tn-lens">${LENS}</g></svg><div class="tn-bubble" hidden></div></div>`;
         const box = root.firstElementChild, $ = s => box.querySelector(s), bubble = $('.tn-bubble');
+        // On a tall screen (phones) the picture grows upwards, so there's sky for the bubbles and nobody is cut off at the sides
+        let height = 450;
+        const fit = () => {
+            const now = box.offsetWidth ? Math.round(Math.max(450, Math.min(630, 800 * box.offsetHeight / box.offsetWidth))) : 450;
+            if (now === height) return;
+            height = now;
+            $('.tn-svg').setAttribute('viewBox', `0 ${450 - height} 800 ${height}`);
+            $('.tn-lens').setAttribute('transform', `translate(0 ${450 - height}) scale(1 ${height / 450})`);
+        };
+        fit();
+        new ResizeObserver(fit).observe(box);
         const people = {};
         let place = '', sky = '', things = '', crowd = '';
 
@@ -286,7 +379,7 @@
             if (fresh) {
                 const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                 el.setAttribute('class', 'tn-who');
-                el.innerHTML = `<g class="tn-turn"><g class="tn-act">${oval(0, 0, 34, 7, '#000', 'opacity=".16" class="tn-shade"')}<g class="tn-pose">${drawOf(spec)}</g></g></g>`;
+                el.innerHTML = `<g class="tn-turn"><g class="tn-act">${oval(4, 1, spec.kind === 'beast' ? 62 : 40, 7, '#000', 'opacity=".26" class="tn-shade"')}<g class="tn-pose">${drawOf(spec)}</g></g></g>`;
                 $('.tn-people').append(el);
                 p = people[id] = { el, x: 50, y: 0, size: spec.small ? 0.78 : 1, mood: 'happy', left: false, spec };
                 if (spec.size) p.size = spec.size;
@@ -312,7 +405,7 @@
             const seconds = far ? Math.min(2.4, Math.max(0.7, far / 26)) : 0.6;
             p.el.style.transition = `transform ${seconds}s ${far ? 'linear' : 'ease'}`;
             if (far && !words.includes('left') && !words.includes('right')) p.left = p.x < start;
-            p.el.setAttribute('class', `tn-who m-${p.mood} ${(poses.length ? poses : ['stand']).map(x => `p-${x}`).join(' ')} ${p.left ? 'left' : ''} ${far ? 'walk' : ''} ${fresh && enter === null ? 'pop' : ''} ${p.spec.kind || 'person'}`);
+            p.el.setAttribute('class', `tn-who m-${p.mood} ${(poses.length ? poses : ['stand']).map(x => `p-${x}`).join(' ')} ${p.left ? 'left' : ''} ${far ? 'walk' : ''} ${fresh && enter === null ? 'pop' : ''} ${p.y < -20 || (far && p.spec.kind === 'bird') ? 'fly' : ''} ${p.spec.kind || 'person'}`);
             p.el.querySelector('.tn-mouth')?.setAttribute('d', MOUTHS[p.mood]);
             place(p.x);
             clearTimeout(p.timer);
@@ -325,23 +418,23 @@
             if (shot.at && shot.at !== place) {
                 place = shot.at;
                 late = /dark|late/.test(shot.sky || '');
-                $('.tn-place').innerHTML = `<g class="tn-new">${(PLACES[place] || PLACES.board)()}</g>`;
+                $('.tn-place').innerHTML = `<g class="tn-new">${placeOf(place)}</g>`;
                 Object.keys(people).forEach(id => { if (!(id in shot)) { people[id].el.remove(); delete people[id]; } });
                 if (!shot.things) shot = { ...shot, things: [] };
                 shot = { sky: '', crowd: '', ...shot };
             }
-            if ('sky' in shot && shot.sky !== sky) { sky = shot.sky; $('.tn-weather').innerHTML = sky ? sky.split(' ').map(s => WEATHER[s]?.() || '').join('') : ''; }
+            if ('sky' in shot && shot.sky !== sky) { sky = shot.sky; $('.tn-weather').innerHTML = skyOf(sky); }
             if ('crowd' in shot && shot.crowd !== crowd) {
                 crowd = shot.crowd;
                 const looks = ['man', 'woman', 'farmer', 'worker', 'girl', 'leader', 'workerw', 'boy', 'old'], abroad = ['euro', 'eurow', 'worker', 'euro', 'old', 'eurow', 'boy', 'euro', 'girl'];
                 $('.tn-crowd').innerHTML = !crowd ? '' : many(9, i => {
                     const o = CAST[(/abroad/.test(crowd) ? abroad : looks)[i]], mood = /angry/.test(crowd) ? 'angry' : /sad/.test(crowd) ? 'sad' : 'happy';
-                    return `<g transform="translate(${40 + i * 90} ${372 + (i % 2) * 14}) scale(${o.small ? 0.62 : 0.76})"><g class="tn-who m-${mood} ${/up|angry/.test(crowd) ? 'p-up' : 'p-stand'} crowd ${o.kind || 'person'}" style="--d:${(i * 0.37) % 1.3}s"><g class="tn-act"><g class="tn-pose">${person(o).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g>`;
+                    return `<g transform="translate(${40 + i * 90} ${372 + (i % 2) * 14}) scale(${o.small ? 0.62 : 0.76})"><g class="tn-who m-${mood} ${/up|angry/.test(crowd) ? `p-up ${i % 3 ? 'one' : ''}` : 'p-stand'} ${i > 4 ? 'left' : ''} crowd ${o.kind || 'person'}" style="--d:${(i * 0.37) % 1.3}s"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${person(o, true).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g></g>`;
                 });
             }
             if (shot.things && JSON.stringify(shot.things) !== things) {
                 things = JSON.stringify(shot.things);
-                $('.tn-things').innerHTML = shot.things.map(([name, x = 70, y = 0, s = 1, how = '']) => `<g transform="translate(${x * 8} ${412 + y}) scale(${s})"><g class="tn-thing ${how}">${THINGS[name] ? THINGS[name]() : ''}</g></g>`).join('');
+                $('.tn-things').innerHTML = shot.things.map(([name, x = 70, y = 0, s = 1, how = '']) => `<g transform="translate(${x * 8} ${412 + y}) scale(${s * SMALL})">${y > -14 ? oval(0, 1, 46, 5, '#000', 'opacity=".2"') : ''}<g class="tn-thing ${how}">${thingOf(name)}</g></g>`).join('');
             }
             Object.entries(shot).forEach(([k, v]) => { if (!NOT_PEOPLE.includes(k)) act(k, v); });
         }
@@ -358,13 +451,21 @@
             kit.replay(bubble, 'fresh');
             if (!p) { bubble.style.cssText = 'left:50%;top:14%;transform:translateX(-50%)'; bubble.classList.add('none'); return; }
             p.el.classList.add('talk');
-            // Where their head will be, even if they're still walking there
-            const svg = $('.tn-svg').getBoundingClientRect(), a = box.getBoundingClientRect(), k = Math.max(svg.width / 800, svg.height / 450), scale = a.width / box.offsetWidth || 1;
-            const x = (svg.left - a.left + svg.width / 2 + (p.x * 8 - 400) * k) / scale, tall = p.spec.kind === 'bird' ? 92 : p.spec.kind === 'beast' ? 130 : p.el.classList.contains('p-lie') ? 70 : p.spec.hat === 'tophat' ? 214 : 184;
-            const top = (svg.bottom - a.top - (450 - 412 - p.y + tall * p.size * 1.12) * k) / scale;
-            const w = bubble.offsetWidth, h = bubble.offsetHeight, W = box.offsetWidth, left = Math.max(8, Math.min(W - w - 8, x - w / 2));
+            // Where the heads will be, even if they're still walking there
+            const svg = $('.tn-svg').getBoundingClientRect(), a = box.getBoundingClientRect(), scale = a.width / box.offsetWidth || 1, k = Math.max(svg.width / 800, svg.height / height) / scale;
+            const middle = o => (svg.left - a.left + svg.width / 2) / scale + (o.x * 8 - 400) * k;
+            const tallOf = o => (o.spec.kind === 'bird' ? 84 : o.spec.kind === 'beast' ? 146 : o.el.classList.contains('p-lie') ? 66 : (o.spec.hat === 'tophat' ? 236 : o.spec.hat ? 222 : 212) - (o.el.classList.contains('p-sit') ? 47 : 0)) * o.size * 1.12;
+            const topOf = o => (svg.bottom - a.top) / scale - (38 - o.y + tallOf(o)) * k;
+            const w = bubble.offsetWidth, h = bubble.offsetHeight, W = box.offsetWidth, x = middle(p), top = topOf(p) - h - 12;
+            const others = Object.values(people).filter(o => o !== p && !o.el.classList.contains('gone')), side = l => Math.max(8, Math.min(W - w - 8, l));
+            const clear = (l, t) => others.every(o => { const r = 24 * o.size * k, c = middle(o) + ({ bird: 37, beast: 60 }[o.spec.kind] || 0) * (o.left ? -1 : 1) * o.size * k, y = topOf(o); return l > c + r || l + w < c - r || t + h < y + 2 || t > y + 50 * o.size * k; });
+            // Straight above them if that hides nobody's face, or else a bit to the side, or higher up
+            const high = Math.min(...others.map(topOf), topOf(p)) - h - 12, tries = [[side(x - w / 2), top]];
+            for (let n = 1; n < 10; n++) tries.push([side(x - w / 2 - n * w / 20), top], [side(x - w / 2 + n * w / 20), top]);
+            if (high >= 6) tries.push([side(x - w / 2), high]);
+            const [left, at] = tries.find(([l, t]) => clear(l, Math.max(6, t))) || tries[0];
             bubble.classList.remove('none');
-            bubble.style.cssText = `left:${left}px;top:${Math.max(6, top - h - 12)}px;--tail:${Math.max(18, Math.min(w - 18, x - left))}px`;
+            bubble.style.cssText = `left:${left}px;top:${Math.max(6, at)}px;--tail:${Math.max(18, Math.min(w - 18, x - left))}px`;
         }
         return { show, say, quiet, el: box };
     }
@@ -373,9 +474,9 @@
         late = /dark|late/.test(shot.sky || '');
         const people = Object.entries(shot).filter(([k]) => !NOT_PEOPLE.includes(k)).map(([id, text]) => {
             const o = specOf(id, cast), mood = text.split(' ').filter(w => MOODS.includes(w)).pop() || 'happy', pose = text.split(' ').find(w => POSES.includes(w)) || 'stand', x = Number(text.match(/(?:^|\s)(-?\d+)/)?.[1] ?? 50), y = Number(text.match(/y=(-?\d+)/)?.[1] || 0);
-            return `<g transform="translate(${x * 8} ${412 + y}) scale(${(o.size || (o.small ? 0.78 : 1)) * 1.3})"><g class="tn-who m-${mood} p-${pose} ${/left/.test(text) ? 'left' : ''} ${o.kind || 'person'}"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${drawOf(o).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g></g>`;
+            return `<g transform="translate(${x * 8} ${412 + y}) scale(${(o.size || (o.small ? 0.78 : 1)) * 1.24})"><g class="tn-who m-${mood} p-${pose} ${/left/.test(text) ? 'left' : ''} ${o.kind || 'person'}"><g class="tn-turn"><g class="tn-act"><g class="tn-pose">${drawOf(o).replace('class="tn-mouth"', `class="tn-mouth" d="${MOUTHS[mood]}"`)}</g></g></g></g></g>`;
         }).join('');
-        return `<svg class="tn-svg tn-still" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(PLACES[shot.at] || PLACES.board)()}${shot.write ? writing(shot.write) : ''}${(shot.things || []).map(([n, x = 70, y = 0, s = 1]) => put(x * 8, 412 + y, s, THINGS[n]?.() || '')).join('')}${people}${shot.sky ? shot.sky.split(' ').map(s => WEATHER[s]?.() || '').join('') : ''}</svg>`;
+        return `<svg class="tn-svg tn-still" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${placeOf(shot.at)}${shot.write ? writing(shot.write) : ''}${(shot.things || []).map(([n, x = 70, y = 0, s = 1]) => put(x * 8, 412 + y, s * SMALL, thingOf(n))).join('')}${people}${skyOf(shot.sky)}${LENS}</svg>`;
     };
 
     // ---------- Choosing a scene for a line by itself ----------

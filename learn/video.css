@@ -197,8 +197,8 @@
 
 @container (max-aspect-ratio: 13/10) {
     .lvd-cover { bottom: 30%; }
-    .lvd-toon { inset: 3.6rem 0 auto; aspect-ratio: 16 / 10; }
-    .lvd-sub { inset: calc(3.6rem + 62.5cqw) 0 0; display: grid; align-content: center; padding: 0.5rem 1rem; background: none; color: var(--text); font-size: clamp(0.95rem, 4.3cqw, 1.7rem); }
+    .lvd-toon { inset: 3.6rem 0 auto; aspect-ratio: 4 / 3; }
+    .lvd-sub { inset: calc(3.6rem + 75cqw) 0 0; display: grid; align-content: center; padding: 0.5rem 1rem; background: none; color: var(--text); font-size: clamp(0.95rem, 4.3cqw, 1.7rem); }
     .lvd-sub b { color: var(--accent); }
     .lvd-chip { left: 0.8rem; top: 0.7rem; max-width: 92%; }
 }
