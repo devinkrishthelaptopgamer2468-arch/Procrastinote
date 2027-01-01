@@ -14,6 +14,7 @@
 //   solid     - joined shapes that pull apart. shapes: any of 'toy', 'capsule', 'tent', 'scoop'
 //   histogram - mean, mode and median of grouped data. from, width, counts, of: 'marks'
 //   chance    - roll or toss many times. what: 'die', 'coin' or 'dice' (two of them, added)
+//   slip      - a sum someone got wrong: tap the first wrong line, then fix it. items and kinds come from slips.js
 (function () {
     'use strict';
 
@@ -423,6 +424,59 @@
         reset();
     }
 
-    Object.entries({ primes, parabola, lines, points, section, stairs, thales, similar, ratios, tower, tangent, sector, solid, histogram, chance })
+    // ---------- Find the slip, then fix it ----------
+    function slip(el, { items, kinds }) {
+        const bold = text => rich(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        let at = 0;
+
+        function show() {
+            const item = items[at], [name, tip] = kinds[item.kind];
+            let tries = 0, found = false;
+            el.innerHTML = `
+                ${items.length > 1 ? `<p class="learn-muted">${at + 1} of ${items.length}</p>` : ''}
+                <p class="lv-task">${rich(item.q)}</p>
+                <ol class="lm-page">${item.lines.map((l, i) => `<li><button type="button" class="lm-line" data-line="${i}"><span>${rich(l)}</span></button></li>`).join('')}</ol>
+                ${captionHtml('Which line is the first wrong one? Tap it.')}
+                <div class="lv-controls"></div>`;
+            const page = el.querySelector('.lm-page'), caption = el.querySelector('.lv-caption'), controls = el.querySelector('.lv-controls');
+            const tell = html => { caption.innerHTML = html; replay(caption, 'fresh'); };
+            const button = (label, go) => {
+                controls.innerHTML = `<button type="button" class="btn primary-btn btn-sm">${label}</button>`;
+                controls.firstChild.addEventListener('click', go);
+            };
+            const fix = () => {
+                page.insertAdjacentHTML('beforeend', item.fixed.map((l, i) => `<li class="fixed" style="--i:${i}"><div class="lm-line"><span>${rich(l)}</span></div></li>`).join(''));
+                tell(`<b>${escape(name)}.</b> Next time: ${escape(tip)}`);
+                celebrate(el);
+                controls.innerHTML = '';
+                if (items.length > 1) button(at < items.length - 1 ? 'Next one' : 'Start again', () => {
+                    at = (at + 1) % items.length;
+                    show();
+                    el.querySelector('[data-line]').focus({ preventScroll: true });
+                });
+            };
+            page.addEventListener('click', e => {
+                const b = e.target.closest('[data-line]'), i = Number(b?.dataset.line);
+                if (!b || found) return;
+                if (i === item.wrong) {
+                    found = true;
+                    page.querySelectorAll('[data-line]').forEach((line, n) => {
+                        line.disabled = true;
+                        line.parentNode.className = n < i ? 'fine' : n === i ? 'slipped' : 'after';
+                    });
+                    tell(`<b>That's the one.</b> ${bold(item.why)}`);
+                    button('I fixed it on my paper. Check', fix);
+                    return;
+                }
+                tries++;
+                b.parentNode.classList.add(i < item.wrong ? 'fine' : 'after');
+                tell((i < item.wrong ? 'That line is right. The slip is further down.' : 'That one is wrong too, but only because of a line above it. Look higher.')
+                    + (tries > 1 ? ` <b>Hint:</b> ${escape(name.toLowerCase())}.` : ''));
+            });
+        }
+        show();
+    }
+
+    Object.entries({ slip, primes, parabola, lines, points, section, stairs, thales, similar, ratios, tower, tangent, sector, solid, histogram, chance })
         .forEach(([name, draw]) => window.LearnVisuals.add(name, draw));
 })();

@@ -15,8 +15,10 @@
     const COMMON = ['learn/visuals.css', 'learn/visuals.js']; // needed by every subject
     const FILMS = ['learn/toon.css', 'learn/toon.js', 'learn/video.css', 'learn/video.js']; // and by the ones with videos
     const MINUTES_PER_MARK = 2.25; // as in the real papers: 80 marks in 3 hours
-    const TABS = { notes: 'Notes', cards: 'Flashcards', quiz: 'Quiz', written: 'Written', paper: 'Practice paper' };
+    const TABS = { notes: 'Notes', cards: 'Flashcards', quiz: 'Quiz', slips: 'Fix mistakes', written: 'Written', paper: 'Practice paper' };
+    const tabsOf = topic => Object.entries(TABS).filter(([id]) => id !== 'slips' || topic.handsOn);
     const ALL_UNITS_QUIZ = 20; // questions in one round when no unit is picked
+    const MIXED_SLIPS = 10; // the same for the sums with a mistake in them
     const PAPER_KEY = 'procrastinote_learn_paper'; // a paper you're in the middle of, so a reload doesn't lose it
     const WAY_KEY = 'procrastinote_learn_way'; // 'lesson' or 'exam': how you studied last time on this device
     const VIEW_KEY = 'procrastinote_learn_view'; // 'steps' if you'd rather do lessons step by step than watch them
@@ -138,11 +140,27 @@
             if (part.lesson) topic.lessons[unit] = readLesson(part.lesson);
             return;
         }
+        if (part.slips) addSlips(topic, part);
         part.units?.forEach(u => Object.assign(unitOf(topic, u.id), u));
         ['cards', 'questions', 'written'].forEach(k => topic[k].push(...(part[k] || [])));
         ['essentials', 'paper'].forEach(k => { if (part[k]) topic[k] = part[k]; });
         Object.entries(part.lessons || {}).forEach(([unit, lesson]) => { topic.lessons[unit] = readLesson(lesson); });
     };
+
+    // Sums with a mistake in them (learn/maths/slips.js). Every lesson ends with one to find
+    function addSlips(topic, { slipKinds, slips }) {
+        topic.slipKinds = slipKinds;
+        topic.slips = Object.entries(slips).flatMap(([unit, list]) =>
+            list.map(([q, lines, wrong, kind, why, fixed]) => ({ unit, q, lines, wrong, kind, why, fixed })));
+        topic.units.forEach(u => lessonOf(topic, u.id)?.steps.push({
+            title: 'Find the slip',
+            say: [
+                'Everyone slips, even people who are great at Maths. What matters is finding the **first wrong line**. Everything above it is right, so you never have to start again.',
+                'Someone got this one wrong. Work it out **on your own paper**, then find where they slipped.'
+            ],
+            see: { kind: 'slip', kinds: slipKinds, items: inUnit(topic.slips, u.id).slice(0, 1) }
+        }));
+    }
 
     const files = {}; // address -> a promise that it has loaded
     function loadFile(src) {
@@ -218,6 +236,35 @@
     const knownCount = (topic, unit) => inUnit(topic.cards, unit).filter(c => has(topic, 'known', cardId(c))).length;
     const mistakes = topic => topic.questions.filter(q => has(topic, 'wrong', questionId(q)));
     const nextUnit = topic => topic.units.find(u => !has(topic, 'done', u.id));
+
+    // ---------- Pen and paper, and fixing mistakes (subjects with handsOn: true) ----------
+    const PEN_KEY = 'procrastinote_learn_pen'; // the day you last said you have them, so it asks once a day
+    const hasPen = () => { try { return localStorage.getItem(PEN_KEY) === new Date().toDateString(); } catch (e) { return false; } };
+    const penHtml = () => `<aside class="learn-pen">
+        <svg viewBox="0 0 72 64" aria-hidden="true"><rect class="page" x="6" y="6" width="44" height="52" rx="4"/><path class="margin" d="M15 6v52"/><path class="write" pathLength="1" d="M20 18h22"/><path class="write" pathLength="1" d="M20 29h16"/><path class="write" pathLength="1" d="M20 40h20"/><g class="pen"><path d="M41 41l3.5-8L61 11.5l6 4.6L50.5 37.5z"/><path class="tip" d="M41 41l3.5-8 6 4.5z"/></g></svg>
+        <div><strong>Grab a pen and some paper</strong><p>You learn Maths with your hand, not your eyes. Write every sum down and work it out line by line before you tap an answer.</p></div>
+        <button type="button" class="btn primary-btn btn-sm" data-learn="pen">I've got them</button></aside>`;
+    const onPaper = '<p class="learn-on-paper"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5z"/></svg>Work it out on your paper first, then pick.</p>';
+
+    // What went wrong in each question: kept as '<kind>~<question>', so it follows you to every device
+    const slipOf = (topic, id) => Object.keys(topic.slipKinds || {}).find(kind => has(topic, 'slip', `${kind}~${id}`));
+    function slipCounts(topic) {
+        const counts = {}, start = `${topic.id}:slip:`;
+        Object.keys(progress()).filter(k => k.startsWith(start)).forEach(k => {
+            const kind = k.slice(start.length).split('~')[0];
+            if (topic.slipKinds[kind]) counts[kind] = (counts[kind] || 0) + 1;
+        });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    }
+
+    function usualHtml(topic) {
+        const counts = slipCounts(topic);
+        if (!counts.length) return '';
+        const [name, tip] = topic.slipKinds[(counts.find(([kind]) => kind !== 'guess') || counts[0])[0]]; // the one there's a habit to change for
+        return `<section class="learn-usual"><h4>Your usual slips</h4>
+            ${counts.map(([kind, n]) => `<div><span>${esc(topic.slipKinds[kind][0])}</span>${barHtml(n, counts[0][1], topic.slipKinds[kind][0])}<b>${n}</b></div>`).join('')}
+            <p class="learn-note"><strong>${esc(name)}.</strong> ${esc(tip)}</p></section>`;
+    }
 
     // from: where the bar was before, so it can grow from there
     const barHtml = (value, max, label, from) =>
@@ -303,7 +350,9 @@
         // A fixed paper covers every unit, and once a paper has started there's nothing to pick
         const wide = !lesson && ui.tab === 'paper' && (!topic.paper.make || ui.paper?.topic === topic.id);
         const units = [{ id: 'all', short: `All ${unitWord(topic)}s` }, ...topic.units];
-        const pane = lesson ? lessonHtml(topic) : { notes: notesHtml, cards: cardsHtml, quiz: quizHtml, written: writtenHtml, paper: paperHtml }[ui.tab](topic);
+        if (!tabsOf(topic).some(([id]) => id === ui.tab)) ui.tab = 'notes'; // the last subject had a tab this one doesn't
+        const pane = lesson ? lessonHtml(topic) : { notes: notesHtml, cards: cardsHtml, quiz: quizHtml, slips: slipsHtml, written: writtenHtml, paper: paperHtml }[ui.tab](topic);
+        const pen = topic.handsOn && !hasPen() && (lesson || !['notes', 'cards'].includes(ui.tab)) ? penHtml() : '';
         return `
             <div class="learn-head">
                 ${backHtml()}
@@ -314,7 +363,7 @@
                 <button type="button" class="learn-way${lesson ? ' active' : ''}" aria-pressed="${lesson}" data-learn="way" data-id="lesson"><strong>Learn it</strong><span>Slowly, with pictures</span>${WAY_ART.lesson}</button>
                 <button type="button" class="learn-way${lesson ? '' : ' active'}" aria-pressed="${!lesson}" data-learn="way" data-id="exam"><strong>Exam prep</strong><span>Key points and practice</span>${WAY_ART.exam}</button>
             </div>` : ''}
-            ${lesson ? '' : `<div class="cls-tabs learn-tabs">${Object.entries(TABS).map(([id, label]) =>
+            ${lesson ? '' : `<div class="cls-tabs learn-tabs">${tabsOf(topic).map(([id, label]) =>
                 `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>`}
             <div class="learn-layout${wide ? ' no-units' : ''}">
                 ${wide ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map((u, i) => {
@@ -322,7 +371,7 @@
                     return `${partAt(units, i) ? `<span class="learn-part">${esc(partAt(units, i))}</span>` : ''}<button type="button" class="learn-unit${u.id === ui.unit ? ' active' : ''}" aria-pressed="${u.id === ui.unit}" data-learn="unit" data-id="${esc(u.id)}">
                         <span>${esc(u.short)}</span>${done ? '<small class="learn-tick" aria-label="learned">✓</small>' : u.marks ? `<small>${plural(u.marks, 'mark')}</small>` : ''}</button>`;
                 }).join('')}</nav>`}
-                <div class="card learn-pane">${pane}</div>
+                <div class="card learn-pane">${pen}${pane}</div>
             </div>`;
     }
 
@@ -446,10 +495,17 @@
     function mountStep(topic) {
         const see = document.getElementById('learn-see'), check = document.getElementById('learn-check');
         if (ui.move === 'next') window.LearnVisuals.celebrate(document.getElementById('learn-finished'), 60);
+        const slip = document.getElementById('learn-slip');
+        if (slip) window.LearnVisuals.mount(slip, { kind: 'slip', kinds: topic.slipKinds, items: ui.unit === 'all' ? shuffle(topic.slips).slice(0, MIXED_SLIPS) : inUnit(topic.slips, ui.unit) });
         if (!topic || !check) return;
         const lesson = lessonOf(topic, ui.lesson.unit), step = lesson.steps[ui.lesson.step];
-        if (see) window.LearnVisuals.mount(see, step.see.kind === 'toon' ? { cast: lesson.cast, ...step.see } : step.see);
-        drawCheck(step.ask, []);
+        if (see) window.LearnVisuals.mount(see, step.see.kind === 'toon' ? { cast: lesson.cast, ...step.see } : topic.handsOn && step.see.kind === 'worked' ? { hands: true, ...step.see } : step.see);
+        if (step.ask) {
+            drawCheck(step.ask, []);
+            return;
+        }
+        check.remove(); // finding the slip is the check
+        document.getElementById('learn-step-next').classList.replace('secondary-btn', 'primary-btn');
     }
 
     // tried: the options picked so far. You can try again until you get it
@@ -458,14 +514,14 @@
         const right = tried.includes(ask.answer);
         box.innerHTML = `
             <h4>Quick check</h4>
-            <p class="learn-q">${rich(ask.q)}</p>
+            <p class="learn-q">${rich(ask.q)}</p>${topicNow()?.handsOn && !tried.length ? onPaper : ''}
             <div class="learn-options">${ask.options.map((option, i) => {
                 const state = !tried.includes(i) ? '' : (i === ask.answer ? ' right' : ' wrong') + (i === tried[tried.length - 1] ? '' : ' old');
                 return `<button type="button" class="learn-option${state}" data-check="${i}" ${right || state ? 'disabled' : ''}>
                     <span class="learn-letter">${'abcdef'[i]}</span><span>${rich(option)}</span>${state ? `<span class="learn-verdict">${i === ask.answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
             }).join('')}</div>
             <div role="status">${right ? `<p class="learn-note"><strong>That's it.</strong> ${rich(ask.why)}</p>`
-                : tried.length ? `<p class="learn-note"><strong>Think about this:</strong> ${rich(ask.hint)} Then try again.</p>` : ''}</div>`;
+                : tried.length ? `<p class="learn-note"><strong>${topicNow()?.handsOn ? 'Look at your paper again.' : 'Think about this:'}</strong> ${rich(ask.hint)} ${topicNow()?.handsOn ? 'Find the line that went wrong, fix it there, and try again.' : 'Then try again.'}</p>` : ''}</div>`;
         const next = document.getElementById('learn-step-next');
         next.classList.toggle('primary-btn', right);
         next.classList.toggle('secondary-btn', !right);
@@ -525,7 +581,7 @@
             else if (b.remember) html += `<p class="learn-note"><strong>Remember:</strong> ${text(b.remember)}</p>`;
             else if (b.example) {
                 html += `<div class="learn-example"><p><strong>Example:</strong> ${bold(b.example)}</p>
-                    <details><summary>Show the working</summary><ol>${b.steps.map(s => `<li>${bold(s)}</li>`).join('')}</ol><p><strong>Answer:</strong> ${bold(b.answer)}</p></details></div>`;
+                    <details><summary>${topicNow()?.handsOn ? 'Try it on paper, then open the working' : 'Show the working'}</summary><ol>${b.steps.map(s => `<li>${bold(s)}</li>`).join('')}</ol><p><strong>Answer:</strong> ${bold(b.answer)}</p></details></div>`;
             }
             else if (b.table) {
                 html += `<div class="learn-table" tabindex="0"><table>${b.table.map((row, i) =>
@@ -609,12 +665,13 @@
         ui.quiz = { unit: ui.unit, mistakes: !!onlyMistakes, ids, index: 0, score: 0, picked: -1 };
     }
 
-    // One multiple-choice question. picked: -1 = not answered; shown: the right answer is revealed
-    function optionsHtml(q, picked, shown, act, id) {
+    // One multiple-choice question. picked: -1 = not answered; shown: the right answer is revealed;
+    // missed: a wrong first try, when there's a second one
+    function optionsHtml(q, picked, shown, act, id, missed) {
         return q.options.map((option, i) => {
             const right = shown && i === q.answer;
-            const wrong = shown && i === picked && i !== q.answer;
-            return `<button type="button" class="learn-option${right ? ' right' : wrong ? ' wrong' : i === picked ? ' picked' : ''}" data-learn="${act}" data-id="${id}" data-option="${i}" ${shown ? 'disabled' : `aria-pressed="${i === picked}"`}>
+            const wrong = shown && i === picked && i !== q.answer || i === missed;
+            return `<button type="button" class="learn-option${right ? ' right' : wrong ? ' wrong' : i === picked ? ' picked' : ''}" data-learn="${act}" data-id="${id}" data-option="${i}" ${shown || i === missed ? 'disabled' : `aria-pressed="${i === picked}"`}>
                 <span class="learn-letter">${'abcdef'[i]}</span><span>${rich(option)}</span>${right ? '<span class="learn-verdict">✓ Right answer</span>' : wrong ? '<span class="learn-verdict">✗ Your answer</span>' : ''}</button>`;
         }).join('');
     }
@@ -629,16 +686,17 @@
                 <button type="button" class="learn-mode${quiz.mistakes ? ' active' : ''}" aria-pressed="${quiz.mistakes}" data-learn="mistakes">My mistakes (${wrong})</button>
             </div>`;
         if (!quiz.ids.length) {
-            return `${modes}<h3 class="learn-title learn-finish">No mistakes to redo</h3><p class="learn-muted">Questions you get wrong in a quiz or a practice paper are kept here until you get them right.</p>`;
+            return `${modes}<h3 class="learn-title learn-finish">No mistakes to redo</h3><p class="learn-muted">Questions you get wrong in a quiz or a practice paper are kept here until you get them right.</p>${topic.handsOn ? usualHtml(topic) : ''}`;
         }
         const q = topic.questions.find(x => questionId(x) === quiz.ids[quiz.index]);
         if (!q) {
             const total = quiz.ids.length;
             return `${modes}<h3 class="learn-title learn-finish">${quiz.score} out of ${total}</h3>
-                <p class="learn-muted">${quiz.score === total ? 'All correct.' : 'The ones you missed are saved in My mistakes.'}</p>
+                <p class="learn-muted">${quiz.score === total ? 'All correct.' : `${quiz.fixed ? `You fixed ${quiz.fixed} more yourself on the second go. ` : ''}The ones you missed are saved in My mistakes.`}</p>
                 <div class="learn-row">${wrong ? '<button type="button" class="btn primary-btn" data-learn="mistakes">Redo my mistakes</button>' : ''}
-                <button type="button" class="btn ${wrong ? 'secondary-btn' : 'primary-btn'}" data-learn="quiz-new">New quiz</button></div>`;
+                <button type="button" class="btn ${wrong ? 'secondary-btn' : 'primary-btn'}" data-learn="quiz-new">New quiz</button></div>${topic.handsOn ? usualHtml(topic) : ''}`;
         }
+        const before = quiz.mistakes && topic.handsOn && quiz.picked < 0 && quiz.missed === undefined && slipOf(topic, questionId(q));
         const answered = quiz.picked >= 0;
         const last = quiz.index === quiz.ids.length - 1;
         return `${modes}
@@ -646,18 +704,55 @@
             ${barHtml(quiz.index + (answered ? 1 : 0), quiz.ids.length, 'Questions answered')}
             <h3 class="learn-question">${rich(q.q)}</h3>
             <p class="learn-from">${esc(q.from)}</p>
-            <div class="learn-options">${optionsHtml(q, quiz.picked, answered, 'answer', '')}</div>
-            ${answered ? `<p class="learn-note" role="status"><strong>${quiz.picked === q.answer ? 'Correct.' : 'Not quite.'}</strong> ${rich(q.why)}</p>
+            ${before ? `<p class="learn-note"><strong>Last time: ${esc(topic.slipKinds[before][0].toLowerCase())}.</strong> ${esc(topic.slipKinds[before][1])}</p>` : ''}
+            ${topic.handsOn && !answered && quiz.missed === undefined ? onPaper : ''}
+            <div class="learn-options">${optionsHtml(q, quiz.picked, answered, 'answer', '', quiz.missed)}</div>
+            ${!answered && quiz.missed !== undefined ? secondGoHtml : ''}
+            ${answered ? `<p class="learn-note" role="status"><strong>${quiz.picked !== q.answer ? 'Not quite.' : quiz.missed === undefined ? 'Correct.' : 'You fixed it.'}</strong> ${rich(q.why)}</p>
+                ${quiz.missed === undefined ? '' : whatWentWrongHtml(topic, q)}
                 <div class="learn-row"><button type="button" class="btn primary-btn" id="learn-next" data-learn="next">${last ? 'See my score' : 'Next question'}</button></div>` : ''}`;
+    }
+
+    // Hands-on subjects: after a wrong answer you look for your own slip and try once more, before the answer shows
+    const secondGoHtml = `<div class="learn-note" role="status"><p><strong>Not this one, and that's fine.</strong> Don't rub anything out. Go down your lines and find the first one that's wrong:</p>
+        <ul class="learn-points"><li>Did every minus sign come along?</li><li>Is it the right rule, with the right numbers in it?</li><li>Did you answer what the question asked?</li></ul>
+        <p>Fix it from that line, then pick again.</p></div>
+        <div class="learn-row"><button type="button" class="btn ghost-btn btn-sm" data-learn="reveal">I can't find it. Show me</button></div>`;
+
+    function whatWentWrongHtml(topic, q) {
+        const now = slipOf(topic, questionId(q));
+        return `<section class="learn-slips"><h4>What went wrong?</h4>
+            <p class="learn-muted">Find the first line on your paper that's different from this, and say what happened there.</p>
+            <div class="learn-row">${Object.entries(topic.slipKinds).map(([kind, [name]]) =>
+                `<button type="button" class="learn-mode${kind === now ? ' active' : ''}" aria-pressed="${kind === now}" data-learn="slip" data-id="${kind}">${esc(name)}</button>`).join('')}</div>
+            ${now ? `<p class="learn-note" role="status"><strong>Next time:</strong> ${esc(topic.slipKinds[now][1])}</p>` : ''}
+            ${now === 'guess' ? `<div class="learn-row"><button type="button" class="btn secondary-btn btn-sm" data-learn="relearn" data-id="${esc(q.unit)}">Go over the ${unitWord(topic)}</button></div>` : ''}</section>`;
+    }
+
+    function slipsHtml(topic) {
+        return `<h3 class="learn-title">Find the slip, then fix it</h3>
+            <p class="learn-muted">Someone got these sums wrong. Work each one out on your paper, tap the first line that's wrong, and fix it from there. That's how you fix your own, too.</p>
+            <div id="learn-slip"></div>
+            ${usualHtml(topic) || '<p class="learn-muted learn-usual-none">When you get a quiz question wrong, say what went wrong. Your usual slips will show up here, so you know what to watch for.</p>'}`;
     }
 
     function answerQuiz(topic, option) {
         const quiz = ui.quiz;
-        if (quiz.picked >= 0) return;
+        if (quiz.picked >= 0 || option === quiz.missed) return;
         const q = topic.questions.find(x => questionId(x) === quiz.ids[quiz.index]);
+        const first = quiz.missed === undefined;
+        if (topic.handsOn && first && option !== q.answer) {
+            quiz.missed = option;
+            mark(topic, 'wrong', questionId(q), true);
+            draw('.learn-option:not(:disabled)');
+            return;
+        }
         quiz.picked = option;
-        if (option === q.answer) quiz.score++;
-        mark(topic, 'wrong', questionId(q), option !== q.answer);
+        if (option === q.answer) {
+            if (first) quiz.score++;
+            else quiz.fixed = (quiz.fixed || 0) + 1;
+        }
+        mark(topic, 'wrong', questionId(q), option !== q.answer || !first);
         draw('#learn-next');
         if (option === q.answer) window.LearnVisuals.celebrate(root().querySelector('.learn-options'));
     }
@@ -667,7 +762,8 @@
         const list = inUnit(topic.written, ui.unit);
         return `
             <h3 class="learn-title">Written questions</h3>
-            <p class="learn-muted">Write your answer, or say it out loud. Then open the points and tick the ones you had. Answers here aren't saved.</p>
+            <p class="learn-muted">${topic.handsOn ? 'Do these on paper, with every step. Then check: go down the two side by side, and stop at the first line that\'s different. That\'s where to fix it.'
+                : 'Write your answer, or say it out loud. Then open the points and tick the ones you had. Answers here aren\'t saved.'}</p>
             <div class="learn-list">${list.map(q => {
                 const id = questionId(q);
                 const open = ui.opened[id];
@@ -675,8 +771,8 @@
                 return `<section class="learn-written">
                     <h4>${rich(q.q)}</h4>
                     <p class="learn-from">${plural(q.marks, 'mark')} · ${esc(q.from)}</p>
-                    <textarea rows="3" data-answer="${id}" aria-label="Your answer: ${plain(q.q)}" placeholder="Your answer">${esc(ui.answers[id] || '')}</textarea>
-                    <button type="button" class="btn secondary-btn btn-sm" data-learn="points" data-id="${id}" aria-expanded="${!!open}">${open ? 'Hide the points' : 'Check my answer'}</button>
+                    ${topic.handsOn ? '' : `<textarea rows="3" data-answer="${id}" aria-label="Your answer: ${plain(q.q)}" placeholder="Your answer">${esc(ui.answers[id] || '')}</textarea>`}
+                    <button type="button" class="btn secondary-btn btn-sm" data-learn="points" data-id="${id}" aria-expanded="${!!open}">${open ? 'Hide the points' : topic.handsOn ? 'I\'ve written it. Check' : 'Check my answer'}</button>
                     ${open ? pointsHtml(q, id, ui.ticks) + `<p class="learn-muted" data-ticked="${id}">You had ${ticked} of ${plural(q.points.length, 'point')}</p>` : ''}
                 </section>`;
             }).join('')}</div>`;
@@ -803,7 +899,8 @@
             <div class="learn-list">${section.questions.map((q, i) => {
                 const id = `${s}-${i}`;
                 return `<section class="learn-written"><p class="learn-q">${++number}. ${rich(q.q)} <span class="learn-from">${plural(q.marks, 'mark')}</span></p>
-                    <textarea rows="4" data-paper-answer="${id}" aria-label="Answer to question ${number}" placeholder="Your answer" ${paper.done ? 'readonly' : ''}>${esc(paper.answers[id] || '')}</textarea>
+                    ${topic.handsOn ? paper.done ? '' : '<p class="learn-muted">Write this one on your paper, with its number.</p>'
+                        : `<textarea rows="4" data-paper-answer="${id}" aria-label="Answer to question ${number}" placeholder="Your answer" ${paper.done ? 'readonly' : ''}>${esc(paper.answers[id] || '')}</textarea>`}
                     ${paper.done ? pointsHtml(q, id, paper.ticks) : ''}</section>`;
             }).join('')}</div>`).join('');
         return `
@@ -811,7 +908,7 @@
                 <strong id="learn-clock">${paper.done ? 'Your result' : ''}</strong>
                 <button type="button" class="btn primary-btn btn-sm" data-learn="${paper.done ? 'paper-close' : 'paper-finish'}">${paper.done ? 'New paper' : 'Finish'}</button>
             </div>
-            ${paper.done ? `<p class="learn-note" id="learn-result" role="status">${resultHtml(topic)}</p>` : ''}
+            ${paper.done ? `<p class="learn-note" id="learn-result" role="status">${resultHtml(topic)}</p>${mistakes(topic).length ? '<div class="learn-row"><button type="button" class="btn secondary-btn btn-sm" data-learn="mistakes">Fix my mistakes</button></div>' : ''}` : ''}
             ${choice}${written}
             <div class="learn-row learn-row-end"><button type="button" class="btn primary-btn" data-learn="${paper.done ? 'paper-close' : 'paper-finish'}">${paper.done ? 'New paper' : 'Finish the paper'}</button></div>`;
     }
@@ -986,9 +1083,28 @@
             case 'answer':
                 answerQuiz(topic, Number(el.dataset.option));
                 break;
+            case 'pen':
+                try { localStorage.setItem(PEN_KEY, new Date().toDateString()); } catch (err) { /* it just asks again */ }
+                el.closest('.learn-pen').remove(); // no redraw, so the picture you're on stays
+                break;
+            case 'reveal':
+                ui.quiz.picked = ui.quiz.missed;
+                draw('.learn-slips .learn-mode');
+                break;
+            case 'slip': {
+                const question = ui.quiz.ids[ui.quiz.index];
+                Object.keys(topic.slipKinds).forEach(kind => mark(topic, 'slip', `${kind}~${question}`, kind === id));
+                draw(`[data-learn="slip"][data-id="${id}"]`);
+                break;
+            }
+            case 'relearn':
+                setWay('lesson');
+                openUnit(id);
+                break;
             case 'next':
                 ui.quiz.index++;
                 ui.quiz.picked = -1;
+                delete ui.quiz.missed;
                 draw('.learn-option, .learn-finish + p + .learn-row .btn');
                 showPaneStart();
                 break;

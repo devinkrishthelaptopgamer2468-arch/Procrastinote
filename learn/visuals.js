@@ -576,22 +576,23 @@
     }
 
     // ---------- Working, one line at a time ----------
-    // q: the question, lines: [[what you write, why], ...]
+    // q: the question, lines: [[what you write, why], ...]. hands: you write each line yourself before you check it
     function worked(el, spec) {
+        const start = spec.start || (spec.hands ? 'Write the first line on your paper, then check it here.' : 'What would you write first? Think, then check.');
         el.innerHTML = `
             <p class="lv-task">${rich(spec.q)}</p>
             <ol class="lv-working" aria-live="polite">${spec.lines.map(([line]) => `<li hidden>${rich(line)}</li>`).join('')}</ol>
             <div class="lv-controls"><button type="button" class="btn secondary-btn btn-sm lv-nudge"></button></div>
-            ${captionHtml(spec.start || 'What would you write first? Think, then check.')}`;
+            ${captionHtml(start)}`;
         const lines = [...el.querySelectorAll('.lv-working li')], button = el.querySelector('button');
         let shown = 0;
-        const name = () => { button.textContent = !shown ? 'Show the first line' : shown === lines.length ? 'Start again' : 'Next line'; };
+        const name = () => { button.textContent = shown === lines.length ? 'Start again' : spec.hands ? (shown ? 'Check the next line' : 'Check the first line') : shown ? 'Next line' : 'Show the first line'; };
         button.addEventListener('click', () => {
             button.classList.remove('lv-nudge');
             if (shown === lines.length) {
                 shown = 0;
                 lines.forEach(l => { l.hidden = true; });
-                say(el, spec.start || 'What would you write first? Think, then check.');
+                say(el, start);
             } else {
                 lines[shown].hidden = false;
                 say(el, spec.lines[shown][1]);

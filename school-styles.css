@@ -11908,6 +11908,12 @@ body.external-pip-body .pip-header {
         height: calc(var(--classic-logo) - 26px);
     }
 
+    /* Opened: the number of new messages sits at the end of the Friends row */
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .nav-badge {
+        top: calc(50% - 9px);
+        right: 14px;
+    }
+
     [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .dock-item {
         justify-content: flex-start;
         gap: 1rem;
