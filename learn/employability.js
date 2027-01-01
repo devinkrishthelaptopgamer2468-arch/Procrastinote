@@ -1,5 +1,5 @@
 // Employability Skills, which is the same in every CBSE Class 10 skill subject. How this is written is explained in learn-data.js.
-['food-production', 'it'].forEach(id => LearnAdd(id, {
+['food-production', 'it', 'pat'].forEach(id => LearnAdd(id, {
     units: [
         {
             id: 'E', notes: [

@@ -98,6 +98,52 @@ window.LEARN_TOPICS = [
         ]
     },
     {
+        id: 'pat',
+        title: 'Physical Activity Trainer',
+        sixth: true,
+        about: 'CBSE Class 10, code 418. The job, assessment, free play and equipment, plus Employability Skills.',
+        pickPart: true,
+        toons: true,
+        unitWord: 'chapter',
+        sources: 'Written from the CBSE Class 10 book Early Years Physical Activity Facilitator (code 418), in our own words. Most are practice questions. The ones marked as CBSE sample paper questions are in Employability Skills.',
+        files: ['learn/it/pictures.css', 'learn/it/pictures.js', 'learn/pat/pictures.css', 'learn/pat/pictures.js', 'learn/pat/role.js', 'learn/pat/assessment.js', 'learn/pat/play.js', 'learn/employability.js'], // it/pictures.js has the table and the spreadsheet
+        essentials: [
+            '**Code of conduct**: create, collaborate, respect, etiquette, learn.',
+            '**Intramural** = inside one school. **Extramural** = between schools.',
+            '**Jump**: both feet to both feet. **Hop**: one foot, the same one.',
+            '**Throw**: step with the opposite foot. Further needs more force.',
+            '**Assembly**: 15 to 20 minutes, agenda approved by the principal, leave class by class.',
+            '**PTM**: a two-way conversation. The principal sends the invitation.',
+            '**Assessment** improves along the way. **Evaluation** judges at the end.',
+            '**Formative** during, **summative** at the end, **diagnostic** finds the problem.',
+            '**BMI** = weight in kg ÷ (height in m)².',
+            '**Sport**: same rules everywhere. **Game**: the players agree on them. **Play**: no fixed rules.',
+            '**Choosing props**: age, standard, kind of sport, place, group size, budget.',
+            '**Inventory sheet**: available, damaged, lost.'
+        ],
+        paper: {
+            tips: ['Give an **example** whenever you can. It shows you understood.', '**2 clear points for 2 marks**, and **4 points for 4 marks**.'],
+            make: {
+                choice: 24,
+                written: [
+                    { title: 'Short answers', marks: 2, pick: 7, length: '20 to 30 words each' },
+                    { title: 'Long answers', marks: 4, pick: 3, length: '50 to 80 words each' }
+                ]
+            }
+        },
+        units: [
+            { id: '1a', title: 'Who a Facilitator Is', short: '1. The job', part: 'The job', note: 'The code of conduct is an easy 4-mark answer.' },
+            { id: '1b', title: 'Physical Activities for Children', short: '1. Activities', part: 'The job', note: 'Intramural or extramural, and how to plan a class.' },
+            { id: '1c', title: 'Assembly and Parent-Teacher Meetings', short: '1. Assembly', part: 'The job', note: 'Know what to do before, during and after.' },
+            { id: '2a', title: 'Assessment and Evaluation', short: '2. Assessment', part: 'Assessment', note: 'Three types of evaluation, two kinds of fitness, and BMI.' },
+            { id: '2b', title: 'Checking Skills and Writing Reports', short: '2. Reports', part: 'Assessment', note: 'The parts of a lesson, and why reports help.' },
+            { id: '3', title: 'Structured Activities and Free Play', short: '3. Free play', part: 'Free play', note: 'Differences, good sides and weak sides.' },
+            { id: '4a', title: 'Choosing Props', short: '4. Props', part: 'Equipment', note: 'Learn what each prop is for.' },
+            { id: '4b', title: 'Looking After the Store Room', short: '4. Inventory', part: 'Equipment', note: 'Short and easy to finish.' },
+            { id: 'E', title: 'Employability Skills', short: 'Employability', part: 'Employability', note: 'The same five units as in every skill subject.' }
+        ]
+    },
+    {
         id: 'science',
         title: 'Science',
         about: 'CBSE Class 10. Physics, Chemistry and Biology, all 13 chapters.',

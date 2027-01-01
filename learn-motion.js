@@ -38,6 +38,20 @@
             <path d="M146 112h28l4 12h-36z" fill="#2C3875"/><rect x="128" y="122" width="64" height="6" rx="3" fill="#1B2452"/>
             <g class="la-swing small" style="transform-origin:212px 84px"><path d="M204 76l20 9-9 3-3 9z" fill="#fff" stroke="#1B2452" stroke-width="2" stroke-linejoin="round"/></g>
             ${float('{ }', 44, 74, 26, '#ffffff', 0)}${float('fx', 268, 60, 26, '#FFE07A', 2.1)}${float('01', 298, 108, 20, '#ffffff', 4.1)}${float('@', 44, 112, 22, '#FFE07A', 3.2)}`),
+        pat: () => picture('#8FE0C8, #2E8FC9', `
+            <path d="M0 104h320v36H0z" fill="#E8744F"/><path d="M0 116h320M0 128h320" stroke="#fff" stroke-width="2" opacity="0.8"/><path d="M0 96h320v9H0z" fill="#7CC576"/>
+            <circle cx="276" cy="28" r="14" fill="#FFE07A"/>
+            <g transform="translate(66 78)"><g class="la-turn back"><circle r="25" fill="none" stroke="#FF5FA2" stroke-width="7"/><path d="M-25 0A25 25 0 0 1 0 -25" fill="none" stroke="#FFD1E6" stroke-width="7"/></g></g>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <g class="la-swing" style="transform-origin:160px 78px;animation-delay:-1s"><path d="M160 78l-16 14-14-4" stroke="#B2774A" stroke-width="8"/><path d="M130 88l-4-5" stroke="#fff" stroke-width="8"/></g>
+                <g class="la-swing" style="transform-origin:160px 78px"><path d="M160 78l18 8-4 22" stroke="#C98A5B" stroke-width="8"/><path d="M174 108h8" stroke="#fff" stroke-width="8"/></g>
+                <path d="M160 78l6-27" stroke="#FFD84D" stroke-width="19"/><path d="M160 79l1-3" stroke="#3D5FB0" stroke-width="19"/>
+                <g class="la-swing" style="transform-origin:167px 50px;animation-delay:-0.5s"><path d="M167 50l-16 9-9-9" stroke="#C98A5B" stroke-width="7"/><path d="M167 50l15 9 11-10" stroke="#C98A5B" stroke-width="7"/></g>
+            </g>
+            <circle cx="171" cy="27" r="13" fill="#C98A5B"/><path d="M158 27a13 13 0 0 1 25-5c-8 1-12 1-15 5-2 5-6 6-10 0z" fill="#2B2430"/><path d="M175 31q3 3 6 0" fill="none" stroke="#2B2430" stroke-width="2"/>
+            <path d="M238 104l10-32h6l10 32z" fill="#FF7A3D"/><path d="M243.500 87h15l2.500 8h-20z" fill="#fff"/><path d="M233 104h36" stroke="#C7532F" stroke-width="5" stroke-linecap="round"/>
+            <g class="la-lid"><circle cx="215" cy="92" r="10" fill="#FFD84D" stroke="#C98A1B" stroke-width="2"/><path d="M206 89q9 6 18 0" fill="none" stroke="#C98A1B" stroke-width="2"/></g>
+            ${float('1', 26, 60, 22, '#ffffff', 0)}${float('2', 112, 40, 22, '#FFF1B8', 2.1)}${float('3', 298, 84, 22, '#ffffff', 4.1)}`),
         science: () => picture('#1FA38F, #123F6B', `
             <g transform="translate(222 66)"><g class="la-turn"><g fill="none" stroke="#BFF3E6" stroke-width="2.5" opacity="0.8"><ellipse rx="54" ry="19"/><ellipse rx="54" ry="19" transform="rotate(60)"/><ellipse rx="54" ry="19" transform="rotate(120)"/></g>
             ${[0, 60, 120].map((turn, i) => `<g transform="rotate(${turn})"><circle class="la-orbit" r="6.5" fill="${['#FFD84D', '#FF9A9A', '#9CC4FF'][i]}" style="animation-delay:-${i * 1.2}s"/></g>`).join('')}</g>

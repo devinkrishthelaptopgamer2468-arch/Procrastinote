@@ -68,7 +68,7 @@ LearnAdd('it', {
             {
                 title: 'Three sheets into one',
                 say: ['Every branch of a shop sends its own sheet. You need the total. **Consolidate** adds up the matching rows.', 'Tap the boxes. Why do the labels have to match?'],
-                see: { kind: 'flow', start: 'Tap a box to read about it.', rows: [{ items: [{ name: 'Chennai', formula: 'Pens 40', about: 'The first sheet. Its row is called Pens.' }, { name: 'Madurai', formula: 'Pens 25', about: 'The same label, Pens, so Calc knows these belong together.' }] }, { arrow: 'Data > Consolidate, function Sum', items: [{ name: 'Total', formula: 'Pens 65', about: 'The rows with the same label are added. Tick Link to source data, and this changes when a branch changes.' }] }] },
+                see: { kind: 'flow', begin: 'Tap a box to read about it.', rows: [{ items: [{ name: 'Chennai', formula: 'Pens 40', about: 'The first sheet. Its row is called Pens.' }, { name: 'Madurai', formula: 'Pens 25', about: 'The same label, Pens, so Calc knows these belong together.' }] }, { arrow: 'Data > Consolidate, function Sum', items: [{ name: 'Total', formula: 'Pens 65', about: 'The rows with the same label are added. Tick Link to source data, and this changes when a branch changes.' }] }] },
                 ask: ['Madurai changes 25 to 30. When does the total follow by itself?', ['Always', 'When Link to source data is ticked', 'Never', 'When the sheet is green'], 1, 'There is one box for this in Options.', 'The link keeps the combined sheet up to date.']
             },
             {
@@ -216,7 +216,7 @@ LearnAdd('it', {
             {
                 title: 'Read the address',
                 say: ['**$\'Term 1\'.C4** looks strange, but it is an address. Read it from left to right.', 'Tap each part.'],
-                see: { kind: 'flow', start: 'Tap a box to read about it.', rows: [{ items: [{ name: '$', formula: 'sheet', about: 'A dollar sign comes first when you point to another sheet.' }, { name: '\'Term 1\'', formula: 'its name', about: 'The name is in single quotes, because it can have a space in it.' }, { name: '.', formula: 'a dot', about: 'The dot comes between the sheet and the cell.' }, { name: 'C4', formula: 'the cell', about: 'Column C, row 4, just like always.' }] }, { arrow: 'in another file, its path comes first', items: [{ name: '\'file:///C:/Marks.ods\'#', formula: 'three slashes', about: 'The path of the file is in quotes, with three slashes, and then a #.' }] }] },
+                see: { kind: 'flow', begin: 'Tap a box to read about it.', rows: [{ items: [{ name: '$', formula: 'sheet', about: 'A dollar sign comes first when you point to another sheet.' }, { name: '\'Term 1\'', formula: 'its name', about: 'The name is in single quotes, because it can have a space in it.' }, { name: '.', formula: 'a dot', about: 'The dot comes between the sheet and the cell.' }, { name: 'C4', formula: 'the cell', about: 'Column C, row 4, just like always.' }] }, { arrow: 'in another file, its path comes first', items: [{ name: '\'file:///C:/Marks.ods\'#', formula: 'three slashes', about: 'The path of the file is in quotes, with three slashes, and then a #.' }] }] },
                 ask: ['Which one is right?', ['$\'Class 10\'.B2', '$Class 10-B2', '\'Class 10.B2\'', 'B2.$\'Class 10\''], 0, 'Dollar, name in quotes, dot, cell.', 'The quotes hold only the name of the sheet, and the cell comes last.']
             },
             {
