@@ -343,8 +343,7 @@
 .learn-step.back { --side: -1; }
 
 .learn-step.next > *,
-.learn-step.back > *,
-.learn-lessons > * {
+.learn-step.back > * {
     animation: learn-arrive 0.5s var(--ease-out) both;
     animation-delay: calc(var(--i, 0) * 70ms);
 }

@@ -13145,9 +13145,6 @@ body.external-pip-body .pip-header {
 }
 
 .learn-topic {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
     margin: 0;
     text-align: left;
     color: inherit;
@@ -13157,8 +13154,7 @@ body.external-pip-body .pip-header {
     font-size: 1.15rem;
 }
 
-.learn-topic span,
-.learn-topic small {
+.learn-topic-text > :is(span, small) {
     color: var(--text-2);
 }
 
@@ -13856,8 +13852,351 @@ body.external-pip-body .pip-header {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .learn-bar span {
-        transition: none;
+/* ---------- Learn: movement (learn-motion.js adds these classes) ---------- */
+/* Boxes that fly in from the side mustn't make the page wider. The edges leave room for the ones that grow */
+#learn-root {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    overflow-x: clip;
+}
+
+.learn-ways,
+.learn-views,
+.learn-modes,
+.learn-tabs {
+    position: relative;
+}
+
+.learn-in {
+    animation: learn-in 0.55s var(--ease-out) calc(var(--n, 0) * 45ms) backwards;
+}
+
+.learn-wait {
+    opacity: 0;
+}
+
+@keyframes learn-in {
+    from { opacity: 0; translate: calc(var(--dx, 0) * 70px) calc(var(--dy, 0) * 34px); }
+}
+
+.learn-lesson.learn-in,
+.learn-option.learn-in,
+.learn-block.learn-in {
+    animation-name: learn-in-box;
+    animation-duration: 0.65s;
+    animation-timing-function: var(--ease-spring);
+}
+
+@keyframes learn-in-box {
+    from { opacity: 0; translate: calc(var(--dx, 0) * 70px) calc(var(--dy, 0) * 40px); scale: 0.9; }
+}
+
+.learn-in .learn-bar span,
+.learn-bar.learn-in span {
+    animation: learn-fill 1s var(--ease-out) calc(var(--n, 0) * 45ms + 250ms) backwards;
+}
+
+@keyframes learn-fill {
+    from { width: 0; }
+}
+
+/* The highlight that slides between tabs, chapters and ways */
+.learn-glide {
+    position: absolute !important;
+    z-index: 0 !important;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    padding: 0;
+    pointer-events: none;
+}
+
+.gliding > * {
+    position: relative;
+    z-index: 1;
+}
+
+.learn-ghosts {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.learn-pop {
+    display: inline-block;
+    animation: learn-pop 0.6s var(--ease-spring) backwards;
+}
+
+@keyframes learn-pop {
+    from { scale: 0; rotate: -60deg; }
+    60% { scale: 1.6; }
+}
+
+/* Subject boxes */
+.learn-topic {
+    position: relative;
+    display: flex; /* a button puts its content in the middle; this keeps the drawing at the top */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding: 0;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.3s var(--ease-out), scale 0.35s var(--ease-spring), border-color 0.25s, box-shadow 0.35s;
+    animation: learn-float 3.4s ease-in-out infinite alternate;
+}
+
+.learn-topic:nth-child(2n) { animation-delay: -1.7s; animation-duration: 4s; }
+.learn-topic:nth-child(3n) { animation-delay: -2.6s; animation-duration: 3.7s; }
+
+@keyframes learn-float {
+    from { translate: 0 4px; }
+    to { translate: 0 -5px; }
+}
+
+.learn-topic-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem 1.2rem;
+}
+
+.learn-art,
+.learn-art svg {
+    display: block;
+    width: 100%;
+}
+
+.learn-art {
+    overflow: hidden;
+}
+
+.learn-art svg {
+    aspect-ratio: 16 / 7;
+    transition: transform 0.6s var(--ease-out);
+}
+
+/* A soft light that follows the mouse */
+.learn-topic::after,
+.learn-lesson.film::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.2), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.learn-lesson {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.3s var(--ease-out), scale 0.35s var(--ease-spring), border-color 0.25s, box-shadow 0.35s;
+}
+
+@media (hover: hover) {
+    .learn-topic:hover {
+        scale: 1.035;
+        border-color: var(--accent);
+        box-shadow: var(--shadow-lg, var(--shadow-md));
+        animation-play-state: paused;
     }
+
+    .learn-lesson:hover { scale: 1.02; }
+    .learn-topic:hover::after,
+    .learn-lesson.film:hover::after { opacity: 1; }
+    .learn-topic:hover .learn-art svg { transform: scale(1.07); }
+    .learn-unit:hover { translate: 4px; }
+    .learn-option:hover:not(:disabled) { translate: 5px; }
+    .learn-option:hover:not(:disabled) .learn-letter { scale: 1.3; color: var(--accent); }
+    .learn-way:hover { translate: 0 -3px; }
+    .learn-head .icon-btn:hover svg { translate: -4px; }
+}
+
+.learn-unit,
+.learn-option,
+.learn-mode,
+.learn-letter,
+.learn-head .icon-btn svg {
+    transition: translate 0.3s var(--ease-spring), scale 0.3s var(--ease-spring), color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.learn-topic:active { scale: 0.95; }
+.learn-lesson:active,
+.learn-way:active,
+.learn-unit:active,
+.learn-mode:active,
+.learn-option:active:not(:disabled) { scale: 0.97; }
+
+/* Learn it and Exam prep: a bulb that lights up and a pencil that writes */
+.learn-way {
+    position: relative;
+    padding-right: 4.2rem;
+    transition: translate 0.3s var(--ease-spring), scale 0.3s var(--ease-spring), border-color 0.25s, background-color 0.25s;
+}
+
+.learn-way svg {
+    position: absolute;
+    top: 50%;
+    right: 1.1rem;
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+    color: var(--text-3);
+    overflow: visible;
+}
+
+.learn-way.active svg { color: var(--accent); }
+.learn-way svg .ray { opacity: 0; }
+.learn-way.active svg .ray { animation: learn-ray 1.8s ease-in-out infinite; }
+.learn-way.active svg .pen { animation: learn-pen 1.6s ease-in-out infinite; }
+.learn-way.active svg .line { stroke-dasharray: 20; animation: learn-line 1.6s ease-in-out infinite; }
+
+@keyframes learn-ray {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 1; }
+}
+
+@keyframes learn-pen {
+    0% { translate: -9px 0; }
+    25% { translate: -4px -2px; }
+    50% { translate: 1px 0; }
+    75%, 100% { translate: 5px -1px; }
+}
+
+@keyframes learn-line {
+    0% { stroke-dashoffset: 20; }
+    75%, 100% { stroke-dashoffset: 0; }
+}
+
+/* Key words are coloured in like with a marker */
+.learn-key.learn-sweep {
+    animation: learn-sweep 0.5s ease-out calc(var(--n, 0) * 55ms + 250ms) backwards;
+}
+
+@keyframes learn-sweep {
+    from { background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0 / 0% 100% no-repeat; }
+    99% { background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0 / 100% 100% no-repeat; }
+}
+
+.hiding .learn-key { transition: scale 0.25s var(--ease-spring); }
+.hiding .learn-key:hover { scale: 1.06; }
+.hiding .learn-key.shown { animation: learn-word 0.45s var(--ease-spring); }
+
+@keyframes learn-word {
+    from { scale: 0.6; opacity: 0; }
+}
+
+.learn-pane details[open] > :not(summary) { animation: learn-in 0.45s var(--ease-out); --dy: 0.4; }
+
+/* Flashcards sit on a pile */
+.learn-card {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 1.1rem;
+}
+
+/* Solid, so the cards below don't show through */
+.learn-card .flashcard-face { background: linear-gradient(var(--inset), var(--inset)), var(--surface-solid); }
+.learn-card .flashcard-back { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-solid); }
+
+.learn-card .flashcard-inner {
+    transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.learn-card.pile::before,
+.learn-card.tall::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 20px 3% -8px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 20px;
+    background: linear-gradient(var(--inset), var(--inset)), var(--surface-solid);
+}
+
+.learn-card.tall::after { inset: 20px 6% -15px; z-index: -2; }
+
+.learn-card-answer:not([hidden]) .btn { animation: learn-in-box 0.45s var(--ease-spring) backwards; --dy: 0.6; }
+.learn-card-answer:not([hidden]) .btn:last-child { animation-delay: 90ms; }
+
+/* Quiz */
+.learn-options { position: relative; }
+.learn-verdict { animation: learn-pop 0.5s var(--ease-spring) 0.1s backwards; }
+.learn-option.old .learn-verdict { animation: none; }
+.learn-pane > .learn-note[role="status"] { animation: learn-in 0.5s var(--ease-out) 0.15s backwards; --dy: 0.6; }
+.learn-pane #learn-next { animation: learn-in-box 0.5s var(--ease-spring) 0.3s backwards; --dy: 0.5; }
+.learn-finish { position: relative; }
+
+#learn-clock.low { color: var(--danger); animation: learn-tick 1s ease-in-out infinite; }
+
+@keyframes learn-tick {
+    15% { scale: 1.08; }
+    35% { scale: 1; }
+}
+
+/* While a subject opens */
+.learn-opening { display: flex; gap: 0.5rem; padding: 1rem 0; }
+.learn-opening i { width: 13px; height: 13px; border-radius: 50%; background: var(--accent); animation: learn-hop 0.55s ease-in-out infinite alternate; }
+.learn-opening i:nth-child(2) { animation-delay: 0.14s; }
+.learn-opening i:nth-child(3) { animation-delay: 0.28s; }
+
+@keyframes learn-hop {
+    to { translate: 0 -14px; }
+}
+
+/* The drawings on the subject boxes */
+.learn-art svg * { transform-box: fill-box; transform-origin: center; }
+.learn-art .la-swing { transform-box: view-box; animation: la-swing 2.2s ease-in-out infinite alternate; }
+.learn-art .la-swing.small { animation-name: la-swing-small; }
+.la-steam { animation: la-steam 2.7s ease-out infinite; }
+.la-lid { animation: la-lid 0.5s ease-in-out infinite alternate; }
+.learn-art .la-flame { transform-origin: 50% 100%; animation: la-flame 0.35s ease-in-out infinite alternate; }
+.la-turn { animation: la-turn 14s linear infinite; }
+.la-turn.back { animation: la-turn 9s linear infinite reverse; }
+.la-orbit { offset-path: path('M54 0A54 19 0 0 1 -54 0A54 19 0 0 1 54 0'); offset-rotate: 0deg; animation: la-orbit 2.1s linear infinite; }
+.la-orbit.wide { offset-path: path('M92 0A92 28 0 0 1 -92 0A92 28 0 0 1 92 0'); offset-rotate: auto; animation-duration: 6s; }
+.la-beat { animation: la-beat 1.1s ease-in-out infinite alternate; }
+.la-bubble { animation: la-bubble 2.2s ease-in infinite; }
+.la-rise { animation: la-rise 4s ease-in-out infinite; }
+.la-draw { stroke-dasharray: 100; animation: la-draw 5s ease-in-out infinite; }
+.la-drift { animation: la-drift 7s ease-in-out infinite alternate; }
+.la-drift.back { animation-direction: alternate-reverse; }
+.la-world { animation: la-world 9s linear infinite; }
+.learn-art .la-page { transform-box: view-box; transform-origin: 160px 100px; animation: la-page 4s ease-in-out infinite; }
+.learn-art .la-flag { transform-origin: 0 50%; animation: la-flag 0.7s ease-in-out infinite alternate; }
+
+@keyframes la-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes la-swing-small { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes la-steam { 0% { opacity: 0; transform: translateY(14px) scaleY(0.6); } 35% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-20px) scaleY(1.2); } }
+@keyframes la-lid { from { transform: none; } to { transform: translateY(-5px) rotate(2.5deg); } }
+@keyframes la-flame { from { transform: scaleY(0.8); } to { transform: scale(1.1, 1.3); } }
+@keyframes la-turn { to { transform: rotate(360deg); } }
+@keyframes la-orbit { to { offset-distance: 100%; } }
+@keyframes la-beat { from { transform: scale(0.9); } to { transform: scale(1.12); } }
+@keyframes la-bubble { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1.3); } }
+@keyframes la-rise { 0% { opacity: 0; transform: translateY(26px) rotate(-14deg); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) rotate(14deg); } }
+@keyframes la-draw { 0% { stroke-dashoffset: 100; } 60%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+@keyframes la-drift { from { transform: translateX(-12px); } to { transform: translateX(26px); } }
+@keyframes la-world { from { transform: translate(-8px, 24px); } to { transform: translate(-124px, 24px); } }
+@keyframes la-page { 0%, 25% { transform: scaleX(1); } 60%, 100% { transform: scaleX(-1); } }
+@keyframes la-flag { from { transform: skewY(-7deg); } to { transform: skewY(9deg); } }
+
+/* Exam Mode keeps still, apart from the pictures in the lessons */
+[data-skin="exam"] :is(.learn-topic, .learn-art *, .learn-way *, .learn-opening i) {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #learn *,
+    #learn *::before,
+    #learn *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .learn-topic,
+    .learn-lesson { transform: none; }
 }

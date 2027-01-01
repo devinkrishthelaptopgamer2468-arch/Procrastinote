@@ -11,6 +11,7 @@
     'use strict';
 
     const TOPICS = window.LEARN_TOPICS || [];
+    const Motion = window.LearnMotion || { before() {}, after() {}, art: () => '', cheer() {}, follow() {} }; // everything works without it, just still
     const COMMON = ['learn/visuals.css', 'learn/visuals.js']; // needed by every subject
     const FILMS = ['learn/toon.css', 'learn/toon.js', 'learn/video.css', 'learn/video.js']; // and by the ones with videos
     const MINUTES_PER_MARK = 2.25; // as in the real papers: 80 marks in 3 hours
@@ -46,13 +47,15 @@
         answers: {},      // written question id -> what you typed (not saved)
         opened: {},       // written question id -> true once its points are shown
         ticks: {},        // '<written id>-<point>' -> true
-        paper: null       // see startPaper()
+        paper: null,      // see startPaper()
+        flick: ''         // 'known' or 'again': how the last flashcard leaves
     });
     let ui = freshUi();
     let drawnFrom = '';   // the saved progress the page was last drawn from
     let saveTimer = null;
     let clock = null;
     let player = null;    // the video on the page
+    let drawnScene = null; // what the page showed when it was last drawn, so only what changed moves (learn-motion.js)
 
     // ---------- Small helpers ----------
     const root = () => document.getElementById('learn-root');
@@ -173,12 +176,18 @@
 
     const backHtml = () => TOPICS.length > 1 ? '<button type="button" class="icon-btn" data-learn="home" aria-label="Back to all topics" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>' : '';
 
+    const wayArt = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const WAY_ART = {
+        lesson: wayArt('<path d="M9 18h6M10 21h4M8 14.5a6 6 0 1 1 8 0c-.8.8-1 1.5-1 3H9c0-1.5-.2-2.2-1-3z"/><path class="ray" d="M12 1v1.6M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11h1.7M20.800 11h1.700"/>'),
+        exam: wayArt('<path class="line" d="M4 20.500h15"/><path class="pen" d="M9 17.500l.8-3.800L17.500 6l3 3-7.700 7.700z"/>')
+    };
+
     const loadingHtml = topic => `
         <div class="learn-head">${backHtml()}
             <div class="learn-head-text"><h3>${esc(topic.title)}</h3></div></div>
         <div class="card learn-pane" role="status">${topic.state === 'failed'
             ? '<p>This subject didn\'t load. Check your internet and try again.</p><div class="learn-row"><button type="button" class="btn primary-btn" data-learn="load">Try again</button></div>'
-            : '<p class="learn-muted">Opening…</p>'}</div>`;
+            : '<p class="learn-opening" aria-label="Opening"><i></i><i></i><i></i></p>'}</div>`;
 
     // ---------- Progress ----------
     // appState.learn = { 'food-production:known:1x2y': 1, ... }: one flat list, so what you do on two
@@ -220,6 +229,8 @@
         player?.stop();
         player = null;
         if (!el || !appState.user) return;
+        const was = Motion.before(el), flick = ui.flick;
+        ui.flick = '';
         // A redraw mustn't move the rows you've swiped along
         const rows = ['.learn-units', '.cls-tabs'];
         const swiped = rows.map(s => el.querySelector(s)?.scrollLeft || 0);
@@ -227,6 +238,7 @@
         if (topic && topic.state !== 'ready') {
             if (topic.state === 'new') load(topic);
             el.innerHTML = loadingHtml(topic);
+            showChange(el, was);
             return;
         }
         el.innerHTML = topic ? topicHtml(topic) : homeHtml();
@@ -240,10 +252,34 @@
         });
         mountStep(topic);
         mountFilm(topic);
+        showChange(el, was, flick);
         ui.move = '';
         drawnFrom = JSON.stringify(progress());
         if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
         runClock();
+    }
+
+    // Where you are. Numbers say which way to slide: a tab further right comes in from the right
+    function sceneNow() {
+        const topic = topicNow();
+        if (!topic) return { page: 'home' };
+        if (topic.state !== 'ready') return { page: topic.id, waiting: true };
+        const exam = wayOf(topic) === 'exam';
+        return {
+            page: topic.id,
+            way: exam ? 1 : 0,
+            tab: exam ? Object.keys(TABS).indexOf(ui.tab) : 0,
+            unit: topic.units.findIndex(u => u.id === ui.unit),
+            view: !exam && ui.view === 'steps' ? 1 : 0,
+            paper: exam && ui.tab === 'paper' && ui.paper ? (ui.paper.done ? 2 : 1) : 0,
+            question: exam && ui.tab === 'quiz' && ui.quiz ? `${ui.quiz.mistakes} ${ui.quiz.ids.length} ${ui.quiz.index}` : '',
+            hidden: ui.hidden
+        };
+    }
+    function showChange(el, was, flick) {
+        const now = sceneNow();
+        Motion.after(el, was, drawnScene, now, flick);
+        drawnScene = now;
     }
 
     function homeHtml() {
@@ -251,10 +287,13 @@
             const done = t.units.filter(u => has(t, 'done', u.id)).length;
             return `
                 <button type="button" class="card learn-topic" data-learn="topic" data-id="${esc(t.id)}">
-                    <strong>${esc(t.title)}</strong>
-                    <span>${esc(t.about)}</span>
-                    ${barHtml(done, t.units.length, `${unitWord(t)}s learned`)}
-                    <small>${done} of ${plural(t.units.length, unitWord(t))} learned</small>
+                    ${Motion.art(t.id)}
+                    <span class="learn-topic-text">
+                        <strong>${esc(t.title)}</strong>
+                        <span>${esc(t.about)}</span>
+                        ${barHtml(done, t.units.length, `${unitWord(t)}s learned`)}
+                        <small>${done} of ${plural(t.units.length, unitWord(t))} learned</small>
+                    </span>
                 </button>`;
         }).join('')}</div>`;
     }
@@ -272,8 +311,8 @@
                 <button type="button" class="btn secondary-btn btn-sm" data-learn="share">Share to a class</button>
             </div>
             ${hasLessons(topic) ? `<div class="learn-ways" role="group" aria-label="How to study">
-                <button type="button" class="learn-way${lesson ? ' active' : ''}" aria-pressed="${lesson}" data-learn="way" data-id="lesson"><strong>Learn it</strong><span>Slowly, with pictures</span></button>
-                <button type="button" class="learn-way${lesson ? '' : ' active'}" aria-pressed="${!lesson}" data-learn="way" data-id="exam"><strong>Exam prep</strong><span>Key points and practice</span></button>
+                <button type="button" class="learn-way${lesson ? ' active' : ''}" aria-pressed="${lesson}" data-learn="way" data-id="lesson"><strong>Learn it</strong><span>Slowly, with pictures</span>${WAY_ART.lesson}</button>
+                <button type="button" class="learn-way${lesson ? '' : ' active'}" aria-pressed="${!lesson}" data-learn="way" data-id="exam"><strong>Exam prep</strong><span>Key points and practice</span>${WAY_ART.exam}</button>
             </div>` : ''}
             ${lesson ? '' : `<div class="cls-tabs learn-tabs">${Object.entries(TABS).map(([id, label]) =>
                 `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>`}
@@ -328,6 +367,7 @@
             title: unit.title,
             part: unit.part || topic.title,
             lang: topic.lang,
+            voice: unit.voice && `learn/voice/${unit.id}`, // it has recordings
             lesson: lessonOf(topic, unit.id),
             at: ui.film.at,
             next: next?.title,
@@ -342,7 +382,8 @@
         });
     }
 
-    function lessonHomeHtml(topic) {        return `
+    function lessonHomeHtml(topic) {
+        return `
             <h3 class="learn-title">${topic.films ? 'Watch, then try it yourself' : 'Understand it first'}</h3>
             <p class="learn-muted">${topic.films ? 'Each chapter is a video that explains one small idea at a time. You can also do it step by step.' : 'One small idea at a time, with something to try and a quick check. No marks, no clock.'}</p>
             <div class="learn-lessons">${topic.units.filter(u => lessonOf(topic, u.id)).map((u, i) => {
@@ -539,7 +580,7 @@
                 <button type="button" class="btn secondary-btn" data-learn="cards-again">Go through them again</button></div>`;
         }
         return `${top}
-            <button type="button" class="flashcard learn-card" data-learn="flip" aria-label="${plain(card.term)}. Tap to see the meaning">
+            <button type="button" class="flashcard learn-card${ui.deck.ids.length > 1 ? ' pile' : ''}${ui.deck.ids.length > 2 ? ' tall' : ''}" data-learn="flip" aria-label="${plain(card.term)}. Tap to see the meaning">
                 <span class="flashcard-inner">
                     <span class="flashcard-face flashcard-front"><span>${rich(card.term)}</span></span>
                     <span class="flashcard-face flashcard-back" aria-hidden="true"><span>${rich(card.meaning)}</span></span>
@@ -618,6 +659,7 @@
         if (option === q.answer) quiz.score++;
         mark(topic, 'wrong', questionId(q), option !== q.answer);
         draw('#learn-next');
+        if (option === q.answer) window.LearnVisuals.celebrate(root().querySelector('.learn-options'));
     }
 
     // ---------- Written questions ----------
@@ -822,6 +864,7 @@
             return;
         }
         const el = document.getElementById('learn-clock');
+        el?.classList.toggle('low', left <= 60);
         const two = n => String(n).padStart(2, '0');
         const hours = Math.floor(left / 3600);
         if (el) el.textContent = `${hours ? `${hours}:${two(Math.floor(left / 60) % 60)}` : Math.floor(left / 60)}:${two(left % 60)} left`;
@@ -909,18 +952,21 @@
             case 'done':
                 mark(topic, 'done', ui.unit, !has(topic, 'done', ui.unit));
                 draw('[data-learn="done"]');
+                if (has(topic, 'done', ui.unit)) Motion.cheer(root().querySelector('[data-learn="done"]'));
                 break;
             case 'flip':
                 flipCard(el);
                 break;
             case 'card-known':
                 mark(topic, 'known', ui.deck.ids.shift(), true);
+                ui.flick = 'known';
                 draw('.learn-card');
                 break;
             case 'card-again': {
                 const again = ui.deck.ids.shift();
                 mark(topic, 'known', again, false);
                 ui.deck.ids.push(again);
+                ui.flick = 'again';
                 draw('.learn-card');
                 break;
             }
@@ -1039,7 +1085,10 @@
             ui.tab = TABS[tab] ? tab : 'notes';
             if (TABS[tab]) ui.way = 'exam';
         }
-        if (!isOpen()) gotoPage('learn');
+        if (!isOpen()) {
+            drawnScene = null; // everything comes in
+            gotoPage('learn');
+        }
         draw();
     }
 
@@ -1071,8 +1120,10 @@
     });
     document.querySelector('.dock-item[data-tab="learn"]')?.addEventListener('click', () => {
         checkUser();
+        drawnScene = null;
         draw();
     });
+    if (el) Motion.follow(el);
     // Don't lose the last tap when the tab is closed or hidden
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
     window.addEventListener('pagehide', saveNow);
