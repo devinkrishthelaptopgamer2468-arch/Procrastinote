@@ -355,3 +355,64 @@
     .learn-pen .btn { width: 100%; }
     .learn-usual > div { grid-template-columns: 9rem minmax(0, 1fr) 1.6rem; }
 }
+
+/* ---------- Typing an answer, and your working ---------- */
+.learn-type { margin: 0.9rem 0; }
+.learn-type > div:first-child { display: flex; gap: 0.6rem; max-width: 34rem; }
+
+.learn-type input,
+.learn-work textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.1rem;
+}
+
+.learn-type input:focus,
+.learn-work textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.learn-type .btn { flex: none; }
+
+.learn-keys { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+
+.learn-keys button {
+    min-width: 2.75rem;
+    min-height: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+}
+
+.learn-keys button:hover { background: var(--accent-soft); }
+.learn-keys button:focus-visible { outline: 2px solid var(--accent); }
+
+.learn-tried {
+    display: flex;
+    gap: 0.6rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.learn-tried.right { background: var(--success-soft); }
+.learn-tried.right b { color: var(--success); }
+.learn-tried.wrong { background: var(--danger-soft); }
+.learn-tried.wrong b { color: var(--danger); }
+.learn-tried.wrong span { text-decoration: line-through; }
+.learn-tried:not(.old) { animation: lv-pop 0.45s var(--ease-out); }
+.learn-tried.wrong:not(.old) { animation: lv-shake-no 0.45s; }
+
+.learn-work { max-width: 40rem; margin: 0.9rem 0; }
+.learn-work summary { padding: 0.5rem 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.learn-work .lm-page { margin-top: 0.9rem; }

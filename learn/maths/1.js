@@ -39,24 +39,24 @@ LearnAdd('maths', {
         ['Rational + irrational', 'Always irrational']
     ],
     questions: [
-        ['The HCF of 48 and 180 is', ['6', '12', '24', '720'], 1, '48 = 2⁴ × 3 and 180 = 2² × 3² × 5. They share 2² × 3 = 12.'],
-        ['The LCM of 12, 15 and 20 is', ['30', '120', '60', '180'], 2, 'Greatest powers: 2² × 3 × 5 = 60.'],
-        ['The HCF of two numbers is 9 and their LCM is 360. If one number is 45, the other is', ['72', '40', '81', '90'], 0, '9 × 360 ÷ 45 = 72.'],
-        ['If p = a²b³ and q = a³b, where a and b are primes, then the LCM of p and q is', ['a²b', 'a⁵b⁴', 'ab', 'a³b³'], 3, 'Take the greatest power of each: a³ and b³.'],
-        ['The greatest number that divides 62 and 132, leaving remainders 2 and 12, is', ['12', '30', '60', '120'], 2, 'Take the remainders away: 60 and 120. Their HCF is 60.'],
-        ['For some natural number n, which of these can end in 0?', ['6ⁿ', '15ⁿ', '8ⁿ', '20ⁿ'], 3, 'It needs both 2 and 5 as factors, and 20 = 2² × 5.'],
-        ['In the prime factorisation of 360, the sum of the powers is', ['6', '5', '3', '10'], 0, '360 = 2³ × 3² × 5¹, and 3 + 2 + 1 = 6.'],
-        ['Two bells ring every 18 minutes and every 24 minutes. They ring together at 9:00 am. When do they next ring together?', ['9:42 am', '10:12 am', '10:00 am', '4:12 pm'], 1, 'The LCM of 18 and 24 is 72 minutes, which is 1 hour 12 minutes.'],
-        ['Which of these is irrational?', ['√(49)', '0.333…', '√7', '{22|7}'], 2, '√(49) = 7, 0.333… = {1|3}, and {22|7} is already a fraction. (It is only close to π.)'],
-        ['(2 + √3)(2 − √3) is', ['Irrational', 'A negative number', 'Equal to 7', 'A rational number'], 3, 'It is 2² − (√3)² = 4 − 3 = 1.'],
-        ['Two co-prime numbers have a product of 221. Their LCM is', ['221', '1', '13', '17'], 0, 'Their HCF is 1, so the LCM is the product.'],
-        ['The HCF of the smallest prime number and the smallest composite number is', ['1', '2', '4', '8'], 1, 'They are 2 and 4.'],
-        ['The product of a non-zero rational number and an irrational number is always', ['Rational', 'An integer', 'Irrational', 'Zero'], 2, 'If it were rational, dividing would make the irrational one rational too.'],
-        ['5 × 7 × 11 + 7 is', ['Prime', 'Irrational', 'Negative', 'Composite'], 3, 'Take out 7: it is 7 × (55 + 1) = 7 × 56.'],
-        ['The least number that both 14 and 35 divide exactly is', ['70', '490', '7', '49'], 0, '14 = 2 × 7 and 35 = 5 × 7, so the LCM is 2 × 5 × 7.'],
-        ['To prove that √3 is irrational, we begin by supposing that it is', ['Irrational', 'Rational', 'Negative', 'An integer'], 1, 'Then we show that this leads to something impossible.'],
-        ['Two ribbons, 96 cm and 120 cm long, are cut into equal pieces with none left over. The longest each piece can be is', ['12 cm', '48 cm', '24 cm', '480 cm'], 2, '"Longest" means HCF: 2³ × 3 = 24.'],
-        ['Assertion (A): The HCF of 12 and 35 is 1. Reason (R): 12 and 35 share no prime factor.', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 0, '12 = 2² × 3 and 35 = 5 × 7. Nothing is shared, which is why the HCF is 1.']
+        ['The HCF of 48 and 180 is', '12', '48 = 2⁴ × 3 and 180 = 2² × 3² × 5. They share 2² × 3 = 12.', [['6', 'calc', 'You missed a 2. Both numbers have 2 × 2 in them.'], ['720', 'idea', 'That\'s the LCM. The HCF takes only what both numbers share.'], ['24', 'calc', '24 doesn\'t divide 180. 180 has only two 2s.']]],
+        ['The LCM of 12, 15 and 20 is', '60', 'Greatest powers: 2² × 3 × 5 = 60.', [['180', 'calc', '180 works, but a smaller number works too. Use each prime only as often as one number needs it.'], ['30', 'calc', '12 doesn\'t go into 30. 12 needs the 2 twice.'], ['3', 'idea', 'That\'s the HCF. The LCM is at least as big as the biggest number.'], ['3600', 'idea', 'You multiplied all three. Shared primes count only once.']]],
+        ['The HCF of two numbers is 9 and their LCM is 360. If one number is 45, the other is', '72', '9 × 360 ÷ 45 = 72.', [['8', 'idea', 'You divided the LCM by 45 and left out the HCF. The rule is HCF × LCM = one number × the other.'], ['40', 'idea', 'You divided the LCM by the HCF. Multiply them, then divide by 45.']]],
+        ['If p = a²b³ and q = a³b, where a and b are primes, then the LCM of p and q is', 'a³b³', 'Take the greatest power of each: a³ and b³.', [['a²b', 'idea', 'That\'s the HCF. For the LCM take the greatest power of each.'], ['a⁵b⁴', 'idea', 'That\'s p × q. The LCM takes the greatest power of each prime, and doesn\'t add them.']]],
+        ['The greatest number that divides 62 and 132, leaving remainders 2 and 12, is', '60', 'Take the remainders away: 60 and 120. Their HCF is 60.', [['2', 'read', 'You took the HCF of 62 and 132. Take the remainders away first.'], ['120', 'calc', '120 doesn\'t divide 60. You need the HCF, not the bigger number.'], ['30', 'calc', '30 works, but a bigger number works too.']]],
+        ['A number that ends in 0 has 2 as a prime factor. Which other prime must it have?', '5', '10 = 2 × 5, so it needs both. That\'s why 6ⁿ never ends in 0: it\'s made only of 2s and 3s.', [['10', 'idea', '10 isn\'t prime. Split it.'], ['2', 'read', 'That one is given. 10 = 2 × ?']]],
+        ['In the prime factorisation of 360, the sum of the powers is', '6', '360 = 2³ × 3² × 5¹, and 3 + 2 + 1 = 6.', [['3', 'read', 'That\'s how many different primes there are. Add their powers.'], ['5', 'calc', 'The 5 has a power too: 5 is 5¹.'], ['10', 'read', 'You added the primes. Add the small numbers above them.']]],
+        ['Two bells ring every 18 minutes and every 24 minutes. They ring together at 9:00 am. After how many minutes do they next ring together?', '72', 'The LCM of 18 and 24 is 72, so it\'s at 10:12 am.', [['6', 'idea', 'That\'s the HCF. Neither bell rings after 6 minutes. You need a number that both 18 and 24 go into.'], ['432', 'calc', 'They do ring together then, but not for the first time.'], ['42', 'idea', 'Adding doesn\'t help. Look for a number that\'s in both times tables.']]],
+        ['One of these is irrational: √(49), 0.333…, √7, {22|7}. Which one?', '√7', '√(49) = 7, 0.333… = {1|3}, and {22|7} is already a fraction. (It is only close to π.)', [['√49', 'idea', '√49 is exactly 7, which is rational.'], ['0.333', 'idea', 'A decimal that repeats forever is a fraction. This one is {1|3}.'], ['22/7', 'idea', 'It\'s already a fraction. It is only close to π.']]],
+        ['(2 + √3)(2 − √3) is', '1', 'It is 2² − (√3)² = 4 − 3 = 1.', [['7', 'sign', '(√3)² is taken away here, not added.'], ['4−2√3', 'calc', 'The middle parts cancel: −2√3 + 2√3 = 0.']]],
+        ['Two co-prime numbers have a product of 221. Their LCM is', '221', 'Their HCF is 1, so the LCM is the product.', [['1', 'read', 'That\'s their HCF. The question asks for the LCM.']]],
+        ['The HCF of the smallest prime number and the smallest composite number is', '2', 'They are 2 and 4.', [['1', 'idea', '1 isn\'t prime. The smallest prime is 2, and the smallest composite is 4.'], ['4', 'idea', '4 doesn\'t divide 2. The HCF has to divide both.']]],
+        ['The product of a non-zero rational number and an irrational number is always', 'irrational', 'If it were rational, dividing would make the irrational one rational too.', [['rational', 'idea', 'Try one: 2 × √3. Can you write 2√3 as a fraction?']]],
+        ['5 × 7 × 11 + 7 is composite, because 7 comes out of it: 5 × 7 × 11 + 7 = 7 × ?', '56', 'Take out 7: it is 7 × (55 + 1) = 7 × 56.', [['55', 'calc', 'The last 7 leaves a 1 behind: 55 + 1.'], ['62', 'calc', 'Only a 1 is left of the last 7, not the 7 itself.']]],
+        ['The least number that both 14 and 35 divide exactly is', '70', '14 = 2 × 7 and 35 = 5 × 7, so the LCM is 2 × 5 × 7.', [['490', 'calc', '490 works, but 7 is shared, so count it only once.'], ['7', 'idea', 'That\'s the HCF. You need a number that 14 and 35 go into.']]],
+        ['To prove that √3 is irrational, we begin by supposing that it is', 'rational', 'Then we show that this leads to something impossible.', [['irrational', 'idea', 'That\'s what we want to prove. We suppose the opposite, and show that it can\'t be.']]],
+        ['Two ribbons, 96 cm and 120 cm long, are cut into equal pieces with none left over. The longest each piece can be is', '24', '"Longest" means HCF: 2³ × 3 = 24.', [['480', 'idea', 'That\'s the LCM. A piece can\'t be longer than the ribbon.'], ['12', 'calc', '12 works, but a longer piece works too.'], ['8', 'calc', 'They also share a 3.'], ['48', 'calc', '48 doesn\'t go into 120.']]],
+        ['12 and 35 share no prime factor. So their HCF is', '1', '12 = 2² × 3 and 35 = 5 × 7. Nothing is shared, which is why the HCF is 1.', [['0', 'idea', 'Nothing divides by 0. When they share no prime, 1 still divides both.'], ['420', 'read', 'That\'s their LCM.']]]
     ],
     written: [
         [2, 'Find the HCF and LCM of 90 and 144 by prime factorisation.', ['90 = 2 × 3² × 5 and 144 = 2⁴ × 3²', 'HCF = 2 × 3² = **18** and LCM = 2⁴ × 3² × 5 = **720**']],
@@ -79,7 +79,7 @@ LearnAdd('maths', {
                     'Slide the numbers and watch them break into primes.'
                 ],
                 see: { kind: 'primes', a: 12, b: 20 },
-                ask: ['Which is 60 written with primes?', ['4 × 15', '2 × 2 × 3 × 5', '6 × 10', '2 × 30'], 1, 'Every number in the answer must be prime.', '2, 2, 3 and 5 are all prime, and they multiply to 60.']
+                ask: ['Fill the gap with a prime: 60 = 2 × 2 × 3 × ?', '5', '2 × 2 × 3 is 12. How many 12s are in 60?', '2, 2, 3 and 5 are all prime, and they multiply to 60.', [['15', 'calc', 'You\'ve used the 3 already.']]]
             },
             {
                 title: 'The middle is the HCF',
@@ -88,7 +88,7 @@ LearnAdd('maths', {
                     'Multiply the middle and you get the **HCF**, the biggest number that divides both.'
                 ],
                 see: { kind: 'primes', a: 36, b: 48 },
-                ask: ['30 = 2 × 3 × 5 and 42 = 2 × 3 × 7. What is their HCF?', ['210', '2', '6', '35'], 2, 'Which primes are in both?', 'They share 2 and 3, and 2 × 3 = 6.']
+                ask: ['30 = 2 × 3 × 5 and 42 = 2 × 3 × 7. What is their HCF?', '6', 'Which primes are in both?', 'They share 2 and 3, and 2 × 3 = 6.', [['210', 'idea', 'That\'s the LCM, with every prime. The HCF has only the shared ones.'], ['2', 'calc', 'They share one more prime.']]]
             },
             {
                 title: 'Everything once is the LCM',
@@ -97,13 +97,13 @@ LearnAdd('maths', {
                     'Try two numbers that share nothing, like 8 and 15. What happens to the LCM?'
                 ],
                 see: { kind: 'primes', a: 8, b: 15 },
-                ask: ['Two numbers share no primes. Their LCM is', ['1', 'The bigger number', 'Zero', 'Their product'], 3, 'If the middle is empty, what do you multiply?', 'Nothing is shared, so every prime of both is used: that is the product.']
+                ask: ['4 and 9 share no primes. Their LCM is', '36', 'If the middle is empty, what do you multiply?', 'Nothing is shared, so every prime of both is used: that is the product.', [['1', 'read', 'That\'s the HCF.']]]
             },
             {
                 title: 'Which one is the story asking for?',
                 say: ['Exam questions hide HCF and LCM in stories. If you are **cutting or sharing**, you want something that goes **into** the numbers: HCF. If you are **waiting for things to meet**, you want something they both go into: LCM.'],
                 see: { kind: 'sort', groups: ['HCF', 'LCM'], items: [['Two buses leave together. When next?', 1, 'They meet at a multiple of both times.'], ['The largest tile that fits a floor exactly', 0, 'The tile goes into both sides.'], ['The smallest number divisible by 8 and 9', 1, 'Smallest multiple of both.'], ['Equal groups, as big as possible', 0, 'The group size divides both.'], ['Runners meet again at the start', 1, 'Each finishes a whole number of laps.'], ['Longest rod that measures two lengths', 0, 'The rod goes into both.']], done: 'Cutting up: HCF. Meeting again: LCM.' },
-                ask: ['Pencils come in packs of 12 and erasers in packs of 8. To buy the same number of each, find the', ['LCM: 24', 'HCF: 4', 'LCM: 96', 'HCF: 2'], 0, 'You are buying packs until the totals match.', '24 is the first number in both the 12 and 8 times tables.']
+                ask: ['Pencils come in packs of 12 and erasers in packs of 8. You want the same number of each. What\'s the smallest number of each you can buy?', '24', 'You are buying packs until the totals match.', '24 is the first number in both the 12 and 8 times tables.', [['4', 'idea', 'That\'s the HCF. You\'re buying packs until the totals match, so the number grows.'], ['96', 'calc', 'That works, but they match sooner.']]]
             },
             {
                 title: 'A shortcut for two numbers',
@@ -112,7 +112,7 @@ LearnAdd('maths', {
                     'If you know three of these, you can find the fourth.'
                 ],
                 see: { kind: 'worked', q: 'The HCF of 24 and another number is 6. Their LCM is 120. Find the other number.', lines: [['HCF × LCM = 24 × other', 'Start with the rule.'], ['6 × 120 = 24 × other', 'Put in what you know.'], ['720 = 24 × other', 'Multiply the left side.'], ['other = {720|24} = 30', 'Divide. Check: 24 and 30 share 2 × 3 = 6. Yes.']] },
-                ask: ['HCF = 5, LCM = 60, one number is 15. The other is', ['12', '300', '20', '4'], 2, '5 × 60 is 300. Divide by the number you know.', '300 ÷ 15 = 20.']
+                ask: ['HCF = 5, LCM = 60, one number is 15. The other is', '20', '5 × 60 is 300. Divide by the number you know.', '300 ÷ 15 = 20.', [['4', 'idea', 'You left out the HCF. Start with 5 × 60.'], ['12', 'idea', 'You divided 60 by 5. Multiply them first.']]]
             },
             {
                 title: 'Numbers that refuse to be fractions',
@@ -121,7 +121,7 @@ LearnAdd('maths', {
                     'Careful: a root isn\'t always irrational.'
                 ],
                 see: { kind: 'sort', groups: ['Rational', 'Irrational'], items: [['√(25)', 0, 'It is just 5.'], ['√2', 1, '2 isn\'t a perfect square.'], ['0.777…', 0, 'It repeats. It is {7|9}.'], ['π', 1, 'Its decimals never stop or repeat.'], ['√3 × √3', 0, 'That is 3.'], ['5 + √2', 1, 'Adding 5 can\'t fix √2.'], ['1.25', 0, 'It is {5|4}.']], done: 'The root of a number is rational only if the number is a perfect square (or a fraction made of them).' },
-                ask: ['Which is rational?', ['√5', '√(12)', '√8', '√(81)'], 3, 'Look for a perfect square.', '√(81) = 9.']
+                ask: ['One of these is rational: √5, √(12), √8, √(81). Which one?', '√(81)', 'Look for a perfect square.', '√(81) = 9.']
             },
             {
                 title: 'Proving it: chase the lie',
@@ -130,7 +130,7 @@ LearnAdd('maths', {
                     'This is **proof by contradiction**. Take it one line at a time.'
                 ],
                 see: { kind: 'worked', q: 'Prove that √2 is irrational.', start: 'First, pretend the opposite is true.', lines: [['Suppose √2 = {a|b}, in its simplest form.', 'Simplest form means a and b share no factor. Remember this.'], ['2 = {a²|b²}, so a² = 2b²', 'Square both sides, then multiply by b².'], ['2 divides a², so 2 divides a. Let a = 2c.', 'If a prime divides a square, it divides the number.'], ['4c² = 2b², so b² = 2c²', 'Put 2c in place of a, then divide by 2.'], ['2 divides b² too, so 2 divides b.', 'The same step again, now for b.'], ['a and b are both even. Contradiction!', 'But they shared no factor. The lie is caught, so √2 is irrational.']] },
-                ask: ['In the proof, what is the contradiction?', ['a is bigger than b', 'a and b share a factor, though we said they don\'t', '√2 is negative', 'b is zero'], 1, 'What did "simplest form" promise?', 'We promised they share no factor, and then found that 2 divides both.']
+                ask: ['In the proof, {a|b} is in its simplest form. What\'s the biggest number that divides both a and b?', '1', 'Simplest form means they share nothing.', 'They share only 1. Then we find that 2 divides both, and that can\'t be.', [['2', 'idea', 'That comes later, and it\'s the contradiction. What does "simplest form" promise?']]]
             },
             {
                 title: 'Hiding an irrational',
@@ -139,7 +139,7 @@ LearnAdd('maths', {
                     'If √5 comes out as a fraction, you have your contradiction.'
                 ],
                 see: { kind: 'worked', q: '√5 is irrational. Prove that 3 + 2√5 is irrational.', lines: [['Suppose 3 + 2√5 = {a|b}', 'Pretend it is rational.'], ['2√5 = {a|b} − 3 = {a − 3b|b}', 'Take 3 to the other side.'], ['√5 = {a − 3b|2b}', 'Divide by 2. Now √5 is alone.'], ['The right side is a fraction of whole numbers.', 'So √5 would be rational.'], ['But √5 is irrational. Contradiction!', 'So 3 + 2√5 is irrational.']] },
-                ask: ['To prove 7 − √3 irrational, which step comes right after supposing it equals {a|b}?', ['√3 = 7 − {a|b}', 'Square both sides', '√3 = 7a', 'Set b = 0'], 0, 'Get the root alone.', 'Then the right side is rational but the left isn\'t.']
+                ask: ['To prove 7 − √3 irrational, suppose 7 − √3 = {a|b}. Get the root alone: √3 =', '7 − {a|b}', 'Get the root alone.', 'Then the right side is rational but the left isn\'t.', [['a/b−7', 'sign', 'Check the signs. Move √3 to the right and {a|b} to the left.'], ['a/b+7', 'sign', '{a|b} changes sides, so its sign changes.']]]
             }
         ],
         recap: [

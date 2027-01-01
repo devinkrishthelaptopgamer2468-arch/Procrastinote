@@ -35,24 +35,24 @@ LearnAdd('maths', {
         ['Concentric circles', 'Circles with the same centre']
     ],
     questions: [
-        ['From a point outside a circle, the number of tangents you can draw is', ['2', '1', '0', 'Infinitely many'], 0, 'One on each side, and they are equal.'],
-        ['The radius is 8 cm, and P is 17 cm from the centre. The tangent from P is', ['9 cm', '15 cm', '25 cm', '18.8 cm'], 1, '√(289 − 64) = √(225).'],
-        ['PA and PB are tangents, and angle APB = 70°. Angle AOB is', ['70°', '140°', '110°', '35°'], 2, 'They add up to 180°.'],
-        ['Two circles with the same centre have radii 13 cm and 5 cm. A chord of the bigger one touches the smaller one. Its length is', ['12 cm', '18 cm', '8 cm', '24 cm'], 3, 'Half of it is √(169 − 25) = 12.'],
-        ['The angle between a tangent and the radius at the point of contact is', ['90°', '45°', '180°', '60°'], 0, 'This is Theorem 1.'],
-        ['PA and PB are tangents, and angle APB = 50°. Angle OAB is', ['50°', '25°', '65°', '40°'], 1, 'Angle PAB = 65° and angle OAP = 90°, so angle OAB = 25°.'],
-        ['ABCD is drawn around a circle. AB = 9 cm, BC = 7 cm and CD = 5 cm. AD is', ['11 cm', '3 cm', '7 cm', '21 cm'], 2, 'AB + CD = AD + BC, so 14 = AD + 7.'],
-        ['Two parallel tangents touch a circle of radius 4.5 cm. The distance between them is', ['4.5 cm', '18 cm', '2.25 cm', '9 cm'], 3, 'It is the diameter.'],
-        ['PA and PB are tangents, PA = 12 cm and angle APB = 60°. AB is', ['12 cm', '6 cm', '12√3 cm', '24 cm'], 0, 'PA = PB and the angle between them is 60°, so the triangle is equilateral.'],
-        ['The short sides of a right triangle are 9 cm and 12 cm. The radius of the circle that touches all three sides is', ['4 cm', '3 cm', '6 cm', '7.5 cm'], 1, 'The hypotenuse is 15, and {9 + 12 − 15|2} = 3.'],
-        ['The tangent from P is 24 cm, and the radius is 7 cm. P is this far from the centre:', ['17 cm', '31 cm', '25 cm', '23 cm'], 2, 'OP is the hypotenuse: √(576 + 49) = 25.'],
-        ['A parallelogram drawn around a circle must be a', ['Rectangle', 'Trapezium', 'Kite', 'Rhombus'], 3, 'AB + CD = AD + BC, and opposite sides are equal, so all four sides are equal.'],
-        ['A tangent meets a circle at', ['One point', 'Two points', 'No points', 'The centre'], 0, 'That is what makes it a tangent.'],
-        ['PA is a tangent, and angle OPA = 35°. Angle AOP is', ['35°', '55°', '145°', '90°'], 1, '180° − 90° − 35° = 55°.'],
-        ['A line that cuts a circle at two points is called a', ['Tangent', 'Radius', 'Secant', 'Diameter'], 2, 'The part inside the circle is a chord.'],
-        ['A circle has a tangent. How many other tangents of the circle are parallel to it?', ['0', '2', 'Infinitely many', '1'], 3, 'Only the one at the other end of the diameter.'],
-        ['A circle touches side BC of triangle ABC at D, and the other two sides at E and F. BD = 4 cm, DC = 5 cm, and the perimeter is 30 cm. The tangent from A is', ['6 cm', '9 cm', '12 cm', '10.5 cm'], 0, 'Perimeter = 2(4 + 5 + x) = 30, so x = 6.'],
-        ['Assertion (A): No tangent can be drawn from a point inside a circle. Reason (R): Every line through a point inside a circle cuts it at two points.', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 0, 'A tangent meets the circle only once, so no line through that point can be one.']
+        ['From a point outside a circle, the number of tangents you can draw is', '2', 'One on each side, and they are equal.', [['1', 'idea', 'There\'s one on each side.']]],
+        ['The radius is 8 cm, and P is 17 cm from the centre. The tangent from P is', '15', '√(289 − 64) = √(225).', [['√353', 'idea', '17 is the hypotenuse, so subtract the squares.'], ['9', 'idea', 'Square them first, then subtract.'], ['225', 'stop', 'Take the square root.']]],
+        ['PA and PB are tangents, and angle APB = 70°. Angle AOB is', '110', 'They add up to 180°.', [['70', 'idea', 'They add to 180°.'], ['290', 'idea', 'The two right angles are in there too: 360 − 90 − 90 − 70.'], ['35', 'read', 'That\'s half of angle APB.']]],
+        ['Two circles with the same centre have radii 13 cm and 5 cm. A chord of the bigger one touches the smaller one. Its length is', '24', 'Half of it is √(169 − 25) = 12.', [['12', 'stop', 'That\'s half of the chord.'], ['8', 'idea', 'Square them first, then subtract.']]],
+        ['The angle between a tangent and the radius at the point of contact is', '90', 'This is Theorem 1.'],
+        ['PA and PB are tangents, and angle APB = 50°. Angle OAB is', '25', 'Angle PAB = 65° and angle OAP = 90°, so angle OAB = 25°.', [['65', 'read', 'That\'s angle PAB. Take it from 90°.'], ['50', 'read', 'That\'s angle APB.'], ['130', 'read', 'That\'s angle AOB.']]],
+        ['ABCD is drawn around a circle. AB = 9 cm, BC = 7 cm and CD = 5 cm. AD is', '7', 'AB + CD = AD + BC, so 14 = AD + 7.', [['11', 'idea', 'Opposite sides go together: AB + CD = AD + BC.'], ['3', 'idea', 'Opposite sides go together: AB + CD = AD + BC.'], ['21', 'stop', 'Take BC away from 14.']]],
+        ['Two parallel tangents touch a circle of radius 4.5 cm. The distance between them is', '9', 'It is the diameter.', [['4.5', 'read', 'That\'s the radius. They\'re at the two ends of a diameter.']]],
+        ['PA and PB are tangents, PA = 12 cm and angle APB = 60°. AB is', '12', 'PA = PB and the angle between them is 60°, so the triangle is equilateral.', [['6', 'stop', 'That\'s half of it.']]],
+        ['The short sides of a right triangle are 9 cm and 12 cm. The radius of the circle that touches all three sides is', '3', 'The hypotenuse is 15, and {9 + 12 − 15|2} = 3.', [['6', 'stop', 'Halve it.'], ['7.5', 'idea', 'That\'s the radius of the circle around it. This one is inside.']]],
+        ['The tangent from P is 24 cm, and the radius is 7 cm. P is this far from the centre:', '25', 'OP is the hypotenuse: √(576 + 49) = 25.', [['√527', 'idea', 'OP is the hypotenuse, so add the squares.'], ['31', 'idea', 'Square them first, then add.'], ['17', 'idea', 'Square them first, then add.']]],
+        ['A parallelogram drawn around a circle must be a', 'rhombus', 'AB + CD = AD + BC, and opposite sides are equal, so all four sides are equal.', [['rectangle', 'idea', 'The sides are equal, but the angles can be anything.'], ['square', 'idea', 'Only if its angles are 90° too.'], ['parallelogram', 'read', 'It\'s more than that: all four sides are equal.']]],
+        ['A tangent meets a circle at how many points?', '1', 'That is what makes it a tangent.', [['2', 'idea', 'That\'s a secant.']]],
+        ['PA is a tangent, and angle OPA = 35°. Angle AOP is', '55', '180° − 90° − 35° = 55°.', [['145', 'stop', 'Take away the right angle too.'], ['35', 'idea', 'The angles in the triangle add to 180°, with a 90° at A.']]],
+        ['A line that cuts a circle at two points is called a', 'secant', 'The part inside the circle is a chord.', [['tangent', 'idea', 'A tangent touches it once.'], ['chord', 'idea', 'That\'s only the part inside. The whole line has another name.'], ['diameter', 'idea', 'A line that goes on past the circle has another name.']]],
+        ['A circle has a tangent. How many other tangents of the circle are parallel to it?', '1', 'Only the one at the other end of the diameter.', [['2', 'calc', 'One is the tangent itself. How many others?']]],
+        ['A circle touches side BC of triangle ABC at D, and the other two sides at E and F. BD = 4 cm, DC = 5 cm, and the perimeter is 30 cm. The tangent from A is', '6', 'Perimeter = 2(4 + 5 + x) = 30, so x = 6.', [['12', 'stop', 'That\'s both tangents from A.'], ['21', 'idea', 'Each part counts twice: 2(4 + 5 + x) = 30.']]],
+        ['How many tangents can you draw to a circle from a point inside it?', '0', 'A tangent meets the circle only once, so no line through that point can be one.', [['1', 'idea', 'Every line through an inside point cuts the circle twice.'], ['2', 'idea', 'That\'s from outside.']]]
     ],
     written: [
         [2, 'The tangent from Q to a circle is 20 cm long, and Q is 29 cm from the centre. Find the radius.', ['Tangent and radius meet at **90°**: r² = 29² − 20² = 441', '**r = 21 cm**']],
@@ -74,13 +74,13 @@ LearnAdd('maths', {
                     'Move P from inside the circle to outside it. How many tangents can you see?'
                 ],
                 see: { kind: 'tangent' },
-                ask: ['P is inside the circle. How many tangents go through P?', ['1', '0', '2', 'Infinitely many'], 1, 'Can a line through P touch the circle just once?', 'Any line through an inside point cuts the circle twice.']
+                ask: ['P is inside the circle. How many tangents go through P?', '0', 'Can a line through P touch the circle just once?', 'Any line through an inside point cuts the circle twice.', [['1', 'idea', 'That\'s from a point on the circle.'], ['2', 'idea', 'That\'s from outside.']]]
             },
             {
                 title: 'Always 90°',
                 say: ['Draw a radius to the point where the tangent touches. They always meet at a **right angle**. Why? The point of contact is the **closest** the line ever gets to the centre, and the shortest way to a line is straight across.'],
                 see: { kind: 'worked', q: 'The radius is 5 cm and OP is 13 cm. How long is the tangent PA?', start: 'Where is the right angle?', lines: [['Angle OAP = 90°', 'The tangent meets the radius at A.'], ['OP is the hypotenuse', 'It is across from the right angle.'], ['PA² = 13² − 5² = 144', 'Pythagoras. Take away, because we want a short side.'], ['PA = 12 cm', '√(144).']] },
-                ask: ['The radius is 3 cm and the tangent is 4 cm. OP is', ['7 cm', '1 cm', '√7 cm', '5 cm'], 3, 'OP is the hypotenuse this time.', '√(9 + 16) = 5.']
+                ask: ['The radius is 3 cm and the tangent is 4 cm. OP is', '5', 'OP is the hypotenuse this time.', '√(9 + 16) = 5.', [['√7', 'idea', 'OP is the hypotenuse, so add the squares.'], ['7', 'idea', 'Square them first.']]]
             },
             {
                 title: 'Two tangents, one length',
@@ -89,25 +89,25 @@ LearnAdd('maths', {
                     'Slide P away. Watch the angle at P shrink while the one at the centre grows.'
                 ],
                 see: { kind: 'tangent' },
-                ask: ['PA = 2x + 1 and PB = 9 are tangents from P. Then x is', ['4', '5', '9', '3.5'], 0, 'The two tangents are equal.', '2x + 1 = 9, so x = 4.']
+                ask: ['PA = 2x + 1 and PB = 9 are tangents from P. Then x is', '4', 'The two tangents are equal.', '2x + 1 = 9, so x = 4.', [['5', 'sign', 'Take 1 away from 9, don\'t add it.'], ['8', 'stop', 'That\'s 2x.']]]
             },
             {
                 title: 'The kite of angles',
                 say: ['O, A, P and B make a kite. It has two right angles, at A and B. All four add up to 360°, so the other two share the remaining 180°.'],
                 see: { kind: 'worked', q: 'Angle APB = 80°. Find angle AOB and angle OAB.', lines: [['Angle AOB = 180° − 80° = 100°', 'The angles at P and O add up to 180°.'], ['PA = PB, so angle PAB = {180° − 80°|2} = 50°', 'Triangle PAB has two equal sides.'], ['Angle OAB = 90° − 50° = 40°', 'The whole angle at A is 90°.'], ['40° is half of 80°', 'It always is: angle OAB = half of angle APB.']] },
-                ask: ['Angle AOB = 120°. Angle APB is', ['120°', '30°', '60°', '240°'], 2, 'Together they make 180°.', '180° − 120° = 60°.']
+                ask: ['Angle AOB = 120°. Angle APB is', '60', 'Together they make 180°.', '180° − 120° = 60°.', [['120', 'idea', 'They add to 180°.']]]
             },
             {
                 title: 'Chasing lengths around',
                 say: ['When a circle sits inside a triangle, each corner sends out **two equal tangents**. Give each pair the same letter and walk around the triangle.'],
                 see: { kind: 'worked', q: 'AB = 10, BC = 8, CA = 12. The circle inside touches all the sides. How long is the tangent from A?', lines: [['From A: x, x. From B: y, y. From C: z, z.', 'Two equal tangents from each corner.'], ['x + y = 10, y + z = 8, z + x = 12', 'Each side is made of two pieces.'], ['2(x + y + z) = 30', 'Add all three.'], ['x + y + z = 15', 'This is half the perimeter.'], ['x = 15 − 8 = 7', 'Take away y + z, which is side BC.']] },
-                ask: ['A quadrilateral ABCD fits around a circle. AB = 6, CD = 8, AD = 5. BC is', ['7', '9', '3', '19'], 1, 'AB + CD = AD + BC.', '14 = 5 + BC, so BC = 9.']
+                ask: ['A quadrilateral ABCD fits around a circle. AB = 6, CD = 8, AD = 5. BC is', '9', 'AB + CD = AD + BC.', '14 = 5 + BC, so BC = 9.', [['7', 'idea', 'AB and CD go together.'], ['14', 'stop', 'Take AD away.']]]
             },
             {
                 title: 'The proof you should know',
                 say: ['This proof is short and neat. All you need is **two right triangles** and three facts about them.'],
                 see: { kind: 'worked', q: 'PA and PB are tangents. Prove that PA = PB.', start: 'Join OA, OB and OP.', lines: [['Angle OAP = angle OBP = 90°', 'A tangent is perpendicular to the radius.'], ['OA = OB', 'Both are radii.'], ['OP = OP', 'It belongs to both triangles.'], ['OAP and OBP are congruent (RHS)', 'Right angle, hypotenuse, side.'], ['So PA = PB', 'Matching parts of congruent triangles are equal.']] },
-                ask: ['Which rule makes the two triangles congruent?', ['SSS', 'AAA', 'ASA', 'RHS'], 3, 'What do we know? A right angle, the hypotenuse OP and one more side.', 'Right angle, Hypotenuse, Side.']
+                ask: ['The tangents from P are equal because two triangles are congruent. By which rule? (3 letters)', 'RHS', 'What do we know? A right angle, the hypotenuse OP and one more side.', 'Right angle, Hypotenuse, Side.', [['SSS', 'idea', 'We don\'t know all three sides before we prove it.'], ['AAA', 'idea', 'That only makes them similar.'], ['SAS', 'idea', 'The right angle isn\'t between the sides we know.']]]
             }
         ],
         recap: [

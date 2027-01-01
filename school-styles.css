@@ -14748,11 +14748,11 @@ body.external-pip-body .pip-header {
     padding: 0;
     transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 0.3s var(--ease-out), scale 0.35s var(--ease-spring), border-color 0.25s, box-shadow 0.35s;
-    animation: learn-float 3.4s ease-in-out infinite alternate;
+    animation: learn-float 5.8s ease-in-out infinite alternate;
 }
 
-.learn-topic:nth-child(2n) { animation-delay: -1.7s; animation-duration: 4s; }
-.learn-topic:nth-child(3n) { animation-delay: -2.6s; animation-duration: 3.7s; }
+.learn-topic:nth-child(2n) { animation-delay: -2.9s; animation-duration: 6.8s; }
+.learn-topic:nth-child(3n) { animation-delay: -4.4s; animation-duration: 6.3s; }
 
 @keyframes learn-float {
     from { translate: 0 4px; }
@@ -14952,24 +14952,24 @@ body.external-pip-body .pip-header {
 
 /* The drawings on the subject boxes */
 .learn-art svg * { transform-box: fill-box; transform-origin: center; }
-.learn-art .la-swing { transform-box: view-box; animation: la-swing 2.2s ease-in-out infinite alternate; }
+.learn-art .la-swing { transform-box: view-box; animation: la-swing 3.7s ease-in-out infinite alternate; }
 .learn-art .la-swing.small { animation-name: la-swing-small; }
-.la-steam { animation: la-steam 2.7s ease-out infinite; }
-.la-lid { animation: la-lid 0.5s ease-in-out infinite alternate; }
-.learn-art .la-flame { transform-origin: 50% 100%; animation: la-flame 0.35s ease-in-out infinite alternate; }
-.la-turn { animation: la-turn 14s linear infinite; }
-.la-turn.back { animation: la-turn 9s linear infinite reverse; }
-.la-orbit { offset-path: path('M54 0A54 19 0 0 1 -54 0A54 19 0 0 1 54 0'); offset-rotate: 0deg; animation: la-orbit 2.1s linear infinite; }
-.la-orbit.wide { offset-path: path('M92 0A92 28 0 0 1 -92 0A92 28 0 0 1 92 0'); offset-rotate: auto; animation-duration: 6s; }
-.la-beat { animation: la-beat 1.1s ease-in-out infinite alternate; }
-.la-bubble { animation: la-bubble 2.2s ease-in infinite; }
-.la-rise { animation: la-rise 4s ease-in-out infinite; }
-.la-draw { stroke-dasharray: 100; animation: la-draw 5s ease-in-out infinite; }
-.la-drift { animation: la-drift 7s ease-in-out infinite alternate; }
+.la-steam { animation: la-steam 4.6s ease-out infinite; }
+.la-lid { animation: la-lid 0.85s ease-in-out infinite alternate; }
+.learn-art .la-flame { transform-origin: 50% 100%; animation: la-flame 0.6s ease-in-out infinite alternate; }
+.la-turn { animation: la-turn 24s linear infinite; }
+.la-turn.back { animation: la-turn 15s linear infinite reverse; }
+.la-orbit { offset-path: path('M54 0A54 19 0 0 1 -54 0A54 19 0 0 1 54 0'); offset-rotate: 0deg; animation: la-orbit 3.6s linear infinite; }
+.la-orbit.wide { offset-path: path('M92 0A92 28 0 0 1 -92 0A92 28 0 0 1 92 0'); offset-rotate: auto; animation-duration: 10s; }
+.la-beat { animation: la-beat 1.9s ease-in-out infinite alternate; }
+.la-bubble { animation: la-bubble 3.7s ease-in infinite; }
+.la-rise { animation: la-rise 6.8s ease-in-out infinite; }
+.la-draw { stroke-dasharray: 100; animation: la-draw 8.5s ease-in-out infinite; }
+.la-drift { animation: la-drift 12s ease-in-out infinite alternate; }
 .la-drift.back { animation-direction: alternate-reverse; }
-.la-world { animation: la-world 9s linear infinite; }
-.learn-art .la-page { transform-box: view-box; transform-origin: 160px 100px; animation: la-page 4s ease-in-out infinite; }
-.learn-art .la-flag { transform-origin: 0 50%; animation: la-flag 0.7s ease-in-out infinite alternate; }
+.la-world { animation: la-world 15s linear infinite; }
+.learn-art .la-page { transform-box: view-box; transform-origin: 160px 100px; animation: la-page 6.8s ease-in-out infinite; }
+.learn-art .la-flag { transform-origin: 0 50%; animation: la-flag 1.19s ease-in-out infinite alternate; }
 
 @keyframes la-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 @keyframes la-swing-small { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }

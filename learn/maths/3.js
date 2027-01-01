@@ -32,24 +32,24 @@ LearnAdd('maths', {
         ['Where a line cuts the x-axis', 'Put y = 0']
     ],
     questions: [
-        ['If x + y = 10 and x − y = 4, then x is', ['7', '3', '6', '14'], 0, 'Add them: 2x = 14.'],
-        ['The pair 2x + 3y = 7 and 4x + 6y = 14 has', ['No solution', 'Infinitely many solutions', 'One solution', 'Two solutions'], 1, 'The second is the first multiplied by 2, so it is the same line.'],
-        ['The pair 3x − 2y = 5 and 6x − 4y = 9 has', ['One solution', 'Infinitely many solutions', 'No solution', 'Two solutions'], 2, '{3|6} = {−2|−4}, but {5|9} is different. The lines are parallel.'],
-        ['The pair x + 2y = 3 and 5x + ky = 7 has no solution. Then k is', ['2', '5', '7', '10'], 3, '{1|5} = {2|k} gives k = 10, and {3|7} isn\'t {1|5}.'],
-        ['The pair 2x + 3y = 5 and 4x + ky = 10 has infinitely many solutions. Then k is', ['6', '3', '5', '10'], 0, 'Everything must be doubled, so k = 6.'],
-        ['A pair of equations that has at least one solution is called', ['Parallel', 'Consistent', 'Inconsistent', 'Unequal'], 1, 'One solution or infinitely many are both consistent.'],
-        ['The lines x = 3 and y = −2 meet at', ['(−2, 3)', '(3, 2)', '(3, −2)', '(0, 0)'], 2, 'x comes first, then y.'],
-        ['The line 3x + 4y = 12 cuts the y-axis at', ['(4, 0)', '(3, 0)', '(0, 4)', '(0, 3)'], 3, 'On the y-axis x = 0, so 4y = 12.'],
-        ['If 3x + 2y = 16 and 2x + 3y = 14, then x + y is', ['6', '30', '5', '2'], 0, 'Add them: 5x + 5y = 30.'],
-        ['If 5x + 4y = 23 and 4x + 5y = 22, then x − y is', ['45', '1', '9', '5'], 1, 'Subtract them: x − y = 1.'],
-        ['x = 2, y = −1 is a solution of', ['x + y = 3', '2x + y = 5', '3x + 2y = 4', 'x − 2y = 0'], 2, '3 × 2 + 2 × (−1) = 4.'],
-        ['A father is 3 times as old as his child. Their ages add to 48. The child\'s age is', ['16', '24', '36', '12'], 3, 'x + 3x = 48, so x = 12.'],
-        ['Two lines are coincident when', ['{a₁|a₂} = {b₁|b₂} = {c₁|c₂}', '{a₁|a₂} ≠ {b₁|b₂}', '{a₁|a₂} = {b₁|b₂} ≠ {c₁|c₂}', '{a₁|a₂} ≠ {c₁|c₂}'], 0, 'All three ratios match, so one equation is a multiple of the other.'],
-        ['The sum of two numbers is 35 and their difference is 13. The bigger one is', ['22', '24', '11', '48'], 1, '(35 + 13) ÷ 2 = 24.'],
-        ['2 pens and 3 pencils cost ₹32. 1 pen and 1 pencil cost ₹13. One pen costs', ['₹6', '₹8', '₹7', '₹13'], 2, 'Double the second: 2 pens and 2 pencils cost ₹26. So a pencil is ₹6 and a pen is ₹7.'],
-        ['The lines x − 2y = 0 and 3x + 4y = 20 meet at', ['(2, 4)', '(−4, −2)', '(0, 5)', '(4, 2)'], 3, 'x = 2y, so 6y + 4y = 20 and y = 2.'],
-        ['A two-digit number has tens digit x and units digit y. The number is', ['10x + y', 'x + y', 'xy', '10y + x'], 0, 'For example, 47 = 10 × 4 + 7.'],
-        ['Assertion (A): x + y = 4 and x − y = 2 have exactly one solution. Reason (R): Parallel lines never meet.', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 1, 'Both are true, but these lines aren\'t parallel. They cross at (3, 1).']
+        ['If x + y = 10 and x − y = 4, then x is', '7', 'Add them: 2x = 14.', [['3', 'read', 'That\'s y. The question asks for x.'], ['14', 'stop', 'That\'s 2x. Halve it.']]],
+        ['2x + 3y = 7 and 4x + 6y = 14 are the same line. So how many solutions do they have: none, one or infinitely many?', 'infinitely many/infinite/infinitely many solutions/infinite solutions/many', 'The second is the first multiplied by 2, so it is the same line.', [['one', 'idea', 'One point is shared only when the lines cross.'], ['none', 'idea', 'Parallel lines share nothing. These are the same line, so they share everything.']]],
+        ['3x − 2y = 5 and 6x − 4y = 9 are parallel. How many solutions do they have?', '0', '{3|6} = {−2|−4}, but {5|9} is different. The lines are parallel.', [['1', 'idea', 'They never meet, so no point is on both.']]],
+        ['The pair x + 2y = 3 and 5x + ky = 7 has no solution. Then k is', '10', '{1|5} = {2|k} gives k = 10, and {3|7} isn\'t {1|5}.', [['2', 'calc', 'x is multiplied by 5, so 2 must be too.'], ['7', 'read', 'k goes with the 2, not with the 3.']]],
+        ['The pair 2x + 3y = 5 and 4x + ky = 10 has infinitely many solutions. Then k is', '6', 'Everything must be doubled, so k = 6.', [['3', 'calc', 'Everything is doubled.'], ['10', 'read', 'k goes with the 3, not the 5.']]],
+        ['Is a pair of equations with at least one solution consistent or inconsistent?', 'consistent', 'One solution or infinitely many are both consistent.', [['inconsistent', 'idea', 'Inconsistent means no solution.']]],
+        ['The lines x = 3 and y = −2 meet at', '(3, −2)', 'x comes first, then y.'],
+        ['The line 3x + 4y = 12 cuts the y-axis at', '(0, 3)', 'On the y-axis x = 0, so 4y = 12.', [['(4,0)', 'read', 'That\'s where it cuts the x-axis. On the y-axis, x is 0.'], ['(3,0)', 'read', '3 is the y value, so it goes second.'], ['(0,4)', 'calc', '4y = 12, so divide by 4.']]],
+        ['If 3x + 2y = 16 and 2x + 3y = 14, then x + y is', '6', 'Add them: 5x + 5y = 30.', [['30', 'stop', 'That\'s 5x + 5y. Divide by 5.']]],
+        ['If 5x + 4y = 23 and 4x + 5y = 22, then x − y is', '1', 'Subtract them: x − y = 1.', [['9', 'read', 'That\'s x + y. Subtract the equations.'], ['−1', 'sign', 'Take the second from the first: 23 − 22.']]],
+        ['x = 2, y = −1 is a solution of 3x + 2y = c. Then c is', '4', '3 × 2 + 2 × (−1) = 4.', [['8', 'sign', '2 × (−1) is −2, so it\'s taken away.']]],
+        ['A father is 3 times as old as his child. Their ages add to 48. How old is the child?', '12', 'x + 3x = 48, so x = 12.', [['16', 'idea', 'You divided by 3. Child and father together make 4 parts.'], ['36', 'read', 'That\'s the father.']]],
+        ['2x + 3y = 4 and 6x + 9y = c are the same line. Then c is', '12', 'All three ratios must match: {2|6} = {3|9} = {4|12}.', [['4', 'idea', 'Everything is multiplied by 3.']]],
+        ['The sum of two numbers is 35 and their difference is 13. The bigger one is', '24', '(35 + 13) ÷ 2 = 24.', [['11', 'read', 'That\'s the smaller one.'], ['48', 'stop', 'That\'s double it. Halve it.'], ['22', 'read', 'That\'s their difference taken from 35. Halve it for the smaller, then add 13.']]],
+        ['2 pens and 3 pencils cost ₹32. 1 pen and 1 pencil cost ₹13. One pen costs', '7', 'Double the second: 2 pens and 2 pencils cost ₹26. So a pencil is ₹6 and a pen is ₹7.', [['6', 'read', 'That\'s a pencil.'], ['13', 'read', 'That\'s a pen and a pencil.']]],
+        ['The lines x − 2y = 0 and 3x + 4y = 20 meet at', '(4, 2)', 'x = 2y, so 6y + 4y = 20 and y = 2.', [['(−4,-2)', 'sign', '6y + 4y = +20, so y is positive.']]],
+        ['A two-digit number has tens digit x and units digit y. Write the number with x and y.', '10x + y', 'For example, 47 = 10 × 4 + 7.', [['x+y', 'idea', 'Try 47: 4 + 7 isn\'t 47.'], ['xy', 'idea', 'Side by side means multiply in algebra. 47 isn\'t 4 × 7.'], ['10y+x', 'read', 'x is the tens digit, so the 10 goes with x.']]],
+        ['x + y = 4 and x − y = 2 meet at one point. It is', '(3, 1)', 'Add them: 2x = 6, so x = 3 and y = 1.']
     ],
     written: [
         [2, 'Solve: 2x + y = 11 and x − y = 1.', ['Add them: 3x = 12, so **x = 4**.', 'Then **y = 3**.']],
@@ -73,13 +73,13 @@ LearnAdd('maths', {
                     'Add a second clue, "their difference is 1", and you get another line. Only **one point** is on both.'
                 ],
                 see: { kind: 'lines', cases: [['Difference is 1', [1, 1, 5], [1, -1, 1]], ['Difference is 3', [1, 1, 5], [1, -1, 3]]] },
-                ask: ['Two numbers add to 8 and their difference is 2. They are', ['6 and 2', '7 and 1', '5 and 3', '4 and 4'], 2, 'Both clues must be true.', '5 + 3 = 8 and 5 − 3 = 2.']
+                ask: ['Two numbers add to 8 and their difference is 2. They are', '5 and 3', 'Both clues must be true.', '5 + 3 = 8 and 5 − 3 = 2.', [['6 and 2', 'calc', '6 − 2 is 4.'], ['7 and 1', 'calc', '7 − 1 is 6.']]]
             },
             {
                 title: 'Three things two lines can do',
                 say: ['Two lines on a page can **cross**, run **side by side** forever, or be **the same line** drawn twice. That is all. So a pair of equations has one solution, none, or infinitely many.'],
                 see: { kind: 'lines', cases: [['They cross', [1, 1, 4], [1, -1, 2]], ['Side by side', [1, 2, 6], [2, 4, -4]], ['Same line', [1, -1, 2], [2, -2, 4]]] },
-                ask: ['Two parallel lines have how many solutions?', ['None', 'One', 'Two', 'Infinitely many'], 0, 'Do they ever share a point?', 'They never meet, so nothing works for both. We call that inconsistent.']
+                ask: ['Two parallel lines have how many solutions?', '0', 'Do they ever share a point?', 'They never meet, so nothing works for both. We call that inconsistent.', [['1', 'idea', 'They never meet.']]]
             },
             {
                 title: 'Know it without drawing',
@@ -88,19 +88,19 @@ LearnAdd('maths', {
                     'If they are the **same**, look at the third. Same again: one line. Different: parallel.'
                 ],
                 see: { kind: 'sort', groups: ['One solution', 'None', 'Infinitely many'], items: [['x + y = 3, 2x + 2y = 6', 2, 'Everything is doubled.'], ['x + y = 3, 2x + 2y = 7', 1, 'x and y are doubled, but 7 isn\'t double 3.'], ['x + 2y = 5, 2x + y = 4', 0, '{1|2} and {2|1} are different.'], ['3x − y = 2, 6x − 2y = 4', 2, 'Everything is doubled.'], ['x − y = 1, x + y = 9', 0, '{1|1} and {−1|1} are different.'], ['2x + 3y = 1, 4x + 6y = 5', 1, 'x and y are doubled, but 5 isn\'t double 1.']], done: 'Different from the start: cross. Same, same, same: one line. Same, same, different: parallel.' },
-                ask: ['x + 3y = 2 and 4x + 12y = k are the same line. Then k is', ['2', '6', '4', '8'], 3, 'What was the first equation multiplied by?', 'Everything is multiplied by 4, so k = 8.']
+                ask: ['x + 3y = 2 and 4x + 12y = k are the same line. Then k is', '8', 'What was the first equation multiplied by?', 'Everything is multiplied by 4, so k = 8.', [['2', 'idea', 'Everything is multiplied by 4, the 2 as well.'], ['6', 'idea', 'Multiply by 4, don\'t add 4.']]]
             },
             {
                 title: 'Swap one letter away',
                 say: ['**Substitution** is a swap. If y is the same as x − 1, then wherever you see y, you can write x − 1 instead. Now there is only one letter, and you know how to solve that.'],
                 see: { kind: 'worked', q: 'Solve x − y = 1 and 2x + 3y = 12.', lines: [['y = x − 1', 'Get y alone in the easier equation.'], ['2x + 3(x − 1) = 12', 'Put it in place of y in the other one. Keep the bracket!'], ['5x − 3 = 12', 'Open the bracket: 2x + 3x − 3.'], ['x = 3', '5x = 15.'], ['y = 3 − 1 = 2', 'Go back to the first line. Check: 6 + 6 = 12 ✓']] },
-                ask: ['If x = 2y and x + y = 9, then y is', ['3', '6', '9', '4.5'], 0, 'Put 2y in place of x.', '2y + y = 9, so y = 3.']
+                ask: ['If x = 2y and x + y = 9, then y is', '3', 'Put 2y in place of x.', '2y + y = 9, so y = 3.', [['6', 'read', 'That\'s x.'], ['9', 'stop', 'That\'s 3y. Divide by 3.']]]
             },
             {
                 title: 'Make one letter cancel',
                 say: ['**Elimination** makes one letter disappear. Multiply the equations until the x numbers (or the y numbers) match. If their signs are the **same, subtract**. If they are **different, add**.'],
                 see: { kind: 'worked', q: 'Solve 2x + 3y = 13 and 3x − 2y = 0.', lines: [['4x + 6y = 26 and 9x − 6y = 0', 'Multiply the first by 2 and the second by 3. Now both have 6y.'], ['13x = 26', 'The signs of 6y are different, so add.'], ['x = 2', 'Divide by 13.'], ['4 + 3y = 13, so y = 3', 'Put x = 2 in the first equation. Check: 6 − 6 = 0 ✓']] },
-                ask: ['To remove y from 5x + 2y = 9 and 3x + 2y = 7, you should', ['Add', 'Multiply by 2', 'Subtract', 'Divide by y'], 2, 'Are the signs of 2y the same or different?', 'They are the same, so subtracting gives 2x = 2.']
+                ask: ['To remove y from 5x + 2y = 9 and 3x + 2y = 7, do you add or subtract?', 'subtract/subtraction/subtract them/subtracting', 'Are the signs of 2y the same or different?', 'They are the same, so subtracting gives 2x = 2.', [['add', 'idea', 'Adding gives 4y. The signs are the same, so subtract.']]]
             },
             {
                 title: 'From a story to equations',
@@ -109,7 +109,7 @@ LearnAdd('maths', {
                     'A favourite: the two-digit number. 47 isn\'t 4 + 7, it is **10 × 4 + 7**.'
                 ],
                 see: { kind: 'worked', q: 'The digits of a two-digit number add to 9. The reversed number is 45 more. Find it.', lines: [['Number = 10x + y, reversed = 10y + x', 'x is the tens digit and y is the units digit.'], ['x + y = 9', 'The first sentence.'], ['10y + x = 10x + y + 45', 'The second sentence.'], ['9y − 9x = 45, so y − x = 5', 'Collect the letters, then divide by 9.'], ['2y = 14, so y = 7 and x = 2', 'Add it to x + y = 9.'], ['The number is 27', 'Check: 72 − 27 = 45 ✓']] },
-                ask: ['A number has tens digit a and units digit 3. It is', ['a + 3', '10a + 3', '3a', '30 + a'], 1, 'Try it with 53.', '53 = 10 × 5 + 3, so it is 10a + 3.']
+                ask: ['A number has tens digit a and units digit 3. Write the number with a.', '10a + 3', 'Try it with 53.', '53 = 10 × 5 + 3, so it is 10a + 3.', [['a+3', 'idea', 'Try 53: 5 + 3 isn\'t 53.'], ['3a', 'idea', '3a means 3 times a.'], ['30+a', 'read', 'a is the tens digit.']]]
             }
         ],
         recap: [

@@ -32,24 +32,24 @@ LearnAdd('maths', {
         ['Distance of (a, b) from the x-axis', 'b, without its sign']
     ],
     questions: [
-        ['The distance of (−6, 8) from the origin is', ['10', '14', '2', '100'], 0, '√(36 + 64) = √(100) = 10.'],
-        ['The distance between (2, 3) and (7, 15) is', ['17', '13', '7', '169'], 1, '√(5² + 12²) = √(169) = 13.'],
-        ['The midpoint of (−3, 7) and (9, −1) is', ['(6, 3)', '(6, 4)', '(3, 3)', '(12, −8)'], 2, '{−3 + 9|2} = 3 and {7 − 1|2} = 3.'],
-        ['The distance of (5, −8) from the x-axis is', ['5', '−8', '√(89)', '8'], 3, 'Go straight up or down to the axis: 8 units.'],
-        ['(2, p) is the midpoint of (6, −5) and (−2, 11). Then p is', ['3', '6', '8', '−3'], 0, '{−5 + 11|2} = 3.'],
-        ['The point that divides A(1, −3) and B(10, 6) in the ratio 2 : 1 is', ['(4, 0)', '(7, 3)', '(5.5, 1.5)', '(21, 9)'], 1, '{20 + 1|3} = 7 and {12 − 3|3} = 3.'],
-        ['AB is a diameter of a circle with centre (2, −1). A is (5, 3). Then B is', ['(3.5, 1)', '(−1, 5)', '(−1, −5)', '(1, −5)'], 2, 'The centre is the midpoint: 2 × 2 − 5 = −1 and 2 × (−1) − 3 = −5.'],
-        ['The point on the x-axis that is equidistant from (1, 4) and (7, 2) is', ['(4, 0)', '(0, 3)', '(−3, 0)', '(3, 0)'], 3, '(x − 1)² + 16 = (x − 7)² + 4 gives 12x = 36.'],
-        ['The x-axis divides the line joining (2, 3) and (5, −6) in the ratio', ['1 : 2', '2 : 1', '2 : 5', '1 : 3'], 0, '−6k + 3 = 0, so k = {1|2}.'],
-        ['The perimeter of the triangle with corners (0, 0), (6, 0) and (0, 8) is', ['14', '24', '48', '28'], 1, 'The sides are 6, 8 and √(36 + 64) = 10.'],
-        ['The distance between (2, k) and (8, 1) is 10. Then k is', ['8 or −8', '9 only', '9 or −7', '7 or −9'], 2, '36 + (k − 1)² = 100, so k − 1 = 8 or −8.'],
-        ['The triangle with corners (−3, 0), (3, 0) and (0, 3√3) is', ['Right-angled', 'Scalene', 'Impossible', 'Equilateral'], 3, 'Every side is 6: √(9 + 27) = 6.'],
-        ['The line 2x + 3y = 12 meets the axes at P and Q. The midpoint of PQ is', ['(3, 2)', '(6, 4)', '(2, 3)', '(0, 0)'], 0, 'P is (6, 0) and Q is (0, 4).'],
-        ['The ends of a diameter are (−2, 3) and (4, −5). The radius is', ['10', '5', '√(10)', '2.5'], 1, 'The diameter is √(36 + 64) = 10.'],
-        ['A(1, 1), B(5, 2), C(7, 6) and D are the corners of a parallelogram, in order. D is', ['(11, 7)', '(4, 3.5)', '(3, 5)', '(2, 4)'], 2, 'The diagonals share a midpoint, so D = (1 + 7 − 5, 1 + 6 − 2).'],
-        ['Which point is on the y-axis?', ['(−6, 0)', '(6, 6)', '(6, 0)', '(0, −6)'], 3, 'On the y-axis, x = 0.'],
-        ['P divides AB in the ratio 3 : 2, starting from A. Then {AP|AB} is', ['{3|5}', '{3|2}', '{2|5}', '{2|3}'], 0, 'AP is 3 of the 5 equal parts.'],
-        ['Assertion (A): The distance between (1, 2) and (4, 6) is 5. Reason (R): The midpoint of two points is found by averaging their coordinates.', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 1, 'A comes from the distance formula, √(9 + 16) = 5, not from the midpoint.']
+        ['The distance of (−6, 8) from the origin is', '10', '√(36 + 64) = √(100) = 10.', [['14', 'idea', 'You added them. Square, add, then take the root.'], ['100', 'stop', 'Take the square root.'], ['2', 'sign', 'Squares are always added here.']]],
+        ['The distance between (2, 3) and (7, 15) is', '13', '√(5² + 12²) = √(169) = 13.', [['17', 'idea', 'You added 5 and 12. Square, add, then take the root.'], ['169', 'stop', 'Take the square root.']]],
+        ['The midpoint of (−3, 7) and (9, −1) is', '(3, 3)', '{−3 + 9|2} = 3 and {7 − 1|2} = 3.', [['(6,3)', 'calc', 'Halve both.'], ['(6,4)', 'sign', 'Add them, don\'t subtract.'], ['(6,6)', 'stop', 'Halve both.'], ['(12,-8)', 'idea', 'Add and halve. You subtracted.']]],
+        ['The distance of (5, −8) from the x-axis is', '8', 'Go straight up or down to the axis: 8 units.', [['−8', 'sign', 'A distance is never negative.'], ['5', 'read', 'That\'s how far it is from the y-axis.'], ['√89', 'read', 'That\'s how far it is from the origin.']]],
+        ['(2, p) is the midpoint of (6, −5) and (−2, 11). Then p is', '3', '{−5 + 11|2} = 3.', [['6', 'stop', 'Halve it.'], ['8', 'sign', '−5 + 11 is 6.'], ['−3', 'sign', '−5 + 11 is +6.']]],
+        ['The point that divides A(1, −3) and B(10, 6) in the ratio 2 : 1 is', '(7, 3)', '{20 + 1|3} = 7 and {12 − 3|3} = 3.', [['(4,0)', 'read', 'That\'s for 1 : 2. The 2 goes with B.'], ['(5.5,1.5)', 'read', 'That\'s the midpoint.'], ['(21,9)', 'stop', 'Divide by 2 + 1.']]],
+        ['AB is a diameter of a circle with centre (2, −1). A is (5, 3). Then B is', '(−1, −5)', 'The centre is the midpoint: 2 × 2 − 5 = −1 and 2 × (−1) − 3 = −5.', [['(3.5,1)', 'read', 'That\'s between A and the centre. The centre is the midpoint.'], ['(−1,5)', 'sign', '2 × (−1) − 3 = −5.'], ['(1,-5)', 'sign', '4 − 5 is −1.']]],
+        ['The point on the x-axis that is equidistant from (1, 4) and (7, 2) is', '(3, 0)', '(x − 1)² + 16 = (x − 7)² + 4 gives 12x = 36.', [['(0,3)', 'read', 'On the x-axis, y is 0.']]],
+        ['The x-axis divides the line joining (2, 3) and (5, −6) in the ratio', '1 : 2', '−6k + 3 = 0, so k = {1|2}.'],
+        ['The perimeter of the triangle with corners (0, 0), (6, 0) and (0, 8) is', '24', 'The sides are 6, 8 and √(36 + 64) = 10.', [['14', 'stop', 'Don\'t forget the third side.'], ['48', 'read', 'That\'s 6 × 8. Perimeter means go around.'], ['28', 'calc', 'The third side is √(36 + 64) = 10, not 14.']]],
+        ['The distance between (2, k) and (8, 1) is 10. The two values of k are', '9 and −7', '36 + (k − 1)² = 100, so k − 1 = 8 or −8.', [['9', 'stop', 'k − 1 can be −8 too.'], ['8 and −8', 'stop', 'That\'s k − 1. Add 1.'], ['−9 and 7', 'sign', 'k − 1 = 8, so k = 8 + 1.']]],
+        ['The corners of a triangle are (−3, 0), (3, 0) and (0, 3√3). Every side is the same length. It is', '6', '√(9 + 27) = 6, and the bottom is 6 too. So it\'s equilateral.', [['3', 'calc', 'From −3 to 3 is 6.'], ['36', 'stop', 'Take the square root.']]],
+        ['The line 2x + 3y = 12 meets the axes at P and Q. The midpoint of PQ is', '(3, 2)', 'P is (6, 0) and Q is (0, 4).', [['(6,4)', 'stop', 'Those are where it meets the axes. Halve them.']]],
+        ['The ends of a diameter are (−2, 3) and (4, −5). The radius is', '5', 'The diameter is √(36 + 64) = 10.', [['10', 'read', 'That\'s the diameter.']]],
+        ['A(1, 1), B(5, 2), C(7, 6) and D are the corners of a parallelogram, in order. D is', '(3, 5)', 'The diagonals share a midpoint, so D = (1 + 7 − 5, 1 + 6 − 2).', [['(11,7)', 'idea', 'D is opposite B, so A + C − B.']]],
+        ['A point on the y-axis has which x-coordinate?', '0', 'On the y-axis, x = 0.'],
+        ['P divides AB in the ratio 3 : 2, starting from A. Then {AP|AB} is', '{3|5}', 'AP is 3 of the 5 equal parts.', [['3/2', 'read', 'That\'s {AP|PB}. AB is all 5 parts.'], ['2/5', 'read', 'That\'s {PB|AB}.']]],
+        ['The distance between (1, 2) and (4, 6) is', '5', '√(9 + 16) = √(25) = 5.', [['7', 'idea', 'Square, add, then take the root.'], ['25', 'stop', 'Take the square root.']]]
     ],
     written: [
         [2, 'Find the point on the y-axis that is equidistant from (5, −2) and (−3, 2).', ['Let it be (0, y): **25 + (y + 2)² = 9 + (y − 2)²**', '8y = −16, so y = −2. The point is **(0, −2)**.']],
@@ -69,19 +69,19 @@ LearnAdd('maths', {
                     'Move B around. The two dashed lines are the sides, and the solid one is the distance.'
                 ],
                 see: { kind: 'points', from: [-3, -2], to: [1, 1] },
-                ask: ['From A, B is 6 across and 8 up. The straight distance is', ['14', '10', '48', '2'], 1, 'Square, add, then take the root.', '√(36 + 64) = √(100) = 10.']
+                ask: ['From A, B is 6 across and 8 up. The straight distance is', '10', 'Square, add, then take the root.', '√(36 + 64) = √(100) = 10.', [['14', 'idea', 'That\'s walking along the sides. Square, add, then take the root.'], ['100', 'stop', 'Take the square root.']]]
             },
             {
                 title: 'Writing it as a formula',
                 say: ['"How far across" is **x₂ − x₁**. "How far up" is **y₂ − y₁**. Square them, add them, take the root. Negative numbers don\'t matter, because squaring makes them positive.'],
                 see: { kind: 'worked', q: 'Find the distance between (−2, 3) and (4, −5).', lines: [['Across: 4 − (−2) = 6', 'Taking away a negative adds.'], ['Down: −5 − 3 = −8', 'It is negative, but that is fine.'], ['√(6² + (−8)²)', 'Put them in the formula.'], ['√(36 + 64) = √(100)', '(−8)² is +64.'], ['10 units', 'A distance is never negative.']] },
-                ask: ['The distance between (3, 5) and (3, −2) is', ['3', '√(58)', '7', '−7'], 2, 'The x values are the same, so the line goes straight up.', '5 − (−2) = 7.']
+                ask: ['The distance between (3, 5) and (3, −2) is', '7', 'The x values are the same, so the line goes straight up.', '5 − (−2) = 7.', [['−7', 'sign', 'A distance is never negative.'], ['3', 'sign', '5 − (−2) is 5 + 2.']]]
             },
             {
                 title: 'What shape is hiding here?',
                 say: ['Find the sides and the points will tell you their shape. **Two equal sides**: isosceles. **Squares that add up**: a right angle. For a quadrilateral, look at the sides **and** the diagonals.'],
                 see: { kind: 'worked', q: 'What kind of triangle is A(1, 1), B(4, 5), C(5, −2)?', lines: [['AB² = 3² + 4² = 25', 'Leave it squared. It is easier.'], ['AC² = 4² + (−3)² = 25', 'Equal to AB²!'], ['BC² = 1² + (−7)² = 50', 'And 25 + 25 = 50.'], ['Isosceles, with a right angle at A', 'Two sides are equal, and Pythagoras works.']] },
-                ask: ['All four sides of a quadrilateral are 5, but its diagonals are 6 and 8. It is a', ['Square', 'Rectangle', 'Trapezium', 'Rhombus'], 3, 'A square would need equal diagonals.', 'Four equal sides with different diagonals makes a rhombus.']
+                ask: ['All four sides of a quadrilateral are 5, but its diagonals are 6 and 8. What shape is it?', 'rhombus/rhombuses/diamond', 'A square would need equal diagonals.', 'Four equal sides with different diagonals makes a rhombus.', [['square', 'idea', 'A square has equal diagonals.']]]
             },
             {
                 title: 'Cutting a line into parts',
@@ -90,13 +90,13 @@ LearnAdd('maths', {
                     'Change the parts and watch P slide. When is it closer to B?'
                 ],
                 see: { kind: 'section', from: [-6, -3], to: [6, 3], m: 1, n: 2 },
-                ask: ['P divides AB in the ratio 3 : 1. P is', ['Closer to B', 'Closer to A', 'In the middle', 'Outside AB'], 0, 'How many parts are on A\'s side?', 'AP is 3 parts and PB is only 1.']
+                ask: ['P divides AB in the ratio 3 : 1, and AB = 12. AP is', '9', 'How many parts are on A\'s side?', 'AP is 3 parts and PB is only 1.', [['3', 'read', 'That\'s PB.'], ['4', 'idea', 'There are 3 + 1 = 4 parts, and AP has 3 of them.']]]
             },
             {
                 title: 'The section formula',
                 say: ['The formula is an **average with weights**. The parts **cross over**: m goes with B\'s number and n goes with A\'s. If P is close to B, then m is big, so B counts more.'],
                 see: { kind: 'worked', q: 'P divides A(−1, 2) and B(9, 7) in the ratio 2 : 3. Find P.', lines: [['m = 2, n = 3, total 5', 'P is 2 parts from A, out of 5.'], ['x = {2 × 9 + 3 × (−1)|5}', 'm goes with B, and n goes with A.'], ['x = {15|5} = 3', '18 − 3 = 15.'], ['y = {2 × 7 + 3 × 2|5} = {20|5} = 4', 'The same again with the y values.'], ['P is (3, 4)', 'Check: it lies between A and B, and closer to A ✓']] },
-                ask: ['In the ratio m : n from A to B, the number m multiplies', ['A\'s coordinates', 'B\'s coordinates', 'Both', 'Neither'], 1, 'The parts cross over.', 'm goes with B, the far end.']
+                ask: ['P divides AB in the ratio 2 : 3, starting from A. Which of the two numbers multiplies the coordinates of B?', '2', 'The parts cross over.', 'm goes with B, the far end.', [['3', 'idea', 'The parts cross over. The first number goes with the far end.']]]
             },
             {
                 title: 'Halfway there',
@@ -105,13 +105,13 @@ LearnAdd('maths', {
                     'It is a powerful tool. The centre of a circle is the midpoint of its diameter. And the diagonals of a parallelogram share one midpoint.'
                 ],
                 see: { kind: 'section', from: [-5, 4], to: [3, -2], m: 1, n: 1 },
-                ask: ['The midpoint of (2, 7) and (6, 1) is', ['(8, 8)', '(2, 3)', '(4, 4)', '(4, 3)'], 2, 'Add and halve, x with x and y with y.', '{2 + 6|2} = 4 and {7 + 1|2} = 4.']
+                ask: ['The midpoint of (2, 7) and (6, 1) is', '(4, 4)', 'Add and halve, x with x and y with y.', '{2 + 6|2} = 4 and {7 + 1|2} = 4.', [['(8,8)', 'stop', 'Halve both.'], ['(2,3)', 'sign', 'Add them, don\'t subtract.']]]
             },
             {
                 title: 'When you don\'t know the ratio',
                 say: ['Call it **k : 1**. You then have only one unknown. Use the coordinate you already know. On the y-axis that is **x = 0**, and on the x-axis it is **y = 0**.'],
                 see: { kind: 'worked', q: 'In what ratio does the y-axis cut the line joining (−2, 4) and (6, 8)?', lines: [['Ratio k : 1, and x = 0', 'Every point on the y-axis has x = 0.'], ['{6k − 2|k + 1} = 0', 'Use the section formula for x only.'], ['6k = 2, so k = {1|3}', 'A fraction is 0 when its top is 0.'], ['The ratio is 1 : 3', '{1|3} : 1 is the same as 1 : 3.'], ['y = {1 × 8 + 3 × 4|4} = 5', 'So it crosses at (0, 5).']] },
-                ask: ['To find where a line is cut by the x-axis, put', ['x = 0', 'k = 0', 'x = y', 'y = 0'], 3, 'What do all points on the x-axis share?', 'They are all at height 0.']
+                ask: ['At the point where a line is cut by the x-axis, what is y?', '0', 'What do all points on the x-axis share?', 'They are all at height 0.']
             }
         ],
         recap: [

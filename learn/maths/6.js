@@ -33,24 +33,24 @@ LearnAdd('maths', {
         ['Another name for the Basic Proportionality Theorem', 'Thales theorem']
     ],
     questions: [
-        ['In triangle ABC, DE ∥ BC. AD = 3 cm, DB = 5 cm and AE = 4.5 cm. EC is', ['7.5 cm', '2.7 cm', '6.5 cm', '12 cm'], 0, '{3|5} = {4.5|EC}, so EC = 7.5.'],
-        ['Two triangles are similar if their matching angles are', ['Different', 'Equal', 'In the ratio 1 : 2', 'All 60°'], 1, 'That is the AAA rule. In fact, two pairs are enough.'],
-        ['ABC ~ PQR. AB = 6 cm, PQ = 9 cm and BC = 8 cm. QR is', ['10 cm', '11 cm', '12 cm', '13.5 cm'], 2, 'The scale is {9|6} = 1.5, and 8 × 1.5 = 12.'],
-        ['In triangle ABC, DE ∥ BC. AD = x, DB = 6, AE = x + 3 and EC = 9. Then x is', ['3', '9', '4', '6'], 3, '9x = 6(x + 3), so 3x = 18.'],
-        ['Which triangles are always similar to each other?', ['Equilateral triangles', 'Isosceles triangles', 'Right triangles', 'Scalene triangles'], 0, 'Every angle in them is 60°.'],
-        ['ABC ~ DEF. Angle A = 47° and angle E = 83°. Angle C is', ['47°', '50°', '83°', '60°'], 1, 'Angle B = angle E = 83°, so angle C = 180° − 47° − 83° = 50°.'],
-        ['The perimeters of two similar triangles are 30 cm and 45 cm. A side of the first is 8 cm. The matching side of the second is', ['5.3 cm', '15 cm', '12 cm', '23 cm'], 2, 'The scale is {45|30} = 1.5.'],
-        ['A 5 m pole has a 3 m shadow. At the same time, a tower has a 24 m shadow. The tower\'s height is', ['14.4 m', '26 m', '32 m', '40 m'], 3, '{5|3} = {h|24}, so h = 40.'],
-        ['In triangles ABC and DEF, {AB|DE} = {BC|FD}. They are similar if', ['Angle B = angle D', 'Angle A = angle D', 'Angle B = angle E', 'Angle A = angle F'], 0, 'The angle must be between the sides. AB and BC meet at B, and DE and FD meet at D.'],
-        ['A triangle has sides 3 cm, 4 cm and 6 cm. A similar one has a shortest side of 4.5 cm. Its longest side is', ['7.5 cm', '9 cm', '6 cm', '12 cm'], 1, 'The scale is 1.5, and 6 × 1.5 = 9.'],
-        ['D is on AB and E is on AC, and {AD|DB} = {AE|EC}. Then', ['DE = BC', 'AD = AE', 'DE ∥ BC', 'DE is perpendicular to BC'], 2, 'This is the converse of the Basic Proportionality Theorem.'],
-        ['Which two shapes are not always similar?', ['Two circles', 'Two squares', 'Two equilateral triangles', 'Two rhombuses'], 3, 'All rhombuses have four equal sides, but their angles can be different.'],
-        ['In triangle ABC, DE ∥ BC and {AD|DB} = {2|3}. Then {DE|BC} is', ['{2|5}', '{2|3}', '{3|5}', '{3|2}'], 0, 'ADE ~ ABC, so {DE|BC} = {AD|AB} = {2|2 + 3}.'],
-        ['In trapezium ABCD, AB ∥ DC, and the diagonals meet at O. OA = 3 cm, OC = 5 cm and OB = 4.5 cm. OD is', ['2.7 cm', '7.5 cm', '6.5 cm', '8 cm'], 1, '{OA|OC} = {OB|OD}, so OD = {5 × 4.5|3} = 7.5.'],
-        ['Two congruent triangles are', ['Never similar', 'Sometimes similar', 'Always similar', 'Always right-angled'], 2, 'Their angles are equal and their sides are in the ratio 1 : 1.'],
-        ['The line joining the midpoints of two sides of a triangle is parallel to the third side, which is 14 cm. The line is', ['28 cm', '14 cm', '3.5 cm', '7 cm'], 3, 'The scale is {1|2}.'],
-        ['Two angles of one triangle are equal to two angles of another. They are similar by', ['AA', 'SSS', 'SAS', 'RHS'], 0, 'The third angles must be equal too, since each triangle adds to 180°.'],
-        ['Assertion (A): Any two right triangles are similar. Reason (R): Every right triangle has an angle of 90°.', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 3, 'One equal angle isn\'t enough. You need another pair.']
+        ['In triangle ABC, DE ∥ BC. AD = 3 cm, DB = 5 cm and AE = 4.5 cm. EC is', '7.5', '{3|5} = {4.5|EC}, so EC = 7.5.', [['2.7', 'idea', 'Upside down: {AD|DB} = {AE|EC}.'], ['6.5', 'idea', 'The sides are in a ratio. You can\'t just add 2.']]],
+        ['Two angles of a triangle are 50° and 60°. The third angle of any triangle similar to it is', '70', '180° − 50° − 60° = 70°, and similar triangles have equal angles.', [['60', 'read', 'That one is given. The three angles make 180°.'], ['110', 'stop', 'That\'s the two of them together. Take it from 180°.']]],
+        ['ABC ~ PQR. AB = 6 cm, PQ = 9 cm and BC = 8 cm. QR is', '12', 'The scale is {9|6} = 1.5, and 8 × 1.5 = 12.', [['11', 'idea', 'Multiply by the scale. Don\'t add 3.'], ['16/3', 'idea', 'PQR is the bigger one, so multiply by {9|6}.'], ['6.75', 'idea', 'Match the sides: AB goes with PQ, and BC goes with QR.']]],
+        ['In triangle ABC, DE ∥ BC. AD = x, DB = 6, AE = x + 3 and EC = 9. Then x is', '6', '9x = 6(x + 3), so 3x = 18.', [['9', 'read', 'That\'s AE.'], ['3', 'stop', '3x = 18, so divide by 3.']]],
+        ['Any two equilateral triangles are similar, because every angle is how many degrees?', '60', 'Every angle in them is 60°.', [['90', 'idea', 'Three right angles would make 270°.']]],
+        ['ABC ~ DEF. Angle A = 47° and angle E = 83°. Angle C is', '50', 'Angle B = angle E = 83°, so angle C = 180° − 47° − 83° = 50°.', [['47', 'read', 'That\'s angle A.'], ['83', 'read', 'That\'s angle B, which matches E.']]],
+        ['The perimeters of two similar triangles are 30 cm and 45 cm. A side of the first is 8 cm. The matching side of the second is', '12', 'The scale is {45|30} = 1.5.', [['16/3', 'idea', 'The second one is bigger. Multiply by {45|30}.'], ['23', 'idea', 'Multiply by the scale. Don\'t add 15.']]],
+        ['A 5 m pole has a 3 m shadow. At the same time, a tower has a 24 m shadow. The tower\'s height is', '40', '{5|3} = {h|24}, so h = 40.', [['14.4', 'idea', 'Upside down: the pole is taller than its shadow.'], ['26', 'idea', 'Use the ratio. Don\'t add 2.']]],
+        ['ABC ~ DEF, with A = 40° and B = 75°. Angle F is', '65', 'F = C = 180° − 40° − 75° = 65°.', [['40', 'read', 'F matches C, the third letter.'], ['75', 'read', 'F matches C, the third letter.']]],
+        ['A triangle has sides 3 cm, 4 cm and 6 cm. A similar one has a shortest side of 4.5 cm. Its longest side is', '9', 'The scale is 1.5, and 6 × 1.5 = 9.', [['7.5', 'idea', 'Multiply by the scale. Don\'t add 1.5.'], ['6', 'read', 'That\'s the one that matches 4, or the old one. The longest was 6.']]],
+        ['D is on AB and E is on AC. AD = 2, DB = 4 and AE = 3. For DE ∥ BC, EC must be', '6', 'This is the converse of the Basic Proportionality Theorem.', [['1.5', 'idea', 'Upside down. {2|4} = {3|EC}.'], ['5', 'idea', 'It\'s a ratio. Don\'t add 2.']]],
+        ['Two rhombuses have angles of 60° and 90°. Are they similar? Yes or no', 'no/nope/not similar', 'All rhombuses have four equal sides, but their angles can be different.', [['yes', 'idea', 'Equal sides aren\'t enough. The angles must match too.']]],
+        ['In triangle ABC, DE ∥ BC and {AD|DB} = {2|3}. Then {DE|BC} is', '{2|5}', 'ADE ~ ABC, so {DE|BC} = {AD|AB} = {2|2 + 3}.', [['2/3', 'idea', 'BC goes with all of AB, which is 2 + 3.'], ['3/5', 'read', 'That\'s {DB|AB}.']]],
+        ['In trapezium ABCD, AB ∥ DC, and the diagonals meet at O. OA = 3 cm, OC = 5 cm and OB = 4.5 cm. OD is', '7.5', '{OA|OC} = {OB|OD}, so OD = {5 × 4.5|3} = 7.5.', [['2.7', 'idea', 'Upside down: {OA|OC} = {OB|OD}.'], ['6.5', 'idea', 'It\'s a ratio. Don\'t add 2.']]],
+        ['Two congruent triangles are also similar. Their sides are in the ratio 1 :', '1', 'Their angles are equal and their sides are in the ratio 1 : 1.', [['2', 'idea', 'Congruent means the same size.']]],
+        ['The line joining the midpoints of two sides of a triangle is parallel to the third side, which is 14 cm. The line is', '7', 'The scale is {1|2}.', [['28', 'idea', 'The middle line is shorter.'], ['14', 'idea', 'It\'s parallel to BC, but not as long.']]],
+        ['Two angles of one triangle equal two angles of another. Which rule makes them similar? (2 letters)', 'AA', 'The third angles must be equal too, since each triangle adds to 180°.', [['SAS', 'idea', 'That one needs sides.'], ['AAA', 'calc', 'Right idea. Two angles are enough, so it\'s called AA.']]],
+        ['A right triangle has an angle of 30° and another has one of 45°. Are they similar? Yes or no', 'no/nope/not similar', 'One equal angle isn\'t enough. You need another pair.', [['yes', 'idea', 'The right angle isn\'t enough. The other angles are 60° and 45°.']]]
     ],
     written: [
         [2, 'State the Basic Proportionality Theorem and its converse.', ['If a line is drawn **parallel to one side** of a triangle to meet the other two sides, it divides those sides in the **same ratio**.', 'Converse: if a line divides two sides of a triangle in the **same ratio**, it is **parallel** to the third side.']],
@@ -72,7 +72,7 @@ LearnAdd('maths', {
                     'Slide the scale and watch both.'
                 ],
                 see: { kind: 'similar', sides: [3, 4, 5] },
-                ask: ['A 3, 4, 5 triangle is made 3 times bigger. Its sides are now', ['6, 7, 8', '9, 12, 15', '3, 4, 5', '9, 16, 25'], 1, 'Multiply, don\'t add.', 'Every side is multiplied by 3.']
+                ask: ['A 3, 4, 5 triangle is made 3 times bigger. Its longest side is now', '15', 'Multiply, don\'t add.', 'Every side is multiplied by 3.', [['8', 'idea', 'Multiply, don\'t add.'], ['25', 'calc', 'Multiply by 3, don\'t square.']]]
             },
             {
                 title: 'A line across a triangle',
@@ -81,19 +81,19 @@ LearnAdd('maths', {
                     'Slide it up and down. The two ratios change, but they are **always equal to each other**. This is the **Basic Proportionality Theorem**. Now try tilting the line.'
                 ],
                 see: { kind: 'thales' },
-                ask: ['The theorem works only if DE is', ['Exactly halfway down', 'Longer than BC', 'Parallel to BC', 'Perpendicular to AB'], 2, 'What broke it when you pressed Tilt?', 'The line can be at any height, but it has to be parallel.']
+                ask: ['In the theorem, DE must be what to BC?', 'parallel/parallel to bc', 'What broke it when you pressed Tilt?', 'The line can be at any height, but it has to be parallel.', [['perpendicular', 'idea', 'What broke it when you pressed Tilt?']]]
             },
             {
                 title: 'Finding a missing piece',
                 say: ['Put top over bottom on both sides, and make them equal. Then there is only one unknown left.'],
                 see: { kind: 'worked', q: 'DE ∥ BC. AD = 2 cm, DB = 3 cm, AC = 10 cm. Find AE.', lines: [['{AD|DB} = {2|3}', 'The left side: top over bottom.'], ['{AE|EC} = {2|3}', 'The right side must have the same ratio.'], ['AC is 2 + 3 = 5 equal parts', 'AE is 2 of them and EC is 3.'], ['AE = {2|5} × 10 = 4 cm', 'So EC is 6 cm. Check: {4|6} = {2|3} ✓']] },
-                ask: ['DE ∥ BC. AD = 5, DB = 10, AE = 4. EC is', ['8', '2', '9', '20'], 0, 'DB is twice AD.', 'So EC is twice AE: 8.']
+                ask: ['DE ∥ BC. AD = 5, DB = 10, AE = 4. EC is', '8', 'DB is twice AD.', 'So EC is twice AE: 8.', [['2', 'idea', 'DB is bigger than AD, so EC is bigger than AE.'], ['9', 'idea', 'Multiply, don\'t add 5.']]]
             },
             {
                 title: 'Is it parallel?',
                 say: ['The theorem runs backwards too. If the two ratios are **equal**, the line **must** be parallel. If they aren\'t, it isn\'t. You can test a line without measuring any angle.'],
                 see: { kind: 'sort', groups: ['Parallel', 'Not parallel'], items: [['AD 2, DB 4, AE 3, EC 6', 0, 'Both ratios are {1|2}.'], ['AD 3, DB 5, AE 6, EC 9', 1, '{3|5} isn\'t {6|9}.'], ['AD 4, DB 4, AE 7, EC 7', 0, 'Both ratios are 1.'], ['AD 6, DB 9, AE 8, EC 12', 0, 'Both ratios are {2|3}.'], ['AD 1, DB 3, AE 2, EC 5', 1, '{1|3} isn\'t {2|5}.']], done: 'Equal ratios: parallel. This is the converse.' },
-                ask: ['D and E are the midpoints of AB and AC. DE is', ['Equal to BC', 'Not parallel to BC', 'Perpendicular to BC', 'Parallel to BC'], 3, 'What are the two ratios?', 'Both ratios are 1, so they are equal.']
+                ask: ['D and E are the midpoints of AB and AC, and BC = 10. DE is', '5', 'DE is parallel to BC, and the small triangle is half the size.', 'DE is parallel to BC and half as long.', [['10', 'idea', 'It\'s parallel to BC, but shorter.'], ['20', 'idea', 'The middle line is shorter.']]]
             },
             {
                 title: 'How little do you need to check?',
@@ -102,19 +102,19 @@ LearnAdd('maths', {
                     'Which rule fits each one?'
                 ],
                 see: { kind: 'sort', groups: ['AA', 'SSS', 'SAS'], items: [['Both have angles of 50° and 60°', 0, 'Two pairs of angles.'], ['Sides 2, 3, 4 and 6, 9, 12', 1, 'Every side is 3 times as long.'], ['Sides 4 and 6 around 40°, and 6 and 9 around 40°', 2, 'Both sides are 1.5 times as long, and the angle is between them.'], ['Both share one angle, and both have a right angle', 0, 'That is two pairs of angles.'], ['Sides 5, 5, 8 and 10, 10, 16', 1, 'Every side is doubled.']], done: 'AA is the one you will use most.' },
-                ask: ['Two sides are in the same ratio and one angle is equal, but it isn\'t between them. Are they similar?', ['Yes, by SAS', 'Yes, by AA', 'You can\'t be sure', 'Yes, by SSS'], 2, 'Where must the angle be for SAS?', 'SAS needs the angle between the two sides. Otherwise the shape can change.']
+                ask: ['For SAS, the equal angle must be where: between the two sides or opposite one?', 'between/between them/between the sides/between the two sides/between two sides', 'Where must the angle be for SAS?', 'SAS needs the angle between the two sides. Otherwise the shape can change.', [['opposite', 'idea', 'Then the shape can still change.']]]
             },
             {
                 title: 'Measuring with shadows',
                 say: ['The Sun is so far away that its rays reach a pole and a tower at the **same angle**. Both stand upright. So the pole with its shadow and the tower with its shadow are **similar by AA**, and you can measure a tower without climbing it.'],
                 see: { kind: 'worked', q: 'A 2 m stick has a 1.5 m shadow. A tree has a 9 m shadow. How tall is the tree?', lines: [['Same Sun angle, both have a right angle', 'So the triangles are similar by AA.'], ['{h|2} = {9|1.5}', 'Height matches height, and shadow matches shadow.'], ['{h|2} = 6', 'The tree\'s shadow is 6 times as long.'], ['h = 12 m', 'So the tree is 6 times as tall.']] },
-                ask: ['A 1 m stick has a 2 m shadow. A wall has an 8 m shadow. The wall is', ['4 m', '16 m', '7 m', '8 m'], 0, 'The shadow is twice the height.', 'Half of 8 is 4.']
+                ask: ['A 1 m stick has a 2 m shadow. A wall has an 8 m shadow. The wall is', '4', 'The shadow is twice the height.', 'Half of 8 is 4.', [['16', 'idea', 'The stick is shorter than its shadow, so the wall is too.'], ['7', 'idea', 'Use the ratio. Don\'t take away 1.']]]
             },
             {
                 title: 'Writing it as a proof',
                 say: ['A proof is just a list of facts with their **reasons**. Look for equal angles first: parallel lines, crossing lines, shared angles, right angles. Two pairs and you are done.'],
                 see: { kind: 'worked', q: 'PQ ∥ RS, and PS and QR cross at O. Prove that POQ ~ SOR.', start: 'Where can you see equal angles?', lines: [['Angle P = angle S', 'Alternate angles, because PQ ∥ RS.'], ['Angle Q = angle R', 'Alternate angles again.'], ['Angle POQ = angle SOR', 'Vertically opposite. (You only need two pairs, but it is nice to see all three.)'], ['So POQ ~ SOR (AA)', 'P matches S, O matches O, and Q matches R. Keep that order.']] },
-                ask: ['ABC ~ XYZ. Which is true?', ['{AB|YZ} = {BC|XY}', '{AB|XY} = {BC|YZ}', '{AB|XZ} = {AC|XY}', '{BC|XY} = {AC|YZ}'], 1, 'Match the letters by their places.', 'AB is 1st and 2nd, like XY. BC is 2nd and 3rd, like YZ.']
+                ask: ['ABC ~ XYZ. Which side of XYZ matches BC?', 'YZ/zy', 'Match the letters by their places.', 'AB is 1st and 2nd, like XY. BC is 2nd and 3rd, like YZ.', [['XY', 'read', 'B is the 2nd letter and C is the 3rd.'], ['XZ', 'read', 'B is the 2nd letter and C is the 3rd.']]]
             }
         ],
         recap: [

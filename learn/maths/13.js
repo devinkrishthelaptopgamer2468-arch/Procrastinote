@@ -34,24 +34,24 @@ LearnAdd('maths', {
         ['Average most affected by one extreme value', 'The mean']
     ],
     questions: [
-        ['The class mark of 20–30 is', ['25', '10', '50', '20'], 0, '{20 + 30|2} = 25.'],
-        ['The mean is 27 and the median is 26. Using 3 median = mode + 2 mean, the mode is', ['25', '24', '26.5', '28'], 1, '78 − 54 = 24.'],
-        ['0–10: 5, 10–20: 9, 20–30: 14, 30–40: 7. The modal class is', ['0–10', '10–20', '20–30', '30–40'], 2, 'It has the highest frequency, 14.'],
-        ['0–10: 6, 10–20: 5, 20–30: 8, 30–40: 11. The median class is', ['30–40', '0–10', '10–20', '20–30'], 3, 'n = 30, so look for 15. The running totals are 6, 11, 19.'],
-        ['In the mode formula l + {f₁ − f₀|2f₁ − f₀ − f₂} × h, f₁ is the frequency of', ['The modal class', 'The class before it', 'The class after it', 'The first class'], 0, 'f₀ is the one before and f₂ is the one after.'],
-        ['If Σfx = 540 and Σf = 20, the mean is', ['20', '27', '54', '520'], 1, '540 ÷ 20 = 27.'],
-        ['Which is the usual link between the three averages?', ['3 mean = mode + 2 median', 'mode = 3 mean − 2 median', '3 median = mode + 2 mean', 'median = mode + mean'], 2, 'So mode = 3 median − 2 mean.'],
-        ['To find the mean of grouped data, we treat every value in a class as being at its', ['Lower limit', 'Upper limit', 'Highest value', 'Class mark'], 3, 'That is why the answer is an estimate.'],
-        ['0–10: 3, 10–20: 7, 20–30: 12. The cumulative frequency of 20–30 is', ['22', '12', '10', '19'], 0, '3 + 7 + 12 = 22.'],
-        ['A class has a class mark of 35 and a size of 10. Its lower limit is', ['25', '30', '35', '40'], 1, 'Go back half a class: 35 − 5.'],
-        ['The mode is 18 and the mean is 24. Using 3 median = mode + 2 mean, the median is', ['21', '20', '22', '26'], 2, '{18 + 48|3} = 22.'],
-        ['Which average needs the cumulative frequencies?', ['Mean', 'Mode', 'All of them', 'Median'], 3, 'You need the running total to find the middle person.'],
-        ['The mean of some data is 6. Σfx = 90 + 3k and Σf = 20. Then k is', ['10', '30', '6', '120'], 0, '90 + 3k = 120.'],
-        ['The mean of 5 numbers is 18. One is removed, and the mean of the rest is 16. The number removed was', ['2', '26', '18', '34'], 1, '5 × 18 − 4 × 16 = 90 − 64.'],
-        ['In the step deviation method, u = {x − a|h}. Here h is', ['The highest value', 'The number of classes', 'The class size', 'The assumed mean'], 2, 'Dividing by the class size makes the numbers small.'],
-        ['Every value in a set of data goes up by 3. The mean', ['Stays the same', 'Is multiplied by 3', 'Goes up by 1', 'Goes up by 3'], 3, 'The whole set slides along by 3, and the mean slides with it.'],
-        ['One person in a village becomes a billionaire. Which average income changes the most?', ['Mean', 'Median', 'Mode', 'They all change equally'], 0, 'The mean uses every value, so one huge value pulls it up.'],
-        ['Assertion (A): The median of 3, 5, 9, 4, 7 is 9. Reason (R): Numbers must be put in order before you find the median.', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 3, 'In order they are 3, 4, 5, 7, 9, so the median is 5.']
+        ['The class mark of 20–30 is', '25', '{20 + 30|2} = 25.', [['10', 'read', 'That\'s the class size.'], ['50', 'stop', 'Halve it.']]],
+        ['The mean is 27 and the median is 26. Using 3 median = mode + 2 mean, the mode is', '24', '78 − 54 = 24.', [['28', 'read', 'mode = 3 median − 2 mean. You may have swapped the mean and the median.'], ['29', 'read', 'You swapped the mean and the median.']]],
+        ['0–10: 5, 10–20: 9, 20–30: 14, 30–40: 7. The lower limit of the modal class is', '20', 'It has the highest frequency, 14.', [['14', 'read', 'That\'s its frequency.'], ['30', 'read', 'That\'s its upper limit.'], ['25', 'read', 'That\'s its class mark.']]],
+        ['0–10: 6, 10–20: 5, 20–30: 8, 30–40: 11. The lower limit of the median class is', '20', 'n = 30, so look for 15. The running totals are 6, 11, 19.', [['30', 'idea', 'That\'s the modal class. Count up to half of 30.'], ['15', 'read', 'That\'s {n|2}. In which class is the 15th person?'], ['10', 'calc', 'The running totals are 6, 11, 19. Where is the 15th?']]],
+        ['0–10: 4, 10–20: 9, 20–30: 6. In the mode formula, f₁ is', '9', 'f₀ is the one before and f₂ is the one after.', [['4', 'read', 'That\'s f₀, the one before.'], ['6', 'read', 'That\'s f₂, the one after.']]],
+        ['If Σfx = 540 and Σf = 20, the mean is', '27', '540 ÷ 20 = 27.', [['10800', 'idea', 'Divide.']]],
+        ['3 median = mode + 2 mean. The mode is 10 and the mean is 13. The median is', '12', '{10 + 2 × 13|3} = {36|3} = 12.', [['36', 'stop', 'Divide by 3.'], ['23/3', 'calc', 'Use 2 × the mean.']]],
+        ['In grouped data, every value in the class 50–70 is treated as', '60', 'We use its class mark, {50 + 70|2} = 60. That\'s why the answer is an estimate.', [['50', 'idea', 'Use the middle, not the start.'], ['70', 'idea', 'Use the middle, not the end.'], ['20', 'read', 'That\'s the class size.']]],
+        ['0–10: 3, 10–20: 7, 20–30: 12. The cumulative frequency of 20–30 is', '22', '3 + 7 + 12 = 22.', [['12', 'read', 'That\'s its own frequency. Add the ones before.']]],
+        ['A class has a class mark of 35 and a size of 10. Its lower limit is', '30', 'Go back half a class: 35 − 5.', [['25', 'calc', 'Go back only half a class.'], ['40', 'read', 'That\'s the upper limit.']]],
+        ['The mode is 18 and the mean is 24. Using 3 median = mode + 2 mean, the median is', '22', '{18 + 48|3} = 22.', [['66', 'stop', 'Divide by 3.'], ['14', 'calc', 'Use 2 × the mean.'], ['20', 'read', 'You swapped the mode and the mean.']]],
+        ['Which average needs the cumulative frequencies: mean, median or mode?', 'median', 'You need the running total to find the middle person.', [['mean', 'idea', 'The mean uses fx.'], ['mode', 'idea', 'The mode uses only the biggest class and the ones beside it.']]],
+        ['The mean of some data is 6. Σfx = 90 + 3k and Σf = 20. Then k is', '10', '90 + 3k = 120.', [['30', 'stop', 'That\'s 3k.'], ['−28', 'idea', 'Σfx ÷ 20 = 6, so Σfx is 120.']]],
+        ['The mean of 5 numbers is 18. One is removed, and the mean of the rest is 16. The number removed was', '26', '5 × 18 − 4 × 16 = 90 − 64.', [['34', 'calc', '4 × 16 is 64, and 90 − 64 isn\'t 34.'], ['2', 'idea', 'Use the totals, not the means.']]],
+        ['In the step deviation method, the classes are 0–10, 10–20, 20–30. Then h is', '10', 'Dividing by the class size makes the numbers small.', [['3', 'read', 'That\'s the number of classes.']]],
+        ['The mean of some data is 12. Every value goes up by 3. The new mean is', '15', 'The whole set slides along by 3, and the mean slides with it.', [['36', 'idea', 'Add, don\'t multiply.'], ['12', 'idea', 'Everything moves up by 3, and the mean too.']]],
+        ['One person in a village becomes a billionaire. Which average income changes the most: mean, median or mode?', 'mean', 'The mean uses every value, so one huge value pulls it up.', [['median', 'idea', 'The person in the middle is still the same one.'], ['mode', 'idea', 'Most people earn the same as before.']]],
+        ['The median of 3, 5, 9, 4, 7 is', '5', 'In order they are 3, 4, 5, 7, 9, so the median is 5.', [['9', 'idea', 'Put them in order first.']]]
     ],
     written: [
         [2, 'Find the mode. 0–10: 5, 10–20: 8, 20–30: 12, 30–40: 6, 40–50: 4.', ['Modal class 20–30, so **l = 20, f₁ = 12, f₀ = 8, f₂ = 6, h = 10**', '20 + {12 − 8|24 − 8 − 6} × 10 = **24**']],
@@ -73,37 +73,37 @@ LearnAdd('maths', {
                     'Press each one and see where it lands.'
                 ],
                 see: { kind: 'histogram', from: 0, width: 10, counts: [5, 8, 12, 6, 4], of: 'marks' },
-                ask: ['Which average is the value of the person in the middle of the line?', ['Mean', 'Median', 'Mode', 'Total'], 1, 'Everyone lines up from smallest to biggest.', 'The median splits the group in half.']
+                ask: ['Which average is the value of the person in the middle of the line?', 'median', 'Everyone lines up from smallest to biggest.', 'The median splits the group in half.', [['mean', 'idea', 'That one shares everything out equally.'], ['mode', 'idea', 'That\'s the most common one.']]]
             },
             {
                 title: 'The mean, when you only know groups',
                 say: ['You know that 12 people scored **between 20 and 30**, but not their exact marks. So pretend they all got the **middle**, 25. Multiply each middle by how many people there are, add up, and divide by everyone.'],
                 see: { kind: 'worked', q: 'Find the mean. 0–10: 3, 10–20: 5, 20–30: 2.', lines: [['Class marks: 5, 15, 25', 'The middle of each class.'], ['fx: 3 × 5 = 15, 5 × 15 = 75, 2 × 25 = 50', 'People × middle.'], ['Σfx = 140 and Σf = 10', 'Σ just means "add them all up".'], ['Mean = {140|10} = 14', 'Between 0 and 30, so it makes sense.']] },
-                ask: ['The class mark of 40–60 is', ['20', '100', '45', '50'], 3, 'Halfway between 40 and 60.', '{40 + 60|2} = 50.']
+                ask: ['The class mark of 40–60 is', '50', 'Halfway between 40 and 60.', '{40 + 60|2} = 50.', [['100', 'stop', 'Halve it.'], ['20', 'read', 'That\'s the class size.']]]
             },
             {
                 title: 'Make the numbers small',
                 say: ['Big class marks make ugly multiplications. So **guess** the mean, call the guess a, and measure how many **class steps** each group is from it: −2, −1, 0, 1, 2. At the end, turn the steps back into the real thing.'],
                 see: { kind: 'worked', q: 'Find the mean. 100–120: 4, 120–140: 6, 140–160: 5, 160–180: 5.', lines: [['a = 150, h = 20', 'Pick a class mark near the middle as your guess.'], ['Class marks 110, 130, 150, 170 give u = −2, −1, 0, 1', 'u is how many steps from the guess.'], ['Σfu = −8 − 6 + 0 + 5 = −9', 'Easy numbers now.'], ['Mean = 150 + {−9|20} × 20', 'Average step × step size.'], ['= 141', 'A little below the guess, because Σfu was negative.']] },
-                ask: ['If Σfu comes out as 0, the mean is', ['Exactly a, your guess', '0', 'h', 'Impossible to find'], 0, 'a + 0 × h', 'Your guess was perfect.']
+                ask: ['The guess a is 45 and Σfu comes out as 0. The mean is', '45', 'a + 0 × h', 'Your guess was perfect.', [['0', 'idea', 'It\'s a + 0 × h.']]]
             },
             {
                 title: 'The mode leans over',
                 say: ['The mode is in the **tallest bar**. But where exactly? Look at its neighbours. If the bar on the left is taller than the one on the right, the peak **leans left**. That is what the formula measures.'],
                 see: { kind: 'worked', q: 'Find the mode. 10–20: 6, 20–30: 10, 30–40: 8.', lines: [['Modal class: 20–30', 'The highest frequency, 10.'], ['l = 20, h = 10, f₁ = 10, f₀ = 6, f₂ = 8', 'f₀ is before it and f₂ is after it.'], ['20 + {10 − 6|20 − 6 − 8} × 10', 'Put them in the formula.'], ['= 20 + {4|6} × 10', 'Work out the top and the bottom separately.'], ['= 26.67', 'It leans right, towards the taller neighbour, 8.']] },
-                ask: ['The frequencies before and after the modal class are equal. The mode is', ['At its lower limit', 'At its upper limit', 'Exactly in its middle', 'Outside the class'], 2, 'Does the peak lean to either side?', 'It is balanced, so it is in the middle.']
+                ask: ['The frequencies before and after the modal class 20–30 are equal. The mode is', '25', 'Does the peak lean to either side?', 'It is balanced, so it is in the middle.', [['20', 'idea', 'It\'s balanced, so it\'s in the middle.'], ['30', 'idea', 'It\'s balanced, so it\'s in the middle.']]]
             },
             {
                 title: 'Finding the middle person',
                 say: ['Line everyone up and count. Keep a **running total** as you go through the classes. When it goes past half, stop: the middle person is in **that** class. The formula then works out how far inside.'],
                 see: { kind: 'worked', q: 'Find the median. 0–10: 4, 10–20: 6, 20–30: 12, 30–40: 8.', lines: [['n = 30, so {n|2} = 15', 'We want the 15th person.'], ['Running totals: 4, 10, 22, 30', '10 is before 15, and 22 is past it.'], ['Median class: 20–30', 'The 15th person is in here.'], ['20 + {15 − 10|12} × 10', '5 more people are needed, out of the 12 in this class.'], ['= 24.17', 'Inside 20–30, as it should be.']] },
-                ask: ['In the median formula, cf is the running total', ['Of the median class', 'Just before the median class', 'Of all the classes', 'Of the last class'], 1, 'How many people have you already counted?', 'You count up to the start of the median class, then step inside.']
+                ask: ['The running totals are 6, 11, 19, 30, and the third class is the median class. In the formula, cf is', '11', 'How many people have you already counted?', 'You count up to the start of the median class, then step inside.', [['19', 'read', 'That\'s with the median class. Stop just before it.']]]
             },
             {
                 title: 'Which one should I use?',
                 say: ['Each average answers a different question. Think about what you really want to know.'],
                 see: { kind: 'sort', groups: ['Mean', 'Median', 'Mode'], items: [['Which shoe size should a shop buy most of?', 2, 'You want the most common size.'], ['Cricket: average runs in each match', 0, 'Total shared equally.'], ['A typical salary, when a few people earn crores', 1, 'The median isn\'t pulled up by them.'], ['The favourite ice cream flavour', 2, 'Flavours can\'t be added up.'], ['Average marks, to compare two sections', 0, 'It uses every mark.'], ['The person in the middle of a height line', 1, 'Half are taller and half are shorter.']], done: 'Most common: mode. Middle: median. Shared equally: mean.' },
-                ask: ['One huge value was typed by mistake. Which average is hurt the most?', ['Mode', 'Median', 'All equally', 'Mean'], 3, 'Which one uses every value?', 'The mean adds up everything, so one wild number drags it along.']
+                ask: ['One huge value was typed by mistake. Which average is hurt the most: mean, median or mode?', 'mean', 'Which one uses every value?', 'The mean adds up everything, so one wild number drags it along.', [['median', 'idea', 'The middle hardly moves.'], ['mode', 'idea', 'One value doesn\'t change the most common one.']]]
             }
         ],
         recap: [

@@ -37,24 +37,24 @@ LearnAdd('maths', {
         ['cosec² θ − cot² θ', '1']
     ],
     questions: [
-        ['Triangle ABC is right-angled at B. AB = 8 cm, BC = 15 cm and AC = 17 cm. sin A is', ['{15|17}', '{8|17}', '{15|8}', '{17|15}'], 0, 'BC is opposite A, and AC is the hypotenuse.'],
-        ['sec θ is the reciprocal of', ['sin θ', 'cos θ', 'tan θ', 'cosec θ'], 1, 'sec θ = {1|cos θ}.'],
-        ['The value of sin 30° + cos 60° is', ['{√3|2}', '{1|2}', '1', '√3'], 2, '{1|2} + {1|2} = 1.'],
-        ['If tan θ = {8|15}, then sin θ is', ['{15|17}', '{17|8}', '{8|23}', '{8|17}'], 3, 'The hypotenuse is √(64 + 225) = 17.'],
-        ['7 cosec² θ − 7 cot² θ is equal to', ['7', '0', '1', '14'], 0, 'Take out 7: 7(cosec² θ − cot² θ) = 7 × 1.'],
-        ['The value of tan² 60° + 2 sin² 45° is', ['3', '4', '5', '√3 + √2'], 1, '3 + 2 × {1|2} = 4.'],
-        ['If √3 tan θ = 1 and θ is acute, then θ is', ['60°', '45°', '30°', '90°'], 2, 'tan θ = {1|√3}.'],
-        ['(1 − sin² θ) sec² θ is equal to', ['0', 'tan² θ', 'cos² θ', '1'], 3, '1 − sin² θ = cos² θ, and cos² θ × sec² θ = 1.'],
-        ['If sec θ + tan θ = 4, then sec θ − tan θ is', ['{1|4}', '4', '−4', '{1|2}'], 0, 'They multiply to sec² θ − tan² θ = 1.'],
-        ['If sin θ = cos θ and θ is acute, then θ is', ['30°', '45°', '60°', '0°'], 1, 'Then tan θ = 1.'],
-        ['If cos A = {4|5}, then tan A is', ['{4|3}', '{3|5}', '{3|4}', '{5|3}'], 2, 'The sides are 3, 4, 5, with 3 opposite A.'],
-        ['Which of these is not defined?', ['sin 90°', 'cos 90°', 'tan 0°', 'tan 90°'], 3, 'It would be {1|0}, and you can\'t divide by 0.'],
-        ['If 3 tan θ = 2, then {3 sin θ + cos θ|6 sin θ − cos θ} is', ['1', '{3|5}', '3', '{2|3}'], 0, 'Divide the top and bottom by cos θ: {3 tan θ + 1|6 tan θ − 1} = {2 + 1|4 − 1}.'],
-        ['As θ goes from 0° to 90°, cos θ', ['Grows from 0 to 1', 'Shrinks from 1 to 0', 'Stays at 1', 'Grows without end'], 1, 'cos 0° = 1 and cos 90° = 0.'],
-        ['{cos² θ|1 − sin θ} is equal to', ['1 − sin θ', 'cos θ', '1 + sin θ', 'sin θ'], 2, 'cos² θ = 1 − sin² θ = (1 − sin θ)(1 + sin θ).'],
-        ['If sin (A + B) = 1 and sin (A − B) = {1|2}, with A and B acute, then B is', ['60°', '45°', '90°', '30°'], 3, 'A + B = 90° and A − B = 30°, so A = 60° and B = 30°.'],
-        ['The two short sides of a right triangle are equal. The tangent of its acute angle is', ['1', '√2', '{1|√2}', '√3'], 0, 'Opposite and adjacent are equal, so tan is 1 and the angle is 45°.'],
-        ['Assertion (A): tan 45° = 1. Reason (R): sin² θ + cos² θ = 1 for every acute angle θ.', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 1, 'tan 45° is 1 because the two short sides are equal, not because of the identity.']
+        ['Triangle ABC is right-angled at B. AB = 8 cm, BC = 15 cm and AC = 17 cm. sin A is', '{15|17}', 'BC is opposite A, and AC is the hypotenuse.', [['8/17', 'idea', 'That\'s cos A. Opposite A is BC.'], ['15/8', 'idea', 'That\'s tan A. sin needs the hypotenuse below.']]],
+        ['sec θ is the reciprocal of which ratio of θ?', 'cos/cosine/cos theta', 'sec θ = {1|cos θ}.', [['sin', 'idea', 'That\'s cosec. The S of sec doesn\'t go with sin.'], ['tan', 'idea', 'That\'s cot.']]],
+        ['The value of sin 30° + cos 60° is', '1', '{1|2} + {1|2} = 1.', [['√3', 'idea', 'cos 60° is {1|2}, not {√3|2}.'], ['1/2', 'stop', 'That\'s only one of them.']]],
+        ['If tan θ = {8|15}, then sin θ is', '{8|17}', 'The hypotenuse is √(64 + 225) = 17.', [['15/17', 'idea', 'That\'s cos θ.'], ['8/23', 'idea', 'The hypotenuse is √(64 + 225), not 8 + 15.'], ['17/8', 'idea', 'Upside down.']]],
+        ['7 cosec² θ − 7 cot² θ is equal to', '7', 'Take out 7: 7(cosec² θ − cot² θ) = 7 × 1.', [['0', 'idea', 'cosec² θ − cot² θ is 1, not 0.'], ['14', 'calc', 'Take out 7 first.'], ['1', 'stop', 'Multiply by the 7.']]],
+        ['The value of tan² 60° + 2 sin² 45° is', '4', '3 + 2 × {1|2} = 4.', [['3', 'stop', 'Add 2 sin² 45°.'], ['3+√2', 'calc', 'Square sin 45° first: {1|2}.'], ['5', 'calc', '2 × sin² 45° is 2 × {1|2}.']]],
+        ['If √3 tan θ = 1 and θ is acute, then θ is', '30', 'tan θ = {1|√3}.', [['60', 'idea', 'tan 60° is √3. Here tan θ is {1|√3}.']]],
+        ['(1 − sin² θ) sec² θ is equal to', '1', '1 − sin² θ = cos² θ, and cos² θ × sec² θ = 1.', [['0', 'idea', '1 − sin² θ is cos² θ. What is that times sec² θ?']]],
+        ['If sec θ + tan θ = 4, then sec θ − tan θ is', '{1|4}', 'They multiply to sec² θ − tan² θ = 1.', [['4', 'idea', 'They multiply to 1.'], ['−4', 'idea', 'They multiply to 1. They aren\'t opposites.']]],
+        ['If sin θ = cos θ and θ is acute, then θ is', '45', 'Then tan θ = 1.'],
+        ['If cos A = {4|5}, then tan A is', '{3|4}', 'The sides are 3, 4, 5, with 3 opposite A.', [['4/3', 'idea', 'Upside down. cos gives you adjacent 4, so opposite is 3.'], ['3/5', 'idea', 'That\'s sin A.']]],
+        ['For which angle from 0° to 90° is tan θ not defined?', '90', 'tan 90° would be {1|0}, and you can\'t divide by 0.', [['0', 'idea', 'tan 0° is 0, which is fine. When is the bottom, cos θ, 0?'], ['45', 'idea', 'tan 45° is 1.']]],
+        ['If 3 tan θ = 2, then {3 sin θ + cos θ|6 sin θ − cos θ} is', '1', 'Divide the top and bottom by cos θ: {3 tan θ + 1|6 tan θ − 1} = {2 + 1|4 − 1}.', [['3', 'stop', 'That\'s the top, and the bottom is 3 too.'], ['3/5', 'sign', 'The bottom has a minus: 4 − 1.']]],
+        ['As θ goes from 0° to 90°, does cos θ get bigger or smaller?', 'smaller/gets smaller/shrinks', 'cos 0° = 1 and cos 90° = 0.', [['bigger', 'idea', 'That\'s sin θ. cos 0° = 1 and cos 90° = 0.']]],
+        ['{cos² θ|1 − sin θ} is equal to', '1 + sin θ', 'cos² θ = 1 − sin² θ = (1 − sin θ)(1 + sin θ).', [['1−sinθ', 'idea', 'That\'s what cancels. The other one is left.'], ['cosθ', 'idea', 'You can\'t cancel like that. Split the top: 1 − sin² θ.']]],
+        ['If sin (A + B) = 1 and sin (A − B) = {1|2}, with A and B acute, then B is', '30', 'A + B = 90° and A − B = 30°, so A = 60° and B = 30°.', [['60', 'read', 'That\'s A.'], ['90', 'stop', 'That\'s A + B.']]],
+        ['The two short sides of a right triangle are equal. The tangent of its acute angle is', '1', 'Opposite and adjacent are equal, so tan is 1 and the angle is 45°.', [['√2', 'idea', 'That\'s the hypotenuse, if each side is 1.'], ['1/√2', 'idea', 'That\'s sin.']]],
+        ['tan 45° + sin² 20° + cos² 20° is', '2', 'tan 45° = 1, and sin² θ + cos² θ = 1 for every angle.', [['1', 'stop', 'Both tan 45° and sin² 20° + cos² 20° are 1. Add them.']]]
     ],
     written: [
         [2, 'Evaluate 2 sin 30° + 3 tan 45° − 4 cos² 30°.', ['= 2 × {1|2} + 3 × 1 − **4 × {3|4}**', '= 1 + 3 − 3 = **1**']],
@@ -77,7 +77,7 @@ LearnAdd('maths', {
                     'Open the angle and watch which side grows.'
                 ],
                 see: { kind: 'ratios', start: 30 },
-                ask: ['If you move to the other acute angle, then', ['Nothing changes', 'The hypotenuse changes', 'Opposite and adjacent swap', 'The right angle moves'], 2, 'The names depend on where you stand.', 'What was across from you is now beside you. The hypotenuse stays the same.']
+                ask: ['You move to the other acute angle. The old opposite side is now the', 'adjacent/adjacent side', 'The names depend on where you stand.', 'What was across from you is now beside you. The hypotenuse stays the same.', [['hypotenuse', 'idea', 'The hypotenuse never moves.']]]
             },
             {
                 title: 'Three fractions',
@@ -86,25 +86,25 @@ LearnAdd('maths', {
                     'Look at the picture again: which bar can go past 1?'
                 ],
                 see: { kind: 'ratios', start: 50 },
-                ask: ['A right triangle has opposite 3, adjacent 4 and hypotenuse 5. tan θ is', ['{3|5}', '{3|4}', '{4|3}', '{4|5}'], 1, 'TOA: tan is opposite over adjacent.', '3 over 4.']
+                ask: ['A right triangle has opposite 3, adjacent 4 and hypotenuse 5. tan θ is', '{3|4}', 'TOA: tan is opposite over adjacent.', '3 over 4.', [['4/3', 'idea', 'Upside down.'], ['3/5', 'idea', 'That\'s sin θ.'], ['4/5', 'idea', 'That\'s cos θ.']]]
             },
             {
                 title: 'Why size doesn\'t matter',
                 say: ['Make a triangle twice as big. Every side doubles, so when you **divide** two of them, the 2s cancel. That is why sin 30° is the same in a tiny triangle and in a huge one. It depends only on the **angle**.'],
                 see: { kind: 'similar', sides: [3, 4, 5] },
-                ask: ['In a triangle, sin θ = 0.6. All its sides are made 10 times longer. Now sin θ is', ['6', '0.06', '10.6', '0.6'], 3, 'Did the angle change?', 'The angle is the same, so sin θ is the same.']
+                ask: ['In a triangle, sin θ = 0.6. All its sides are made 10 times longer. Now sin θ is', '0.6', 'Did the angle change?', 'The angle is the same, so sin θ is the same.', [['6', 'idea', 'Both sides of the fraction grow, so it stays the same.'], ['0.06', 'idea', 'Both sides of the fraction grow, so it stays the same.']]]
             },
             {
                 title: 'Where do the special values come from?',
                 say: ['You don\'t have to believe the table. Cut an **equilateral triangle** in half and you can read off sin 30°, sin 60° and all the rest.'],
                 see: { kind: 'worked', q: 'Find sin 30° and sin 60° from a triangle with every side 2.', start: 'Cut it down the middle. What are the angles now?', lines: [['The angles are now 30°, 60° and 90°', 'The top angle of 60° was cut in half.'], ['The base is 1 and the hypotenuse is 2', 'The bottom side was cut in half too.'], ['Height = √(2² − 1²) = √3', 'Pythagoras.'], ['sin 30° = {1|2}', 'Across from 30° is the short base, 1.'], ['sin 60° = {√3|2}', 'Across from 60° is the height, √3.']] },
-                ask: ['From the same triangle, tan 60° is', ['√3', '{1|√3}', '{1|2}', '1'], 0, 'Opposite is √3 and adjacent is 1.', '√3 ÷ 1 = √3.']
+                ask: ['From the same triangle, tan 60° is', '√3', 'Opposite is √3 and adjacent is 1.', '√3 ÷ 1 = √3.', [['1/√3', 'idea', 'That\'s tan 30°.']]]
             },
             {
                 title: 'One ratio gives you all of them',
                 say: ['If you know just **one** ratio, you know two sides. **Pythagoras** gives you the third, and then you have everything. Always draw the triangle.'],
                 see: { kind: 'worked', q: 'tan θ = {5|12}. Find sin θ and cos θ.', lines: [['Opposite 5, adjacent 12', 'tan is opposite over adjacent.'], ['Hypotenuse = √(25 + 144) = 13', '√(169) = 13.'], ['sin θ = {5|13}', 'Opposite over hypotenuse.'], ['cos θ = {12|13}', 'Adjacent over hypotenuse.']] },
-                ask: ['If sin θ = {3|5}, then cos θ is', ['{5|3}', '{3|4}', '{4|5}', '{2|5}'], 2, 'The third side is √(25 − 9).', 'The third side is 4, so cos θ = {4|5}.']
+                ask: ['If sin θ = {3|5}, then cos θ is', '{4|5}', 'The third side is √(25 − 9).', 'The third side is 4, so cos θ = {4|5}.', [['3/4', 'idea', 'That\'s tan θ.'], ['5/4', 'idea', 'Upside down.']]]
             },
             {
                 title: 'The identity that never breaks',
@@ -113,19 +113,19 @@ LearnAdd('maths', {
                     'It is just Pythagoras: opposite² + adjacent² = hypotenuse², divided by hypotenuse².'
                 ],
                 see: { kind: 'ratios', squares: true, start: 40 },
-                ask: ['sin² 23° + cos² 23° is', ['23', '1', '46', '0'], 1, 'Does it depend on the angle?', 'It is 1 for every angle.']
+                ask: ['sin² 23° + cos² 23° is', '1', 'Does it depend on the angle?', 'It is 1 for every angle.', [['23', 'idea', 'The angle doesn\'t matter.'], ['46', 'idea', 'The angle doesn\'t matter.']]]
             },
             {
                 title: 'Two more, for free',
                 say: ['Take sin² θ + cos² θ = 1 and divide everything by cos² θ. A new identity falls out. Divide by sin² θ instead, and you get the third one. So you only need to remember **one**.'],
                 see: { kind: 'worked', q: 'Turn sin² θ + cos² θ = 1 into the identity with tan and sec.', lines: [['{sin² θ|cos² θ} + {cos² θ|cos² θ} = {1|cos² θ}', 'Divide every part by cos² θ.'], ['tan² θ + 1 = {1|cos² θ}', 'sin over cos is tan.'], ['tan² θ + 1 = sec² θ', 'And 1 over cos is sec.']] },
-                ask: ['Which one is always true?', ['sec² θ + tan² θ = 1', 'tan² θ − sec² θ = 1', 'sin θ + cos θ = 1', 'sec² θ − tan² θ = 1'], 3, 'Move tan² θ across in tan² θ + 1 = sec² θ.', 'sec² θ − tan² θ = 1.']
+                ask: ['sec² θ − tan² θ is always', '1', 'Move tan² θ across in tan² θ + 1 = sec² θ.', 'sec² θ − tan² θ = 1.', [['0', 'idea', 'Look at tan² θ + 1 = sec² θ.'], ['−1', 'sign', 'sec² θ is the bigger one.']]]
             },
             {
                 title: 'Proving things',
                 say: ['Start with the **messier side** and make it look like the other one. If you don\'t know what to do, write everything in **sin and cos**. It almost always opens up.'],
                 see: { kind: 'worked', q: 'Prove that (sec θ + tan θ)(1 − sin θ) = cos θ.', lines: [['= ({1|cos θ} + {sin θ|cos θ})(1 − sin θ)', 'Change to sin and cos.'], ['= {(1 + sin θ)(1 − sin θ)|cos θ}', 'Same denominator, so add the tops.'], ['= {1 − sin² θ|cos θ}', '(a + b)(a − b) = a² − b².'], ['= {cos² θ|cos θ}', 'The first identity again.'], ['= cos θ ✓', 'One cos θ cancels. That is the right side.']] },
-                ask: ['Which is a good first move when a proof has sec, tan and cosec in it?', ['Change everything to sin and cos', 'Put θ = 45°', 'Square both sides', 'Work on both sides at once'], 0, 'Which two ratios build all the others?', 'Putting in one angle only checks that angle. It isn\'t a proof.']
+                ask: ['Write tan θ with sin θ and cos θ.', '{sin θ|cos θ}', 'Which one goes on top: opposite or adjacent?', 'Changing everything to sin and cos like this is a good first move in most proofs.', [['cosθ/sinθ', 'idea', 'That\'s cot θ.']]]
             }
         ],
         recap: [

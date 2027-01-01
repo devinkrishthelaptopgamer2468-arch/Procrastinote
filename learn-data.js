@@ -8,7 +8,9 @@
 //                  steps and an answer behind "Show the working"). **Bold** words are the key
 //                  words that "Hide key words" covers up
 //       cards:     [front, back]
-//       questions: [question, [four options], which is right (0 to 3), why, where it's from (or leave out)]
+//       questions: [question, [four options], which is right (0 to 3), why, where it's from (or leave out)], or for an
+//                  answer you type: [question, answer, why, [[a wrong answer, slip kind, what they did], ...]]. What an
+//                  answer can look like is at the top of learn/maths/check.js, which reads it. Ask works the same way
 //       written:   [marks, question, [points], where it's from (or leave out)]
 //       lesson:    { steps, recap }, the Learn it lesson. A step has title, say (short paragraphs), see (a picture,
 //                  see learn/visuals.js) and ask [question, [four options], which is right, hint after a wrong try, why]
@@ -19,8 +21,8 @@
 // films: true lets you watch each lesson like a video (learn/video.js), made from the same steps. The lesson's
 // cover is the drawing on its front, and its people act the story out (learn/toon.js explains how to write them).
 // toons: true lets a subject without videos use the cartoon drawings in its steps.
-// handsOn: true is for Maths: it asks for a pen and paper, gives you a second go after a wrong answer, and has the Fix
-// mistakes tab (learn/maths/slips.js). Written answers are done on paper, so they have no box to type in.
+// handsOn: true is for Maths: it asks for a pen and paper, its answers are typed, and it has the Fix
+// mistakes tab (learn/maths/slips.js). For written answers you type your working, to have it checked.
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
 window.LEARN_TOPICS = [
@@ -98,7 +100,7 @@ window.LEARN_TOPICS = [
         unitWord: 'chapter',
         sources: 'Written to follow the NCERT Class 10 Mathematics chapters, in our own words and with our own numbers. These are practice questions, not real board questions.',
         files: [
-            'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js',
+            'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/check.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js',
             'learn/maths/4.js', 'learn/maths/5.js', 'learn/maths/6.js', 'learn/maths/7.js', 'learn/maths/8.js',
             'learn/maths/9.js', 'learn/maths/10.js', 'learn/maths/11.js', 'learn/maths/12.js', 'learn/maths/13.js',
             'learn/maths/14.js', 'learn/maths/slips.js'

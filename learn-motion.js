@@ -22,27 +22,27 @@
             <rect y="116" width="320" height="24" fill="#4A2A22"/><rect y="112" width="320" height="7" fill="#6B3E30"/>
             <path d="M30 18h74M216 18h74" stroke="#7A4230" stroke-width="5" stroke-linecap="round"/>
             <g class="la-swing" style="transform-origin:48px 18px"><path d="M48 18v34" stroke="#F4E3D0" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="61" r="12" fill="#F4E3D0"/></g>
-            <g class="la-swing" style="transform-origin:84px 18px;animation-delay:-1.1s"><path d="M84 18v26" stroke="#F4E3D0" stroke-width="5" stroke-linecap="round"/><path d="M76 42h16l-2 26H78z" fill="#F4E3D0"/></g>
-            <g class="la-swing" style="transform-origin:254px 18px;animation-delay:-0.6s"><path d="M254 18v20" stroke="#3B2A2A" stroke-width="6" stroke-linecap="round"/><circle cx="254" cy="56" r="20" fill="#3B2A2A"/><circle cx="254" cy="56" r="13" fill="#574141"/></g>
-            ${[0, 1, 2].map(i => `<path class="la-steam" style="animation-delay:-${i * 0.9}s" d="M${138 + i * 22} 44c-8-8 8-14 0-24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join('')}
+            <g class="la-swing" style="transform-origin:84px 18px;animation-delay:-1.9s"><path d="M84 18v26" stroke="#F4E3D0" stroke-width="5" stroke-linecap="round"/><path d="M76 42h16l-2 26H78z" fill="#F4E3D0"/></g>
+            <g class="la-swing" style="transform-origin:254px 18px;animation-delay:-1s"><path d="M254 18v20" stroke="#3B2A2A" stroke-width="6" stroke-linecap="round"/><circle cx="254" cy="56" r="20" fill="#3B2A2A"/><circle cx="254" cy="56" r="13" fill="#574141"/></g>
+            ${[0, 1, 2].map(i => `<path class="la-steam" style="animation-delay:-${i * 1.5}s" d="M${138 + i * 22} 44c-8-8 8-14 0-24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join('')}
             <rect x="112" y="60" width="96" height="48" rx="12" fill="#D9463E"/><path d="M112 76h96" stroke="#F0776C" stroke-width="5"/>
             <path d="M112 72H98M208 72h14" stroke="#8C2B27" stroke-width="8" stroke-linecap="round"/>
             <g class="la-lid"><path d="M108 60c6-16 98-16 104 0z" fill="#F0776C"/><circle cx="160" cy="45" r="6" fill="#8C2B27"/></g>
-            ${[126, 146, 166, 186].map((x, i) => `<path class="la-flame" style="animation-delay:-${i * 0.13}s" d="M${x} 118c-8-8 4-10 6-18 6 6 10 12 4 18z" fill="${i % 2 ? '#FFD84D' : '#FF8A3D'}"/>`).join('')}`),
+            ${[126, 146, 166, 186].map((x, i) => `<path class="la-flame" style="animation-delay:-${i * 0.22}s" d="M${x} 118c-8-8 4-10 6-18 6 6 10 12 4 18z" fill="${i % 2 ? '#FFD84D' : '#FF8A3D'}"/>`).join('')}`),
         science: () => picture('#1FA38F, #123F6B', `
             <g transform="translate(222 66)"><g class="la-turn"><g fill="none" stroke="#BFF3E6" stroke-width="2.5" opacity="0.8"><ellipse rx="54" ry="19"/><ellipse rx="54" ry="19" transform="rotate(60)"/><ellipse rx="54" ry="19" transform="rotate(120)"/></g>
-            ${[0, 60, 120].map((turn, i) => `<g transform="rotate(${turn})"><circle class="la-orbit" r="6.5" fill="${['#FFD84D', '#FF9A9A', '#9CC4FF'][i]}" style="animation-delay:-${i * 0.7}s"/></g>`).join('')}</g>
+            ${[0, 60, 120].map((turn, i) => `<g transform="rotate(${turn})"><circle class="la-orbit" r="6.5" fill="${['#FFD84D', '#FF9A9A', '#9CC4FF'][i]}" style="animation-delay:-${i * 1.2}s"/></g>`).join('')}</g>
             <circle class="la-beat" r="11" fill="#FF7A59"/></g>
             <g class="la-swing small" style="transform-origin:96px 124px"><path d="M84 24h24v34l28 54c3 7-1 14-9 14H65c-8 0-12-7-9-14l28-54z" fill="#ffffff" opacity="0.24"/>
             <path d="M71 84h50l15 28c3 7-1 14-9 14H65c-8 0-12-7-9-14z" fill="#FFD84D"/><path d="M80 22h32" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-            ${[78, 96, 112, 88].map((x, i) => `<circle class="la-bubble" cx="${x}" cy="112" r="${4 + i % 3 * 1.6}" fill="#FFF3B8" style="animation-delay:-${i * 0.55}s"/>`).join('')}</g>`),
+            ${[78, 96, 112, 88].map((x, i) => `<circle class="la-bubble" cx="${x}" cy="112" r="${4 + i % 3 * 1.6}" fill="#FFF3B8" style="animation-delay:-${i * 0.92}s"/>`).join('')}</g>`),
         maths: () => picture('#7C6CF2, #33298F', `
             <path d="M0 35h320M0 70h320M0 105h320M40 0v140M80 0v140M120 0v140M160 0v140M200 0v140M240 0v140M280 0v140" stroke="#fff" stroke-width="1" opacity="0.16"/>
             <path d="M20 118h280M40 14v118" stroke="#fff" stroke-width="2.5" opacity="0.6"/>
             <path class="la-draw" pathLength="100" d="M44 108c30-96 62-96 92-40s60 52 96-10 40-36 62-40" fill="none" stroke="#FFD84D" stroke-width="5" stroke-linecap="round"/>
             <path class="la-turn" d="M96 40l24 42H72z" fill="none" stroke="#7FF0CE" stroke-width="5" stroke-linejoin="round"/>
             <g class="la-turn back"><circle cx="222" cy="92" r="21" fill="#FF9A9A"/><path d="M222 92V71a21 21 0 0 1 21 21z" fill="#fff"/></g>
-            ${float('π', 168, 58, 30, '#ffffff', 0)}${float('√', 276, 92, 26, '#7FF0CE', 1.3)}${float('+', 196, 46, 30, '#FFD84D', 2.1)}${float('×', 60, 112, 24, '#ffffff', 2.9)}`),
+            ${float('π', 168, 58, 30, '#ffffff', 0)}${float('√', 276, 92, 26, '#7FF0CE', 2.2)}${float('+', 196, 46, 30, '#FFD84D', 3.6)}${float('×', 60, 112, 24, '#ffffff', 4.9)}`),
         social: () => picture('#7FD3FF, #2F7FD8', `
             <g fill="#fff" opacity="0.9"><path class="la-drift" d="M24 40c0-10 14-12 18-4 10-4 18 10 6 14H30c-6 0-8-6-6-10z"/><path class="la-drift back" d="M250 98c0-12 17-14 21-5 12-5 22 12 8 17h-22c-7 0-9-7-7-12z"/></g>
             <clipPath id="la-globe"><circle cx="160" cy="72" r="47"/></clipPath>
@@ -51,7 +51,7 @@
             <g transform="translate(160 72) rotate(-16)"><ellipse rx="92" ry="28" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.8"/>
             <g class="la-orbit wide"><path d="M16 0c0-3-4-4-8-4H3l-8-12h-5l4 12h-6l-4-5h-4l3 9-3 9h4l4-5h6l-4 12h5L3 4h5c4 0 8-1 8-4z" fill="#FFD84D" stroke="#7A4A00" stroke-width="1.2"/></g></g>`),
         english: () => picture('#FF9AC1, #8E4BC9', `
-            ${float('A', 118, 72, 34, '#ffffff', 0)}${float('b', 160, 66, 30, '#FFE07A', 1.1)}${float('c', 204, 74, 32, '#B9F3E0', 2.2)}${float('?', 92, 92, 24, '#FFE07A', 2.9)}${float('!', 236, 92, 26, '#ffffff', 1.7)}
+            ${float('A', 118, 72, 34, '#ffffff', 0)}${float('b', 160, 66, 30, '#FFE07A', 1.9)}${float('c', 204, 74, 32, '#B9F3E0', 3.7)}${float('?', 92, 92, 24, '#FFE07A', 4.9)}${float('!', 236, 92, 26, '#ffffff', 2.9)}
             <path d="M76 88c30-12 62-8 84 6 22-14 54-18 84-6v36c-30-10-62-8-84 6-22-14-54-16-84-6z" fill="#5B2E8C"/>
             <path d="M84 82c28-10 56-6 76 8v36c-20-13-48-16-76-7zM236 82c-28-10-56-6-76 8v36c20-13 48-16 76-7z" fill="#FFF6EA"/>
             <path d="M98 92c16-4 32-2 48 5M98 103c16-4 32-2 48 5M222 92c-16-4-32-2-48 5M222 103c-16-4-32-2-48 5" stroke="#C9B6D9" stroke-width="3" stroke-linecap="round" fill="none"/>
@@ -61,8 +61,8 @@
             <path d="M0 122c60-14 120-14 160-8s110 4 160-6v32H0z" fill="#7A2E4B"/>
             <g fill="#8C2F5B"><path d="M118 122l8-26h68l8 26z"/><path d="M130 94l7-22h46l7 22z"/><path d="M141 70l5-18h28l5 18z"/><path d="M150 50c0-14 20-14 20 0z"/></g>
             <g fill="#FFD27A"><path d="M152 122v-12c0-10 16-10 16 0v12z"/><path d="M154 90v-6c0-8 12-8 12 0v6zM156 66v-5c0-5 8-5 8 0v5z"/></g><path d="M160 40V28" stroke="#8C2F5B" stroke-width="4" stroke-linecap="round"/><path class="la-flag" d="M161 27h18l-5 5 5 5h-18z" fill="#3DD6A0"/>
-            ${[[38, 0], [284, 1]].map(([x, i]) => `<g class="la-swing small" style="transform-origin:${x}px 128px;animation-delay:-${i * 1.4}s"><path d="M${x} 128c4-22 2-36-2-48" stroke="#5B2340" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${x - 2} 80c-20-10-30 2-32 10 10-6 20-6 32-10zM${x - 2} 80c20-10 30 2 32 10-10-6-20-6-32-10zM${x - 2} 80c-10-18-24-14-28-8 12 0 20 2 28 8zM${x - 2} 80c10-18 24-14 28-8-12 0-20 2-28 8z" fill="#2F8F6B"/></g>`).join('')}
-            ${float('அ', 96, 92, 30, '#ffffff', 0.4)}${float('ஆ', 232, 80, 32, '#ffffff', 1.6)}${float('இ', 256, 56, 24, '#FFF1B8', 2.7)}`)
+            ${[[38, 0], [284, 1]].map(([x, i]) => `<g class="la-swing small" style="transform-origin:${x}px 128px;animation-delay:-${i * 2.4}s"><path d="M${x} 128c4-22 2-36-2-48" stroke="#5B2340" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${x - 2} 80c-20-10-30 2-32 10 10-6 20-6 32-10zM${x - 2} 80c20-10 30 2 32 10-10-6-20-6-32-10zM${x - 2} 80c-10-18-24-14-28-8 12 0 20 2 28 8zM${x - 2} 80c10-18 24-14 28-8-12 0-20 2-28 8z" fill="#2F8F6B"/></g>`).join('')}
+            ${float('அ', 96, 92, 30, '#ffffff', 0.68)}${float('ஆ', 232, 80, 32, '#ffffff', 2.7)}${float('இ', 256, 56, 24, '#FFF1B8', 4.6)}`)
     };
     const art = id => `<span class="learn-art" aria-hidden="true">${ART[id]?.() || ''}</span>`;
 

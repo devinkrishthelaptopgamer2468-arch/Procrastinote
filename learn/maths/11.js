@@ -32,24 +32,24 @@ LearnAdd('maths', {
         ['Quadrant', 'A quarter of a circle, with an angle of 90°']
     ],
     questions: [
-        ['The area of a sector of radius 7 cm and angle 90° is', ['38.5 cm²', '77 cm²', '154 cm²', '11 cm²'], 0, 'A quarter of 154 cm².'],
-        ['The length of an arc of radius 21 cm and angle 60° is', ['44 cm', '22 cm', '231 cm', '11 cm'], 1, 'One sixth of 132 cm.'],
-        ['A minute hand is 14 cm long. The area it sweeps in 15 minutes is', ['616 cm²', '308 cm²', '154 cm²', '22 cm²'], 2, 'It turns 90°: a quarter of 616 cm².'],
-        ['In 5 minutes, a minute hand turns through', ['5°', '6°', '60°', '30°'], 3, '360° in 60 minutes is 6° every minute.'],
-        ['The perimeter of a sector of radius 10.5 cm and angle 60° is', ['32 cm', '11 cm', '21.5 cm', '57.75 cm'], 0, 'The arc is 11 cm, and the two radii add 21 cm.'],
-        ['The circumference of a circle is 44 cm. Its area is', ['44 cm²', '154 cm²', '616 cm²', '77 cm²'], 1, '2πr = 44 gives r = 7.'],
-        ['The area of a minor segment is', ['Sector + triangle', 'Circle − sector', 'Sector − triangle', 'Circle − triangle'], 2, 'Cut the triangle off the slice and the segment is left.'],
-        ['A wheel has a diameter of 70 cm. To roll 220 m, it turns', ['10 times', '50 times', '200 times', '100 times'], 3, 'One turn is {22|7} × 70 = 220 cm = 2.2 m.'],
-        ['An arc of a circle of radius 7 cm is 11 cm long. The angle at the centre is', ['90°', '60°', '45°', '120°'], 0, '{11|44} = {1|4} of 360°.'],
-        ['The areas of two circles are in the ratio 4 : 9. Their circumferences are in the ratio', ['4 : 9', '2 : 3', '16 : 81', '9 : 4'], 1, 'Area goes with r², so the radii are in the ratio 2 : 3.'],
-        ['A sector has a radius of 5 cm and an arc of 8 cm. Its area is', ['40 cm²', '13 cm²', '20 cm²', '18 cm²'], 2, '{1|2} × 8 × 5.'],
-        ['The area of a sector is {1|6} of its circle. Its angle is', ['30°', '45°', '90°', '60°'], 3, '{1|6} × 360° = 60°.'],
-        ['The perimeter of a quadrant of radius 14 cm is', ['50 cm', '22 cm', '36 cm', '154 cm'], 0, 'The arc is 22 cm, and the two radii add 28 cm.'],
-        ['Two circles with the same centre have radii 7 cm and 14 cm. The area of the ring between them is', ['154 cm²', '462 cm²', '616 cm²', '770 cm²'], 1, '616 − 154 = 462.'],
-        ['In 2 hours, the hour hand of a clock turns through', ['30°', '120°', '60°', '720°'], 2, 'It turns 30° each hour.'],
-        ['The perimeter of a semicircle of radius 7 cm (with its diameter) is', ['22 cm', '44 cm', '29 cm', '36 cm'], 3, 'The curve is 22 cm and the diameter is 14 cm.'],
-        ['A cow is tied to a corner of a square field, side 30 m, with a 14 m rope. The area it can graze is', ['154 m²', '616 m²', '308 m²', '196 m²'], 0, 'The corner is 90°, so it is a quarter of a circle.'],
-        ['Assertion (A): If the radius of a sector is doubled and its angle stays the same, its area is doubled. Reason (R): Area of a sector = {θ|360} × πr².', ['Both are true, and R explains A', 'Both are true, but R doesn\'t explain A', 'A is true, but R is false', 'A is false, but R is true'], 3, 'The area depends on r², so it becomes 4 times as big.']
+        ['The area of a sector of radius 7 cm and angle 90° is', '38.5 cm²', 'A quarter of 154 cm².', [['154', 'stop', 'That\'s the whole circle. Take a quarter.'], ['11', 'read', 'That\'s the arc. You need the area.'], ['77', 'calc', '90° is a quarter, not a half.']]],
+        ['The length of an arc of radius 21 cm and angle 60° is', '22', 'One sixth of 132 cm.', [['132', 'stop', 'That\'s the whole circle. Take a sixth.'], ['231', 'read', 'That\'s the area. You need the arc.'], ['11', 'idea', 'The whole way round is 2πr.']]],
+        ['A minute hand is 14 cm long. The area it sweeps in 15 minutes is', '154 cm²', 'It turns 90°: a quarter of 616 cm².', [['616', 'stop', 'That\'s the whole circle. 15 minutes is a quarter.'], ['22', 'read', 'That\'s how far the tip moves. You need the area.'], ['308', 'calc', '15 minutes is a quarter of an hour.']]],
+        ['In 5 minutes, a minute hand turns through', '30', '360° in 60 minutes is 6° every minute.', [['6', 'read', 'That\'s in 1 minute.'], ['60', 'calc', '5 minutes is {1|12} of 360°.']]],
+        ['The perimeter of a sector of radius 10.5 cm and angle 60° is', '32', 'The arc is 11 cm, and the two radii add 21 cm.', [['11', 'stop', 'That\'s the arc. Add the two straight edges.'], ['21.5', 'calc', 'There are two straight edges.'], ['57.75', 'read', 'That\'s the area.']]],
+        ['The circumference of a circle is 44 cm. Its area is', '154 cm²', '2πr = 44 gives r = 7.', [['616', 'calc', 'r is 7, not 14.']]],
+        ['A sector is 77 cm² and the triangle in it is 49 cm². The minor segment is', '28 cm²', 'Cut the triangle off the slice and the segment is left.', [['126', 'idea', 'Cut the triangle off. Don\'t add it.']]],
+        ['A wheel has a diameter of 70 cm. How many times does it turn to roll 220 m?', '100', 'One turn is {22|7} × 70 = 220 cm = 2.2 m.', [['1', 'calc', '220 m is 22000 cm. Use the same unit.'], ['50', 'calc', '70 cm is the diameter. One turn is πd.']]],
+        ['An arc of a circle of radius 7 cm is 11 cm long. The angle at the centre is', '90', '{11|44} = {1|4} of 360°.', [['1/4', 'stop', 'Take that much of 360°.'], ['45', 'calc', 'The whole way round is 2πr = 44, not 22 × 4.']]],
+        ['The areas of two circles are in the ratio 4 : 9. Their circumferences are in the ratio (type it like 1 : 5)', '2 : 3', 'Area goes with r², so the radii are in the ratio 2 : 3.', [['4:9', 'idea', 'Area goes with r², so take the roots.'], ['16:81', 'idea', 'Take the root. Don\'t square.']]],
+        ['A sector has a radius of 5 cm and an arc of 8 cm. Its area is', '20 cm²', '{1|2} × 8 × 5.', [['40', 'stop', 'Halve it: {1|2} × arc × radius.'], ['18', 'read', 'That\'s the perimeter.']]],
+        ['The area of a sector is {1|6} of its circle. Its angle is', '60', '{1|6} × 360° = 60°.', [['1/6', 'read', 'Take that much of 360°.']]],
+        ['The perimeter of a quadrant of radius 14 cm is', '50', 'The arc is 22 cm, and the two radii add 28 cm.', [['22', 'stop', 'Add the two straight edges.'], ['36', 'calc', 'There are two straight edges.'], ['154', 'read', 'That\'s the area.']]],
+        ['Two circles with the same centre have radii 7 cm and 14 cm. The area of the ring between them is', '462 cm²', '616 − 154 = 462.', [['154', 'idea', 'Square first, then subtract: 14² − 7².'], ['770', 'sign', 'Take the small circle away.'], ['22', 'idea', 'Subtract the areas, not the radii.']]],
+        ['In 2 hours, the hour hand of a clock turns through', '60', 'It turns 30° each hour.', [['30', 'read', 'That\'s 1 hour.'], ['720', 'read', 'That\'s the minute hand.']]],
+        ['The perimeter of a semicircle of radius 7 cm (with its diameter) is', '36', 'The curve is 22 cm and the diameter is 14 cm.', [['22', 'stop', 'Add the straight edge.'], ['29', 'calc', 'The straight edge is the diameter, 14.'], ['58', 'calc', 'It\'s only half of the circle.']]],
+        ['A cow is tied to a corner of a square field, side 30 m, with a 14 m rope. The area it can graze is', '154 m²', 'The corner is 90°, so it is a quarter of a circle.', [['616', 'idea', 'The fence cuts it to a quarter of a circle.'], ['308', 'idea', 'A square\'s corner is a quarter turn, not a half.']]],
+        ['A sector\'s radius is doubled and its angle stays the same. Its area becomes how many times as big?', '4', 'The area depends on r², so it becomes 4 times as big.', [['2', 'idea', 'The area has r², so it\'s 2 × 2.']]]
     ],
     written: [
         [2, 'Find the area of a sector of radius 12 cm and angle 60°. (Use π = 3.14)', ['**{60|360} × 3.14 × 12²**', '= 3.14 × 24 = **75.36 cm²**']],
@@ -71,25 +71,25 @@ LearnAdd('maths', {
                     'Open the slice and watch the area and the arc grow together.'
                 ],
                 see: { kind: 'sector', start: 90 },
-                ask: ['A slice has an angle of 60°. What fraction of the circle is it?', ['{1|4}', '{1|3}', '{1|6}', '{1|60}'], 2, '60 out of 360.', '{60|360} = {1|6}.']
+                ask: ['A slice has an angle of 60°. What fraction of the circle is it?', '{1|6}', '60 out of 360.', '{60|360} = {1|6}.', [['6', 'idea', 'It\'s 1 piece of 6.'], ['1/60', 'idea', 'It\'s 60 out of 360.']]]
             },
             {
                 title: 'Area and arc',
                 say: ['Work out the **whole circle** first, then take the fraction. For the area, the whole is **πr²**. For the curved edge, the whole is **2πr**.'],
                 see: { kind: 'worked', q: 'Find the area and the arc of a sector of radius 14 cm and angle 45°.', lines: [['Fraction = {45|360} = {1|8}', 'Always start here.'], ['Whole area = {22|7} × 14² = 616 cm²', 'πr².'], ['Sector = {1|8} × 616 = 77 cm²', 'Take one eighth.'], ['Whole circumference = 2 × {22|7} × 14 = 88 cm', '2πr.'], ['Arc = {1|8} × 88 = 11 cm', 'The same fraction again.']] },
-                ask: ['A whole circle has an area of 120 cm². A sector of 30° has an area of', ['10 cm²', '30 cm²', '4 cm²', '12 cm²'], 0, '{30|360} = {1|12}', '120 ÷ 12 = 10.']
+                ask: ['A whole circle has an area of 120 cm². A sector of 30° has an area of', '10 cm²', '{30|360} = {1|12}', '120 ÷ 12 = 10.', [['4', 'calc', '120 isn\'t divided by 30. Take {30|360} of it.'], ['30', 'idea', 'Take {30|360} of 120.']]]
             },
             {
                 title: 'Hands of a clock',
                 say: ['A minute hand goes all the way round, 360°, in 60 minutes. That is **6° each minute**. An hour hand is much slower: 360° in 12 hours, so **30° each hour**.'],
                 see: { kind: 'sort', groups: ['30°', '90°', '120°'], items: [['Minute hand, 5 minutes', 0, '5 × 6° = 30°.'], ['Minute hand, 15 minutes', 1, '15 × 6° = 90°.'], ['Hour hand, 1 hour', 0, 'One twelfth of a turn.'], ['Minute hand, 20 minutes', 2, '20 × 6° = 120°.'], ['Hour hand, 3 hours', 1, '3 × 30° = 90°.'], ['Hour hand, 4 hours', 2, '4 × 30° = 120°.']], done: 'Once you have the angle, it is an ordinary sector.' },
-                ask: ['In 35 minutes, a minute hand turns through', ['35°', '175°', '70°', '210°'], 3, '6° for every minute.', '35 × 6 = 210.']
+                ask: ['In 35 minutes, a minute hand turns through', '210', '6° for every minute.', '35 × 6 = 210.', [['175', 'calc', 'It\'s 6° a minute, not 5°.']]]
             },
             {
                 title: 'Don\'t lose the straight sides',
                 say: ['You want to put a ribbon all the way around a slice of pizza. It has to go along the crust **and** down both cut edges. So the perimeter is the **arc plus two radii**.'],
                 see: { kind: 'worked', q: 'Find the perimeter of a sector of radius 21 cm and angle 120°.', lines: [['Arc = {120|360} × 2 × {22|7} × 21', 'The fraction is {1|3}.'], ['Arc = {1|3} × 132 = 44 cm', 'That is only the curved part.'], ['Two radii = 42 cm', 'The two straight edges.'], ['Perimeter = 44 + 42 = 86 cm', 'All the way around.']] },
-                ask: ['A sector has a radius of 5 cm and an arc of 6 cm. Its perimeter is', ['11 cm', '16 cm', '6 cm', '15 cm'], 1, 'How many straight edges are there?', '6 + 5 + 5 = 16.']
+                ask: ['A sector has a radius of 5 cm and an arc of 6 cm. Its perimeter is', '16', 'How many straight edges are there?', '6 + 5 + 5 = 16.', [['11', 'calc', 'There are two straight edges.'], ['15', 'read', 'That\'s the area.']]]
             },
             {
                 title: 'The bit left over: a segment',
@@ -98,13 +98,13 @@ LearnAdd('maths', {
                     'So segment = sector − triangle. Slide the angle and watch both parts.'
                 ],
                 see: { kind: 'sector', segment: true, start: 90 },
-                ask: ['A sector is 50 cm² and its triangle is 32 cm². The minor segment is', ['82 cm²', '32 cm²', '18 cm²', '50 cm²'], 2, 'Take the triangle away.', '50 − 32 = 18.']
+                ask: ['A sector is 50 cm² and its triangle is 32 cm². The minor segment is', '18 cm²', 'Take the triangle away.', '50 − 32 = 18.', [['82', 'sign', 'Take the triangle away.']]]
             },
             {
                 title: 'A segment from start to finish',
                 say: ['The only new part is the area of the **triangle**. If the angle is **90°**, it is a right triangle. If it is **60°**, it is equilateral, because the two radii are equal.'],
                 see: { kind: 'worked', q: 'Find the minor segment when r = 14 cm and the angle is 90°.', lines: [['Sector = {1|4} × {22|7} × 14² = 154 cm²', 'A quarter of 616.'], ['Triangle = {1|2} × 14 × 14 = 98 cm²', 'The two radii are its base and height.'], ['Segment = 154 − 98 = 56 cm²', 'Sector minus triangle.'], ['Major segment = 616 − 56 = 560 cm²', 'The rest of the circle.']] },
-                ask: ['The angle at the centre is 60°, and the radius is 10 cm. The chord is', ['10 cm', '20 cm', '5 cm', '10√2 cm'], 0, 'What kind of triangle has two equal sides and 60° between them?', 'It is equilateral, so the chord is as long as the radius.']
+                ask: ['The angle at the centre is 60°, and the radius is 10 cm. The chord is', '10', 'What kind of triangle has two equal sides and 60° between them?', 'It is equilateral, so the chord is as long as the radius.', [['20', 'read', 'That\'s the diameter.']]]
             }
         ],
         recap: [
