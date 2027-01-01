@@ -43,6 +43,9 @@
             <li><strong>Your account:</strong> your name, email address, class/grade and password
                 (passwords are stored scrambled, so nobody can read them). If you sign in with Google,
                 we receive your name, email address and profile picture from Google.</li>
+            <li><strong>Your phone number, only if you add it:</strong> so friends who already have it can
+                find you. To stop people asking for too many codes, we also note which numbers codes were
+                sent to, and clear that when later codes are sent.</li>
             <li><strong>Your planner:</strong> timetable, day orders, uniforms, homework, home study
                 schedule, notes and settings, so the same account works on every device.</li>
             <li><strong>Things you send to friends or classes:</strong> chat messages, notes you share,
@@ -63,6 +66,9 @@
             <li>Class chats and files: the members of that class.</li>
             <li>Your friend code: anyone you give it to can see your name and class, and add you as a
                 friend. You can change your code at any time with <b>New code</b> under Invite friends.</li>
+            <li>Your phone number: no other user can see it. Someone who types it in can send you a friend
+                request with their name and class, and you choose whether to accept. We don't tell them
+                whether the number is on Procrastinote.</li>
             <li>The site owner can see reported messages, to keep Procrastinote safe.</li>
         </ul>
 
@@ -71,6 +77,8 @@
             <li><strong>Supabase</strong> stores accounts, planner data, messages and files.</li>
             <li><strong>Vercel</strong> hosts the website.</li>
             <li><strong>Google</strong> lets you sign in with your Google account, if you choose to.</li>
+            <li><strong>Twilio</strong> sends the text message with your code, only if you add your phone
+                number. Your number is sent to Twilio for that.</li>
             <li><strong>Groq</strong> answers AI chat questions, only if you add your own Groq key. What
                 you ask the AI is sent to Groq to get an answer.</li>
         </ul>
@@ -78,6 +86,7 @@
         <h2>Your choices</h2>
         <ul>
             <li>You can change or delete your notes, homework and planner at any time.</li>
+            <li>You can remove your phone number at any time on the Friends page (Change, then Remove my number).</li>
             <li>You can remove your Groq key in Settings → Security.</li>
             <li>You can delete your whole account yourself at any time (see below).</li>
             <li>If you report an AI reply, the reply, the question you asked and your reason are sent to the site owner so the AI can be made safer. Only the site owner can see reports.</li>
@@ -94,7 +103,7 @@
 
         <h2>Children</h2>
         <p>Procrastinote is made for school students. If you are under 13, please ask a parent or
-            guardian before creating an account.</p>
+            guardian before creating an account. If you are under 18, ask one before adding your phone number.</p>
 
         <h2>Changes</h2>
         <p>If this policy changes, the new version will be posted on this page with a new date.</p>

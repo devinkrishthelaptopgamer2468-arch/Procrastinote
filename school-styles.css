@@ -6641,6 +6641,74 @@ li.completing .done-check {
     margin: 0.9rem 0 0;
 }
 
+/* Your phone number sits right under your code */
+.friend-code:not([hidden]) + #my-phone {
+    margin-top: -0.5rem;
+}
+
+#my-phone .cls-code-value {
+    letter-spacing: 0.03em;
+}
+
+/* People who found you by your number and are waiting for an answer */
+.friend-requests {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.friend-requests[hidden] {
+    display: none;
+}
+
+.friend-requests li {
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    animation: popIn 0.35s var(--ease-spring);
+}
+
+.friend-requests p {
+    margin-bottom: 0.55rem;
+    font-size: 0.88rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.friend-requests div {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.friend-requests .btn {
+    flex: 1;
+}
+
+.phone-dialog form > div:not(.confirm-actions) {
+    margin-top: 0.9rem;
+}
+
+.phone-dialog #phone-code {
+    font-size: 1.3rem;
+    letter-spacing: 0.25em;
+}
+
+.phone-dialog #phone-back,
+.phone-dialog .phone-remove {
+    margin-top: 0.6rem;
+}
+
+.phone-dialog .phone-remove {
+    width: 100%;
+}
+
+.phone-dialog .phone-remove[hidden] {
+    display: none;
+}
+
 .friends-cat-tab .notif-badge {
     display: inline-block;
     margin-left: 0.3rem;

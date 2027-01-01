@@ -8819,7 +8819,7 @@ function renderFriendCode() {
     document.querySelectorAll('[data-friend-code]').forEach(box => { box.hidden = !friendCode; });
     document.querySelectorAll('[data-friend-code-value]').forEach(el => { el.innerText = friendCode ? showFriendCode(friendCode) : ''; });
     const input = document.getElementById('friend-search-input');
-    if (input) input.placeholder = friendCodesOn ? "Friend's code" : "Friend's email";
+    if (input) input.placeholder = phonesOn ? 'Code or number' : friendCodesOn ? "Friend's code" : "Friend's email";
 }
 
 // Friends added with a code, by you or by them. Someone who added you counts as new until you open their chat
@@ -8903,6 +8903,176 @@ async function offerPendingFriend() {
     showConfirm(`Add ${person.name || 'this person'}${person.class ? ` (${person.class})` : ''}? You'll both be in each other's Friends list.`,
         () => addFriendByCode(code), { title: 'Add a friend', confirmLabel: 'Add friend', danger: false });
 }
+
+// --- Phone numbers (supabase/add-phone-numbers.sql and the verify-phone Edge Function) ---
+// You prove a number is yours with a code sent by text. A friend who types it sends you a request, and you're
+// friends once you accept. Nobody sees your number or is told if a number is on Procrastinote.
+// Nothing of this shows until that file has been run in Supabase.
+let phonesOn = false;
+let myPhone = ''; // like +919876543210
+let friendRequests = []; // { id, name, class }
+let phoneBeingChecked = ''; // the number a code was sent to
+
+// 98765 43210, 098765-43210 and +91 98765 43210 are the same number. '' means it isn't an Indian mobile number
+function cleanIndianMobile(typed) {
+    const match = String(typed || '').replace(/\D/g, '').match(/^(?:0|91)?([6-9]\d{9})$/);
+    return match ? `+91${match[1]}` : '';
+}
+const showPhone = phone => `${phone.slice(3, 8)} ${phone.slice(8)}`;
+// No letters and too long for a friend code
+const looksLikePhone = typed => /^[\d\s+().-]+$/.test(typed) && typed.replace(/\D/g, '').length > 8;
+
+async function loadMyPhone() {
+    const { data, error } = await cloud.rpc('my_phone');
+    if (!appState.user) return;
+    if (error) {
+        if (!isMissingFunction(error)) console.error('Could not load your phone number:', error.message);
+        return;
+    }
+    myPhone = data || '';
+    if (!phonesOn) {
+        phonesOn = true;
+        cloudChannels.push(cloud.channel('my-friend-requests')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'friend_requests' }, friendRequestArrived)
+            .subscribe());
+    }
+    renderMyPhone();
+    loadFriendRequests();
+}
+
+function renderMyPhone() {
+    const box = document.getElementById('my-phone');
+    if (!box) return;
+    box.hidden = !phonesOn;
+    document.getElementById('my-phone-value').innerText = myPhone ? showPhone(myPhone) : '';
+    document.getElementById('my-phone-btn').innerText = myPhone ? 'Change' : 'Add';
+    renderFriendCode();
+}
+
+async function loadFriendRequests() {
+    const { data, error } = await cloud.rpc('my_friend_requests');
+    if (error || !appState.user) return;
+    friendRequests = data || [];
+    renderFriendRequests();
+    renderFriends();
+}
+
+async function friendRequestArrived() {
+    await loadFriendRequests();
+    const newest = friendRequests[0];
+    if (newest) alert(`${newest.name || 'Someone'} wants to be friends. Answer on your Friends page.`);
+}
+
+function renderFriendRequests() {
+    const list = document.getElementById('friend-requests');
+    if (!list) return;
+    list.hidden = friendRequests.length === 0;
+    list.innerHTML = friendRequests.map(r => `
+        <li>
+            <p><strong>${escapeHTML(r.name || 'Someone')}</strong>${r.class ? ` (${escapeHTML(r.class)})` : ''} wants to be friends</p>
+            <div>
+                <button type="button" class="btn primary-btn btn-sm" data-request="${Number(r.id)}" data-accept="yes">Accept</button>
+                <button type="button" class="btn secondary-btn btn-sm" data-request="${Number(r.id)}">No</button>
+            </div>
+        </li>`).join('');
+}
+
+async function answerFriendRequest(id, accept) {
+    const { data, error } = await cloud.rpc('answer_friend_request', { request_id: id, accept });
+    if (error) alert(error.message);
+    else if (accept && data?.length) {
+        await loadLinkedFriends();
+        openNewFriend(data[0]);
+        alert(`You and ${data[0].name || 'your friend'} are friends now. Say hello!`);
+    }
+    await loadFriendRequests();
+}
+
+async function askFriendByPhone(typed) {
+    if (!cleanIndianMobile(typed)) {
+        alert('That isn\'t an Indian mobile number. It should have 10 digits.');
+        return false;
+    }
+    const { error } = await cloud.rpc('ask_friend_by_phone', { typed });
+    if (error) {
+        alert(error.message);
+        return false;
+    }
+    alert('Done! If your friend has added this number on Procrastinote, they can accept you now.');
+    return true;
+}
+
+// The dialog has two steps: your number, then the code from the text message
+function showPhoneStep(step, problem = '') {
+    const onCode = step === 'code';
+    document.getElementById('phone-step-number').hidden = onCode;
+    document.getElementById('phone-step-code').hidden = !onCode;
+    document.getElementById('phone-note').innerText = onCode
+        ? `We sent a text message to ${showPhone(phoneBeingChecked)}. It can take a minute.`
+        : 'Friends who have your number can find you with it. Nobody can see it here. Only add your own number, and ask a parent first if you\'re under 18.';
+    document.getElementById('phone-submit').innerText = onCode ? 'Check' : 'Text me a code';
+    document.getElementById('phone-remove').hidden = onCode || !myPhone;
+    const error = document.getElementById('phone-error');
+    error.innerText = problem;
+    error.hidden = !problem;
+    document.getElementById(onCode ? 'phone-code' : 'phone-number').focus();
+}
+
+function openPhoneDialog() {
+    document.getElementById('phone-number').value = '';
+    document.getElementById('phone-code').value = '';
+    document.getElementById('phone-dialog').showModal();
+    showPhoneStep('number');
+}
+
+async function submitPhoneDialog() {
+    const button = document.getElementById('phone-submit');
+    if (button.disabled) return;
+    const onCode = !document.getElementById('phone-step-code').hidden;
+    const phone = onCode ? phoneBeingChecked : cleanIndianMobile(document.getElementById('phone-number').value);
+    if (!phone) return showPhoneStep('number', 'That isn\'t an Indian mobile number. It should have 10 digits.');
+    if (!onCode && phone === myPhone) return showPhoneStep('number', 'You\'ve added this number already.');
+    button.disabled = true;
+    try {
+        const body = onCode ? { action: 'check', phone, code: document.getElementById('phone-code').value } : { action: 'send', phone };
+        const { data, error } = await cloud.functions.invoke('verify-phone', { body });
+        if (error || !data?.ok) {
+            showPhoneStep(onCode ? 'code' : 'number', data?.message || 'That didn\'t work just now. Try again in a minute.');
+        } else if (!onCode) {
+            phoneBeingChecked = phone;
+            document.getElementById('phone-code').value = '';
+            showPhoneStep('code');
+        } else {
+            myPhone = phone;
+            renderMyPhone();
+            document.getElementById('phone-dialog').close();
+            alert('Your number is added. Friends can find you with it now.');
+        }
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.getElementById('my-phone-btn')?.addEventListener('click', openPhoneDialog);
+document.getElementById('phone-form')?.addEventListener('submit', submitPhoneDialog);
+document.getElementById('phone-cancel')?.addEventListener('click', () => document.getElementById('phone-dialog').close());
+document.getElementById('phone-back')?.addEventListener('click', () => showPhoneStep('number'));
+document.getElementById('phone-remove')?.addEventListener('click', () => {
+    document.getElementById('phone-dialog').close();
+    showConfirm('Remove your number? Friends can\'t find you with it any more. Friends you already have stay.', async () => {
+        const { error } = await cloud.rpc('remove_my_phone');
+        if (error) return alert(`Could not remove your number: ${error.message}`);
+        myPhone = '';
+        renderMyPhone();
+        alert('Your number is removed.');
+    }, { title: 'Remove your number', confirmLabel: 'Remove' });
+});
+document.getElementById('friend-requests')?.addEventListener('click', async (e) => {
+    const button = e.target.closest('[data-request]');
+    if (!button) return;
+    button.closest('li').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    await answerFriendRequest(Number(button.dataset.request), button.dataset.accept === 'yes');
+});
 
 function addCloudMessage(row, render) {
     const myEmail = appState.user.email.toLowerCase();
@@ -9276,6 +9446,7 @@ function startCloudChat() {
 
     cloudChannels = [messagesChannel, presenceChannel, sharedNotesChannel, filesChannel, friendsChannel];
     loadFriendCode();
+    loadMyPhone();
     loadCloudFriends().then(offerPendingFriend);
     loadFriendNotifications();
     loadSharedNotes();
@@ -9295,7 +9466,11 @@ function stopCloudChat() {
     chatCategoryPicked = false;
     activeChatId = null;
     friendCode = '';
-    renderFriendCode();
+    phonesOn = false;
+    myPhone = '';
+    friendRequests = [];
+    renderMyPhone();
+    renderFriendRequests();
     loadedRooms = new Set();
     friendProfiles = {};
     onlineUserIds = new Set();
@@ -10534,7 +10709,7 @@ function renderFriends() {
     if (!list) return;
     const friends = appState.friendsList || [];
     const chats = appState.user ? chatSummaries() : new Map();
-    renderChatCounts(friends.reduce((sum, email) => sum + (chats.get(email)?.unread || 0), 0));
+    renderChatCounts(friends.reduce((sum, email) => sum + (chats.get(email)?.unread || 0), friendRequests.length));
 
     if (!chatCategoryPicked && !activeChatId) activeChatCategory = friends.length ? 'humans' : 'ai';
     document.querySelectorAll('.friends-cat-tab').forEach(t => t.classList.toggle('active', t.dataset.category === activeChatCategory));
@@ -10853,6 +11028,7 @@ async function sendChatMessage() {
         try {
             if (friendCodesOn) {
                 if (typed.includes('@')) alert("Friends are added with a code now, not an email. Ask for theirs: it's at the top of their Friends page.");
+                else if (phonesOn && looksLikePhone(typed)) { if (await askFriendByPhone(typed)) input.value = ''; }
                 else if (cleanFriendCode(typed).length !== 8) alert('A friend code has 8 letters and numbers, like K7QM-2XBT.');
                 else if (await addFriendByCode(cleanFriendCode(typed))) input.value = '';
                 return;

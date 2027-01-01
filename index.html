@@ -1729,6 +1729,13 @@
                             <strong class="cls-code-value" data-friend-code-value></strong>
                             <button type="button" class="btn secondary-btn btn-sm" data-friend-code-copy>Copy</button>
                         </div>
+                        <!-- Shown once phone numbers are switched on (supabase/add-phone-numbers.sql) -->
+                        <div class="friend-code" id="my-phone" hidden>
+                            <span class="cls-code-label">Your number</span>
+                            <strong class="cls-code-value" id="my-phone-value"></strong>
+                            <button type="button" class="btn secondary-btn btn-sm" id="my-phone-btn">Add</button>
+                        </div>
+                        <ul id="friend-requests" class="friend-requests" aria-label="Friend requests" hidden></ul>
 
                         <div class="friends-category-tabs">
                             <button class="friends-cat-tab" data-category="humans">Friends <span id="friends-tab-badge" class="notif-badge" hidden></span></button>
@@ -2056,6 +2063,29 @@
         <div class="confirm-actions">
             <button type="button" class="btn secondary-btn" id="invite-close">Done</button>
         </div>
+    </dialog>
+
+    <!-- Your phone number: type it, then the code from the text message -->
+    <dialog id="phone-dialog" class="classes-dialog phone-dialog" aria-labelledby="phone-dialog-title">
+        <form id="phone-form" data-local-form autocomplete="off" novalidate>
+            <h3 id="phone-dialog-title">Your phone number</h3>
+            <p class="install-note" id="phone-note"></p>
+            <div id="phone-step-number">
+                <label for="phone-number">Mobile number</label>
+                <input type="tel" id="phone-number" autocomplete="tel-national" placeholder="98765 43210" maxlength="18">
+            </div>
+            <div id="phone-step-code" hidden>
+                <label for="phone-code">Code from the text message</label>
+                <input type="text" id="phone-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12">
+                <button type="button" class="btn ghost-btn btn-sm" id="phone-back">Wrong number, or no text?</button>
+            </div>
+            <p id="phone-error" class="classes-dialog-error" role="alert" hidden></p>
+            <div class="confirm-actions">
+                <button type="button" class="btn secondary-btn" id="phone-cancel">Cancel</button>
+                <button type="submit" class="btn primary-btn" id="phone-submit">Text me a code</button>
+            </div>
+            <button type="button" class="btn ghost-btn btn-sm phone-remove" id="phone-remove" hidden>Remove my number</button>
+        </form>
     </dialog>
 
     <dialog id="classes-dialog" class="classes-dialog">
