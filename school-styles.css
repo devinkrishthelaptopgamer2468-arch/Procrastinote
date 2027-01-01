@@ -14520,6 +14520,9 @@ body.external-pip-body .pip-header {
     margin: 0.6rem 0 0.2rem;
 }
 
+/* Learn is only for Class 10 (learn.js) */
+.nav-links .dock-item[hidden] { display: none !important; }
+
 /* Learn: the exam plan, Daily 5, weak spots, and asking about a step */
 .learn-home {
     display: grid;

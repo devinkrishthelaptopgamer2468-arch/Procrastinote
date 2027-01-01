@@ -1829,8 +1829,13 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
     }
 
     // ---------- Opening, and staying up to date ----------
+    // Everything here is for Class 10, so nobody else gets the page. "10th Grade", "Grade 10" and "10 C" all count
+    const forMe = () => /^\D*10(?!\d)/.test(appState.user?.class || '');
+    const menuButton = document.querySelector('.dock-item[data-tab="learn"]');
+
     // A different person logged in on this device: start clean
     function checkUser() {
+        if (menuButton) menuButton.hidden = !forMe();
         const email = appState.user?.email || null;
         if (ui.user === email) return;
         ui = freshUi();
@@ -1850,6 +1855,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
 
     function open(topicId, unitId, tab, part) {
         checkUser();
+        if (!forMe()) return;
         const topic = TOPICS.find(t => t.id === topicId);
         if (ui.daily) leaveDaily();
         if (topic) {
@@ -1874,6 +1880,10 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
     // Called after every save: redraw only if the progress changed somewhere else (another device)
     function refresh() {
         checkUser();
+        if (isOpen() && !forMe()) {
+            gotoPage('dashboard');
+            return;
+        }
         if (!isOpen() || saveTimer || player?.isPlaying() || drawnOf() === drawnFrom) return;
         if (ui.tab === 'paper' && topicNow()?.state === 'ready' && wayOf(topicNow()) === 'exam' || root()?.contains(document.activeElement) && document.activeElement.matches('textarea, [data-typed], [data-question]')) return;
         draw();
@@ -1881,7 +1891,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
 
     // "📘 Study: Food Production · Soups" -> { topic, unit }, for the button in class chats
     function fromMessage(text) {
-        if (!text?.startsWith(SHARE_PREFIX)) return null;
+        if (!text?.startsWith(SHARE_PREFIX) || !forMe()) return null;
         const [title, unitTitle] = text.slice(SHARE_PREFIX.length).split(' · ');
         const topic = TOPICS.find(t => t.title === title);
         if (!topic) return null;
@@ -1904,8 +1914,12 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
             toggleWord(e.target);
         }
     });
-    document.querySelector('.dock-item[data-tab="learn"]')?.addEventListener('click', () => {
+    menuButton?.addEventListener('click', e => {
         checkUser();
+        if (!forMe()) { // the button is hidden, but a link could still press it
+            e.stopImmediatePropagation();
+            return;
+        }
         drawnScene = null;
         draw();
     });
