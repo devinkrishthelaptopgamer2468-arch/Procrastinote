@@ -288,6 +288,8 @@ document.addEventListener('focusin', (e) => {
 // --- Navigation Logic ---
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const phoneNav = window.matchMedia('(max-width: 820px)');
+// Phones, also held sideways: fewer moving things, so nothing lags. The styles use the same line ("Phones: lighter and smoother")
+const lightMotion = window.matchMedia('(max-width: 820px), (max-height: 500px) and (pointer: coarse)');
 
 document.querySelectorAll('.nav-links li').forEach(link => {
     link.addEventListener('click', (e) => {
@@ -3076,6 +3078,7 @@ function celebrate(text, size, from) {
 
 function confetti(from, count) {
     if (reducedMotion.matches || document.documentElement.dataset.skin === 'exam') return;
+    if (lightMotion.matches) count = Math.ceil(count / 3);
     const rect = from?.getBoundingClientRect?.();
     const x = rect ? rect.left + rect.width / 2 : innerWidth / 2;
     const y = rect ? rect.top + rect.height / 2 : innerHeight * 0.35;
@@ -5073,7 +5076,7 @@ const THEME_SKINS = {
     paper: { mode: 'light', bar: '#FBF6EA', fonts: 'family=Kalam:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400' },
     exam: { mode: 'light', bar: '#ECEEF1', fonts: 'family=Inter:wght@400;500;600;700;800' },
     // The look before the 19 Oct 2026 redesign; like Procrastinote it has light and dark (mode: null)
-    classic: { mode: null, bar: { dark: '#0F172A', light: '#E9EEF5' }, fonts: 'family=Quicksand:wght@400;500;600;700&family=Montserrat:wght@600;700;800' },
+    classic: { mode: null, bar: { dark: '#0F172A', light: '#E9EEF5' }, fonts: 'family=Quicksand:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Cardo:ital@1' },
     blossom: { mode: 'light', bar: '#FFF5F8', fonts: 'family=Quicksand:wght@500;600;700' },
     // Bright, bouncy and sticker-like, made for the XP and streaks; light and dark
     quest: { mode: null, bar: { dark: '#16132B', light: '#FFF6E5' }, fonts: 'family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800' },
@@ -5217,6 +5220,7 @@ function switchThemeWithReveal(nextTheme, originEl, skin = '') {
         applyTheme();
         saveState();
     };
+    if (lightMotion.matches) return change(); // fading every element at once is a lot for a phone
     if (!document.startViewTransition || reducedMotion.matches) {
         document.documentElement.classList.add('theme-fade');
         change();
@@ -5745,7 +5749,7 @@ function checkAuth() {
 
         // Greeting and the name in the phone menu
         const firstName = appState.user.name.split(' ')[0];
-        document.getElementById('greeting-header').innerHTML = `${greetingForNow()}, <span class="highlight">${escapeHTML(firstName)}</span>`;
+        document.getElementById('greeting-header').innerHTML = `<span class="not-classic">${greetingForNow()}</span><span class="classic-only">Welcome</span>, <span class="highlight">${escapeHTML(firstName)}</span><span class="classic-only">!</span>`;
         document.getElementById('sidebar-user-class').innerText = `${appState.user.name}${appState.user.class ? ' · ' + appState.user.class : ''}`;
 
         // Update day order if date has changed
@@ -5885,13 +5889,19 @@ document.getElementById('landing-view')?.addEventListener('mousemove', (e) => {
 // --- Robot Pupil Tracker ---
 let mouseX = 0, mouseY = 0;
 let pupilData = new Map();
+let pupilsAwake = false;
 
+// The eyes only do any work while the mouse moves, and never on phones, where there is nothing to follow
 document.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
+    if (pupilsAwake || lightMotion.matches) return;
+    pupilsAwake = true;
+    requestAnimationFrame(animatePupils);
 });
 
 function animatePupils() {
+    let moving = false;
     document.querySelectorAll('.robot-pupil').forEach(pupil => {
         const robot = pupil.closest('.robot-icon');
         if (!robot) return;
@@ -5916,10 +5926,11 @@ function animatePupils() {
         
         pupil.style.transform = `translate(${data.x}px, ${data.y}px)`;
         pupilData.set(pupil, data);
+        if (Math.hypot(targetX - data.x, targetY - data.y) > 0.05) moving = true;
     });
-    requestAnimationFrame(animatePupils);
+    pupilsAwake = moving;
+    if (moving) requestAnimationFrame(animatePupils);
 }
-requestAnimationFrame(animatePupils);
 
 // --- Celebrations ---
 // Confetti was removed in the redesign; finishing things now has its own quiet animations
@@ -7109,7 +7120,7 @@ function clearBackgroundAnimations() {
 // 852 Hz: sound waves rippling across the page background, in the theme's two wave colours
 // (--tone-wave-1 and --tone-wave-2 on .tone-waves-bg). They grow in with the real sound (read
 // from the same listening tap as the player's wave) and settle flat when it stops. About 30 frames
-// a second is plenty for slow waves and easier on phones.
+// a second is plenty for slow waves, and phones get about 15.
 let toneWavesFrame = null;
 
 function startToneWaves() {
@@ -7129,9 +7140,9 @@ function startToneWaves() {
     ];
     const draw = now => {
         toneWavesFrame = requestAnimationFrame(draw);
-        if (now - last < 33) return;
+        if (now - last < (lightMotion.matches ? 66 : 33)) return;
         last = now;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, lightMotion.matches ? 1.5 : 2);
         const w = Math.round(innerWidth * dpr);
         const h = Math.round(innerHeight * dpr);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -7220,18 +7231,19 @@ function updateBackgroundAnimation() {
     if (!isMusicPlaying) return;
 
     const fluidBg = document.querySelector('.fluid-bg');
+    const few = lightMotion.matches;
 
     if (currentSound === 'forest') {
         bgAnimationInterval = setInterval(() => {
-            if (document.querySelectorAll('.bird-particle').length < 15) {
+            if (document.querySelectorAll('.bird-particle').length < (few ? 4 : 15)) {
                 spawnBird();
             }
         }, 1500);
     } else if (currentSound === 'rain') {
         bgAnimationInterval = setInterval(() => {
-            if (document.querySelectorAll('.rain-particle').length < 30) {
+            if (document.querySelectorAll('.rain-particle').length < (few ? 8 : 30)) {
                 spawnRain();
-                spawnRain(); 
+                if (!few) spawnRain();
             }
         }, 200);
     } else if (currentSound === 'ocean') {

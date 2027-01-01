@@ -57,6 +57,7 @@
     // A small burst of confetti from the middle of an element
     function celebrate(el, amount = 22) {
         if (!el || calm()) return;
+        if (lightMotion.matches) amount = Math.min(amount, 10);
         const box = document.createElement('div');
         box.className = 'lv-confetti';
         box.setAttribute('aria-hidden', 'true');

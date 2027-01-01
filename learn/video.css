@@ -588,6 +588,11 @@
     .lvd-where { padding: 0 0.3rem; font-size: 0.8rem; }
 }
 
+/* Phones: the colours behind everything don't drift, so it doesn't lag */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    .lvd-sky i { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .lvd-stage *,
     .lvd-hand { animation: none !important; transition: none !important; }

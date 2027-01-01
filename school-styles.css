@@ -2727,6 +2727,11 @@ button.notif-item:hover {
     align-items: start;
 }
 
+/* One card of its own in Classic; everywhere else its two lists sit straight in the grid */
+.ready-books {
+    display: contents;
+}
+
 .ready-uniform {
     padding: 0.9rem 1rem;
     border-radius: var(--radius);
@@ -10869,11 +10874,12 @@ body.external-pip-body .pip-header {
 }
 
 /* ---------- Classic: Procrastinote before the 19 Oct 2026 redesign (commit 87ef882) ----------
-   Slate and bright blue, Quicksand text with Montserrat headings, solid 12px cards,
-   blue and green glows, and a sidebar down the left on computers. Light and dark both work. */
+   Made to match the original side by side: slate and bright blue, Quicksand text with Montserrat headings, solid
+   12px cards, drifting blue and green circles, the old drawings, and the sidebar down the left on computers.
+   Light and dark both work. */
 [data-skin="classic"] {
     --font-sans: 'Quicksand', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-serif: Georgia, 'Times New Roman', serif; /* the old italic empty-state notes */
+    --font-serif: 'Cardo', Georgia, 'Times New Roman', serif; /* the old italic empty-state notes */
     --bg: #E9EEF5;
     --glow-1: #3B82F6;
     --glow-2: #10B981;
@@ -10910,6 +10916,9 @@ body.external-pip-body .pip-header {
     --radius-lg: 12px;
     --radius-xl: 16px;
     --classic-rail: rgba(238, 242, 248, 0.85);
+    --classic-hover: rgba(213, 222, 234, 0.5);
+    --classic-blue-text: #2563EB;
+    --classic-green-text: #047857;
 }
 
 [data-skin="classic"][data-theme="dark"] {
@@ -10932,6 +10941,9 @@ body.external-pip-body .pip-header {
     --accent-soft: rgba(59, 130, 246, 0.18);
     --shadow-lg: 0 10px 25px -8px rgba(0, 0, 0, 0.6);
     --classic-rail: rgba(15, 23, 42, 0.85);
+    --classic-hover: rgba(30, 41, 59, 0.5);
+    --classic-blue-text: #60A5FA;
+    --classic-green-text: #34D399;
 }
 
 [data-skin="classic"] h1,
@@ -10942,67 +10954,495 @@ body.external-pip-body .pip-header {
 [data-skin="classic"] .clock,
 [data-skin="classic"] .live-clock {
     font-family: 'Montserrat', system-ui, sans-serif;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
+}
+
+/* The old site's own words, icons and drawings sit in the page next to today's. Only Classic shows them. */
+:root:not([data-skin="classic"]) .classic-only,
+[data-skin="classic"] .not-classic {
+    display: none !important;
+}
+
+/* The original background: big soft blue and green circles, drifting. Gradients instead of a 100px blur, which
+   looks the same and is much easier on phones. */
+[data-skin="classic"] .fluid-bg {
+    background: #E3EAF3;
+}
+
+[data-skin="classic"][data-theme="dark"] .fluid-bg {
+    background: #0F172A;
+}
+
+[data-skin="classic"] .fluid-bg::after {
+    display: none;
+}
+
+[data-skin="classic"] .fluid-blob {
+    --size: 65vw;
+    --c: 59 130 246;
+    width: calc(var(--size) + 400px);
+    height: calc(var(--size) + 400px);
+    opacity: var(--glow-opacity);
+    background: radial-gradient(closest-side, rgb(var(--c)) calc(100% - 400px), rgb(var(--c) / 0.84) calc(100% - 300px),
+        rgb(var(--c) / 0.5) calc(100% - 200px), rgb(var(--c) / 0.16) calc(100% - 100px), rgb(var(--c) / 0));
+    animation: classic-fluid 25s infinite alternate ease-in-out;
+}
+
+[data-skin="classic"] .blob-blue {
+    top: calc(-15% - 200px);
+    left: calc(-15% - 200px);
+}
+
+[data-skin="classic"] .blob-green {
+    --c: 16 185 129;
+    bottom: calc(-15% - 200px);
+    right: calc(-15% - 200px);
+    animation-delay: -12s;
+}
+
+[data-skin="classic"] .blob-violet {
+    --size: 40vw;
+    top: calc(40% - 200px);
+    left: calc(30% - 200px);
+    animation-delay: -5s;
+}
+
+@keyframes classic-fluid {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(10vw, 6.5vw) scale(1.1); }
+    66% { transform: translate(-6.5vw, 13vw) scale(0.9); }
+    100% { transform: translate(6.5vw, -6.5vw) scale(1.05); }
+}
+
+[data-skin="classic"] ::-webkit-scrollbar-thumb {
+    background-color: rgba(59, 130, 246, 0.3);
+}
+
+[data-skin="classic"] ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
+}
+
+/* ----- Page headings ----- */
+[data-skin="classic"] .view-header {
+    margin: 0 0 2rem;
 }
 
 [data-skin="classic"] .view-header h2 {
-    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0;
 }
 
-/* "Welcome, Arjun!": the name in plain bright blue */
+[data-skin="classic"] .view-header .subtitle {
+    font-size: 1rem;
+}
+
+[data-skin="classic"] .view-header > .eyebrow {
+    display: none;
+}
+
 [data-skin="classic"] .highlight {
     font-family: 'Montserrat', system-ui, sans-serif;
     font-style: normal;
-    font-weight: 800;
+    font-weight: 700;
     background: none;
     color: var(--accent);
     -webkit-text-fill-color: currentColor;
 }
 
-[data-skin="classic"] .eyebrow {
-    font-size: 0.95rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--text-2);
+[data-skin="classic"] .top-clock {
+    border-radius: 12px;
+    background: rgba(248, 250, 252, 0.75);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
+[data-skin="classic"][data-theme="dark"] .top-clock {
+    background: rgba(30, 41, 59, 0.7);
+}
+
+/* ----- Cards, buttons and boxes ----- */
 [data-skin="classic"] .card {
     border: 1px solid var(--surface-border);
 }
 
-/* Card titles sit on a thin line, with a small icon and no tinted tile */
-[data-skin="classic"] .card-title-wrap {
-    padding-bottom: 0.7rem;
-    border-bottom: 1px solid var(--hairline);
-}
-
-[data-skin="classic"] .card-title-wrap h3 {
+[data-skin="classic"] .card h3 {
+    font-size: 1.25rem;
     font-weight: 700;
 }
 
+[data-skin="classic"] .card-title-wrap {
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--inset);
+}
+
+/* Headings with something beside them: the line goes under the whole row */
+[data-skin="classic"] :is(.tt-overview-head, .timeline-head, .music-head) {
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--inset);
+}
+
+[data-skin="classic"] :is(.tt-overview-head, .timeline-head, .music-head, .profile-card, .security-card, .privacy-card) > .card-title-wrap {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+[data-skin="classic"] :is(#homework, #timetable) .card > h3 {
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--inset);
+}
+
 [data-skin="classic"] .card-title-wrap .tile-icon {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    color: var(--accent);
+}
+
+[data-skin="classic"] .card-title-wrap .tile-icon svg {
     width: 26px;
     height: 26px;
-    background: transparent;
+    stroke-width: 2;
+}
+
+[data-skin="classic"] .card-title-wrap > svg.classic-only {
+    flex-shrink: 0;
+}
+
+[data-skin="classic"] .tile:hover,
+[data-skin="classic"] .tile:hover .tile-icon {
+    transform: none;
+}
+
+[data-skin="classic"] .tile:hover {
+    box-shadow: var(--shadow-md);
+}
+
+[data-skin="classic"] .btn:not(.icon-btn-large, .chat-attach-btn) {
+    border-radius: 6px;
 }
 
 [data-skin="classic"] .primary-btn,
 [data-skin="classic"] .primary-btn:hover {
     color: #FFFFFF;
+    box-shadow: none;
+    filter: none;
 }
 
 [data-skin="classic"] .primary-btn:hover {
     background: var(--accent-strong);
 }
 
+[data-skin="classic"] .secondary-btn {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--classic-blue-text);
+    border-color: var(--accent);
+    box-shadow: none;
+}
+
+[data-skin="classic"] .secondary-btn:hover {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+
+[data-skin="classic"] :is(input[type="text"], input[type="email"], input[type="password"], input[type="date"],
+    input[type="number"], input[type="time"], textarea) {
+    border-radius: 6px;
+}
+
+/* Lists to pick from: just a line under the words */
+[data-skin="classic"] .view .custom-select-display {
+    padding-left: 0;
+    border-width: 0 0 2px;
+    border-radius: 0;
+    background-color: transparent;
+}
+
 [data-skin="classic"] input[type="checkbox"] {
     accent-color: #3B82F6;
 }
 
-/* The open page is a solid blue square, like the old sidebar */
+[data-skin="classic"] .timetable-switch {
+    padding: 0.35rem;
+    border-radius: 14px;
+}
+
+[data-skin="classic"] .tt-tab {
+    border-radius: 10px;
+    font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+[data-skin="classic"] .tt-tab.active {
+    background: #2563EB;
+    color: #FFFFFF;
+    box-shadow: var(--shadow-accent);
+}
+
+[data-skin="classic"] .tt-tab.active svg {
+    color: inherit;
+}
+
+/* "Mark Done": a green outline */
+[data-skin="classic"] #active-homework-list .done-btn {
+    border-color: var(--success);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--classic-green-text);
+}
+
+[data-skin="classic"] #active-homework-list .done-btn:hover {
+    background: #047857;
+    border-color: #047857;
+    color: #FFFFFF;
+}
+
+[data-skin="classic"] #active-homework-list li.hw-item {
+    border-radius: 6px;
+}
+
+/* ----- Dashboard: Uniform Reminder, Backpack Checklist, then homework beside the study plan ----- */
+[data-skin="classic"] .dash-hero h2 {
+    font-size: 2rem;
+}
+
+[data-skin="classic"] .dash-planning {
+    gap: 0.5rem 0.75rem;
+    margin-top: 1.1rem;
+}
+
+[data-skin="classic"] .planning-chip {
+    flex-basis: 100%;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text);
+}
+
+[data-skin="classic"] .dash-planning .subtitle {
+    margin: 0;
+    font-size: 1rem;
+}
+
+[data-skin="classic"] .notif-btn {
+    border-radius: 8px;
+}
+
+[data-skin="classic"] .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+}
+
+[data-skin="classic"] .dashboard-grid .exams-card {
+    grid-column: 1 / -1;
+}
+
+[data-skin="classic"] .ready-card,
+[data-skin="classic"] .ready-body {
+    display: contents;
+}
+
+[data-skin="classic"] .ready-uniform,
+[data-skin="classic"] .ready-books {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 1.5rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+[data-skin="classic"] .ready-uniform .primary-text {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+}
+
+[data-skin="classic"] .ready-uniform .tile-foot {
+    display: none;
+}
+
+[data-skin="classic"] .ready-books {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+    align-items: start;
+}
+
+[data-skin="classic"] .ready-books > .card-title-wrap {
+    grid-column: 1 / -1;
+}
+
+[data-skin="classic"] :is(.pack-list, .leave-list) h4 {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-2);
+}
+
+[data-skin="classic"] .ready-card :is(.pack-list, .leave-list) ul,
+[data-skin="classic"] #dash-homework-list {
+    flex-flow: column nowrap;
+    gap: 0.5rem;
+}
+
+[data-skin="classic"] .ready-card :is(.pack-list, .leave-list) li,
+[data-skin="classic"] #dash-homework-list li {
+    padding: 0.75rem;
+    border-left: 3px solid var(--success);
+    border-radius: 6px;
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
+[data-skin="classic"] :is(.pack-list, .leave-list, #dash-homework-list) li::before {
+    display: none;
+}
+
+[data-skin="classic"] .ready-card .leave-list li {
+    border-left-color: var(--danger);
+    color: var(--text-2);
+    text-decoration-color: currentColor;
+    opacity: 0.85;
+}
+
+[data-skin="classic"] #dash-homework-list li {
+    border-left-color: var(--accent);
+}
+
+[data-skin="classic"] #dash-homework-list li.overdue {
+    border-left-color: var(--danger);
+}
+
+[data-skin="classic"] .ready-card :is(.pack-list, .leave-list) li:is(.empty-state, :has(> .dash-empty-action)),
+[data-skin="classic"] #dash-homework-list li.empty-state {
+    border-left: 0;
+}
+
+[data-skin="classic"] .homework-streak {
+    border-radius: 6px;
+}
+
+[data-skin="classic"] .study-daytype-badge {
+    border-radius: 6px;
+}
+
+/* The old moving pictures: a shirt that changes colour as it turns, books dropping into a backpack,
+   and a pencil writing the homework down */
+[data-skin="classic"] .anim-uniform {
+    perspective: 400px;
+}
+
+[data-skin="classic"] .shirt-path {
+    animation: classic-shirt 4s infinite linear;
+    transform-origin: center;
+}
+
+@keyframes classic-shirt {
+    0%, 18% { transform: rotateY(0deg); fill: url(#classic-checks); }
+    22%, 38% { transform: rotateY(180deg); fill: #38BDF8; }
+    42%, 58% { transform: rotateY(360deg); fill: #4ADE80; }
+    62%, 78% { transform: rotateY(540deg); fill: #FACC15; }
+    82%, 98% { transform: rotateY(720deg); fill: #F87171; }
+    100% { transform: rotateY(900deg); fill: url(#classic-checks); }
+}
+
+[data-skin="classic"] .bp-books {
+    animation: classic-books 4s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes classic-books {
+    0%, 10% { transform: translateY(-70px); opacity: 0; }
+    20%, 80% { transform: translateY(0); opacity: 1; }
+    90%, 100% { transform: translateY(-70px); opacity: 0; }
+}
+
+[data-skin="classic"] .hw-line {
+    animation: classic-line-1 4s infinite linear;
+}
+
+[data-skin="classic"] .hw-line.two {
+    animation-name: classic-line-2;
+}
+
+[data-skin="classic"] .hw-line.three {
+    animation-name: classic-line-3;
+}
+
+@keyframes classic-line-1 {
+    0%, 15% { stroke-dashoffset: 30; }
+    25%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes classic-line-2 {
+    0%, 35% { stroke-dashoffset: 30; }
+    45%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes classic-line-3 {
+    0%, 55% { stroke-dashoffset: 15; }
+    65%, 100% { stroke-dashoffset: 0; }
+}
+
+[data-skin="classic"] .hw-pen {
+    animation: classic-pen 4s infinite linear;
+    transform-origin: center;
+}
+
+@keyframes classic-pen {
+    0%, 15% { transform: translate(35px, 30px); opacity: 0; }
+    16% { transform: translate(35px, 30px); opacity: 1; }
+    25% { transform: translate(65px, 30px); opacity: 1; }
+    26%, 35% { transform: translate(35px, 50px); opacity: 1; }
+    45% { transform: translate(65px, 50px); opacity: 1; }
+    46%, 55% { transform: translate(35px, 70px); opacity: 1; }
+    65% { transform: translate(50px, 70px); opacity: 1; }
+    75%, 100% { transform: translate(80px, 90px); opacity: 0; }
+}
+
+/* They stand still on phones, and for people who ask their device for less motion */
+@media (prefers-reduced-motion: reduce), (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    [data-skin="classic"] :is(.shirt-path, .bp-books) {
+        animation: none;
+    }
+
+    [data-skin="classic"] .hw-line {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    [data-skin="classic"] .hw-pen {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+/* The old robot on its blue button */
+[data-skin="classic"] .ai-mascot-fab {
+    width: 60px;
+    height: 60px;
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.4);
+}
+
+/* ----- The menu ----- */
+/* The open page is a solid blue box, like the old sidebar */
 [data-skin="classic"] .dock-item.active {
     background: var(--accent);
     color: #FFFFFF;
@@ -11013,10 +11453,162 @@ body.external-pip-body .pip-header {
     display: none;
 }
 
-/* On computers the dock is the old sidebar: an icon rail down the left edge */
+[data-skin="classic"] .nav-links .dock-item:not(.active) {
+    color: var(--text);
+}
+
+[data-skin="classic"] .nav-links .nav-icon > svg:not(.classic-only) {
+    stroke-width: 2;
+}
+
+/* The old light/dark slider switch: blue with the knob on the right in light mode */
+[data-skin="classic"] .theme-toggle .nav-icon {
+    display: none;
+}
+
+[data-skin="classic"] .theme-toggle::before {
+    content: '';
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 24px;
+    background: var(--accent);
+    transition: background-color 0.4s;
+}
+
+[data-skin="classic"] .theme-toggle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 17px;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transform: translateX(20px);
+    transition: transform 0.4s;
+}
+
+[data-skin="classic"][data-theme="dark"] .theme-toggle::before {
+    background: #475569;
+}
+
+[data-skin="classic"][data-theme="dark"] .theme-toggle::after {
+    transform: none;
+}
+
+@media (max-width: 820px) {
+    [data-skin="classic"] :is(.view-header h2, .dash-hero h2, .planning-chip) {
+        font-size: 1.6rem;
+    }
+
+    [data-skin="classic"] .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    [data-skin="classic"] :is(.ready-uniform, .ready-books) {
+        padding: 1.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    [data-skin="classic"] .ready-books {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-skin="classic"] .ready-books .leave-list {
+        margin-top: 1rem;
+    }
+}
+
+/* On computers: the old sidebar down the left, with the logo at the top */
 @media (min-width: 821px) {
+    [data-skin="classic"] {
+        /* Squeezes up on short screens, so all the pages fit */
+        --classic-item: clamp(38px, calc((100dvh - 214px) / 11 - 6px), 50px);
+        --classic-logo: clamp(68px, 11.5dvh, 110px);
+        --page-pad: clamp(24px, 4vw, 48px);
+    }
+
+    /* Messages and Updates sit beside the heading, so the cards start as high as they used to */
+    [data-skin="classic"] .dash-planning {
+        position: relative;
+    }
+
+    [data-skin="classic"] .notif-wrap {
+        position: absolute;
+        top: 2px;
+        right: 0;
+    }
+
+    [data-skin="classic"] .notif-panel {
+        right: 0;
+        left: auto;
+    }
+
     [data-skin="classic"] .app-container {
         padding-left: 80px;
+        transition: padding-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Keep the buttons beside a subject's name clear of the clock */
+    [data-skin="classic"] .learn-head {
+        padding-right: 125px;
+    }
+
+    /* A long button label wraps instead of running out of its box */
+    [data-skin="classic"] .calendar-detail-section .btn {
+        white-space: normal;
+    }
+
+    /* No bar across the top: the logo lives in the sidebar and the clock floats in the corner */
+    [data-skin="classic"] .app-topbar {
+        position: static;
+        z-index: 901; /* above the sidebar, where the logo is */
+        height: 0;
+        padding: 0;
+    }
+
+    [data-skin="classic"] .app-topbar::before,
+    [data-skin="classic"] .app-topbar .brand-name {
+        display: none;
+    }
+
+    [data-skin="classic"] .app-topbar .brand {
+        position: fixed;
+        top: calc(var(--classic-logo) * 0.3);
+        left: 18px;
+        pointer-events: none;
+    }
+
+    [data-skin="classic"] .app-topbar .brand {
+        width: 44px;
+        justify-content: center;
+    }
+
+    [data-skin="classic"] .app-topbar .brand-mark {
+        width: auto;
+        height: clamp(36px, calc(var(--classic-logo) - 36px), 44px);
+    }
+
+    [data-skin="classic"] .top-clock {
+        top: 1.5rem;
+        right: 2rem;
+    }
+
+    [data-skin="classic"] .content-area {
+        padding-top: 2.5rem;
+    }
+
+    /* Keeps the clock off whatever sits on the right of a heading */
+    [data-skin="classic"] .view-header.with-actions {
+        padding-right: 130px;
+    }
+
+    [data-skin="classic"] .content-area:has(#notebook.active-view) {
+        padding-top: 76px;
     }
 
     [data-skin="classic"] .dock {
@@ -11027,9 +11619,9 @@ body.external-pip-body .pip-header {
         transform: none;
         animation: none;
         flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        padding: 24px 0 20px;
+        align-items: stretch;
+        gap: 0;
+        padding: var(--classic-logo) 8px 16px;
         border: 0;
         border-right: 1px solid var(--hairline);
         border-radius: 0;
@@ -11037,17 +11629,19 @@ body.external-pip-body .pip-header {
         -webkit-backdrop-filter: blur(12px);
         backdrop-filter: blur(12px);
         box-shadow: none;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
     }
 
     [data-skin="classic"] .nav-links,
     [data-skin="classic"] .dock-utils {
         flex-direction: column;
-        align-items: center;
-        gap: 4px;
+        align-items: stretch;
+        gap: 6px;
     }
 
     [data-skin="classic"] .dock-utils {
         margin-top: auto;
+        gap: 10px;
     }
 
     [data-skin="classic"] .dock-divider {
@@ -11055,152 +11649,123 @@ body.external-pip-body .pip-header {
     }
 
     [data-skin="classic"] .dock-item {
-        width: 56px;
-        height: 48px;
+        width: 100%;
+        height: var(--classic-item);
         border-radius: 12px;
     }
 
+    [data-skin="classic"] .dock-item:not(.active):hover {
+        background: var(--classic-hover);
+    }
+
     [data-skin="classic"] .dock-item .nav-icon {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
     }
 
-    /* Page names pop out to the right of the rail */
-    [data-skin="classic"] .dock-item .nav-label {
-        left: calc(100% + 12px);
-        bottom: auto;
-        top: 50%;
-        transform: translate(-6px, -50%);
+    [data-skin="classic"] .theme-toggle {
+        height: 32px;
     }
 
-    [data-skin="classic"] .dock-item:hover .nav-label {
-        transform: translate(0, -50%);
-    }
-
-    [data-skin="classic"] .app-credit {
-        left: 100px;
-    }
-}
-
-/* Classic's personality, borrowed from the original site: your name types itself out with a
-   blinking cursor, the sidebar opens out with page names when you point at it, and light/dark
-   is the old slider switch */
-[data-skin="classic"] .view-header .highlight {
-    display: inline-block;
-    animation: classic-type 0.9s steps(9, end) 0.2s both;
-}
-
-[data-skin="classic"] .view-header .highlight::after {
-    content: '';
-    display: inline-block;
-    width: 3px;
-    height: 0.85em;
-    margin-left: 4px;
-    vertical-align: -0.05em;
-    background: var(--accent);
-    animation: classic-caret 1s step-end infinite;
-}
-
-@keyframes classic-type {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes classic-caret {
-    50% { opacity: 0; }
-}
-
-/* The old light/dark slider switch */
-[data-skin="classic"] .theme-toggle .nav-icon {
-    display: none;
-}
-
-[data-skin="classic"] .theme-toggle::before {
-    content: '';
-    width: 44px;
-    height: 24px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: #CBD5E1;
-    transition: background-color 0.25s ease;
-}
-
-[data-skin="classic"] .theme-toggle::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 18px;
-    height: 18px;
-    margin-top: -9px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    transition: transform 0.25s var(--ease-out);
-}
-
-[data-skin="classic"][data-theme="dark"] .theme-toggle::before {
-    background: #3B82F6;
-}
-
-/* Knob on the left for light, slid right for dark (phone menu position; the rail moves it below) */
-[data-skin="classic"] .theme-toggle::after {
-    left: 17px;
-}
-
-[data-skin="classic"][data-theme="dark"] .theme-toggle::after {
-    transform: translateX(20px);
-}
-
-@media (min-width: 821px) {
     [data-skin="classic"] .theme-toggle::after {
-        left: 9px;
+        left: 13px;
     }
 
-    /* Point at the sidebar and it opens out with the page names, like the original */
-    [data-skin="classic"] .dock {
-        transition: width 0.3s var(--ease-out), box-shadow 0.3s ease;
+    [data-skin="classic"] .theme-toggle:not(.active):hover {
+        background: none;
     }
 
-    [data-skin="classic"] .dock:hover,
-    [data-skin="classic"] .dock:focus-within {
-        width: 230px;
-        align-items: stretch;
-        padding-left: 12px;
-        padding-right: 12px;
-        box-shadow: var(--shadow-lg);
+    [data-skin="classic"] #logout-btn {
+        width: 40px;
+        height: 40px;
+        align-self: center;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--classic-blue-text);
     }
 
-    [data-skin="classic"] .dock:hover .nav-links,
-    [data-skin="classic"] .dock:hover .dock-utils,
-    [data-skin="classic"] .dock:focus-within .nav-links,
-    [data-skin="classic"] .dock:focus-within .dock-utils {
-        align-items: stretch;
+    [data-skin="classic"] #logout-btn .nav-icon {
+        width: 20px;
+        height: 20px;
     }
 
-    [data-skin="classic"] .dock:hover .dock-item,
-    [data-skin="classic"] .dock:focus-within .dock-item {
-        width: 100%;
+    [data-skin="classic"] #logout-btn:hover {
+        background: #2563EB;
+        color: #FFFFFF;
+    }
+
+    [data-skin="classic"] .dock:not(:hover, :has(:focus-visible)) .nav-label {
+        display: none;
+    }
+
+    /* Point at the sidebar and it opens out with the page names */
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) {
+        width: 260px;
+    }
+
+    /* ...pushing the page across, and swapping the small logo for the full one */
+    [data-skin="classic"] .app-container:has(> .dock:is(:hover, :has(:focus-visible))) {
+        padding-left: 260px;
+    }
+
+    [data-skin="classic"] .app-container:has(> .dock:is(:hover, :has(:focus-visible))) .app-topbar .brand {
+        top: 14px;
+        width: auto;
+    }
+
+    [data-skin="classic"] .app-container:has(> .dock:is(:hover, :has(:focus-visible))) .app-topbar .brand-mark {
+        content: url("logo-full.png");
+        width: auto;
+        height: calc(var(--classic-logo) - 26px);
+    }
+
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .dock-item {
         justify-content: flex-start;
-        gap: 14px;
-        padding: 0 16px;
+        gap: 1rem;
+        padding: 0 20px;
     }
 
-    [data-skin="classic"] .dock:hover .dock-item .nav-label,
-    [data-skin="classic"] .dock:focus-within .dock-item .nav-label {
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .dock-item .nav-label {
         position: static;
         padding: 0;
         opacity: 1;
         transform: none;
         background: none;
+        border: 0;
         box-shadow: none;
         color: inherit;
-        font-size: 0.95rem;
+        font-size: 1rem;
         font-weight: 500;
+        white-space: nowrap;
     }
 
-    [data-skin="classic"] .dock:hover .theme-toggle::after,
-    [data-skin="classic"] .dock:focus-within .theme-toggle::after {
-        left: 19px;
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) .theme-toggle::after {
+        left: 23px;
+    }
+
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) #logout-btn {
+        width: calc(100% - 24px);
+        justify-content: center;
+        gap: 8px;
+        padding: 0;
+    }
+
+    [data-skin="classic"] .dock:is(:hover, :has(:focus-visible)) #logout-btn .nav-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    /* The credit goes under the page, so it never covers a card */
+    [data-skin="classic"] .app-credit {
+        position: static;
+        margin: 2.5rem 0 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 }
 
@@ -11941,8 +12506,9 @@ body.external-pip-body .pip-header {
 /* ---------- Phones: lighter and smoother ----------
    Frosted-glass blur makes the phone redraw everything behind each card on every scroll, and the
    moving glows repaint the whole screen, so on phones: solid cards (slightly see-through), still
-   glows, and a quick fade when switching pages instead of cards floating in one by one. */
-@media (max-width: 820px) {
+   glows, a quick fade when switching pages instead of cards floating in one by one, and no little
+   drawings that keep moving by themselves. lightMotion in school-app.js uses the same line. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
     :root {
         --blur: none;
     }
@@ -11963,9 +12529,27 @@ body.external-pip-body .pip-header {
         backdrop-filter: none !important;
     }
 
-    .fluid-blob {
-        animation: none;
+    .fluid-blob,
+    .fluid-bg.ocean-mode .fluid-blob.fluid-blob {
+        animation: none !important;
         will-change: auto;
+    }
+
+    .robot-eye,
+    .chip-dot,
+    .calendar-mini-badge.hw-due,
+    .study-plan-item.now .study-plan-tag {
+        animation: none !important;
+    }
+
+    /* The welcome cards still pop in, then stay put */
+    .landing-view.is-ready .float-card {
+        animation-name: cardPop, none !important;
+    }
+
+    /* Blossom: four petals instead of ten */
+    .petals i:not(:nth-child(3n + 1)) {
+        display: none;
     }
 
     .view.active-view {
@@ -12922,6 +13506,18 @@ body.external-pip-body .pip-header {
 
 /* Friends, Classes and Calendar are as tall as the window, like the Notebook: the page itself doesn't scroll,
    the chat, the list or the month inside it does. Very short windows keep the normal page. */
+/* Classic has no bar across the top, so on these pages the heading shares its line with the clock */
+@media (min-width: 901px) and (min-height: 640px) {
+    [data-skin="classic"] .content-area:has(:is(#friends, #classes, #calendar).active-view) {
+        padding-top: 20px;
+    }
+
+    [data-skin="classic"] :is(#friends, #classes, #calendar) > .view-header {
+        min-height: 46px;
+        padding-right: 125px;
+    }
+}
+
 @media (min-width: 901px) and (min-height: 640px) {
     .app-container:has(:is(#friends, #classes, #calendar).active-view) {
         height: 100vh;
@@ -14187,6 +14783,22 @@ body.external-pip-body .pip-header {
 /* Exam Mode keeps still, apart from the pictures in the lessons */
 [data-skin="exam"] :is(.learn-topic, .learn-art *, .learn-way *, .learn-opening i) {
     animation: none;
+}
+
+/* Phones: the boxes and their drawings stand still */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    .learn-topic,
+    .learn-art *,
+    .learn-way * {
+        animation: none !important;
+    }
+
+    .learn-topic,
+    .learn-lesson { transform: none; }
+
+    /* The atom's electrons, spread out */
+    .learn-art g:nth-child(3) > .la-orbit { offset-distance: 35%; }
+    .learn-art g:nth-child(4) > .la-orbit { offset-distance: 70%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

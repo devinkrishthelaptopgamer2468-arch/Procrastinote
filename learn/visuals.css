@@ -1010,6 +1010,14 @@
     }
 }
 
+/* Phones: what the picture explains still moves; the trembling just for looks doesn't, so it doesn't lag */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    .lv-jiggle,
+    .lv-ions i { animation: none; }
+    .lv-shake { animation-name: lv-heat-up, none; }
+    .lv-rain path:nth-child(even) { display: none; }
+}
+
 /* People who ask their device for less motion get the same pictures, standing still */
 @media (prefers-reduced-motion: reduce) {
     .lv *,

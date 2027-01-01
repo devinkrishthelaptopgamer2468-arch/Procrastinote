@@ -265,7 +265,27 @@
 
 /* Covers don't move until you point at them */
 .tn-still * { animation-play-state: paused !important; }
-.film:hover .tn-still * { animation-play-state: running !important; }
+@media (hover: hover) {
+    .film:hover .tn-still * { animation-play-state: running !important; }
+}
+
+/* Phones: the people who matter still talk, walk and wave, but the crowd and the scenery stand still, so it doesn't lag */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    .tn-still *,
+    .tn-who.crowd *,
+    .tn-body,
+    .tn-who:not(.talk) .tn-head,
+    .tn-eyes,
+    .tn-tail,
+    .tn-cloud,
+    .tn-sway,
+    .tn-flag,
+    .tn-twinkle,
+    .tn-sun,
+    .tn-glow { animation: none !important; }
+
+    .tn-paper:nth-child(n + 11) { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .tn *,

@@ -2,6 +2,7 @@
 // learn.js draws the page again on every tap. This looks at what was there before and what is there now, and moves only
 // what changed: pages slide in from the side you're heading to, highlights glide, flashcards are thrown, bars fill up.
 // The styles are in school-styles.css ("Learn: movement"). Nothing here runs in Exam Mode, or when the device asks for less motion.
+// Phones get one quick fade instead (and the thrown flashcard), because moving every item made them lag.
 //   const was = LearnMotion.before(root); ...draw...; LearnMotion.after(root, was, sceneBefore, sceneNow, flick)
 //   LearnMotion.art('science')   the moving drawing on a subject's box
 //   LearnMotion.cheer(element)   a little jump and confetti
@@ -87,6 +88,7 @@
     function before(root) {
         if (!root || calm()) return null;
         const rectOf = el => el && { el, rect: el.getBoundingClientRect() };
+        if (lightMotion.matches) return { card: rectOf(root.querySelector('.learn-card')) };
         return {
             home: rectOf(root.querySelector('.learn-topics')),
             boxes: [...root.querySelectorAll('.learn-topic')].map(rectOf),
@@ -198,6 +200,11 @@
     function after(root, was, last, now, flick) {
         if (!was || calm()) return;
         const pane = root.querySelector('.learn-pane'), newPage = now.page !== last?.page;
+        if (lightMotion.matches) {
+            if (newPage || ['way', 'tab', 'unit', 'view', 'paper', 'question'].some(k => now[k] !== last[k])) move(newPage ? root : pane, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+            if (flick && was.card) throwCard(pane, was.card, flick);
+            return;
+        }
         if (now.page === 'home') {
             if (newPage) comeHome(root, last?.page);
             return;
