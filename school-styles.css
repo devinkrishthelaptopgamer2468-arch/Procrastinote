@@ -4954,36 +4954,82 @@ li.completing .done-check {
     font-size: 0.78rem;
 }
 
-.spotify-player { margin-top: 0.85rem; }
+.spotify-open > svg {
+    flex-shrink: 0;
+    color: var(--accent);
+}
 
-.spotify-more {
+.spotify-open .spotify-name { flex: 1; }
+
+.spotify-list + .spotify-form { margin-top: 0.75rem; }
+
+/* The player: anchored to the AI button, just above it */
+.spotify-player {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    padding: 0.35rem;
+    border-radius: 18px;
+    background: var(--surface-solid);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+}
+
+.spotify-bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem 1rem;
-    margin-top: 0.75rem;
+    gap: 0.1rem;
+    padding: 0 0 0.3rem 0.5rem;
 }
 
-.spotify-more a { text-decoration: none; }
+.spotify-bar .spotify-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.85rem;
+}
 
-.spotify-more details { flex: 1 1 14rem; }
-
-.spotify-more details[open] { flex-basis: 100%; }
-
-.spotify-more summary {
+.spotify-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
     color: var(--text-2);
-    font-size: 0.82rem;
-    cursor: pointer;
 }
+
+.spotify-tool[hidden] { display: none; }
+
+.spotify-tool:hover {
+    background: var(--inset-hover);
+    color: var(--text);
+}
+
+.spotify-player.big #spotify-size svg { transform: rotate(180deg); }
 
 .spotify-player iframe {
     display: block;
     width: 100%;
+    height: 80px;
     border: 0;
     border-radius: 12px;
     color-scheme: normal;
 }
 
+.spotify-player.big iframe { height: min(352px, 50vh); }
+
+/* Room to scroll the end of a page clear of the player */
+body.has-spotify .content-area::after {
+    content: '';
+    display: block;
+    height: 130px;
+}
 .noise-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
