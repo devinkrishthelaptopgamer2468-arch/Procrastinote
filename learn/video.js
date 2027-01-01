@@ -1,6 +1,7 @@
 // Plays a Learn it lesson like a video: it reads the lines aloud, works the pictures by itself, stops for the
-// quick check, and ends with the recap. Nothing is recorded. It is made from the same lesson the steps use, so a
-// new chapter gets a video without any extra work. The voice is the one built into the phone or computer.
+// quick check, and ends with the recap. It is made from the same lesson the steps use, so a new chapter gets a video
+// without any extra work. A chapter with recordings (learn/voice) sounds the same everywhere. The others use the
+// voice built into the phone or computer.
 //   LearnVideo.cover(title, lesson)   a drawing for the front of the chapter
 //   LearnVideo.mount(element, { title, part, lesson, at, onScene(i), onEnd(), next, onNext(), onSteps() })
 //   LearnVideo.seconds(lesson)   about how long it runs
@@ -82,6 +83,26 @@
         const [r, p] = end === '!' ? [1.05, 1.08] : end === '?' ? [0.98, 1.07] : [[1, 1], [0.97, 0.97], [1.02, 1.03]][i % 3];
         return [rate * r, pitch * p];
     }
+    // ---------- Recordings ----------
+    // Who reads what in the recordings. Changing a name here means recording again
+    const ACTORS = { teller: 'af_heart', child: ['af_sky', 'af_nova', 'bf_lily'], woman: ['bf_emma', 'af_bella', 'bf_isabella', 'af_sarah'], man: ['bm_george', 'am_michael', 'bm_fable', 'am_fenrir', 'bm_lewis', 'am_puck'] };
+    function actorOf(who, person) {
+        if (!who) return ACTORS.teller;
+        const group = ACTORS[person.small ? 'child' : person.kind === 'woman' ? 'woman' : 'man'];
+        return group[[...who].reduce((n, c) => n + c.charCodeAt(0), 0) % group.length];
+    }
+    // One sound file for the chapter, and where each sentence is in it: { 'actor|sentence': [from, to] } in seconds
+    async function loadTape(url) {
+        try {
+            const signal = AbortSignal.timeout?.(15000); // on very slow internet, don't keep you waiting
+            const [clips, sound] = await Promise.all([fetch(`${url}.json`, { signal }).then(r => (r.ok ? r.json() : null)), fetch(`${url}.mp3`, { signal }).then(r => (r.ok ? r.blob() : null))]);
+            if (!clips || !sound) return null;
+            const audio = new Audio(URL.createObjectURL(new Blob([sound], { type: 'audio/mpeg' })));
+            audio.preload = 'auto';
+            return { clips, audio };
+        } catch (e) { return null; } // the browser's own voice does it
+    }
+
     synth?.getVoices(); // the first call only makes the browser start loading them
 
     // ---------- What the pointer does in each kind of picture ----------
@@ -157,6 +178,7 @@
         const box = root.firstElementChild, $ = s => box.querySelector(s);
         const stage = $('.lvd-stage'), view = $('.lvd-scene'), hand = $('.lvd-hand'), parts = [...box.querySelectorAll('[data-scene]')];
         const voices = { works: !!synth && !fast };
+        let tape = null; // a promise for this chapter's recordings, once you press play
         let at = Math.min(spec.at || 0, scenes.length - 1), run = 0, playing = false, ended = false, spent = 0, home = null, ticker = null;
 
         // ---------- Time that stops when you pause ----------
@@ -183,8 +205,19 @@
         // onLine(i) is called when sentence i can really be heard, and onWord(i, n) as each word comes
         async function talk(text, me, { onLine, onWord, who, person, mood } = {}) {
             const lines = sentences(spoken(text)).filter(l => /[\p{L}\d]/u.test(l));
+            spec.onTalk?.(lines, actorOf(who, person));
+            const recorded = await tape, actor = actorOf(who, person);
+            alive(me);
             for (let i = 0; i < lines.length;) {
                 await wait(1, me);
+                if (set.voice && recorded && !recorded.broken && lines.every(l => recorded.clips[`${actor}|${l}`])) {
+                    const { how, at: reached } = await replay(recorded, lines.map(l => recorded.clips[`${actor}|${l}`]), lines, i, me, onLine, onWord, mood);
+                    alive(me);
+                    if (how === 'done') return;
+                    i = reached;
+                    if (how === 'broken') recorded.broken = true;
+                    continue;
+                }
                 if (set.voice && voices.works) {
                     const sound = voiceOf(spec.lang || 'en-IN', who, person);
                     const { how, at: reached } = await aloud(lines, i, me, onLine, onWord, sound, mood);
@@ -199,6 +232,33 @@
                 await wait(words(lines[i]) * 340 + 350, me);
                 i++;
             }
+        }
+        // The same as aloud(), from the recording
+        function replay({ audio }, clips, lines, from, me, onLine, onWord, mood) {
+            return new Promise(done => {
+                const speed = set.speed;
+                let i = from, started = false, asked = performance.now();
+                const finish = how => { clearInterval(watch); audio.pause(); done({ how, at: i }); };
+                const cue = () => {
+                    started = false;
+                    asked = performance.now();
+                    if (i === from || Math.abs(audio.currentTime - clips[i][0]) > 0.5) audio.currentTime = clips[i][0];
+                    audio.playbackRate = speed * toneOf(lines[i], i, mood)[0];
+                };
+                const watch = setInterval(() => {
+                    if (me !== run || !box.isConnected || !playing || !set.voice || set.speed !== speed) return finish('again');
+                    const [a, b] = clips[i], now = audio.currentTime;
+                    if (!started && !audio.seeking && !audio.paused && now >= a) { started = true; onLine?.(i); }
+                    if (!started) { if (performance.now() - asked > 5000) finish('broken'); return; }
+                    onWord?.(i, Math.floor((now - a) / (b - a) * (lines[i].match(/\S+/g) || []).length));
+                    if (now < b && !audio.ended) return;
+                    if (i === lines.length - 1) return finish('done');
+                    i++;
+                    cue();
+                }, 30);
+                cue();
+                audio.play().catch(() => finish(me !== run || !playing ? 'again' : 'broken'));
+            });
         }
         function aloud(lines, from, me, onLine, onWord, { voice, pitch }, mood) {
             return new Promise(done => {
@@ -454,7 +514,7 @@
             options.forEach((b, i) => { b.disabled = true; b.classList.toggle('right', i === ask.answer); });
             page.querySelector('.lvd-why').innerHTML = `${picked === ask.answer ? '<b>You got it.</b> ' : ''}${rich(ask.why)}`;
             if (picked === ask.answer) celebrate(page);
-            await talk(`${picked === ask.answer ? 'You got it.' : `It's ${ask.options[ask.answer]}.`} ${ask.why}`, me);
+            await talk(`${picked === ask.answer ? 'You got it.' : ask.options[ask.answer].replace(/[^.!?]$/, '$&.')} ${ask.why}`, me);
             await wait(900, me);
         }
 
@@ -522,6 +582,7 @@
             if (playing) return;
             playing = true;
             box.classList.add('begun');
+            if (spec.voice && !fast) tape ||= loadTape(spec.voice);
             if (ended) at = 0;
             if (!run || ended) start(at);
             clearInterval(ticker);
@@ -629,7 +690,7 @@
         show(`<div class="lvd-cover">${cover(title, lesson)}</div><div class="lvd-name"><p class="lvd-tag">${rich(spec.part || '')}</p><h2>${rich(at ? scenes[at].name : title)}</h2></div>`, 'title still');
         paintSet();
         paint();
-        return { play, pause, jump, isPlaying: () => playing, get at() { return at; }, get ended() { return ended; }, stop() { run++; pause(); box.remove(); home?.remove(); } };
+        return { play, pause, jump, isPlaying: () => playing, get at() { return at; }, get ended() { return ended; }, stop() { run++; pause(); box.remove(); home?.remove(); tape?.then(t => t && URL.revokeObjectURL(t.audio.src)); } };
     }
 
     window.LearnVideo = { mount, spoken, voiceOf, seconds, cover, scenes: lesson => scenesOf(lesson).map(s => s.name), calm };
