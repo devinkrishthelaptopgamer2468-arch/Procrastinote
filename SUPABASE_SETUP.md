@@ -335,6 +335,18 @@ Storage. **Report** under an AI answer saves the reply, the question and a reaso
 Until both are done, deleting says it couldn't delete the account, and reports say they couldn't be
 sent.
 
+## 15. Turn on friend codes
+
+Everyone gets a code like K7QM-2XBT at the top of their Friends page. Typing a friend's code, or
+opening their invite link or QR code, puts you both in each other's list, so nobody needs to know
+an email address. A code can be swapped for a new one (**Invite friends → New code**), and after 10
+wrong codes in an hour you have to wait.
+
+1. In **SQL Editor** → **New query**, paste all of `supabase/add-friend-codes.sql` and press
+   **Run**. If Supabase warns about "destructive operations", press **Run** anyway.
+
+Until it's run, friends are still added by email, as before.
+
 ## If something goes wrong
 
 - **"No Procrastinote account uses that email yet"**: your friend hasn't signed up (and

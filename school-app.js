@@ -6359,6 +6359,10 @@ const timerLabel = document.getElementById('timer-label');
 const timerStartBtn = document.getElementById('timer-start');
 const timerPauseBtn = document.getElementById('timer-pause');
 
+// The browser tab, with how many chat messages are new: "(3) Procrastinote | Educational Planner"
+let newMessagesInTitle = 0;
+const plainTitle = () => `${newMessagesInTitle ? `(${newMessagesInTitle}) ` : ""}Procrastinote | Educational Planner`;
+
 function updateTimerDisplay() {
     let displaySecs = timerSeconds;
     
@@ -6395,7 +6399,7 @@ function updateTimerDisplay() {
     if (isTimerRunning) {
         document.title = `(${mins}:${secs.toString().padStart(2, '0')}) Procrastinote`;
     } else {
-        document.title = "Procrastinote | Educational Planner";
+        document.title = plainTitle();
     }
 }
 
@@ -8605,6 +8609,8 @@ const AI_BUDDIES = [
 
 let activeChatCategory = 'ai'; // 'ai' or 'humans'
 let activeChatId = null; // AI buddy ID or human email
+const friendsOneAtATime = window.matchMedia('(max-width: 900px)'); // the list or the chat, not side by side (see the styles)
+let chatCategoryPicked = false; // until you pick a tab yourself, the page opens on Friends (or AI Buddies, if you have no friends yet)
 
 function getChats() {
     return JSON.parse(localStorage.getItem(CHATS_KEY)) || {};
@@ -8670,6 +8676,98 @@ function mergeChatPartners() {
     return added;
 }
 
+// --- What's new in each chat ---
+// Every message and file this page knows of, with just enough to show each friend's newest one and how many
+// are new: id -> { id, friend, mine, text, ts }. A chat is read up to the latest of: when you last had it open
+// (chatsSeen), your own newest message in it, "Clear" in Messages, and where the counting began (chatsFrom).
+const chatLog = new Map();
+let chatLogReady = false;
+let chatOpened = null; // { email, at }: what was read before you opened this chat, for its "New" line
+
+function logChatRow(row) {
+    const me = appState.user.email.toLowerCase();
+    const mine = row.sender_email === me;
+    const isFile = !!row.file_name;
+    const id = isFile ? `file-${row.id}` : row.id;
+    chatLog.set(id, {
+        id,
+        mine,
+        friend: isFile ? (mine ? row.recipient_email : row.sender_email) : (row.member_a === me ? row.member_b : row.member_a),
+        text: isFile ? (mine ? `You sent ${row.file_name}` : `Sent a file: ${row.file_name}`) : (row.text ?? chatLog.get(id)?.text),
+        isNote: isFile, // says what happened, so it isn't shown as your words
+        ts: toTime(row.created_at)
+    });
+}
+
+const chatSeenAt = (email, seen = getNotifSeen()) =>
+    Math.max(seen.chatsSeen[email] || 0, seen.clearedAt, seen.chatsFrom || seen.messagesSeenAt);
+
+// friend's email -> { last: their chat's newest message, seenAt, unread }
+function chatSummaries() {
+    const seen = getNotifSeen();
+    const chats = new Map();
+    chatLog.forEach(m => {
+        if (!Number.isFinite(m.ts)) return;
+        if (!chats.has(m.friend)) chats.set(m.friend, { last: m, seenAt: chatSeenAt(m.friend, seen), unread: 0 });
+        const chat = chats.get(m.friend);
+        if (m.ts >= chat.last.ts) chat.last = m;
+        if (m.mine) chat.seenAt = Math.max(chat.seenAt, m.ts); // you answered, so you've read what came before
+    });
+    chatLog.forEach(m => { if (!m.mine && m.ts > chats.get(m.friend)?.seenAt) chats.get(m.friend).unread++; });
+    return chats;
+}
+
+// Counting starts from what Messages already showed you, so old chats don't all turn up as new.
+// Needs the planner (it holds what you've seen on other devices) and the chats
+function startCountingChats() {
+    if (!plannerReady || !chatLogReady) return;
+    const seen = getNotifSeen();
+    if (!seen.chatsFrom) setNotifSeen({ chatsFrom: Math.max(1, seen.messagesSeenAt) });
+}
+
+const isReadingChat = email => !document.hidden && activeChatId?.toLowerCase() === email &&
+    !!document.getElementById('friends')?.classList.contains('active-view');
+
+function markChatRead(email) {
+    const newest = Math.max(0, ...[...chatLog.values()].filter(m => m.friend === email && !m.mine && Number.isFinite(m.ts)).map(m => m.ts));
+    if (newest <= (getNotifSeen().chatsSeen[email] || 0)) return;
+    setNotifSeen({ chatsSeen: { [email]: newest } });
+    renderFriends();
+    renderNotifications();
+}
+
+// How many messages are new, where you can see it without opening Friends: on its button in the menu, on the
+// phone's menu button, in the browser tab and on the installed app's icon. Exam Mode leaves you alone
+function renderChatCounts(count) {
+    ['friends-badge', 'friends-tab-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = count === 0;
+        el.innerText = count > 99 ? '99+' : String(count);
+    });
+    const shown = document.documentElement.dataset.skin === 'exam' ? 0 : count;
+    document.body.classList.toggle('has-new-messages', shown > 0);
+    document.querySelector('.dock-item[data-tab="friends"]')?.setAttribute('aria-label', count ? `Friends, ${count} new` : 'Friends');
+    newMessagesInTitle = shown;
+    if (!/^\(\d+:/.test(document.title)) document.title = plainTitle(); // the study timer has the title while it runs
+    if (chatLogReady && navigator.setAppBadge) (shown ? navigator.setAppBadge(shown) : navigator.clearAppBadge()).catch(() => {});
+}
+
+// "2:14 pm" today, then "Yesterday", "Mon" and "3 Jan"
+function chatTime(ts) {
+    const days = Math.round((startOfToday() - new Date(ts).setHours(0, 0, 0, 0)) / 86400000);
+    if (days <= 0) return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (days === 1) return 'Yesterday';
+    return new Date(ts).toLocaleDateString(undefined, days < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' });
+}
+
+function chatDay(ts) {
+    const days = Math.round((startOfToday() - new Date(ts).setHours(0, 0, 0, 0)) / 86400000);
+    if (days <= 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    return new Date(ts).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
 function addFriendIfNew(email) {
     if (!email) return;
     chatPartners.add(email);
@@ -8693,6 +8791,119 @@ async function fetchFriendProfiles(emails) {
     renderNotifications(); // friends' names in message notifications
 }
 
+// --- Friend codes (supabase/add-friend-codes.sql) ---
+// Everyone has a code like K7QM-2XBT. Typing a friend's code, or opening their invite link (/#add=CODE),
+// puts you in each other's list. Until that file has been run in Supabase, friends are added by email as before.
+const PENDING_FRIEND_KEY = 'procrastinote_add_friend'; // from an invite link, kept until you're logged in
+let friendCode = '';
+let friendCodesOn = true;
+
+const cleanFriendCode = text => String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const showFriendCode = code => `${code.slice(0, 4)}-${code.slice(4)}`;
+const isMissingFunction = error => /PGRST202|42883|does not exist|schema cache/i.test(`${error?.code || ''} ${error?.message || ''}`);
+
+async function loadFriendCode(fresh = false) {
+    const { data, error } = await cloud.rpc('my_friend_code', { fresh });
+    if (error) {
+        if (isMissingFunction(error)) friendCodesOn = false;
+        else console.error('Could not load your friend code:', error.message);
+        if (fresh) alert(`Could not make a new code: ${error.message}`);
+    } else if (appState.user) {
+        friendCodesOn = true;
+        friendCode = data || '';
+    }
+    renderFriendCode();
+}
+
+function renderFriendCode() {
+    document.querySelectorAll('[data-friend-code]').forEach(box => { box.hidden = !friendCode; });
+    document.querySelectorAll('[data-friend-code-value]').forEach(el => { el.innerText = friendCode ? showFriendCode(friendCode) : ''; });
+    const input = document.getElementById('friend-search-input');
+    if (input) input.placeholder = friendCodesOn ? "Friend's code" : "Friend's email";
+}
+
+// Friends added with a code, by you or by them. Someone who added you counts as new until you open their chat
+async function loadLinkedFriends() {
+    const { data, error } = await cloud.rpc('my_friends');
+    if (error || !appState.user) return [];
+    data.forEach(p => {
+        friendProfiles[p.email] = { id: p.id, name: p.name, class: p.class };
+        chatPartners.add(p.email);
+        chatLog.set(`link-${p.id}`, {
+            id: `link-${p.id}`, friend: p.email, mine: p.added_by_me, isNote: true, ts: toTime(p.added_at),
+            text: p.added_by_me ? 'You added them as a friend' : 'Added you as a friend'
+        });
+    });
+    if (mergeChatPartners()) saveState();
+    return data;
+}
+
+// Someone typed your code just now, or you typed theirs on another device
+async function friendLinkArrived(row) {
+    const friends = await loadLinkedFriends();
+    renderFriends();
+    if (row.added_by === appState.user?.cloudId) return;
+    const friend = friends.find(p => p.id === row.added_by);
+    if (friend) alert(`${friend.name || 'A friend'} added you as a friend.`);
+}
+
+// Puts someone in your list and opens their chat, so you can say hello
+function openNewFriend(person) {
+    const email = person.email;
+    friendProfiles[email] = { id: person.id, name: person.name, class: person.class };
+    if (!appState.friendsList) appState.friendsList = [];
+    if (!appState.friendsList.includes(email)) appState.friendsList.push(email);
+    saveState();
+    openChatFromNotification(email);
+}
+
+// add: false only asks whose code it is. Gives back { person } or { problem }
+async function askFriendCode(code, add) {
+    const { data, error } = await cloud.rpc('add_friend_by_code', { friend_code: code, add });
+    if (error) return { problem: isMissingFunction(error) ? "Friend codes aren't switched on yet." : error.message };
+    return data?.length ? { person: data[0] } : { problem: 'Nobody has that code. Check it with your friend and try again.' };
+}
+
+async function addFriendByCode(code) {
+    const { person, problem } = await askFriendCode(code, true);
+    if (problem) {
+        alert(problem);
+        return false;
+    }
+    await loadLinkedFriends();
+    openNewFriend(person);
+    alert(`You and ${person.name || 'your friend'} are friends now. Say hello!`);
+    return true;
+}
+
+// An invite link was opened: remember the code, and tidy the address
+function takeFriendLink() {
+    const code = cleanFriendCode(new URLSearchParams(location.hash.slice(1)).get('add'));
+    if (!code) return;
+    try { localStorage.setItem(PENDING_FRIEND_KEY, code); } catch (e) { /* they can still type the code */ }
+    history.replaceState(null, '', location.pathname);
+    if (appState.user?.cloudId) offerPendingFriend();
+    else setTimeout(() => alert('Log in or sign up, and your friend will be waiting for you here.'), 600);
+}
+
+// Asks first: opening a link should never add someone by itself
+async function offerPendingFriend() {
+    const code = localStorage.getItem(PENDING_FRIEND_KEY);
+    if (!code || !cloud || !appState.user?.cloudId) return;
+    localStorage.removeItem(PENDING_FRIEND_KEY);
+    const { person, problem } = await askFriendCode(code, false);
+    if (problem) {
+        alert(problem.startsWith('Nobody') ? 'That invite link has stopped working. Ask your friend for a new one.' : problem);
+        return;
+    }
+    if (appState.friendsList?.includes(person.email)) {
+        openChatFromNotification(person.email);
+        return;
+    }
+    showConfirm(`Add ${person.name || 'this person'}${person.class ? ` (${person.class})` : ''}? You'll both be in each other's Friends list.`,
+        () => addFriendByCode(code), { title: 'Add a friend', confirmLabel: 'Add friend', danger: false });
+}
+
 function addCloudMessage(row, render) {
     const myEmail = appState.user.email.toLowerCase();
     if (!cloudRooms[row.room_id]) cloudRooms[row.room_id] = [];
@@ -8701,8 +8912,17 @@ function addCloudMessage(row, render) {
     list.push({ id: row.id, sender: row.sender_email, text: row.text, timestamp: toTime(row.created_at) });
     list.sort((a, b) => a.timestamp - b.timestamp);
 
-    addFriendIfNew(row.member_a === myEmail ? row.member_b : row.member_a);
-    if (render && activeChatId && getRoomId(activeChatId) === row.room_id) renderChatWindow();
+    const friend = row.member_a === myEmail ? row.member_b : row.member_a;
+    logChatRow(row);
+    addFriendIfNew(friend);
+    if (render) showNewChatRow(friend, row);
+}
+
+// A message or file that just arrived (or that you just sent)
+function showNewChatRow(friend, row) {
+    if (isReadingChat(friend) && chatOpened) chatOpened.at = toTime(row.created_at); // you're watching it arrive, so no "New" line
+    renderFriends();
+    if (activeChatId && getRoomId(activeChatId) === row.room_id) renderChatWindow();
 }
 
 // --- Photos and documents in chat ---
@@ -8743,8 +8963,10 @@ function addCloudFile(row, render) {
     });
     list.sort((a, b) => a.timestamp - b.timestamp);
     const myEmail = appState.user.email.toLowerCase();
-    addFriendIfNew(row.sender_email === myEmail ? row.recipient_email : row.sender_email);
-    if (render && activeChatId && getRoomId(activeChatId) === row.room_id) renderChatWindow();
+    const friend = row.sender_email === myEmail ? row.recipient_email : row.sender_email;
+    logChatRow(row);
+    addFriendIfNew(friend);
+    if (render) showNewChatRow(friend, row);
 }
 
 // Links to private files work for an hour; reuse them until shortly before that
@@ -8966,23 +9188,41 @@ async function loadCloudRoom(roomId) {
         .order('created_at', { ascending: true })
         .limit(200);
     if (!files.error) files.data.forEach(row => addCloudFile(row, false));
+    renderFriends();
     if (activeChatId && getRoomId(activeChatId) === roomId) renderChatWindow();
 }
 
-// Friends who messaged you show up in your list even if you never added them
+// Friends who messaged you show up in your list even if you never added them. This also finds each chat's
+// newest message and how many are new
 async function loadCloudFriends() {
     const myEmail = appState.user.email.toLowerCase();
     const { data, error } = await cloud.from('messages')
-        .select('member_a, member_b')
+        .select('id, member_a, member_b, sender_email, created_at')
         .order('created_at', { ascending: false })
         .limit(1000);
     if (error) {
         console.error('Could not load chats:', error.message);
         return;
     }
-    data.forEach(row => chatPartners.add(row.member_a === myEmail ? row.member_b : row.member_a));
+    data.forEach(row => { chatPartners.add(row.member_a === myEmail ? row.member_b : row.member_a); logChatRow(row); });
     if (mergeChatPartners()) saveState();
     fetchFriendProfiles(appState.friendsList);
+    const files = await cloud.from('shared_files')
+        .select('id, sender_email, recipient_email, file_name, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
+    if (!files.error) files.data.forEach(logChatRow);
+    // Only the newest message of each chat is shown in the list, so only those words are fetched
+    const newest = [...chatSummaries().values()].map(c => c.last).filter(m => m.text === undefined);
+    if (newest.length) {
+        const words = await cloud.from('messages').select('id, text').in('id', newest.map(m => m.id));
+        if (!words.error) words.data.forEach(row => { const m = chatLog.get(row.id); if (m) m.text = row.text; });
+    }
+    await loadLinkedFriends();
+    if (!appState.user) return; // logged out while this was loading
+    chatLogReady = true;
+    startCountingChats();
+    renderFriends();
 }
 
 function startCloudChat() {
@@ -9028,8 +9268,15 @@ function startCloudChat() {
             })
         .subscribe();
 
-    cloudChannels = [messagesChannel, presenceChannel, sharedNotesChannel, filesChannel];
-    loadCloudFriends();
+    // Someone used your friend code: they appear in your list instantly
+    const friendsChannel = cloud.channel('my-friend-links')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'friend_links' },
+            payload => friendLinkArrived(payload.new))
+        .subscribe();
+
+    cloudChannels = [messagesChannel, presenceChannel, sharedNotesChannel, filesChannel, friendsChannel];
+    loadFriendCode();
+    loadCloudFriends().then(offerPendingFriend);
     loadFriendNotifications();
     loadSharedNotes();
 
@@ -9041,6 +9288,14 @@ function stopCloudChat() {
     cloudChannels = [];
     cloudRooms = {};
     chatPartners.clear(); // the next account on this device has its own
+    chatLog.clear();
+    renderChatCounts(0);
+    chatLogReady = false;
+    chatOpened = null;
+    chatCategoryPicked = false;
+    activeChatId = null;
+    friendCode = '';
+    renderFriendCode();
     loadedRooms = new Set();
     friendProfiles = {};
     onlineUserIds = new Set();
@@ -9054,12 +9309,13 @@ function stopCloudChat() {
 // --- Notifications: new messages from friends + "What's new" (updates.js) ---
 // What each person has already seen:
 // { messagesSeenAt / sharedSeenAt / classSeenAt: time of the newest friend message / shared note /
-//   class event seen, updatesSeen: [update ids], clearedAt: when Messages was last cleared }
+//   class event seen, updatesSeen: [update ids], clearedAt: when Messages was last cleared,
+//   chatsSeen: { friend's email: time of their newest message you've read }, chatsFrom: see startCountingChats }
 // It's kept with the account (appState.notifSeen, synced like the planner), so seeing something on
 // one device counts on all of them, and on this device as a backup. Each time only ever moves
 // forward, so nothing seen can come back as new.
 const NOTIF_MESSAGE_LIMIT = 20;
-const NOTIF_TIMES = ['messagesSeenAt', 'sharedSeenAt', 'classSeenAt', 'clearedAt'];
+const NOTIF_TIMES = ['messagesSeenAt', 'sharedSeenAt', 'classSeenAt', 'clearedAt', 'chatsFrom'];
 
 function notifStorageKey() {
     return `procrastinote_notifications_${(appState.user?.email || '').toLowerCase()}`;
@@ -9072,6 +9328,9 @@ function mergeNotifSeen(a, b) {
     NOTIF_TIMES.forEach(k => { merged[k] = Math.max(time(a?.[k]), time(b?.[k])); });
     merged.updatesSeen = [...new Set([...(Array.isArray(a?.updatesSeen) ? a.updatesSeen : []),
         ...(Array.isArray(b?.updatesSeen) ? b.updatesSeen : [])])];
+    merged.chatsSeen = {};
+    [...new Set([...Object.keys(a?.chatsSeen || {}), ...Object.keys(b?.chatsSeen || {})])].sort()
+        .forEach(k => { merged.chatsSeen[k] = Math.max(time(a?.chatsSeen?.[k]), time(b?.chatsSeen?.[k])); });
     return merged;
 }
 
@@ -9149,13 +9408,8 @@ function addFriendNotification(row) {
     friendNotifications.unshift(note);
     friendNotifications = friendNotifications.slice(0, NOTIF_MESSAGE_LIMIT);
 
-    // Already reading that chat: it doesn't need a notification badge
-    const readingIt = document.getElementById('friends')?.classList.contains('active-view') &&
-        activeChatId?.toLowerCase() === note.sender;
-    if (readingIt) {
-        const seen = getNotifSeen();
-        setNotifSeen({ ...seen, messagesSeenAt: Math.max(seen.messagesSeenAt, note.timestamp) });
-    } else {
+    // Already reading that chat: it has just been marked as read (see markChatRead)
+    if (!isReadingChat(note.sender)) {
         showPhoneNotification('friends', {
             title: getFriendProfile(note.sender).name,
             body: note.text,
@@ -9165,6 +9419,9 @@ function addFriendNotification(row) {
     }
     renderNotifications();
 }
+
+// A friend's message is seen once you've opened Messages or their chat
+const friendNoteSeenAt = (note, seen) => Math.max(seen.messagesSeenAt, seen.chatsSeen[note.sender] || 0);
 
 function timeAgo(timestamp) {
     const minutes = Math.round((Date.now() - timestamp) / 60000);
@@ -9207,13 +9464,13 @@ function renderNotifications(seenOverride) {
     const classItems = window.Classes ? Classes.notificationItems() : [];
 
     const badgeSeen = getNotifSeen();
-    setNotifBadge('messages', friendNotifications.filter(n => n.timestamp > badgeSeen.messagesSeenAt).length +
+    setNotifBadge('messages', friendNotifications.filter(n => n.timestamp > friendNoteSeenAt(n, badgeSeen)).length +
         sharedNotes.filter(n => n.timestamp > badgeSeen.sharedSeenAt).length +
         classItems.filter(n => n.ts > badgeSeen.classSeenAt).length);
     setNotifBadge('updates', updates.filter(u => !badgeSeen.updatesSeen.includes(u.id)).length);
 
     // Only today's messages and unread ones are listed (see showInMessages)
-    const shownFriends = friendNotifications.filter(n => showInMessages(n.timestamp, seen.messagesSeenAt, badgeSeen));
+    const shownFriends = friendNotifications.filter(n => showInMessages(n.timestamp, friendNoteSeenAt(n, seen), badgeSeen));
     const shownShared = sharedNotes.filter(n => showInMessages(n.timestamp, seen.sharedSeenAt, badgeSeen));
     const shownClass = classItems.filter(n => showInMessages(n.ts, seen.classSeenAt, badgeSeen));
 
@@ -9242,7 +9499,7 @@ function renderNotifications(seenOverride) {
             const li = document.createElement('li');
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'notif-item' + (note.timestamp > seen.messagesSeenAt ? ' unread' : '');
+            btn.className = 'notif-item' + (note.timestamp > friendNoteSeenAt(note, seen) ? ' unread' : '');
             const preview = note.text.length > 90 ? note.text.slice(0, 90) + '...' : note.text;
             btn.innerHTML = `<strong>${escapeHTML(getFriendProfile(note.sender).name)}</strong>: ${escapeHTML(preview)}` +
                 `<span class="notif-item-time">${escapeHTML(timeAgo(note.timestamp))}</span>`;
@@ -9342,6 +9599,7 @@ document.getElementById('notif-clear')?.addEventListener('click', (e) => {
     setNotifSeen({ messagesSeenAt: now, sharedSeenAt: now, classSeenAt: now, clearedAt: now });
     notifSeenWhileOpen = getNotifSeen();
     renderNotifications();
+    renderFriends(); // the counts beside each friend go too
 });
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.notif-wrap')) closeNotifications();
@@ -9877,7 +10135,9 @@ async function installApp() {
 // --- Invite friends ---
 // Always the real site, even from a test copy, so the QR code and messages work for friends
 const INVITE_URL = 'https://procrastinote.vercel.app/';
-const INVITE_MESSAGE = `I plan school with Procrastinote: day orders, homework and focus time in one place. It's free, try it: ${INVITE_URL}`;
+// The link adds you as a friend when they open it (they're asked first)
+const inviteLink = () => (friendCode ? `${INVITE_URL}#add=${friendCode}` : INVITE_URL);
+const inviteText = () => `I plan school with Procrastinote: day orders, homework and focus time in one place. It's free.${friendCode ? ` My friend code is ${showFriendCode(friendCode)}.` : ''}`;
 const QR_LIBRARY = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
 let qrLibraryLoading = null;
 
@@ -9896,11 +10156,12 @@ function loadQrLibrary() {
 // Draws the QR code as dark squares on white (always white, so phone cameras can read it in any theme)
 async function renderInviteQr() {
     const box = document.getElementById('invite-qr');
-    if (!box || box.dataset.ready) return;
+    const link = inviteLink();
+    if (!box || box.dataset.link === link) return;
     try {
         await loadQrLibrary();
         const qr = window.qrcode(0, 'M');
-        qr.addData(INVITE_URL);
+        qr.addData(link);
         qr.make();
         const n = qr.getModuleCount();
         let path = '';
@@ -9908,7 +10169,7 @@ async function renderInviteQr() {
             for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c} ${r}h1v1h-1z`;
         }
         box.innerHTML = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#FFFFFF"/><path d="${path}" fill="#0F1728"/></svg>`;
-        box.dataset.ready = '1';
+        box.dataset.link = link;
     } catch (e) {
         box.innerHTML = '<p class="invite-qr-error">The QR code needs the internet to appear. You can still send the link.</p>';
     }
@@ -9917,7 +10178,7 @@ async function renderInviteQr() {
 function openInviteDialog() {
     const dialog = document.getElementById('invite-dialog');
     if (!dialog) return;
-    document.getElementById('invite-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(INVITE_MESSAGE)}`;
+    document.getElementById('invite-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${inviteText()} ${inviteLink()}`)}`;
     document.getElementById('invite-share').hidden = !navigator.share;
     document.getElementById('invite-copy').textContent = 'Copy link';
     dialog.showModal();
@@ -9928,16 +10189,16 @@ document.querySelectorAll('[data-invite]').forEach(btn => btn.addEventListener('
 document.getElementById('invite-close')?.addEventListener('click', () => document.getElementById('invite-dialog').close());
 document.getElementById('invite-share')?.addEventListener('click', async () => {
     try {
-        await navigator.share({ title: 'Procrastinote', text: INVITE_MESSAGE.replace(INVITE_URL, '').trim(), url: INVITE_URL });
+        await navigator.share({ title: 'Procrastinote', text: inviteText(), url: inviteLink() });
     } catch (e) { /* closed without sharing */ }
 });
 document.getElementById('invite-copy')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     try {
-        await navigator.clipboard.writeText(INVITE_URL);
+        await navigator.clipboard.writeText(inviteLink());
         btn.textContent = 'Link copied';
     } catch (err) {
-        btn.textContent = INVITE_URL; // couldn't copy: show it so it can be copied by hand
+        btn.textContent = inviteLink(); // couldn't copy: show it so it can be copied by hand
     }
 });
 
@@ -10156,6 +10417,7 @@ async function startPlannerSync() {
     plannerBase = {};
     await pullPlannerData();
     plannerReady = true;
+    startCountingChats();
     // Chat partners found while the planner was loading weren't saved online yet: save them now
     // (only if the online copy is actually missing someone)
     let online = [];
@@ -10227,70 +10489,80 @@ function syncIncomingFriends() {
     }
 }
 
+const initialsOf = name => name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+// One row in the list. chat: its newest message and how many are new (see chatSummaries)
+function friendRow({ id, name, initials, colours, online, about, chat }) {
+    const li = document.createElement('li');
+    const last = chat?.last;
+    li.className = `friend-item-wrapper${activeChatId === id ? ' active' : ''}${chat?.unread ? ' unread' : ''}`;
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    li.innerHTML = `
+        <div class="friend-item-avatar-wrapper">
+            <div class="friend-avatar" style="background: linear-gradient(135deg, ${colours});">${escapeHTML(initials)}</div>
+            <span class="friend-status-dot ${online ? 'online' : 'offline'}" title="${online ? 'Online' : 'Offline'}"></span>
+        </div>
+        <div class="friend-item-info">
+            <div class="friend-item-line">
+                <span class="friend-item-name">${escapeHTML(name)}</span>
+                ${last ? `<time class="friend-item-time">${escapeHTML(chatTime(last.ts))}</time>` : ''}
+            </div>
+            <div class="friend-item-line">
+                <span class="friend-item-subtext">${escapeHTML(last?.text ? `${last.mine && !last.isNote ? 'You: ' : ''}${last.text}` : about)}</span>
+                ${chat?.unread ? `<span class="notif-badge" aria-label="${chat.unread} new">${chat.unread > 99 ? '99+' : chat.unread}</span>` : ''}
+            </div>
+        </div>`;
+    const open = () => {
+        activeChatId = id;
+        chatOpened = null;
+        renderFriends();
+        renderChatWindow();
+    };
+    li.addEventListener('click', open);
+    li.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        open();
+    });
+    return li;
+}
+
 function renderFriends() {
     syncIncomingFriends();
     const list = document.getElementById('friends-list');
     if (!list) return;
-    list.innerHTML = '';
-    
-    if (activeChatCategory === 'ai') {
-        AI_BUDDIES.forEach(buddy => {
-            const isActive = activeChatId === buddy.id;
-            const li = document.createElement('li');
-            li.className = `friend-item-wrapper ${isActive ? 'active' : ''}`;
-            li.innerHTML = `
-                <div class="friend-item-avatar-wrapper">
-                    <div class="friend-avatar" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6);">${buddy.avatar}</div>
-                    <span class="friend-status-dot online"></span>
-                </div>
-                <div class="friend-item-info">
-                    <div class="friend-item-name">${buddy.name}</div>
-                    <div class="friend-item-subtext">${buddy.role} &bull; ${buddy.desc}</div>
-                </div>
-            `;
-            li.addEventListener('click', () => {
-                activeChatId = buddy.id;
-                renderFriends();
-                renderChatWindow();
-            });
-            list.appendChild(li);
-        });
-    } else {
-        // Human Friends
-        const friends = appState.friendsList || [];
-        if (friends.length === 0) {
-            list.innerHTML = '<li class="empty-state" style="padding: 2rem 1rem; text-align: center; color: var(--text-secondary);">No friends added yet. Add a friend using their email above!</li>';
-            return;
-        }
-        
-        friends.forEach(email => {
-            const isActive = activeChatId === email;
-            const isOnline = isFriendOnline(email);
-            const friendProfile = getFriendProfile(email);
-            const initials = friendProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-            
-            const li = document.createElement('li');
-            li.className = `friend-item-wrapper ${isActive ? 'active' : ''}`;
-            li.innerHTML = `
-                <div class="friend-item-avatar-wrapper">
-                    <div class="friend-avatar" style="background: linear-gradient(135deg, #3b82f6, #10b981);">${escapeHTML(initials)}</div>
-                    <span class="friend-status-dot ${isOnline ? 'online' : 'offline'}"></span>
-                </div>
-                <div class="friend-item-info">
-                    <div class="friend-item-name">${escapeHTML(friendProfile.name)}</div>
-                    <div class="friend-item-subtext">${friendProfile.class ? `${escapeHTML(friendProfile.class)} &bull; ` : ''}${isOnline ? 'Online' : 'Offline'}</div>
-                </div>
-            `;
-            li.addEventListener('click', () => {
-                activeChatId = email;
-                renderFriends();
-                renderChatWindow();
-            });
-            list.appendChild(li);
-        });
-    }
-}
+    const friends = appState.friendsList || [];
+    const chats = appState.user ? chatSummaries() : new Map();
+    renderChatCounts(friends.reduce((sum, email) => sum + (chats.get(email)?.unread || 0), 0));
 
+    if (!chatCategoryPicked && !activeChatId) activeChatCategory = friends.length ? 'humans' : 'ai';
+    document.querySelectorAll('.friends-cat-tab').forEach(t => t.classList.toggle('active', t.dataset.category === activeChatCategory));
+    list.classList.toggle('settled', list.dataset.shown === activeChatCategory); // rows only pop in when you switch lists
+    list.dataset.shown = activeChatCategory;
+    list.innerHTML = '';
+
+    if (activeChatCategory === 'ai') {
+        AI_BUDDIES.forEach(buddy => list.appendChild(friendRow({
+            id: buddy.id, name: buddy.name, initials: buddy.avatar, colours: '#06b6d4, #8b5cf6', online: true, about: `${buddy.role} • ${buddy.desc}`
+        })));
+        return;
+    }
+    if (friends.length === 0) {
+        list.innerHTML = '<li class="empty-state" style="padding: 2rem 1rem; text-align: center; color: var(--text-secondary);">No friends here yet. Type a friend\'s code above, or give them yours and they\'ll show up here.</li>';
+        return;
+    }
+    // The chat with the newest message comes first
+    const newest = email => chats.get(email)?.last.ts || 0;
+    [...friends].sort((a, b) => newest(b) - newest(a)).forEach(email => {
+        const profile = getFriendProfile(email);
+        const online = isFriendOnline(email);
+        list.appendChild(friendRow({
+            id: email, name: profile.name, initials: initialsOf(profile.name), colours: '#3b82f6, #10b981', online,
+            about: `${profile.class ? `${profile.class} • ` : ''}${online ? 'Online' : 'Offline'}`, chat: chats.get(email)
+        }));
+    });
+}
 function renderChatWindow() {
     const container = document.getElementById('chat-messages-container');
     const headerName = document.getElementById('chat-active-name');
@@ -10300,6 +10572,8 @@ function renderChatWindow() {
     const typingIndicator = document.getElementById('chat-typing-indicator');
     
     if (!container) return;
+    // Phones show the list or the open chat, each with the whole screen
+    document.getElementById('friends-layout')?.classList.toggle('has-open-chat', !!activeChatId);
     
     if (!activeChatId) {
         container.innerHTML = `
@@ -10307,12 +10581,12 @@ function renderChatWindow() {
                 <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                 </svg>
-                <p>Select an AI Buddy or add a friend to start chatting!</p>
+                <p>Pick a chat on the left, or add a friend with their code.</p>
             </div>
         `;
-        if (headerName) headerName.innerText = 'Select a conversation';
+        if (headerName) headerName.innerText = 'Your chats';
         if (headerStatus) {
-            headerStatus.innerText = 'Offline';
+            headerStatus.innerText = '';
             headerStatus.className = 'chat-status-label';
         }
         if (headerAvatar) {
@@ -10386,13 +10660,32 @@ function renderChatWindow() {
                 <p>No messages yet. Say hello! 👋</p>
             </div>
         `;
+        if (!buddy && isReadingChat(activeChatId.toLowerCase())) markChatRead(activeChatId.toLowerCase());
         return;
     }
     
     const currentUserEmail = appState.user.email.toLowerCase();
-    
+    const friendEmail = activeChatId.toLowerCase();
+    if (!buddy && chatOpened?.email !== friendEmail) {
+        chatOpened = { email: friendEmail, at: chatSummaries().get(friendEmail)?.seenAt || 0 };
+    }
+    let day = '';
+    let newLine = null;
+    const line = (className, text) => {
+        const el = document.createElement('div');
+        el.className = className;
+        el.innerText = text;
+        container.appendChild(el);
+        return el;
+    };
+
     messages.forEach((msg, msgIndex) => {
         const isOutgoing = msg.sender.toLowerCase() === currentUserEmail;
+        if (Number.isFinite(msg.timestamp) && day !== chatDay(msg.timestamp)) {
+            day = chatDay(msg.timestamp);
+            line('chat-day', day);
+        }
+        if (!buddy && !newLine && !isOutgoing && msg.timestamp > chatOpened.at) newLine = line('chat-day chat-new', 'New');
         const msgWrapper = document.createElement('div');
         msgWrapper.className = `chat-msg-bubble-wrapper ${isOutgoing ? 'outgoing' : 'incoming'}`;
         
@@ -10432,7 +10725,9 @@ function renderChatWindow() {
         container.appendChild(msgWrapper);
     });
     
-    container.scrollTop = container.scrollHeight;
+    // Start at the first new message if there is one, otherwise at the end
+    container.scrollTop = newLine ? newLine.offsetTop - container.offsetTop - 12 : container.scrollHeight;
+    if (!buddy && isReadingChat(friendEmail)) markChatRead(friendEmail);
 }
 
 // Update only the Online/Offline label so presence changes don't redraw the messages
@@ -10544,53 +10839,57 @@ async function sendChatMessage() {
         if (layout) layout.style.display = '';
     }
 
-    // Add Friend
-    document.getElementById('btn-add-friend')?.addEventListener('click', async () => {
+    // Add a friend with their code (with their email until friend codes are switched on, see loadFriendCode)
+    const addFriendButton = document.getElementById('btn-add-friend');
+    addFriendButton?.addEventListener('click', async () => {
         const input = document.getElementById('friend-search-input');
-        const email = input.value.trim().toLowerCase();
-        if (!email) return;
-        
-        if (!appState.user || !appState.user.email) {
-            alert("Please log in first!");
+        const typed = input.value.trim();
+        if (!typed) return;
+        if (!appState.user?.cloudId) {
+            alert('Please log in first!');
             return;
         }
-        
-        if (email === appState.user.email.toLowerCase()) {
-            alert("You cannot add yourself as a friend!");
-            return;
-        }
-        
-        if (!email.includes('@')) {
-            alert("Please enter a valid email address!");
-            return;
-        }
-        
-        if (!appState.friendsList) appState.friendsList = [];
-        if (appState.friendsList.includes(email)) {
-            alert("You have already added this friend!");
-            return;
-        }
-
-        if (cloud) {
-            const { data, error } = await cloud.rpc('get_profiles', { emails: [email] });
-            if (error) {
-                alert(`Could not check that email: ${error.message}`);
+        addFriendButton.disabled = true;
+        try {
+            if (friendCodesOn) {
+                if (typed.includes('@')) alert("Friends are added with a code now, not an email. Ask for theirs: it's at the top of their Friends page.");
+                else if (cleanFriendCode(typed).length !== 8) alert('A friend code has 8 letters and numbers, like K7QM-2XBT.');
+                else if (await addFriendByCode(cleanFriendCode(typed))) input.value = '';
                 return;
             }
-            if (!data || data.length === 0) {
-                alert("No Procrastinote account uses that email yet. Ask your friend to sign up first!");
-                return;
+            const email = typed.toLowerCase();
+            if (!email.includes('@')) alert('Please enter a valid email address!');
+            else if (email === appState.user.email.toLowerCase()) alert('You cannot add yourself as a friend!');
+            else if (appState.friendsList?.includes(email)) alert('You have already added this friend!');
+            else {
+                const { data, error } = await cloud.rpc('get_profiles', { emails: [email] });
+                if (error) alert(`Could not check that email: ${error.message}`);
+                else if (!data?.length) alert('No Procrastinote account uses that email yet. Ask your friend to sign up first!');
+                else {
+                    input.value = '';
+                    openNewFriend(data[0]);
+                    alert('Friend added successfully!');
+                }
             }
-            friendProfiles[email] = { id: data[0].id, name: data[0].name, class: data[0].class };
+        } finally {
+            addFriendButton.disabled = false;
         }
-
-        appState.friendsList.push(email);
-        saveState();
-        input.value = '';
-        alert("Friend added successfully!");
     });
-    
-    // Search Box Enter Key
+
+    document.querySelectorAll('[data-friend-code-copy]').forEach(btn => btn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(showFriendCode(friendCode));
+            btn.innerText = 'Copied';
+            setTimeout(() => { btn.innerText = 'Copy'; }, 1500);
+        } catch (e) { alert(`Your code is ${showFriendCode(friendCode)}`); }
+    }));
+    document.getElementById('friend-code-new')?.addEventListener('click', () => {
+        document.getElementById('invite-dialog').close();
+        showConfirm('Make a new friend code? Your old code and any invite links you sent will stop working. Friends you already have stay.',
+            async () => { await loadFriendCode(true); openInviteDialog(); }, { title: 'New friend code', confirmLabel: 'Make a new code', danger: false });
+    });
+
+        // Search Box Enter Key
     document.getElementById('friend-search-input')?.addEventListener('keyup', (e) => {
         if (e.key === 'Enter') {
             document.getElementById('btn-add-friend')?.click();
@@ -10600,15 +10899,32 @@ async function sendChatMessage() {
     // Category Tabs Switching
     document.querySelectorAll('.friends-cat-tab').forEach(tab => {
         tab.addEventListener('click', () => {
-            document.querySelectorAll('.friends-cat-tab').forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
             activeChatCategory = tab.getAttribute('data-category') || 'ai';
+            chatCategoryPicked = true;
             activeChatId = null; // Reset selection
             renderFriends();
             renderChatWindow();
         });
     });
     
+    // Coming (back) to Friends: phones start at the list, and a chat left open counts as read
+    const showFriends = () => {
+        chatOpened = null;
+        if (friendsOneAtATime.matches) activeChatId = null;
+        renderFriends();
+        renderChatWindow();
+    };
+    document.querySelector('.dock-item[data-tab="friends"]')?.addEventListener('click', showFriends);
+    document.getElementById('chat-back')?.addEventListener('click', () => {
+        activeChatId = null;
+        renderFriends();
+        renderChatWindow();
+    });
+    document.addEventListener('visibilitychange', () => {
+        const email = activeChatId?.toLowerCase();
+        if (email && appState.user && isReadingChat(email)) markChatRead(email);
+    });
+
     // Chat Send message
     document.getElementById('chat-send-btn')?.addEventListener('click', sendChatMessage);
     document.getElementById('chat-message-input')?.addEventListener('keypress', (e) => {
@@ -10624,5 +10940,8 @@ restoreCloudSession();
 finishRedirectLogin(); // after restoreCloudSession, which may first log out a different saved account
 // Opened by tapping a notification while the site was closed (/#open=...): go to that page
 if (/[#&]open=/.test(location.hash)) setTimeout(() => openFromNotificationLink(location.href), 1200);
+// Opened from a friend's invite link (/#add=CODE)
+takeFriendLink();
+window.addEventListener('hashchange', takeFriendLink);
 window.__procrastinoteStarted = true; // tells the browser check in index.html that startup worked
 

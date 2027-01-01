@@ -6578,6 +6578,154 @@ li.completing .done-check {
     min-width: 0;
 }
 
+/* Rows only pop in when you switch lists, not every time a message arrives */
+.settled .friend-item-wrapper {
+    animation: none;
+}
+
+.friend-item-wrapper:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* The name with the time, then the newest message with how many are new */
+.friend-item-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.friend-item-line + .friend-item-line {
+    min-height: 20px;
+}
+
+.friend-item-line > :first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.friend-item-time {
+    flex: none;
+    font-size: 0.74rem;
+    color: var(--text-3);
+}
+
+.unread .friend-item-time {
+    color: var(--accent);
+}
+
+/* Your friend code: under the box you type a friend's code into, and with the QR code */
+.friend-code {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.45rem 0.5rem 0.45rem 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px dashed var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--inset);
+}
+
+.friend-code[hidden] {
+    display: none;
+}
+
+.friend-code .cls-code-value {
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+
+.invite-dialog .friend-code {
+    margin: 0.9rem 0 0;
+}
+
+.friends-cat-tab .notif-badge {
+    display: inline-block;
+    margin-left: 0.3rem;
+}
+
+.friends-cat-tab .notif-badge[hidden] {
+    display: none;
+}
+
+/* New messages, on the Friends button in the menu... */
+.nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    z-index: 2;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 0.66rem;
+    line-height: 18px;
+    pointer-events: none;
+}
+
+/* ...and a dot on the buttons that hide it: the phone's menu, and True Black's More */
+.nav-dot {
+    display: none;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--danger);
+    pointer-events: none;
+}
+
+.has-new-messages .nav-dot {
+    display: block;
+}
+
+.nav-toggle {
+    position: relative;
+}
+
+/* Days, and where the new messages start */
+.chat-day {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.76rem;
+    font-weight: 650;
+    color: var(--text-3);
+}
+
+.chat-day::before,
+.chat-day::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--hairline-strong);
+}
+
+.chat-day.chat-new {
+    color: var(--danger);
+}
+
+.chat-day.chat-new::before,
+.chat-day.chat-new::after {
+    background: currentColor;
+    opacity: 0.45;
+}
+
+.chat-back {
+    display: none;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-left: -0.35rem;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    background: var(--inset);
+}
+
 .friend-item-name {
     font-size: 0.94rem;
     font-weight: 650;
@@ -6671,6 +6819,10 @@ li.completing .done-check {
     display: flex;
     gap: 0.6rem;
     max-width: 78%;
+}
+
+.chat-msg-bubble-wrapper .friend-avatar {
+    flex: none;
 }
 
 .chat-msg-bubble-wrapper:last-child {
@@ -9021,6 +9173,17 @@ body.external-pip-body .pip-header {
         min-height: 0;
     }
 
+    /* Phones: your chats OR the open one, each with the whole screen */
+    .friends-layout.has-open-chat .friends-sidebar-card,
+    .friends-layout:not(.has-open-chat) .chat-window-card,
+    #friends:has(.has-open-chat) > .view-header {
+        display: none;
+    }
+
+    .chat-back {
+        display: flex;
+    }
+
     /* Phones: the notes list OR the open note, each with the whole screen */
     .notebook-sidebar {
         max-height: none;
@@ -9057,12 +9220,16 @@ body.external-pip-body .pip-header {
         display: inline;
     }
 
-    .friends-sidebar-card {
-        max-height: 340px;
+    /* The open chat reaches from the top bar to the menu; the robot would sit on its Send button */
+    #friends .chat-window-card {
+        height: calc(100vh - 190px);
+        height: calc(100dvh - 190px);
+        min-height: 420px;
+        padding: 0;
     }
 
-    .chat-window-card {
-        height: 520px;
+    body:has(#friends.active-view .has-open-chat) .ai-mascot-fab {
+        display: none;
     }
 }
 
@@ -9111,6 +9278,21 @@ body.external-pip-body .pip-header {
         flex-direction: column;
         align-items: stretch;
         gap: 3px;
+    }
+
+    #friends .chat-window-card {
+        height: calc(100vh - 86px);
+        height: calc(100dvh - 86px - env(safe-area-inset-bottom));
+    }
+
+    /* In this menu the number sits at the end of the Friends row */
+    .nav-badge {
+        top: calc(50% - 10px);
+        right: 14px;
+        min-width: 20px;
+        height: 20px;
+        line-height: 20px;
+        font-size: 0.72rem;
     }
 
     .dock-item {
@@ -10568,9 +10750,14 @@ body.external-pip-body .pip-header {
     accent-color: #3E4F6E;
 }
 
-/* No red dots asking for attention while you revise */
+/* No red dots asking for attention while you revise. In your chats the numbers stay, in a calm colour */
 [data-skin="exam"] .notif-badge {
     display: none !important;
+}
+
+[data-skin="exam"] .friends-sidebar-card .notif-badge:not([hidden]) {
+    display: inline-block !important;
+    background: #3E4F6E;
 }
 
 [data-skin="exam"] .dock {
@@ -11805,6 +11992,20 @@ body.external-pip-body .pip-header {
 
     [data-skin="trueblack"] .dock.more-open {
         row-gap: 6px;
+    }
+
+    [data-skin="trueblack"] .dock.more-open .nav-dot {
+        display: none;
+    }
+
+    [data-skin="trueblack"] .nav-badge {
+        top: 3px;
+        right: 8px;
+    }
+
+    [data-skin="trueblack"] #friends .chat-window-card {
+        height: calc(100vh - 160px);
+        height: calc(100dvh - 160px - env(safe-area-inset-bottom));
     }
 
     [data-skin="trueblack"] .nav-links,
