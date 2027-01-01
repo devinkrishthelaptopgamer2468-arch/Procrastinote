@@ -53,7 +53,7 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['The street lights near Meena\'s house have been broken for a month.', { at: 'town', sky: 'dark', meena: '40 scared' }],
                     ['meena: Hey! Fix the lights! It\'s so annoying!', { at: 'room', meena: '40 angry write', things: [['letter', 56, 0, 0.9, 'pop']] }],
-                    ['Would you help someone who writes like that?', { at: 'office', editor: '60 angry left', things: [['letter', 44, 0, 0.9]] }],
+                    ['Would you help someone who writes like that?', { do: 'editor read letter', at: 'office', editor: '60 angry left', things: [['letter', 44, 0, 0.9]] }],
                     ['A formal letter is polite, and says exactly what is wrong.', { at: 'class', miss: '9 happy point', write: ['no: Fix the lights fast!', 'yes: I wish to bring to your', 'notice that ...'] }]
                 ] },
                 ask: ['Which line suits a formal letter?', ['Do something, yaar!', 'I would like to draw your attention to ...', 'Guess what happened!', 'Plz help us'], 1, 'Which one would you say to a stranger in an office?', 'It is polite and tells the reader what is coming.']
@@ -225,8 +225,8 @@ LearnAdd('english', {
                 title: 'Clues, not guesses',
                 say: ['An **inference** isn\'t written down. You work it out from **clues**.'],
                 see: { kind: 'toon', shots: [
-                    ['Mr Das looked at the sky again.', { at: 'village', das: '40 plain think' }],
-                    ['He brought in the washing, and took out his umbrella.', { das: '40 plain hold', things: [['cloth', 56, 0, 1, 'pop']] }],
+                    ['Mr Das looked at the sky again.', { do: 'das look', at: 'village', das: '40 plain think' }],
+                    ['He brought in the washing, and took out his umbrella.', { do: 'das pick cloth', das: '40 plain hold', things: [['cloth', 56, 0, 1, 'pop']] }],
                     ['Nobody said the word rain. But you know it, don\'t you?', { sky: 'rain', das: '40 sly' }],
                     ['That is an inference. It needs proof from the text.', { at: 'class', miss: '9 happy point', write: ['clue + clue = **inference**', 'sky + umbrella = **rain**'] }]
                 ] },
@@ -238,7 +238,7 @@ LearnAdd('english', {
                 see: { kind: 'toon', shots: [
                     ['ravi: Famished? What does famished mean?', { at: 'class', ravi: '40 scared', things: [['book', 56, 0, 1, 'pop']] }],
                     ['Read the whole sentence.', { ravi: 'off', things: [], miss: '9 happy point', write: ['He was **famished**, so he', 'ate six chapatis.'] }],
-                    ['Six chapatis! So famished must mean very hungry.', { at: 'kitchen', ravi: '40 love', things: [['food', 56, 0, 1.1, 'pop']] }],
+                    ['Six chapatis! So famished must mean very hungry.', { do: 'ravi eat food', at: 'kitchen', ravi: '40 love', things: [['food', 56, 0, 1.1, 'pop']] }],
                     ['Put your answer into the sentence, and check that it fits.', { at: 'class', miss: '9 happy point', write: ['yes: He was **very hungry**, so he', 'ate six chapatis.'] }]
                 ] },
                 ask: ['"The path was so narrow that only one person could pass." Narrow means', ['long', 'not wide', 'steep', 'dark'], 1, 'Why could only one person pass?', 'There was no space for two, so it wasn\'t wide.']
