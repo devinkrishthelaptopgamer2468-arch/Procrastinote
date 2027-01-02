@@ -7632,6 +7632,15 @@ body.external-pip-body .pip-header {
     border-bottom-right-radius: 6px;
 }
 
+/* The key is in the account already: one line instead of the setup steps */
+.key-waiting-text,
+.ai-key-guide.key-waiting > strong,
+.ai-key-guide.key-waiting > ol { display: none; }
+.ai-key-guide.key-waiting > .key-waiting-text { display: block; margin: 0 0 0.6rem; }
+
+.key-follow { margin-bottom: 1rem; }
+.key-follow small { display: block; }
+
 .ai-key-guide ol {
     margin: 0.4rem 0 0.65rem;
     padding-left: 1.2rem;
