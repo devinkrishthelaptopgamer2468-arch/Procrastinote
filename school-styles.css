@@ -14714,6 +14714,22 @@ body.external-pip-body .pip-header {
 }
 
 .learn-order li { margin: 0.4rem 0; }
+
+/* A worked example or a proof, one line at a time */
+.learn-lines { padding: 0; list-style: none; }
+
+.learn-lines li {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--inset);
+}
+
+.learn-lines li:first-child { border-radius: 12px 12px 0 0; }
+.learn-lines li:last-child { border-bottom: 0; border-radius: 0 0 12px 12px; }
+.learn-lines li:only-child { border-radius: 12px; }
+.learn-lines li.fresh { animation: learn-in 0.45s var(--ease-out) backwards; --dy: 1; }
+.learn-lines li > span { display: block; font-size: 1.08rem; font-weight: 600; line-height: 1.6; }
+.learn-lines small { display: block; margin-top: 0.15rem; color: var(--text-2); font-size: 0.95rem; line-height: 1.5; }
 .learn-bit .learn-points { font-size: 1.02rem; }
 
 .learn-say .learn-eq {

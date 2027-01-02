@@ -944,17 +944,22 @@
         };
     }
 
-    // state: { tries: [{ text, right, say }], done }. After two wrong tries you can ask for the answer
-    function drawTypedCheck(box, ask, state) {
+    // A question you type the answer to. state: { tries: [{ text, right, say }], done, unread, draft }
+    function typedCheckHtml(ask, state) {
         const last = state.tries[state.tries.length - 1];
-        box.innerHTML = `
-            <h4>Quick check</h4>
-            <p class="learn-q">${rich(ask.q)}</p>${last ? '' : onPaper}
+        return `<p class="learn-q">${rich(ask.q)}</p>${last || state.done ? '' : onPaper}
             ${triedHtml(state.tries)}
             ${state.done ? '' : typeHtml(state.draft)}
             <div role="status">${state.unread ? `<p class="learn-note">${rich(state.unread)}</p>`
-                : state.done ? `<p class="learn-note"><strong>${last.right ? 'That\'s it.' : `It's ${rich(shownAnswer(ask))}.`}</strong> ${rich([last.right && last.say, ask.why].filter(Boolean).join(' '))}</p>`
-                    : last ? `<p class="learn-note"><strong>Not quite.</strong> ${rich(last.say || ask.hint)}${last.say && ask.hint && state.tries.length > 1 ? ` ${rich(ask.hint)}` : ''} Fix that line on your paper, then try again.</p>` : ''}</div>
+                : state.done ? `<p class="learn-note"><strong>${last?.right ? 'That\'s it.' : `It's ${rich(shownAnswer(ask))}.`}</strong> ${rich([last?.right && last.say, ask.why].filter(Boolean).join(' '))}</p>`
+                    : last ? `<p class="learn-note"><strong>Not quite.</strong> ${rich(last.say || ask.hint)}${last.say && ask.hint && state.tries.length > 1 ? ` ${rich(ask.hint)}` : ''} Fix that line on your paper, then try again.</p>` : ''}</div>`;
+    }
+
+    // After two wrong tries you can ask for the answer
+    function drawTypedCheck(box, ask, state) {
+        box.innerHTML = `
+            <h4>Quick check</h4>
+            ${typedCheckHtml(ask, state)}
             ${!state.done && state.tries.length > 1 ? '<div class="learn-row"><button type="button" class="btn ghost-btn btn-sm" data-show>Show me the answer</button></div>' : ''}`;
         const next = document.getElementById('learn-step-next');
         next.classList.toggle('primary-btn', !!state.done);
@@ -1080,17 +1085,21 @@
     //   ['Words', [word, meaning], ...]         ['Table', [headings], [row], ...] ['Equation', equation, what it says]
     //   ['Lab', name, what you do, what you see, what it tells you]
     //   ['Check', question, [options], which is right, why]
+    // and for Maths
+    //   ['Worked', question, [line, why], ...] and ['Proof', what to prove, [line, why], ...]   one line at a time
+    //   ['Sum', question, answer, hint, why, slips]   you type the answer (learn/maths/check.js reads it, and says what slips are)
+    //   ['Do', name, what you do, what you see, what it tells you]   a Lab without the lab
     // Progress: 'deep' is a part you finished. 'gap' is a point you left out when you explained it, '<part>~<point>'.
     const deepId = (unitId, part) => `${unitId}-${idOf(part.title)}`;
     const deepDone = (topic, unitId) => Math.min(topic.deep[unitId] || 0, Object.keys(progress()).filter(k => k.startsWith(`${topic.id}:deep:${unitId}-`)).length);
     const gapId = (unitId, part, point) => `${deepId(unitId, part)}~${idOf(point)}`;
     const gapsOf = (topic, unitId) => topic.deeper[unitId].flatMap(part => part.tell[1].filter(p => has(topic, 'gap', gapId(unitId, part, p))).map(point => ({ part, point })));
-    const plainBit = bit => (typeof bit === 'string' ? bit : bit.slice(1).flat(2).filter(x => typeof x === 'string').join('. '));
+    const plainBit = bit => (typeof bit === 'string' ? bit : bit.slice(1, bit[0] === 'Sum' ? 5 : undefined).flat(2).filter(x => typeof x === 'string').join('. '));
 
     function deepHomeHtml(topic) {
         return `<h3 class="learn-title">Know all of it</h3>
             <p class="learn-muted">Every point in the chapter, one small bit at a time. You go on when you're ready, and after each part you explain it back. Take a chapter over a few days.</p>
-            ${partGroups(topic).map(([part, units]) => `<h4 class="learn-part-name">${esc(part)}</h4><div class="learn-lessons">${units.filter(u => topic.deep[u.id]).map(u => {
+            ${partGroups(topic).map(([part, units]) => `${part ? `<h4 class="learn-part-name">${esc(part)}</h4>` : ''}<div class="learn-lessons">${units.filter(u => topic.deep[u.id]).map(u => {
                 const total = topic.deep[u.id], done = deepDone(topic, u.id);
                 return `<button type="button" class="learn-lesson" data-learn="unit" data-id="${esc(u.id)}"><strong>${esc(u.title)}</strong>
                     ${barHtml(done, total, 'Parts done')}<span>${done === total ? 'All of it done. Go through it again' : done ? `${done} of ${total} parts done. Carry on` : `${total} parts. Start`}</span></button>`;
@@ -1098,20 +1107,22 @@
     }
 
     // ui.deep: { topic, unit, part, shown: how many bits you can see, stage: 'read', 'say' or 'points', open: { bit: true } for
-    // thoughts you've turned over, tries: { bit: [options picked] }, said: { point: true }, warm: a question from an earlier part }
+    // thoughts you've turned over, tries: { bit: [options picked] }, sums: { bit: what you typed, see typedCheckHtml() },
+    // lines: { bit: how many lines are open }, said: { point: true }, warm: a question from an earlier part }
+    const newDeep = (topic, part, more) => ({ topic: topic.id, unit: ui.unit, part, shown: 1, stage: 'read', open: {}, tries: {}, sums: {}, lines: {}, said: {}, ...more });
     function goDeep(topic, part, keep) {
         const parts = topic.deeper[ui.unit];
         if (!keep) ui.move = part > (ui.deep?.part ?? -1) ? 'next' : 'back';
-        const earlier = parts.slice(0, part).flatMap(p => p.read.filter(b => b[0] === 'Check')), missed = earlier.filter(b => ui.deep?.missed?.has(b));
+        const earlier = parts.slice(0, part).flatMap(p => p.read.filter(b => ['Check', 'Sum'].includes(b[0]))), missed = earlier.filter(b => ui.deep?.missed?.has(b));
         const from = missed.length ? missed : earlier;
-        ui.deep = {
-            topic: topic.id, unit: ui.unit, part, shown: 1, stage: 'read', open: {}, tries: {}, said: {}, missed: ui.deep?.unit === ui.unit ? ui.deep.missed : new Set(),
+        ui.deep = newDeep(topic, part, {
+            missed: ui.deep?.unit === ui.unit ? ui.deep.missed : new Set(),
             warm: part < parts.length && from.length ? from[Math.floor(Math.random() * from.length)] : null
-        };
+        });
         draw('.learn-step-title');
         showPaneStart();
     }
-    const bitsOf = (d, part) => (d.warm ? [['Earlier', ...d.warm.slice(1)], ...part.read] : part.read);
+    const bitsOf = (d, part) => (d.warm ? [Object.assign([...d.warm], { earlier: true }), ...part.read] : part.read);
 
     function deepHtml(topic, unit) {
         const parts = topic.deeper[unit.id];
@@ -1124,7 +1135,7 @@
         if (ui.deep?.unit !== unit.id || ui.deep.topic !== topic.id) {
             const first = parts.findIndex(p => !has(topic, 'deep', deepId(unit.id, p))), at = ui.carry < parts.length ? ui.carry : Math.max(0, first);
             ui.carry = undefined;
-            ui.deep = { topic: topic.id, unit: unit.id, part: at, shown: 1, stage: 'read', open: {}, tries: {}, said: {}, missed: new Set(), warm: null };
+            ui.deep = newDeep(topic, at, { missed: new Set(), warm: null });
         }
         const d = ui.deep, part = parts[d.part];
         if (d.all) return deepAllHtml(topic, unit, parts);
@@ -1143,7 +1154,8 @@
                 <button type="button" class="btn primary-btn" id="learn-step-next" data-learn="deep-next">Go on</button></div></div>`;
     }
 
-    const BIT_NAMES = { Think: 'Think first', Example: 'For example', Careful: 'Careful', Words: 'Words to know', Lab: 'Try it in the lab', Equation: 'As an equation', Check: 'Quick check', Earlier: 'From an earlier part' };
+    const BIT_NAMES = { Think: 'Think first', Example: 'For example', Careful: 'Careful', Words: 'Words to know', Lab: 'Try it in the lab', Do: 'Try it yourself', Equation: 'As an equation', Worked: 'Worked example', Proof: 'Proof, line by line', Sum: 'Your turn', Check: 'Quick check' };
+    const sumOf = ([, q, answer, hint, why, slips]) => ({ q, answer, hint, why, slips });
     function bitHtml(bit, i, d) {
         const [kind, a, ...rest] = typeof bit === 'string' ? ['Text', bit] : bit;
         const lines = list => list.map(x => `<li>${bold(x)}</li>`).join('');
@@ -1158,19 +1170,23 @@
             Words: () => `<dl>${[a, ...rest].map(([word, meaning]) => `<dt>${rich(word)}</dt><dd>${bold(meaning)}</dd>`).join('')}</dl>`,
             Table: () => `<div class="learn-table"><table><thead><tr>${a.map(c => `<th>${bold(c)}</th>`).join('')}</tr></thead><tbody>${rest.map(row => `<tr>${row.map(c => `<td>${bold(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
             Equation: () => `<p class="learn-eq">${rich(a)}</p>${rest[0] ? `<p>${bold(rest[0])}</p>` : ''}`,
+            Worked: () => `<p class="learn-q">${bold(a)}</p>${d.lines[i] ? `<ol class="learn-lines">${rest.slice(0, d.lines[i]).map(([line, why], k) => `<li class="${k === d.lines[i] - 1 ? 'fresh' : ''}"><span>${bold(line)}</span>${why ? `<small>${bold(why)}</small>` : ''}</li>`).join('')}</ol>` : ''}${d.lines[i] < rest.length ? '<p class="learn-muted">Write the next line on your paper before you open it.</p>' : d.lines[i] ? '' : '<p class="learn-muted">Try it on your paper first. Then open one line at a time.</p>'}`,
+            Sum: () => typedCheckHtml(sumOf(bit), d.sums[i] || { tries: [] }),
             Lab: () => `<p class="learn-q">${bold(a)}</p><dl>${['Do', 'See', 'So'].map((name, k) => (rest[k] ? `<dt>${name}</dt><dd>${bold(rest[k])}</dd>` : '')).join('')}</dl>`,
             Check: () => `<p class="learn-q">${bold(a)}</p><div class="learn-options">${rest[0].map((option, k) => {
                 const state = !tries.includes(k) ? '' : k === answer ? ' right' : ' wrong old';
                 return `<button type="button" class="learn-option${state}" data-deep-check="${i}" data-option="${k}" ${over || state ? 'disabled' : ''}><span class="learn-letter">${'abcdef'[k]}</span><span>${rich(option)}</span>${state ? `<span class="learn-verdict">${k === answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
             }).join('')}</div><div role="status">${over ? `<p class="learn-note">${bold(rest[2])}</p>` : tries.length ? '<p class="learn-note">Not that one. Read the last few bits again, then try another.</p>' : ''}</div>`
         };
-        return `<div class="learn-bit ${kind.toLowerCase()}" data-bit="${i}">${BIT_NAMES[kind] ? `<h4>${BIT_NAMES[kind]}</h4>` : ''}${inside[kind === 'Earlier' ? 'Check' : kind]()}</div>`;
+        const name = bit.earlier ? 'From an earlier part' : BIT_NAMES[kind];
+        return `<div class="learn-bit ${bit.earlier ? 'earlier' : kind.toLowerCase()}" data-bit="${i}">${name ? `<h4>${name}</h4>` : ''}${inside[{ Proof: 'Worked', Do: 'Lab' }[kind] || kind]()}</div>`;
     }
 
-    // Is the last bit you see still waiting for you? 'think' or 'check'
+    // Is the last bit you see still waiting for you? 'think', 'line', 'sum' or 'check'
     function deepWaits(d, bits) {
         const i = d.shown - 1, [kind, , , answer] = Array.isArray(bits[i]) ? bits[i] : [];
-        return kind === 'Think' && !d.open[i] ? 'think' : (kind === 'Check' || kind === 'Earlier') && !d.tries[i]?.includes(answer) ? 'check' : '';
+        return kind === 'Think' && !d.open[i] ? 'think' : (kind === 'Worked' || kind === 'Proof') && (d.lines[i] || 0) < bits[i].length - 2 ? 'line'
+            : kind === 'Sum' && !d.sums[i]?.done ? 'sum' : kind === 'Check' && !d.tries[i]?.includes(answer) ? 'check' : '';
     }
 
     const sayHtml = (topic, unit, part, d) => `
@@ -1190,7 +1206,7 @@
             return;
         }
         const see = document.getElementById('learn-see'), spec = typeof part.see === 'number' ? lessonOf(topic, unit.id).steps[part.see - 1].see : part.see;
-        if (see) window.LearnVisuals.mount(see, spec);
+        if (see) window.LearnVisuals.mount(see, topic.handsOn && spec.kind === 'worked' ? { hands: true, ...spec } : spec);
         drawTutor(topic, unit, { title: part.title, say: part.read.map(plainBit) });
         drawBits(topic);
         box.onclick = e => {
@@ -1202,6 +1218,22 @@
             redoBit(i, bits);
             if (picked === bit[3]) window.LearnVisuals.celebrate(box.querySelector(`[data-bit="${i}"]`), 14);
             (picked === bit[3] ? document.getElementById('learn-step-next') : box.querySelector(`[data-bit="${i}"] .learn-option:not(:disabled)`)).focus({ preventScroll: true });
+        };
+        box.onsubmit = e => {
+            e.preventDefault();
+            e.stopPropagation(); // onSubmit is for the quiz
+            const i = Number(e.target.closest('[data-bit]').dataset.bit), bits = bitsOf(d, part), text = e.target.querySelector('input').value.trim();
+            if (!text) return;
+            const sum = d.sums[i] ||= { tries: [] }, r = window.LearnCheck.answer(sumOf(bits[i]), text);
+            sum.unread = r.unread ? r.say : '';
+            sum.draft = r.unread ? text : '';
+            if (!r.unread) sum.tries.push({ text, ...r });
+            if (r.right) sum.done = true;
+            else if (!r.unread) d.missed.add(i || !d.warm ? bits[i] : d.warm);
+            redoBit(i, bits);
+            const bit = box.querySelector(`[data-bit="${i}"]`);
+            if (r.right) window.LearnVisuals.celebrate(bit, 14);
+            (r.right ? document.getElementById('learn-step-next') : bit.querySelector('input')).focus({ preventScroll: true });
         };
     }
 
@@ -1220,9 +1252,10 @@
 
     function deepButton(bits) {
         const d = ui.deep, next = document.getElementById('learn-step-next'), waits = d.stage === 'read' && deepWaits(d, bits);
-        next.textContent = d.stage === 'say' ? 'Show me the points' : d.stage === 'points' ? 'Finish this part' : waits === 'think' ? 'Show me' : waits === 'check' ? 'I don\'t know' : d.shown < bits.length ? 'Go on' : 'Now I explain it';
-        next.classList.toggle('primary-btn', waits !== 'check');
-        next.classList.toggle('secondary-btn', waits === 'check');
+        next.textContent = d.stage === 'say' ? 'Show me the points' : d.stage === 'points' ? 'Finish this part' : waits === 'think' ? 'Show me' : waits === 'line' ? (d.lines[d.shown - 1] ? 'Next line' : 'Open the first line') : waits ? 'I don\'t know' : d.shown < bits.length ? 'Go on' : 'Now I explain it';
+        const asks = waits === 'check' || waits === 'sum';
+        next.classList.toggle('primary-btn', !asks);
+        next.classList.toggle('secondary-btn', asks);
         document.getElementById('learn-bits-left').textContent = d.stage === 'read' ? `Bit ${d.shown} of ${bits.length}` : '';
     }
 
@@ -1231,6 +1264,15 @@
         const waits = d.stage === 'read' && deepWaits(d, bits);
         if (waits === 'think') {
             d.open[i] = true;
+            redoBit(i, bits);
+            showBit(box.lastElementChild);
+        } else if (waits === 'line') {
+            d.lines[i] = (d.lines[i] || 0) + 1;
+            redoBit(i, bits);
+            showBit(box.lastElementChild);
+        } else if (waits === 'sum') {
+            Object.assign(d.sums[i] ||= { tries: [] }, { done: true, unread: '' });
+            d.missed.add(i || !d.warm ? bits[i] : d.warm);
             redoBit(i, bits);
             showBit(box.lastElementChild);
         } else if (waits === 'check') {
@@ -2227,7 +2269,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
         if (typed?.startsWith('paper')) {
             ui.paper.picked[typed.slice(6)] = e.target.value;
             keepPaper();
-        } else if (typed !== undefined && e.target.closest('.learn-pane') && !e.target.closest('.learn-check')) ui.quiz.draft = e.target.value;
+        } else if (typed !== undefined && e.target.closest('.learn-pane') && !e.target.closest('.learn-check, .learn-bit')) ui.quiz.draft = e.target.value;
         else if (work) (ui.works[work] ||= {}).work = e.target.value;
         else if (work !== undefined) ui.quiz.work = e.target.value;
         else if (answer) ui.answers[answer] = e.target.value;

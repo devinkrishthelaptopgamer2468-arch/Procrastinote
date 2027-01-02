@@ -203,8 +203,10 @@ window.LEARN_TOPICS = [
         title: 'Maths',
         about: 'CBSE Class 10, all 14 chapters.',
         handsOn: true,
+        deepIn: 'learn/maths/deep',
+        deep: { '1': 13, '2': 12, '3': 11, '4': 11, '5': 13, '6': 12, '7': 11, '8': 14, '9': 10, '10': 10, '11': 8, '12': 9, '13': 12, '14': 11 },
         unitWord: 'chapter',
-        sources: 'Written to follow the NCERT Class 10 Mathematics chapters, in our own words and with our own numbers. These are practice questions, not real board questions.',
+        sources: 'Written to follow the NCERT Class 10 Mathematics chapters, in our own words. Some worked examples use the same numbers as your book, so you can follow along in it. These are practice questions, not real board questions.',
         files: [
             'learn/maths/pictures.css', 'learn/maths/pictures.js', 'learn/maths/check.js', 'learn/maths/1.js', 'learn/maths/2.js', 'learn/maths/3.js',
             'learn/maths/4.js', 'learn/maths/5.js', 'learn/maths/6.js', 'learn/maths/7.js', 'learn/maths/8.js',

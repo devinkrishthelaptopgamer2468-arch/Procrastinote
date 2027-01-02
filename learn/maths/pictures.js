@@ -14,6 +14,10 @@
 //   solid     - joined shapes that pull apart. shapes: any of 'toy', 'capsule', 'tent', 'scoop'
 //   histogram - mean, mode and median of grouped data. from, width, counts, of: 'marks'
 //   chance    - roll or toss many times. what: 'die', 'coin' or 'dice' (two of them, added)
+//   curves    - graphs you can switch between. cases: [[name, [5, 0, −1] (that is 5x² − 1), [its zeroes], what to notice], ...]
+//   figure    - a labelled figure. at: { A: [x, y], ... } on a 420 by 230 board, lines: 'AB BC', dashed: 'AD', circles: [['O', 60]],
+//               arcs: [['BAC', '60°', how far out]], rights: 'ADB', texts: [['AB', '6 cm'] or [x, y, 'words']], put: { A: [dx, dy] } moves a name.
+//               steps: [[name, 'AB ABC *CD', what to notice], ...] lights up lines and shapes (* in orange)
 //   slip      - a sum someone got wrong: tap the first wrong line, then fix it. items and kinds come from slips.js
 (function () {
     'use strict';
@@ -101,6 +105,21 @@
                         : spec.roots ? `The curve cuts the x-axis twice, at ${whole ? '' : 'about '}${at}: two different roots.`
                             : `Zeroes: ${whole ? '' : 'about '}${at}. Their sum is ${tidy(-b / a)}, which is −b ÷ a. Their product is ${tidy(c / a)}, which is c ÷ a.`));
         });
+    }
+
+    function curves(el, spec) {
+        el.innerHTML = `<p class="lm-formula"></p>${board(400, 300, 'Graph of a polynomial')}${modes(spec.cases.map(([name], i) => [i, name]), 'Pick a graph')}${captionHtml('')}`;
+        const show = i => {
+            const [, k, zeroes, text] = spec.cases[i], f = x => k.reduce((sum, n) => sum * x + n, 0);
+            const path = Array.from({ length: 321 }, (_, j) => { const x = j / 20 - 8; return `${j ? 'L' : 'M'}${X(x).toFixed(1)} ${Math.max(-60, Math.min(360, Y(f(x)))).toFixed(1)}`; }).join(' ');
+            const names = k.map((_, j) => k.length - 1 - j).map(p => (p > 1 ? `x${[...`${p}`].map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}` : p ? 'x' : ''));
+            el.querySelector('.lm-formula').textContent = `y = ${k.map((n, j) => [n, names[j]]).filter(([n]) => n).map(([n, x], j) => `${n < 0 ? (j ? ' − ' : '−') : j ? ' + ' : ''}${Math.abs(n) === 1 && x ? '' : Math.abs(n)}${x}`).join('')}`;
+            el.querySelector('svg').innerHTML = `${grid()}<path class="lm-curve" d="${path}"></path>${zeroes.map(z => dot(z, 0, '', 'ping')).join('')}`;
+            say(el, text);
+        };
+        onPick(el, show);
+        pick(el.querySelectorAll('[data-pick]'), el.querySelector('[data-pick]'));
+        show(0);
     }
 
     // [2, -3, 6] -> "2x − 3y = 6"
@@ -224,6 +243,36 @@
             say(el, k === 1 ? 'Scale 1: the two are exactly the same, so they are congruent. Congruent triangles are similar too.'
                 : `{${tidy(a * k)}|${a}} = {${tidy(b * k)}|${b}} = {${tidy(c * k)}|${c}} = ${k}. Every side changed by the same scale, and no angle changed.`);
         });
+    }
+
+    // ---------- A labelled figure ----------
+    function figure(el, spec) {
+        const { at, steps, lines: sides = '', dashed = '', circles = [], arcs = [], rights = '', texts = [], put = {} } = spec;
+        const list = text => text.split(' ').filter(Boolean), spots = Object.values(at), mid = [0, 1].map(i => spots.reduce((sum, p) => sum + p[i], 0) / spots.length);
+        const away = ([x, y], far) => { const dx = x - mid[0], dy = y - mid[1], long = Math.hypot(dx, dy) || 1; return [x + dx / long * far, y + dy / long * far]; };
+        const turn = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]);
+        const seg = (name, c) => line(...at[name[0]], ...at[name[1]], c);
+        const corner = ([a, v, b], r) => { // a small arc inside the angle
+            const s = turn(at[v], at[a]), e = turn(at[v], at[b]), P = t => [at[v][0] + r * Math.cos(t), at[v][1] + r * Math.sin(t)], by = Math.atan2(Math.sin(e - s), Math.cos(e - s));
+            return { path: `M${P(s).map(n => n.toFixed(1))} A${r} ${r} 0 0 ${by > 0 ? 1 : 0} ${P(e).map(n => n.toFixed(1))}`, middle: s + by / 2 };
+        };
+        el.innerHTML = `${board(420, 230, spec.label || 'A labelled figure')}${steps.length > 1 ? modes(steps.map(([name], i) => [i, name]), 'What to look at') : ''}${captionHtml('')}`;
+        const show = i => {
+            const [, bright = '', text] = steps[i], lit = list(bright).map(n => (n[0] === '*' ? [n.slice(1), 'two'] : [n, 'one'])), on = n => lit.find(([l]) => l === n || l === n[1] + n[0]);
+            const svg = el.querySelector('svg');
+            svg.innerHTML = circles.map(([c, r]) => `<circle class="lm-round" cx="${at[c][0]}" cy="${at[c][1]}" r="${r}"></circle>`).join('')
+                + lit.filter(([n]) => n.length > 2).map(([n, c]) => `<path class="lm-slice ${c}" d="M${[...n].map(p => at[p]).join(' L')} Z"></path>`).join('')
+                + list(sides).filter(n => !on(n)).map(n => seg(n, 'lm-side')).join('') + list(dashed).filter(n => !on(n)).map(n => seg(n, 'lm-side dash')).join('')
+                + lit.filter(([n]) => n.length === 2).map(([n, c]) => seg(n, `lm-line ${c}`)).join('')
+                + list(rights).map(([a, v, b]) => { const u1 = turn(at[v], at[a]), u2 = turn(at[v], at[b]), p = (t, r) => [at[v][0] + r * Math.cos(t), at[v][1] + r * Math.sin(t)], A = p(u1, 11), B = p(u2, 11); return `<path class="lm-arc" d="M${A} L${A[0] + B[0] - at[v][0]} ${A[1] + B[1] - at[v][1]} L${B}"></path>`; }).join('')
+                + arcs.map(([name, label, far = 40], k) => { const { path, middle } = corner(name, 20 + k % 2 * 5), v = at[name[1]]; return `<path class="lm-arc one" d="${path}"></path>${label ? words(v[0] + far * Math.cos(middle), v[1] + far * Math.sin(middle), label, 'small') : ''}`; }).join('')
+                + texts.map(t => { if (typeof t[0] === 'number') return words(t[0], t[1], t[2], 'small'); const [p, q] = t[0], [x, y] = away([(at[p][0] + at[q][0]) / 2, (at[p][1] + at[q][1]) / 2], t[2] ?? 16); return words(x, y, t[1], 'small'); }).join('')
+                + Object.entries(at).map(([n, p]) => { const [x, y] = put[n] ? [p[0] + put[n][0], p[1] + put[n][1]] : away(p, 15); return `<circle class="lm-tick" cx="${p[0]}" cy="${p[1]}" r="3"></circle>${words(x, y, n)}`; }).join('');
+            say(el, text);
+        };
+        onPick(el, show);
+        if (steps.length > 1) pick(el.querySelectorAll('[data-pick]'), el.querySelector('[data-pick]'));
+        show(0);
     }
 
     // ---------- Trigonometry ----------
@@ -477,6 +526,6 @@
         show();
     }
 
-    Object.entries({ slip, primes, parabola, lines, points, section, stairs, thales, similar, ratios, tower, tangent, sector, solid, histogram, chance })
+    Object.entries({ slip, primes, parabola, curves, figure, lines, points, section, stairs, thales, similar, ratios, tower, tangent, sector, solid, histogram, chance })
         .forEach(([name, draw]) => window.LearnVisuals.add(name, draw));
 })();

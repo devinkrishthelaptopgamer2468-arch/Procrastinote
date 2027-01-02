@@ -60,6 +60,17 @@
     to { stroke-dashoffset: 0; }
 }
 
+/* A labelled figure */
+.lm .lm-side { stroke: var(--text-3); stroke-width: 2.5; }
+.lm .lm-side.dash { stroke-width: 2; stroke-dasharray: 6 6; }
+.lm .lm-round { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--text-3); stroke-width: 2.5; }
+.lv-figure .lm-slice { animation: lm-lit 0.4s ease-out both; }
+.lv-figure .lm .lm-slice.two { fill: rgba(238, 131, 39, 0.4); }
+
+@keyframes lm-lit {
+    from { opacity: 0; }
+}
+
 .lm .lm-curve {
     stroke: var(--accent);
     stroke-width: 3.5;
