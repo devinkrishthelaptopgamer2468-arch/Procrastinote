@@ -14697,7 +14697,7 @@ body.external-pip-body .pip-header {
 
 .learn-bit dl {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: fit-content(38%) minmax(0, 1fr);
     gap: 0.5rem 1rem;
     font-size: 1.02rem;
     line-height: 1.6;
@@ -15382,6 +15382,13 @@ body.external-pip-body .pip-header {
     .learn-table table {
         min-width: 460px;
     }
+
+    .learn-bit dl {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .learn-bit dd:not(:last-child) { margin-bottom: 0.7rem; }
 
     .learn-verdict {
         font-size: 0.75rem;

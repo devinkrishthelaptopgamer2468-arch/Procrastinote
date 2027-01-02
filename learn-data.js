@@ -261,6 +261,11 @@ window.LEARN_TOPICS = [
         id: 'social',
         title: 'Social Science',
         about: 'CBSE Class 10. History, Geography, Political Science and Economics, all 22 chapters.',
+        deepIn: 'learn/social/deep',
+        deep: {
+            h1: 18, h2: 17, h3: 17, h4: 14, h5: 16, g1: 13, g2: 8, g3: 8, g4: 10, g5: 9, g6: 11, g7: 10,
+            p1: 8, p2: 10, p3: 10, p4: 9, p5: 8, e1: 8, e2: 10, e3: 8, e4: 9, e5: 7
+        },
         pickPart: true,
         films: true,
         unitWord: 'chapter',
