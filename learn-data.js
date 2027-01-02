@@ -334,7 +334,7 @@ window.LEARN_TOPICS = [
         title: 'English',
         about: 'CBSE Class 10. First Flight, Footprints without Feet, grammar and writing, as cartoons.',
         deepIn: 'learn/english/deep',
-        deep: { f1: 7, f2: 8, f3: 6, f4: 7, f5: 8, f6: 7, v1: 3, v2: 3, v3: 4, v4: 3, v5: 3, v6: 3, v7: 3, v8: 2, v9: 3, v10: 3 },
+        deep: { f1: 7, f2: 8, f3: 6, f4: 7, f5: 8, f6: 7, f7: 6, f8: 6, f9: 8, v1: 3, v2: 3, v3: 4, v4: 3, v5: 3, v6: 3, v7: 3, v8: 2, v9: 3, v10: 3, s1: 6, s2: 6, s3: 6, s4: 6, s5: 6, s6: 6, s7: 6, s8: 6, s9: 6, w1: 5, w2: 4, w3: 4, w4: 5, w5: 4, w6: 4, w7: 4, w8: 4 },
         films: true,
         unitWord: 'chapter',
         sources: 'The stories are retold in our own words from the NCERT Class 10 books, First Flight and Footprints without Feet. Read the real chapters too. These are practice questions, not real board questions.',

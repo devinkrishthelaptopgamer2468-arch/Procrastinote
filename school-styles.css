@@ -15372,6 +15372,17 @@ body.external-pip-body .pip-header {
         min-width: 460px;
     }
 
+    /* Up to three columns fit next to each other, so nobody has to swipe to read a lesson */
+    .learn-bit table:not(:has(th:nth-child(4))) {
+        min-width: 0;
+        font-size: 0.92rem;
+    }
+
+    .learn-bit table :is(th, td) {
+        padding: 0.55rem 0.5rem 0.55rem 0;
+        hyphens: auto;
+    }
+
     .learn-bit dl {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
