@@ -3276,8 +3276,8 @@ function forgetAccountHere() {
         localStorage.setItem(USERS_KEY, JSON.stringify(allUsers));
     } catch (e) { /* storage full: the account is still removed from the list in memory */ }
     localStorage.removeItem(SESSION_KEY);
+    leaveAccountKey();
     try { storeGroqRecord(email); } catch (e) { /* storage full: nobody can read it without the account */ }
-    groqKeyCache = null;
     appState = JSON.parse(JSON.stringify(defaultState));
     checkAuth();
 }
@@ -5456,6 +5456,7 @@ document.getElementById('reset-password-form')?.addEventListener('submit', async
 
     // Already logged in as this account on this device: just carry on
     if (appState.user?.cloudId && appState.user.cloudId === data.user?.id) {
+        await keyPasswordChecked(data.user, pass); // the AI key in the account gets the new lock
         alert('Your password was changed.');
         return;
     }
@@ -5522,6 +5523,7 @@ async function finishRedirectLogin() {
     const user = data.session?.user;
     if (!user || appState.user?.cloudId === user.id) return;
     loadUserFromCloud(user);
+    checkAccountKey(user);
     saveState();
     checkAuth();
     startCloudChat();
@@ -5568,11 +5570,13 @@ function setUserClass(cls) {
     document.getElementById('sidebar-user-class').innerText = `${appState.user.name} · ${cls}`;
 }
 
-// The class may have been changed on another device. The login saved here can be old, so this asks online
-async function refreshUserClass() {
+// The class and the AI key may have been changed on another device. The login saved here can be old, so this asks online
+async function refreshFromAccount() {
     const { data } = await cloud.auth.getUser();
-    const cls = data?.user?.user_metadata?.class;
-    if (cls && data.user.id === appState.user?.cloudId && cls !== appState.user.class) setUserClass(cls);
+    if (!data?.user || data.user.id !== appState.user?.cloudId) return;
+    const cls = data.user.user_metadata?.class;
+    if (cls && cls !== appState.user.class) setUserClass(cls);
+    checkAccountKey(data.user);
 }
 
 document.getElementById('pick-class-form')?.addEventListener('submit', async (e) => {
@@ -5661,6 +5665,7 @@ async function cloudSignup(name, cls, email, pass, moving = false) {
         return false;
     }
     loadUserFromCloud(data.user);
+    keyPasswordChecked(data.user, pass);
     return true;
 }
 
@@ -5683,6 +5688,7 @@ async function cloudLogin(email, pass) {
         return false;
     }
     loadUserFromCloud(data.user);
+    keyPasswordChecked(data.user, pass); // opens the AI key kept in the account; no need to wait for it
     return true;
 }
 
@@ -5757,7 +5763,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 });
 
 document.getElementById('logout-btn').addEventListener('click', () => {
-    groqKeyCache = null;
+    leaveAccountKey();
     if (cloud) {
         stopCloudChat();
         // Save any last changes online before signing out (the request is built before appState resets)
@@ -5991,13 +5997,7 @@ document.getElementById('btn-verify-old')?.addEventListener('click', async () =>
     const input = document.getElementById('old-password');
     const oldPass = input.value;
 
-    let correct = oldPass === appState.user.pass;
-    if (cloud) {
-        const { error } = await cloud.auth.signInWithPassword({ email: appState.user.email, password: oldPass });
-        correct = !error;
-    }
-
-    if (correct) {
+    if (await verifyAccountPassword(oldPass)) {
         switchPwStep('pw-step-2');
     } else {
         input.classList.add('shake-error');
@@ -6031,11 +6031,12 @@ document.getElementById('btn-update-password')?.addEventListener('click', async 
     }
 
     if (cloud) {
-        const { error } = await cloud.auth.updateUser({ password: newPass });
+        const { data, error } = await cloud.auth.updateUser({ password: newPass });
         if (error) {
             alert(`Could not change password: ${error.message}`);
             return;
         }
+        await keyPasswordChecked(data.user, newPass); // the AI key in the account gets the new lock
     } else {
         appState.user.pass = newPass;
     }
@@ -7422,11 +7423,11 @@ function addMessage(text, isBot = true, report = null) {
 // --- Groq key protection ---
 // The key is encrypted (AES-GCM) with a browser-generated key that can never be exported,
 // kept in this browser's IndexedDB. Saved data only holds the encrypted form, the page
-// never displays the key again, and it is only ever sent to api.groq.com.
+// never displays the key again, and the readable key is only ever sent to api.groq.com.
 // It has its own place in storage, apart from the planner: every open tab saves its whole copy of
 // the planner, so a key kept in there was wiped by any tab opened before the key was added.
 const SECRET_DB_NAME = 'procrastinote-secrets';
-const GROQ_KEYS_KEY = 'procrastinote_groq_keys'; // { email: { box (encrypted), hint (last 4 characters) } }
+const GROQ_KEYS_KEY = 'procrastinote_groq_keys'; // { email: { box (encrypted), hint (last 4 characters), at, came } }
 let groqKeyCache = null; // { email, lock, key }: decrypted key for the logged-in user, in memory only
 
 function groqRecords() {
@@ -7499,12 +7500,141 @@ async function decryptSecret(box, email) {
     return new TextDecoder().decode(plain);
 }
 
-// Save (string) or remove (empty) the logged-in user's Groq key
-async function setGroqKey(plain) {
+// Save (string) or remove (empty) the logged-in user's Groq key on this device.
+// more: { at } when it's the key all their devices use (see "The same key on every device")
+async function setGroqKey(plain, more = {}) {
     const email = appState.user.email.toLowerCase();
-    storeGroqRecord(email, plain ? { box: await encryptSecret(plain, email), hint: plain.slice(-4) } : null);
+    storeGroqRecord(email, plain ? { box: await encryptSecret(plain, email), hint: plain.slice(-4), ...more } : null);
     groqKeyCache = null;
     forgetOldGroqKey();
+}
+
+// --- The same key on every device ---
+// The account (Supabase user_metadata.ai_key) can hold a copy of the key, locked with the account's
+// password: PBKDF2 turns the password into a lock that never leaves this browser, and only the locked
+// copy is sent. Typing the password is what opens it on another device. It is one of:
+//   { at, hint, iv, data }  the locked copy
+//   { at, gone: true }      the key was removed: remove it on the other devices too
+//   { at, off: true }       "same key on all my devices" is switched off: every device keeps its own
+// at only ever goes up. A device's record has the same at while its key matches the account's.
+const KEY_LOCK_ROUNDS = 600000;
+let accountKey = null;       // the account's copy, as last seen
+let accountKeyStuck = false; // it was locked with an older password, so this one can't open it
+let checkedKeyLock = null;   // { id, lock }: the lock of a password that was checked just now
+let keyWork = Promise.resolve(); // one thing at a time
+
+async function withSecrets(mode, use) {
+    const db = await openSecretDb();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction('keys', mode), req = use(tx.objectStore('keys'));
+        tx.oncomplete = () => { db.close(); resolve(req.result); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    });
+}
+
+const keyLockName = userId => `account:${userId}`;
+
+async function makeKeyLock(pass, userId) {
+    const text = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', text.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode(`procrastinote ai key ${userId}`), iterations: KEY_LOCK_ROUNDS },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+async function openKeyCopy(copy, lock, userId) {
+    const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: fromBase64(copy.iv), additionalData: new TextEncoder().encode(userId) }, lock, fromBase64(copy.data));
+    return new TextDecoder().decode(plain);
+}
+
+const nextKeyTime = () => Math.max(Date.now(), (accountKey?.at || 0) + 1);
+
+// Writes to the account only. Throws when that didn't work
+async function setAccountKey(value) {
+    const { data, error } = await cloud.auth.updateUser({ data: { ai_key: value } });
+    if (error) throw error;
+    accountKey = data.user?.user_metadata?.ai_key || value;
+    accountKeyStuck = false;
+}
+
+async function shareGroqKey(plain, { id, lock }, at) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(id) }, lock, new TextEncoder().encode(plain));
+    await setAccountKey({ at, hint: plain.slice(-4), iv: toBase64(iv), data: toBase64(data) });
+}
+
+// Is this account's key one key for all its devices? A key saved before that was possible stays
+// on its own device until its owner ticks the box.
+function keyFollowsAccount() {
+    if (!cloud || accountKey?.off) return false;
+    const mine = savedGroqRecord();
+    return !!accountKey?.data || !mine || !!mine.at;
+}
+
+// Bring this device and the account together. lock: from the password, if this device has one.
+// checked: the password was typed just now, so it's safe to lock a new copy with it.
+async function matchAccountKey(user, lock, checked, olderLock) {
+    if (!user || user.id !== appState.user?.cloudId) return; // logged out meanwhile
+    const email = user.email.toLowerCase(), copy = user.user_metadata?.ai_key || null;
+    const mine = groqRecords()[email], mineAt = mine?.at || 0;
+    accountKey = copy;
+    accountKeyStuck = false;
+    if (copy?.off) return;
+    if (copy?.gone) {
+        if (mineAt && copy.at > mineAt) { storeGroqRecord(email, null); groqKeyCache = null; return; }
+    } else if (copy?.data && lock && (checked || copy.at > mineAt)) {
+        let key = '', relock = false;
+        try { key = await openKeyCopy(copy, lock, user.id); } catch (e) {
+            try { if (olderLock) { key = await openKeyCopy(copy, olderLock, user.id); relock = true; } } catch (err) { /* older still */ }
+        }
+        if (user.id !== appState.user?.cloudId) return;
+        if (key && copy.at > mineAt) {
+            // came: it isn't from this device, so logging out takes it away again
+            await setGroqKey(key, { at: copy.at, ...(!mine?.box || mine.came ? { came: true } : {}) });
+        }
+        accountKeyStuck = !key || relock;
+    }
+    // Saved here while offline, or the password has changed since: lock a fresh copy
+    const now = groqRecords()[email];
+    if (checked && now?.box && (accountKeyStuck || (now.at || 0) > (copy?.at || 0))) {
+        const key = await readGroqKey();
+        if (!key) return;
+        const at = nextKeyTime();
+        await shareGroqKey(key, { id: user.id, lock }, at);
+        storeGroqRecord(email, { ...now, at });
+    }
+}
+
+function queueKeyWork(job) {
+    keyWork = keyWork.then(job).catch(e => console.error('Could not match the AI key with your account:', e?.message || e)).then(renderGroqKeyStatus);
+    return keyWork;
+}
+
+// The password was just typed and is right (logging in, changing it, or unlocking the key settings)
+function keyPasswordChecked(user, pass) {
+    if (!cloud || !user?.id) return keyWork;
+    return queueKeyWork(async () => {
+        const lock = await makeKeyLock(pass, user.id);
+        if (user.id !== appState.user?.cloudId) return;
+        checkedKeyLock = { id: user.id, lock };
+        const older = await withSecrets('readonly', s => s.get(keyLockName(user.id))).catch(() => null);
+        await withSecrets('readwrite', s => s.put(lock, keyLockName(user.id))).catch(() => {}); // only helps next time
+        await matchAccountKey(user, lock, true, older);
+    });
+}
+
+// Opening the site while logged in: a key added, changed or removed on another device counts here too
+const checkAccountKey = user => queueKeyWork(async () =>
+    matchAccountKey(user, await withSecrets('readonly', s => s.get(keyLockName(user.id))).catch(() => null), false));
+
+// Logging out. A key that came from another device goes too: the password brings it back
+function leaveAccountKey() {
+    const email = appState.user?.email?.toLowerCase(), id = appState.user?.cloudId, mine = savedGroqRecord();
+    if (mine?.came && accountKey?.data && accountKey.at >= mine.at) storeGroqRecord(email);
+    if (id) withSecrets('readwrite', s => s.delete(keyLockName(id))).catch(() => {});
+    accountKey = checkedKeyLock = groqKeyCache = null;
+    accountKeyStuck = false;
 }
 
 // The places older versions kept the key in
@@ -7516,6 +7646,11 @@ function forgetOldGroqKey() {
 }
 
 async function getGroqKey() {
+    if (!savedGroqRecord()) await keyWork; // it may be on its way from the account
+    return readGroqKey();
+}
+
+async function readGroqKey() {
     if (!appState.user) return '';
     const email = appState.user.email.toLowerCase();
     const box = savedGroqRecord()?.box || appState.groqKeyEnc;
@@ -7552,13 +7687,21 @@ function renderGroqKeyStatus() {
     const record = savedGroqRecord(), saved = !!(record || appState.groqKeyEnc || appState.groqKey);
     // The setup guide in the AI chat is only needed until a key is saved
     const guide = document.getElementById('ai-key-guide');
-    if (guide) guide.hidden = saved || !!window.Classes?.hasAiKey?.();
+    if (guide) {
+        guide.hidden = saved || !!window.Classes?.hasAiKey?.();
+        guide.classList.toggle('key-waiting', accountKeyWaiting());
+    }
     if (!status) return;
+    const ends = hint => hint ? ` (ends in ••••${hint})` : '';
     status.innerText = saved
-        ? `A key is saved on this device${record?.hint ? ` (ends in ••••${record.hint})` : ''}. It's encrypted and won't be shown again.`
+        ? `A key is saved ${record?.at && accountKey?.at === record.at ? 'for all your devices' : 'on this device'}${ends(record?.hint)}. It's encrypted and won't be shown again.`
+        : accountKeyStuck ? `Your key${ends(accountKey?.hint)} was locked with your old password, so it can't be opened here. Log in on a device that still has it, or add a key again.`
         : 'No key saved.';
-    if (removeBtn) removeBtn.style.display = saved ? '' : 'none';
+    if (removeBtn) removeBtn.style.display = saved || accountKey?.data ? '' : 'none';
 }
+
+// The account has a key, but this device needs the password to open it
+const accountKeyWaiting = () => !!accountKey?.data && !savedGroqRecord() && !accountKeyStuck;
 
 // --- Chat memory ---
 // A chat's earlier messages go with each new question, so the AI remembers the conversation.
@@ -7684,6 +7827,7 @@ async function callGroq(prompt, systemPrompt = null, options = {}) {
     const history = trimAiHistory(options.history);
     if (!apiKey) {
         if (cloud && window.Classes?.hasAiKey?.(options.classId)) return callClassAi(withHistoryText(prompt, history), systemPrompt, options.classId);
+        if (accountKeyWaiting()) return 'I need an API key, and yours is waiting in your account. Go to Settings → Security → AI assistant and type your password to use it on this device.';
         return "I need an API key to think better! You can add one in Settings, or ask your class admin to add one for your class.";
     }
 
@@ -7916,11 +8060,16 @@ async function verifyAccountPassword(pass) {
     if (!appState.user) return false;
     if (cloud) {
         // Online accounts keep no password in the browser, so ask Supabase
-        const { error } = await cloud.auth.signInWithPassword({ email: appState.user.email, password: pass });
-        return !error;
+        const { data, error } = await cloud.auth.signInWithPassword({ email: appState.user.email, password: pass });
+        if (error) return false;
+        await keyPasswordChecked(data.user, pass);
+        return true;
     }
     return !!appState.user.pass && pass === appState.user.pass;
 }
+
+const keyFollowBox = document.getElementById('ai-key-follow');
+if (!cloud && keyFollowBox) keyFollowBox.closest('label').hidden = true;
 
 function lockAiKeySettings() {
     clearTimeout(aiKeyRelockTimer);
@@ -7953,6 +8102,7 @@ document.getElementById('btn-unlock-ai-key')?.addEventListener('click', async ()
     passInput.value = '';
     document.getElementById('ai-key-lock').setAttribute('hidden', '');
     document.getElementById('ai-key-controls').removeAttribute('hidden');
+    if (keyFollowBox) keyFollowBox.checked = keyFollowsAccount();
     renderGroqKeyStatus();
     aiKeyRelockTimer = setTimeout(lockAiKeySettings, 5 * 60 * 1000); // relock after 5 minutes
 });
@@ -7975,20 +8125,65 @@ document.getElementById('btn-save-ai-key')?.addEventListener('click', async () =
         alert("That doesn't look like a Groq key. Groq keys start with gsk_.");
         return;
     }
+    await keyWork;
+    const follow = !!cloud && keyFollowBox?.checked && checkedKeyLock?.id === appState.user.cloudId, at = nextKeyTime();
     try {
-        await setGroqKey(key);
+        await setGroqKey(key, follow ? { at } : {});
         input.value = '';
-        alert("Key saved and encrypted on this device.");
     } catch (e) {
         alert("Your browser couldn't store the key securely, so it wasn't saved. Try a normal (not private) window.");
+        return;
     }
+    if (!follow) {
+        renderGroqKeyStatus();
+        alert("Key saved and encrypted on this device.");
+        return;
+    }
+    let shared = true;
+    await queueKeyWork(() => shareGroqKey(key, checkedKeyLock, at).catch(e => { shared = false; throw e; }));
+    alert(shared
+        ? 'Key saved. Log in on your other devices and it will be there too.'
+        : 'Key saved on this device. Your account couldn\'t be reached, so your other devices get it the next time you log in here.');
 });
 
 document.getElementById('btn-remove-ai-key')?.addEventListener('click', async () => {
-    if (!confirm("Remove your saved Groq key from this device?")) return;
+    await keyWork;
+    const everywhere = keyFollowsAccount() && !!accountKey?.data;
+    if (!confirm(everywhere ? 'Remove your Groq key from your account and all your devices?' : 'Remove your saved Groq key from this device?')) return;
+    if (everywhere) {
+        let removed = true;
+        await queueKeyWork(() => setAccountKey({ at: nextKeyTime(), gone: true }).catch(e => { removed = false; throw e; }));
+        if (!removed) return alert('Your account couldn\'t be reached, so your key is still there. Check your internet and try again.');
+    }
     await setGroqKey('');
     document.getElementById('groq-api-key').value = '';
     alert("Key removed.");
+});
+
+// Ticking or unticking "Use the same key on all my devices" counts straight away
+keyFollowBox?.addEventListener('change', async () => {
+    const on = keyFollowBox.checked, email = appState.user.email.toLowerCase();
+    keyFollowBox.disabled = true;
+    let worked = true;
+    await queueKeyWork(async () => {
+        const mine = savedGroqRecord(), at = nextKeyTime();
+        try {
+            if (!on) {
+                if (accountKey?.data) await setAccountKey({ at, off: true });
+                // It's this device's own key from now on
+                if (mine) storeGroqRecord(email, { box: mine.box, hint: mine.hint });
+            } else if (mine) {
+                const key = await readGroqKey();
+                if (!key || checkedKeyLock?.id !== appState.user.cloudId) throw new Error('nothing to share');
+                await shareGroqKey(key, checkedKeyLock, at);
+                storeGroqRecord(email, { ...mine, at });
+            } // on, without a key here: Save key shares the next one
+        } catch (e) { worked = false; throw e; }
+    });
+    keyFollowBox.disabled = false;
+    if (worked) return;
+    keyFollowBox.checked = !on;
+    alert('Your account couldn\'t be reached, so nothing changed. Check your internet and try again.');
 });
 
 // --- Picture-in-Picture Widget Logic ---
@@ -10492,14 +10687,15 @@ async function restoreCloudSession() {
     }
     startCloudChat();
     startPlannerSync();
-    refreshUserClass();
+    refreshFromAccount();
     if (!appState.user.class) openPickClass(); // e.g. closed the page before picking after Google sign-in
 }
 
 // --- Planner sync: the same account works on every device ---
 // Everything that belongs to the account is saved to Supabase (planner_data, one row per account).
-// Kept on this device only: the encrypted Groq key (locked to this browser) and pictures uploaded
-// into notes (too big for the free plan; picture links still sync). State variables are near the top.
+// Kept on this device only: pictures uploaded into notes (too big for the free plan; picture links
+// still sync). The Groq key travels separately (see "The same key on every device").
+// State variables are near the top.
 const isUploadedPicture = src => typeof src === 'string' && src.startsWith('data:');
 
 function buildPlannerPayload() {
