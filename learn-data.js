@@ -25,7 +25,8 @@
 // mistakes tab (learn/maths/slips.js). For written answers you type your working, to have it checked.
 // sixth: true is for the subjects only some people take. The page asks which one is yours and shows only that.
 // deep: the chapters whose lesson is written as pages with everything in them, with how many pages each has. Their files are
-// in the folder deepIn and load when the chapter is opened (learn.js explains how to write one). The others use their steps.
+// in the folder deepIn and load when the chapter is opened (learn.js explains how to write one). Employability Skills (E) is the same in
+// three subjects, so its pages are in learn/employability-deep.js. A chapter that isn't in the list uses its steps.
 // pickPart: true lets you pick one part of a subject (each chapter has a part). Put a part's chapters next to each other.
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
@@ -36,6 +37,8 @@ window.LEARN_TOPICS = [
         sixth: true,
         about: 'CBSE Class 10, code 409. All six units, plus Employability Skills.',
         sources: 'Questions come from CBSE sample papers (2019-20, 2022-23, and 2024-25 to 2026-27), the Employability textbook, and extra practice. They are sample papers, not real board papers.',
+        deepIn: 'learn/food-production-deep',
+        deep: { '1': 4, '2': 5, '3': 6, '4': 6, '5': 3, '6': 4, E: 10 },
         files: ['learn/food-production.js', 'learn/food-production-lessons.js', 'learn/employability.js'],
         units: [
             { id: '2', title: 'Methods of Cooking', short: 'Methods', marks: 9, note: 'Highest-weight unit, so learn it first.' },
@@ -55,6 +58,8 @@ window.LEARN_TOPICS = [
         pickPart: true,
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 book Domestic Data Entry Operator (code 402, LibreOffice), in our own words. Most are practice questions. The ones marked as CBSE sample paper questions are in Employability Skills.',
+        deepIn: 'learn/it/deep',
+        deep: { '1': 5, '2': 5, '3': 5, '4': 5, '5': 4, '6': 4, '7': 4, '8': 5, '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 5, E: 10 },
         files: ['learn/it/pictures.css', 'learn/it/pictures.js', 'learn/it/writer.js', 'learn/it/calc.js', 'learn/it/base.js', 'learn/it/safety.js', 'learn/employability.js'],
         essentials: [
             '**Styles**: page, paragraph, character, frame, list, table. **F11** opens them.',
@@ -108,6 +113,8 @@ window.LEARN_TOPICS = [
         toons: true,
         unitWord: 'chapter',
         sources: 'Written from the CBSE Class 10 book Early Years Physical Activity Facilitator (code 418), in our own words. Most are practice questions. The ones marked as CBSE sample paper questions are in Employability Skills.',
+        deepIn: 'learn/pat/deep',
+        deep: { '3': 4, '1a': 4, '1b': 4, '1c': 4, '2a': 4, '2b': 4, '4a': 3, '4b': 3, E: 10 },
         files: ['learn/it/pictures.css', 'learn/it/pictures.js', 'learn/pat/pictures.css', 'learn/pat/pictures.js', 'learn/pat/role.js', 'learn/pat/assessment.js', 'learn/pat/play.js', 'learn/employability.js'], // it/pictures.js has the table and the spreadsheet
         essentials: [
             '**Code of conduct**: create, collaborate, respect, etiquette, learn.',
@@ -412,6 +419,8 @@ window.LEARN_TOPICS = [
         toons: true,
         unitWord: 'chapter',
         sources: 'Written from the Tamil Nadu Class 10 Tamil textbook, in our own words, in the order of the newer book with 7 இயல். Read the real lessons and poems too. These are practice questions, not real board questions.',
+        deepIn: 'learn/tamil/deep',
+        deep: { t1a: 4, t1b: 5, t1c: 3, t1d: 4, t1e: 3, t2a: 4, t2b: 4, t2e: 4, t3a: 4, t3b: 4, t3c: 3, t3d: 4, t3e: 5, t3f: 4, t4a: 4, t4b: 4, t4c: 4, t4d: 4, t5b: 4, t5c: 3, t5d: 4, t5e: 4, t6a: 4, t6b: 4, t6d: 4, t6e: 4, t7a: 4, t7b: 4, t7d: 3, t7e: 4 },
         files: ['learn/social/pictures.css', 'learn/social/pictures.js', 'learn/tamil/t1.js', 'learn/tamil/t2.js', 'learn/tamil/t3.js', 'learn/tamil/t4.js', 'learn/tamil/t5.js', 'learn/tamil/t6.js', 'learn/tamil/t7.js'], // pictures.js has the put-in-order picture
         essentials: [
             '**நூல், ஆசிரியர், இயற்பெயர்**: ஒவ்வொரு பாடத்துக்கும் இந்த மூன்றையும் படியுங்கள். (Know the book, the writer and their real name.)',

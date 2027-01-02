@@ -1083,7 +1083,7 @@
     // Everything in a chapter, one page at a time, to read at your own speed. The pages are in <deepIn>/<chapter>.js and load
     // when you open the chapter; learn-data.js says how many each has (deep: { '5': 17 }). A page:
     //   { title, see: a picture, or the number of a lesson step to borrow its picture, read: [bits], tell: [what it's about, [points]] }
-    // tell is what "Every point" lists. link: 'Meaning and devices' also puts a button to this page at the top of the others.
+    // see can be left out. tell is what "Every point" lists. link: 'Meaning and devices' also puts a button to this page at the top of the others.
     // A bit is a paragraph, or one of
     //   ['Think', question, answer]
     //   ['Example', text], ['Careful', text]    ['List', text, item, item, ...]   ['Order', text, step, step, ...]
@@ -1113,7 +1113,7 @@
     function deepHtml(topic, unit) {
         const parts = topic.deeper[unit.id];
         if (!parts) {
-            const src = `${topic.deepIn}/${unit.id}.js`;
+            const src = unit.id === 'E' ? 'learn/employability-deep.js' : `${topic.deepIn}/${unit.id}.js`;
             loadFile(src).then(() => { ui.deep = null; }, () => { ui.deep = { failed: unit.id }; }).then(() => { if (isOpen() && ui.topic === topic.id && ui.unit === unit.id) draw(); });
             return ui.deep?.failed === unit.id ? '<p>This chapter didn\'t load. Check your internet, then pick it again.</p>' : openingHtml;
         }
@@ -1141,9 +1141,10 @@
     }
 
     const BIT_NAMES = { Example: 'For example', Careful: 'Careful', Words: 'Words to know', Lab: 'Try it in the lab', Do: 'Try it yourself', Equation: 'As an equation', Worked: 'Worked example', Proof: 'Proof', Sum: 'Your turn', Check: 'Quick check' };
+    const BIT_NAMES_TA = { Careful: 'கவனம்', Words: 'சொல்லும் பொருளும்', Check: 'ஒரு வினா' };
     const sumOf = ([, q, answer, hint, why, slips]) => ({ q, answer, hint, why, slips });
     function bitHtml(bit, i, d) {
-        const [kind, a, ...rest] = typeof bit === 'string' ? ['Text', bit] : bit;
+        const [kind, a, ...rest] = typeof bit === 'string' ? ['Text', bit] : bit, names = d.topic === 'tamil' ? BIT_NAMES_TA : BIT_NAMES;
         const lines = list => list.map(x => `<li>${bold(x)}</li>`).join('');
         const tries = d.tries[i] || [], answer = rest[1], over = tries.includes(answer);
         const inside = {
@@ -1164,7 +1165,7 @@
                 return `<button type="button" class="learn-option${state}" data-deep-check="${i}" data-option="${k}" ${over || state ? 'disabled' : ''}><span class="learn-letter">${'abcdef'[k]}</span><span>${rich(option)}</span>${state ? `<span class="learn-verdict">${k === answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
             }).join('')}</div><div role="status">${over ? `<p class="learn-note">${bold(rest[2])}</p>` : tries.length ? '<p class="learn-note">Not that one. Have another look at the page, then try again.</p>' : ''}</div>`
         };
-        return `<div class="learn-bit ${kind.toLowerCase()}" data-bit="${i}">${BIT_NAMES[kind] ? `<h4>${BIT_NAMES[kind]}</h4>` : ''}${inside[{ Proof: 'Worked', Do: 'Lab' }[kind] || kind]()}</div>`;
+        return `<div class="learn-bit ${kind.toLowerCase()}" data-bit="${i}">${names[kind] ? `<h4>${names[kind]}</h4>` : ''}${inside[{ Proof: 'Worked', Do: 'Lab' }[kind] || kind]()}</div>`;
     }
 
     function mountDeep(topic) {
