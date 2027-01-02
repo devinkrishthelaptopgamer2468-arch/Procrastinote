@@ -14669,19 +14669,27 @@ body.external-pip-body .pip-header {
     gap: 1rem;
 }
 
-/* Learn deeply: one bit at a time */
+/* Lessons in pages */
 .learn-deep .learn-stops { gap: 3px; }
-#learn-bits { scroll-margin-top: 90px; }
 
 .learn-bit {
     margin: 0 0 1.1rem;
-    padding-left: 1.1rem;
-    border-left: 3px solid var(--hairline-strong);
-    transition: border-color 0.4s;
 }
 
-.learn-bit:last-child { border-left-color: var(--accent); }
-.learn-bit.fresh { animation: learn-in 0.5s var(--ease-out) backwards; --dy: 1; }
+.learn-bit:is(.example, .careful, .lab, .do) {
+    padding-left: 1.1rem;
+    border-left: 3px solid var(--hairline-strong);
+}
+
+.learn-bit.careful { border-left-color: var(--warning, #F5B544); }
+
+/* The question at the bottom, which you can leave out */
+.learn-bit:is(.check, .sum) {
+    margin-top: 1.6rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--hairline);
+}
+
 .learn-bit :is(p, dl, ul, ol, .learn-table) { margin: 0.45rem 0; }
 .learn-bit > :last-child { margin-bottom: 0; }
 
@@ -14693,7 +14701,6 @@ body.external-pip-body .pip-header {
 
 .learn-bit.careful h4 { color: var(--warning, #F5B544); }
 .learn-bit .learn-options { margin: 0.8rem 0; }
-.learn-bit .learn-answer { animation: learn-in 0.5s var(--ease-out) backwards; }
 
 .learn-bit dl {
     display: grid;
@@ -14715,7 +14722,7 @@ body.external-pip-body .pip-header {
 
 .learn-order li { margin: 0.4rem 0; }
 
-/* A worked example or a proof, one line at a time */
+/* A worked example or a proof, line by line */
 .learn-lines { padding: 0; list-style: none; }
 
 .learn-lines li {
@@ -14727,7 +14734,6 @@ body.external-pip-body .pip-header {
 .learn-lines li:first-child { border-radius: 12px 12px 0 0; }
 .learn-lines li:last-child { border-bottom: 0; border-radius: 0 0 12px 12px; }
 .learn-lines li:only-child { border-radius: 12px; }
-.learn-lines li.fresh { animation: learn-in 0.45s var(--ease-out) backwards; --dy: 1; }
 .learn-lines li > span { display: block; font-size: 1.08rem; font-weight: 600; line-height: 1.6; }
 .learn-lines small { display: block; margin-top: 0.15rem; color: var(--text-2); font-size: 0.95rem; line-height: 1.5; }
 .learn-bit .learn-points { font-size: 1.02rem; }
@@ -14739,13 +14745,6 @@ body.external-pip-body .pip-header {
     font-size: 1.15rem;
     font-weight: 600;
     overflow-x: auto;
-}
-
-.learn-said textarea {
-    display: block;
-    width: 100%;
-    margin: 0.7rem 0;
-    resize: vertical;
 }
 
 .learn-all {
@@ -14796,16 +14795,6 @@ body.external-pip-body .pip-header {
 }
 
 .learn-all .known > span { border-color: var(--success); color: var(--success); }
-.learn-all .gap > span { border-color: var(--danger); color: var(--danger); }
-
-.learn-ways.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-@media (max-width: 760px) {
-    .learn-ways.three { gap: 0.5rem; }
-    .learn-ways.three .learn-way { padding: 0.75rem 0.4rem; text-align: center; }
-    .learn-ways.three .learn-way strong { font-size: 0.92rem; }
-    .learn-ways.three .learn-way :is(span, svg) { display: none; }
-}
 
 /* One bar for each step. Tap one to go there */
 .learn-stops {

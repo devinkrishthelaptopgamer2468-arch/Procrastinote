@@ -1,4 +1,4 @@
-// Plays a Learn it lesson like a video: it reads the lines aloud, works the pictures by itself, stops for the
+// Plays a lesson like a video: it reads the lines aloud, works the pictures by itself, stops for the
 // quick check, and ends with the recap. It is made from the same lesson the steps use, so a new chapter gets a video
 // without any extra work. A chapter with recordings (learn/voice) sounds the same everywhere. The others use the
 // voice built into the phone or computer.
@@ -574,7 +574,7 @@
         }
         function finish() {
             const page = show(`<h2>That's the chapter</h2><div class="lvd-after">
-                <button type="button" class="btn primary-btn" data-do="steps">Try it yourself</button>
+                <button type="button" class="btn primary-btn" data-do="steps">Read the chapter</button>
                 ${spec.next ? `<button type="button" class="btn secondary-btn" data-do="following">Next: ${rich(spec.next)}</button>` : ''}
                 <button type="button" class="btn ghost-btn" data-do="again">Watch again</button></div>`, 'title end');
             celebrate(page, 60);

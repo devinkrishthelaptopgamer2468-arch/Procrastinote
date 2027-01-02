@@ -1,4 +1,4 @@
-// The moving pictures in Learn it lessons. A lesson step says which one it wants: see: { kind, ... }
+// The moving pictures in lessons. A lesson step says which one it wants: see: { kind, ... }
 // LearnVisuals.mount(element, spec) draws one. Other files can add kinds with LearnVisuals.add(name, draw).
 // Kinds here:
 //   scene   - atoms (or other round things) that move to new places when you press a button

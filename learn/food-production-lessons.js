@@ -1,4 +1,4 @@
-// Food Production (CBSE Class 10, code 409): Learn it. How this is written is explained in learn-data.js.
+// Food Production (CBSE Class 10, code 409): the lessons. How this is written is explained in learn-data.js.
 LearnAdd('food-production', {
     lessons: {
         '2': {

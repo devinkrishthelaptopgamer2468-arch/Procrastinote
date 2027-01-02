@@ -12,7 +12,7 @@
 //                  answer you type: [question, answer, why, [[a wrong answer, slip kind, what they did], ...]]. What an
 //                  answer can look like is at the top of learn/maths/check.js, which reads it. Ask works the same way
 //       written:   [marks, question, [points], where it's from (or leave out)]
-//       lesson:    { steps, recap }, the Learn it lesson. A step has title, say (short paragraphs), see (a picture,
+//       lesson:    { steps, recap }, which is also what its video shows. A step has title, say (short paragraphs), see (a picture,
 //                  see learn/visuals.js) and ask [question, [four options], which is right, hint after a wrong try, why]
 //   });
 // Maths in any of these: {3|4} is a fraction and √(x + 1) has its root over all of it.
@@ -24,8 +24,8 @@
 // handsOn: true is for Maths: it asks for a pen and paper, its answers are typed, and it has the Fix
 // mistakes tab (learn/maths/slips.js). For written answers you type your working, to have it checked.
 // sixth: true is for the subjects only some people take. The page asks which one is yours and shows only that.
-// deep: the chapters that have a Learn deeply way, with how many parts each has. Their files are in the folder deepIn and
-// load when the chapter is opened (learn.js explains how to write one).
+// deep: the chapters whose lesson is written as pages with everything in them, with how many pages each has. Their files are
+// in the folder deepIn and load when the chapter is opened (learn.js explains how to write one). The others use their steps.
 // pickPart: true lets you pick one part of a subject (each chapter has a part). Put a part's chapters next to each other.
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
@@ -333,10 +333,12 @@ window.LEARN_TOPICS = [
         id: 'english',
         title: 'English',
         about: 'CBSE Class 10. First Flight, Footprints without Feet, grammar and writing, as cartoons.',
+        deepIn: 'learn/english/deep',
+        deep: { f1: 7, f2: 8, f3: 6, f4: 7, f5: 8, f6: 7, v1: 3, v2: 3, v3: 4, v4: 3, v5: 3, v6: 3, v7: 3, v8: 2, v9: 3, v10: 3 },
         films: true,
         unitWord: 'chapter',
         sources: 'The stories are retold in our own words from the NCERT Class 10 books, First Flight and Footprints without Feet. Read the real chapters too. These are practice questions, not real board questions.',
-        files: [
+        files: ['learn/social/pictures.css', 'learn/social/pictures.js', 
             'learn/english/f1.js', 'learn/english/f2.js', 'learn/english/f3.js',
             'learn/english/f4.js', 'learn/english/f5.js', 'learn/english/f6.js', 'learn/english/f7.js', 'learn/english/f8.js', 'learn/english/f9.js',
             'learn/english/v1.js', 'learn/english/v2.js', // the poems
