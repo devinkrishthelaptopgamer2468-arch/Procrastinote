@@ -86,7 +86,7 @@ LearnAdd('science', {
                     'Light enters at the front of the eye, gets focused, and lands on a screen at the back. The screen is the **retina**, and it sends the picture to your brain.',
                     'The picture lands **upside down**, and your brain quietly flips it. Follow the light in.'
                 ],
-                see: { kind: 'cycle', once: true, centre: 'The path of light', button: 'Let light in', items: [{ name: 'Cornea', about: 'the clear front. Most of the bending happens here.' }, { name: 'Pupil', about: 'a hole. The coloured iris around it makes it bigger in the dark.' }, { name: 'Lens', about: 'does the fine focusing.' }, { name: 'Retina', about: 'the screen. Light-sensitive cells turn the image into signals.' }, { name: 'Optic nerve', about: 'takes the signals to your brain, which turns the picture up the right way.' }] },
+                see: { kind: 'real', art: 'eyepath', once: true, centre: 'The path of light', button: 'Let light in', items: [{ name: 'Cornea', about: 'the clear front. Most of the bending happens here.' }, { name: 'Pupil', about: 'a hole. The coloured iris around it makes it bigger in the dark.' }, { name: 'Lens', about: 'does the fine focusing.' }, { name: 'Retina', about: 'the screen. Light-sensitive cells turn the image into signals.' }, { name: 'Optic nerve', about: 'takes the signals to your brain, which turns the picture up the right way.' }] },
                 ask: ['In bright sunlight, the iris makes the pupil', ['Smaller', 'Bigger', 'Blue', 'Disappear'], 0, 'Do you need more light or less?', 'A smaller pupil lets in less light and protects the eye.']
             },
             {
@@ -131,7 +131,7 @@ LearnAdd('science', {
                     'After rain, millions of water drops hang in the air. Each one does what the prism did, with one extra trick: the light **bounces inside** and comes back towards you.',
                     'That is why you only see a rainbow with the **Sun behind you**.'
                 ],
-                see: { kind: 'cycle', once: true, centre: 'Inside one raindrop', button: 'Send in sunlight', items: [{ name: 'Goes in', about: 'light slows down and bends: refraction.' }, { name: 'Splits', about: 'each colour bends by a different amount: dispersion.' }, { name: 'Bounces', about: 'it reflects off the back of the drop: internal reflection.' }, { name: 'Comes out', about: 'it bends once more and travels to your eye.' }] },
+                see: { kind: 'real', art: 'raindrop', once: true, centre: 'Inside one raindrop', button: 'Send in sunlight', items: [{ name: 'Goes in', about: 'light slows down and bends: refraction.' }, { name: 'Splits', about: 'each colour bends by a different amount: dispersion.' }, { name: 'Bounces', about: 'it reflects off the back of the drop: internal reflection.' }, { name: 'Comes out', about: 'it bends once more and travels to your eye.' }] },
                 ask: ['It is evening and the Sun is in the west. Where do you look for a rainbow?', ['West', 'Straight up', 'East', 'Down'], 2, 'The Sun must be behind you.', 'With your back to the Sun in the west, you face east.']
             },
             {
@@ -149,7 +149,7 @@ LearnAdd('science', {
                     'Sunlight has every colour. As it passes through air, tiny particles knock some of it sideways: **scattering**. Small particles scatter **blue** far more than red.',
                     'So blue light reaches your eye from all over the sky, while red goes nearly straight through.'
                 ],
-                see: { kind: 'scene', label: 'Blue light scattered by air while red goes straight', button: 'Shine through air', before: 'Sunlight arrives with all its colours together.', after: 'Blue was scattered all over the sky. Red went almost straight on. That is why red is used for danger lights.', atoms: [{ s: 'Sun', x: 100, y: 110, x2: 100, y2: 110, r: 36, c: '#FFD84D' }, ...[[165, 80, 250, 45], [185, 104, 330, 178], [165, 128, 400, 40], [205, 84, 470, 172], [205, 136, 240, 165]].map(([x, y, x2, y2]) => ({ s: '', x, y, x2, y2, r: 12, c: '#4F8FF0' })), ...[[185, 78, 440, 96], [185, 130, 485, 112], [210, 110, 510, 100]].map(([x, y, x2, y2]) => ({ s: '', x, y, x2, y2, r: 12, c: '#E5484D' }))] },
+                see: { kind: 'real', art: 'sky', label: 'Sunlight going through the air', button: 'Shine through air', before: 'Sunlight arrives with all its colours together, so it looks white.', after: 'Tiny bits of air scatter blue light all over the sky, and some reaches your eyes. Red goes almost straight on. That is why red is used for danger lights.' },
                 ask: ['Why are danger lights red?', ['Red is cheap', 'Red is scattered most', 'Red looks scary', 'Red is scattered least, so it is seen from far'], 3, 'Which colour went straight on?', 'It gets through fog and smoke without being scattered away.']
             }
         ],

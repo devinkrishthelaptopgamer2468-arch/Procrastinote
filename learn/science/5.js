@@ -104,7 +104,7 @@ LearnAdd('science', {
                     'You are asleep and perfectly still. Are you doing nothing? Your heart beats, you breathe, and your cells repair themselves. Stop those and you would die.',
                     'These jobs are the **life processes**, and each one leads to the next.'
                 ],
-                see: { kind: 'cycle', centre: 'Staying alive', button: 'Follow the food', items: [{ name: 'Nutrition', about: 'take in food, for energy and building material.' }, { name: 'Respiration', about: 'break that food down in the cells to release its energy.' }, { name: 'Transport', about: 'carry food and oxygen to every cell.' }, { name: 'Excretion', about: 'take the waste away and get rid of it.' }] },
+                see: { kind: 'real', art: 'body', centre: 'Staying alive', button: 'Follow the food', items: [{ name: 'Nutrition', about: 'take in food, for energy and building material.' }, { name: 'Respiration', about: 'break that food down in the cells to release its energy.' }, { name: 'Transport', about: 'carry food and oxygen to every cell.' }, { name: 'Excretion', about: 'take the waste away and get rid of it.' }] },
                 ask: ['Which life process releases energy from food?', ['Excretion', 'Respiration', 'Transportation', 'Nutrition'], 1, 'Eating brings food in, but something else unlocks its energy.', 'Respiration breaks food down inside cells and releases energy.']
             },
             {
@@ -113,7 +113,7 @@ LearnAdd('science', {
                     'A plant takes **carbon dioxide** from the air and **water** from the soil. With **sunlight** caught by green **chlorophyll**, it turns them into sugar. The leftover is oxygen, the very stuff you breathe.',
                     'It happens in three moves.'
                 ],
-                see: { kind: 'flow', begin: 'Tap each move, from the top.', rows: [{ items: [{ name: '1. Catch light', about: 'chlorophyll absorbs energy from sunlight.' }] }, { arrow: 'use that energy', items: [{ name: '2. Split water', about: 'water breaks into hydrogen and oxygen. The oxygen floats away.' }] }, { arrow: 'use the hydrogen', items: [{ name: '3. Build sugar', about: 'hydrogen joins with carbon dioxide and makes glucose. Extra glucose is stored as starch.' }] }] },
+                see: { kind: 'real', art: 'leafcell', begin: 'Tap each move, from the top.', button: 'Watch all three',  once: true, items: [{ name: '1. Catch light', about: 'chlorophyll absorbs energy from sunlight.' }, { name: '2. Split water', about: 'water breaks into hydrogen and oxygen. The oxygen floats away.' }, { name: '3. Build sugar', about: 'hydrogen joins with carbon dioxide and makes glucose. Extra glucose is stored as starch.' }] },
                 ask: ['Where does the oxygen that plants release come from?', ['Carbon dioxide', 'Sunlight', 'Soil', 'Water'], 3, 'What was split in move 2?', 'Splitting water gives hydrogen for sugar, and oxygen that is let out.']
             },
             {
@@ -122,7 +122,7 @@ LearnAdd('science', {
                     'Carbon dioxide enters through tiny pores called **stomata**. But an open door also lets water escape, so the plant shuts it when it can.',
                     'Two **guard cells** do the work. Full of water, they bend apart and open the pore. Empty, they go limp and close it.'
                 ],
-                see: { kind: 'scene', label: 'Guard cells opening a stoma', button: 'Fill them with water', before: 'The guard cells are limp and touching. The pore is closed, so water is saved.', after: 'Swollen with water, they have bent apart. Carbon dioxide can get in.', atoms: [{ s: 'guard', x: 262, y: 110, x2: 212, y2: 110, r: 38, k2: 1.35, c: '#A7D98B', c2: '#7CC653' }, { s: 'guard', x: 338, y: 110, x2: 388, y2: 110, r: 38, k2: 1.35, c: '#A7D98B', c2: '#7CC653' }, { s: 'CO₂', x: 300, y: 36, x2: 300, y2: 88, r: 14, c: '#D5DBE5' }, { s: 'CO₂', x: 420, y: 40, x2: 300, y2: 134, r: 14, c: '#D5DBE5' }] },
+                see: { kind: 'real', art: 'stoma', label: 'Two guard cells around a pore in a leaf', button: 'Fill them with water', before: 'The guard cells are limp and touching. The pore is closed, so water is saved.', after: 'Water went in, and the swollen cells bent apart. Carbon dioxide can get in through the pore.' },
                 ask: ['On a hot dry afternoon, a plant is likely to', ['Close its stomata', 'Open them wider', 'Grow new ones', 'Turn blue'], 0, 'What does it lose through open pores?', 'Closing them saves water.']
             },
             {
@@ -131,7 +131,7 @@ LearnAdd('science', {
                     'Eat a roti with dal and a little ghee. It holds **starch, protein and fat**, and each is digested in a different place.',
                     'Send it down and watch where each one is dealt with.'
                 ],
-                see: { kind: 'cycle', once: true, centre: 'Digestion', button: 'Swallow', items: [{ name: 'Mouth', about: 'amylase in saliva starts on the starch. That is why roti tastes sweet if you chew it for long.' }, { name: 'Food pipe', about: 'muscles squeeze it along in waves: peristalsis.' }, { name: 'Stomach', about: 'acid kills germs, and pepsin starts on the protein. Mucus protects the stomach itself.' }, { name: 'Small intestine', about: 'bile and pancreatic juice finish everything, including fat. The food is absorbed here.' }, { name: 'Large intestine', about: 'takes back water. What is left leaves the body.' }] },
+                see: { kind: 'real', art: 'gut', once: true, centre: 'Digestion', button: 'Swallow', items: [{ name: 'Mouth', about: 'amylase in saliva starts on the starch. That is why roti tastes sweet if you chew it for long.' }, { name: 'Food pipe', about: 'muscles squeeze it along in waves: peristalsis.' }, { name: 'Stomach', about: 'acid kills germs, and pepsin starts on the protein. Mucus protects the stomach itself.' }, { name: 'Small intestine', about: 'bile and pancreatic juice finish everything, including fat. The food is absorbed here.' }, { name: 'Large intestine', about: 'takes back water. What is left leaves the body.' }] },
                 ask: ['Where is digestion completed?', ['Stomach', 'Mouth', 'Small intestine', 'Large intestine'], 2, 'Where did bile and pancreatic juice arrive?', 'Carbohydrates, proteins and fats are all fully digested in the small intestine.']
             },
             {
@@ -146,7 +146,7 @@ LearnAdd('science', {
                     'Inside a cell, glucose is always cut in half first, giving **pyruvate**. What happens next depends on **oxygen**.',
                     'With enough oxygen you get the most energy. That energy is packed into **ATP**, which the cell spends like money.'
                 ],
-                see: { kind: 'tube', label: 'How much oxygen is there?', colour: '#FFF3C9', start: 'Pyruvate, ready to be broken down.', options: [{ label: 'Plenty (mitochondria)', colour: '#FFC98A', bubbles: true, temp: 'up', caption: 'Carbon dioxide, water, and lots of energy. This is aerobic respiration.' }, { label: 'Too little (muscle)', colour: '#F2B8B8', temp: 'down', caption: 'Lactic acid and a little energy. That is what gives you cramps in a sprint.' }, { label: 'None (yeast)', colour: '#E9E2C6', bubbles: true, temp: 'down', caption: 'Ethanol, carbon dioxide and a little energy. The gas makes bread rise.' }] },
+                see: { kind: 'real', art: 'energy', label: 'Three ways pyruvate is broken down', begin: 'Glucose is cut into two pyruvates. How much oxygen is there now? Tap one.', items: [{ name: 'Plenty of oxygen', about: 'in the mitochondria you get carbon dioxide, water and lots of energy. This is aerobic respiration.' }, { name: 'Too little', about: 'a muscle in a fast sprint makes lactic acid and a little energy. That is what gives you cramps.' }, { name: 'None at all', about: 'yeast makes ethanol, carbon dioxide and a little energy. The gas makes bread rise.' }] },
                 ask: ['Your legs cramp after a fast run because of', ['Ethanol', 'Carbon dioxide', 'Glucose', 'Lactic acid'], 3, 'Your muscles ran short of oxygen.', 'With too little oxygen, muscles make lactic acid.']
             },
             {
@@ -155,7 +155,7 @@ LearnAdd('science', {
                     'Your lungs end in millions of tiny balloons, the **alveoli**. Each has a wall one cell thick, wrapped in blood capillaries.',
                     'Oxygen slips into the blood, and carbon dioxide slips out. Nothing pushes them. Each one just moves to where there is less of it.'
                 ],
-                see: { kind: 'scene', label: 'Gases trading places in an alveolus', button: 'Breathe in', before: 'Left: air in the alveolus, full of oxygen. Right: tired blood, full of carbon dioxide.', after: 'They swapped. Haemoglobin picked up the oxygen, and you breathe out the carbon dioxide.', atoms: [[130, 60, 420, 60], [200, 110, 480, 110], [130, 160, 420, 160]].map(([x, y, x2, y2]) => ({ s: 'O₂', x, y, x2, y2, r: 22, c: '#FF9A9A' })).concat([[420, 60, 130, 60], [480, 110, 200, 110], [420, 160, 130, 160]].map(([x, y, x2, y2]) => ({ s: 'CO₂', x, y: y + 6, x2, y2: y2 + 6, r: 22, c: '#C9D1DC' }))) },
+                see: { kind: 'real', art: 'alveoli', label: 'One alveolus wrapped in a blood capillary', button: 'Breathe in', before: 'One tiny air sac at the end of your lungs. The air in it is full of oxygen. The blood around it is full of carbon dioxide.', after: 'Oxygen crossed the thin wall into the blood, and carbon dioxide crossed into the sac. You breathe it out. Haemoglobin in the red cells carries the oxygen away.' },
                 ask: ['What helps alveoli do their job?', ['Thin walls and a huge surface', 'Thick walls', 'Being filled with water', 'Being very few'], 0, 'What would make it easy for gases to cross?', 'Thin walls and a huge surface mean fast exchange.']
             },
             {
@@ -164,13 +164,13 @@ LearnAdd('science', {
                     'Blood that comes back from your body is short of oxygen. The heart sends it to the lungs first, then pumps it out again. So in one full trip, blood passes the heart **twice**: **double circulation**.',
                     'Remember the direction: **right to lungs, left to body**.'
                 ],
-                see: { kind: 'cycle', centre: 'Double circulation', button: 'Pump', items: [{ name: 'Right atrium', about: 'collects blood from the body. It has little oxygen.' }, { name: 'Right ventricle', about: 'pumps it to the lungs.' }, { name: 'Lungs', about: 'oxygen in, carbon dioxide out.' }, { name: 'Left atrium', about: 'collects the fresh, oxygen-rich blood.' }, { name: 'Left ventricle', about: 'has the thickest wall, because it pumps to the whole body.' }, { name: 'Body', about: 'cells take the oxygen, and the blood heads back.' }] },
+                see: { kind: 'real', art: 'heart', centre: 'Double circulation', button: 'Pump', items: [{ name: 'Right atrium', about: 'collects blood from the body. It has little oxygen.' }, { name: 'Right ventricle', about: 'pumps it to the lungs.' }, { name: 'Lungs', about: 'oxygen in, carbon dioxide out.' }, { name: 'Left atrium', about: 'collects the fresh, oxygen-rich blood.' }, { name: 'Left ventricle', about: 'has the thickest wall, because it pumps to the whole body.' }, { name: 'Body', about: 'cells take the oxygen, and the blood heads back.' }] },
                 ask: ['Why are the two sides of the heart kept apart?', ['To slow the blood', 'To make it louder', 'So oxygen-rich and oxygen-poor blood don\'t mix', 'To save space'], 2, 'What is different about the blood on each side?', 'Keeping them apart means the body always gets blood with plenty of oxygen.']
             },
             {
                 title: 'Three kinds of pipe',
                 say: ['Blood travels in **arteries**, **veins** and **capillaries**. Each is built for its job, so if you know the job, you can guess the structure.'],
-                see: { kind: 'sort', groups: ['Artery', 'Vein', 'Capillary'], items: [['Carries blood away from the heart', 0, 'Artery and away both start with A.'], ['Has valves', 1, 'Pressure is low, so valves stop backflow.'], ['Wall just one cell thick', 2, 'Thin enough for oxygen and food to pass through.'], ['Thick, elastic wall', 0, 'It has to take the high pressure from the heart.'], ['Brings blood back to the heart', 1, 'The return journey.'], ['Reaches every cell', 2, 'They are tiny and everywhere.']], done: 'Heart → artery → capillary → vein → heart.' },
+                see: { kind: 'sort', art: 'vessels', groups: ['Artery', 'Vein', 'Capillary'], items: [['Carries blood away from the heart', 0, 'Artery and away both start with A.'], ['Has valves', 1, 'Pressure is low, so valves stop backflow.'], ['Wall just one cell thick', 2, 'Thin enough for oxygen and food to pass through.'], ['Thick, elastic wall', 0, 'It has to take the high pressure from the heart.'], ['Brings blood back to the heart', 1, 'The return journey.'], ['Reaches every cell', 2, 'They are tiny and everywhere.']], done: 'Heart → artery → capillary → vein → heart.' },
                 ask: ['Why does an artery need a thick wall?', ['Blood is cold', 'Blood leaves the heart at high pressure', 'It carries food', 'It has valves'], 1, 'What is happening right outside the heart?', 'Each heartbeat pushes hard, so the wall must be strong and elastic.']
             },
             {
@@ -179,7 +179,7 @@ LearnAdd('science', {
                     'A tree has no heart, so how does water climb 30 metres? As water evaporates from the leaves, it **pulls** the water behind it, like sucking on a straw. This is **transpiration pull**, and it works in the **xylem**.',
                     'Food made in the leaves travels in the **phloem**, up or down, and that costs energy.'
                 ],
-                see: { kind: 'sort', groups: ['Xylem', 'Phloem'], items: [['Carries water', 0, 'Up from the roots.'], ['Carries food', 1, 'From the leaves.'], ['Moves things both ways', 1, 'To roots, fruits and buds.'], ['Works by transpiration pull', 0, 'The leaves do the pulling.'], ['Uses energy from ATP', 1, 'Loading sugar costs energy.'], ['Carries minerals', 0, 'Dissolved in the water.']], done: 'To remember: xylem goes up with water, and phloem carries food.' },
+                see: { kind: 'sort', art: 'tree', groups: ['Xylem', 'Phloem'], items: [['Carries water', 0, 'Up from the roots.'], ['Carries food', 1, 'From the leaves.'], ['Moves things both ways', 1, 'To roots, fruits and buds.'], ['Works by transpiration pull', 0, 'The leaves do the pulling.'], ['Uses energy from ATP', 1, 'Loading sugar costs energy.'], ['Carries minerals', 0, 'Dissolved in the water.']], done: 'To remember: xylem goes up with water, and phloem carries food.' },
                 ask: ['On a windy, sunny day, a plant\'s xylem moves water', ['Slower', 'Not at all', 'Downwards', 'Faster'], 3, 'What does wind do to water in the leaves?', 'More evaporation from the leaves means a stronger pull.']
             },
             {
@@ -188,7 +188,7 @@ LearnAdd('science', {
                     'Your kidneys have about a million tiny filters each, the **nephrons**. They do something surprising. They let almost everything small out of the blood, then **take back what you need**.',
                     'Watch what gets rescued.'
                 ],
-                see: { kind: 'scene', label: 'A nephron taking back what is useful', button: 'Take back the good', before: 'Filtered out of the blood: glucose (G), water (W) and urea (U), all mixed.', after: 'Glucose and most of the water went back to the blood on the left. Urea and a little water became urine.', atoms: [['G', 260, 60, 120, 60], ['W', 330, 70, 180, 95], ['U', 290, 110, 440, 80], ['W', 240, 130, 110, 130], ['G', 350, 140, 170, 165], ['U', 300, 165, 480, 140], ['W', 380, 105, 430, 150]].map(([s, x, y, x2, y2]) => ({ s, x, y, x2, y2, r: 21, c: { G: '#FFC53D', W: '#7FC4FF', U: '#C7A3E8' }[s] })) },
+                see: { kind: 'real', art: 'nephron', label: 'A nephron and the blood vessel next to it', button: 'Take back the good', before: 'Filtered out of the blood into the tubule: glucose (G), water (W) and urea (U), all mixed.', after: 'Glucose and most of the water went back into the blood vessel beside the tubule. Urea and a little water go on as urine.' },
                 ask: ['A healthy person\'s urine has no glucose because it is', ['Never filtered', 'Reabsorbed into the blood', 'Turned into urea', 'Stored in the bladder'], 1, 'Where did the G circles go?', 'It is filtered out, then taken back in the tubule.']
             }
         ],

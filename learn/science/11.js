@@ -84,7 +84,7 @@ LearnAdd('science', {
                     'A metal is full of loose **electrons**, wandering about. Connect a battery and they all start drifting one way. That flow is **current**.',
                     'Current is counted like traffic: how much charge passes in one second. **I = Q ÷ t**, in **amperes**.'
                 ],
-                see: { kind: 'scene', label: 'Electrons in a wire', button: 'Connect the battery', before: 'No battery: the electrons are not going anywhere. No current.', after: 'They all moved the same way, towards the + end. That is a current.', atoms: [[90, 60], [180, 90], [270, 55], [360, 95], [130, 150], [220, 160], [310, 140]].map(([x, y]) => ({ s: 'e⁻', x, y, x2: x + 130, y2: y, r: 17, c: '#FFD84D' })) },
+                see: { kind: 'real', art: 'wire', label: 'Electrons inside a copper wire', button: 'Connect the battery', before: 'No battery: the electrons only jiggle about. They aren\'t going anywhere, so there is no current.', after: 'They all drift the same way, towards the + end. That is a current, and the bulb lights up.' },
                 ask: ['10 coulombs pass a point in 5 seconds. The current is', ['50 A', '0.5 A', '2 A', '15 A'], 2, 'How much passes each second?', 'I = Q ÷ t = 10 ÷ 5 = 2 A.']
             },
             {

@@ -136,8 +136,6 @@ let defaultState = {
     classFollow: {}, // { classId: true }: class homework is added to your homework automatically
     classTimetableImported: {}, // { classId: timetable_updated_at of the class timetable you imported }
     classHomeworkAdded: {}, // { classHomeworkId: classId }: already added once, so finished homework doesn't return
-    groqKeyEnc: null, // encrypted Groq key (see "Groq key protection")
-    groqKeyHint: '', // last 4 characters, to recognise which key is saved
     emailjs: {
         publicKey: '',
         serviceId: '',
@@ -187,9 +185,10 @@ function saveState() {
                 classFollow: appState.classFollow || {},
                 classTimetableImported: appState.classTimetableImported || {},
                 classHomeworkAdded: appState.classHomeworkAdded || {},
-                groqKeyEnc: appState.groqKeyEnc || null,
-                groqKeyHint: appState.groqKeyHint || '',
-                groqKey: appState.groqKey || undefined, // old readable key, kept only until it's encrypted
+                // Older versions kept the Groq key in here; only until moveOldGroqKey has moved it
+                groqKeyEnc: appState.groqKeyEnc || undefined,
+                groqKeyHint: appState.groqKeyHint || undefined,
+                groqKey: appState.groqKey || undefined,
                 emailjs: appState.emailjs
             }
         };
@@ -3277,6 +3276,7 @@ function forgetAccountHere() {
         localStorage.setItem(USERS_KEY, JSON.stringify(allUsers));
     } catch (e) { /* storage full: the account is still removed from the list in memory */ }
     localStorage.removeItem(SESSION_KEY);
+    try { storeGroqRecord(email); } catch (e) { /* storage full: nobody can read it without the account */ }
     groqKeyCache = null;
     appState = JSON.parse(JSON.stringify(defaultState));
     checkAuth();
@@ -5785,7 +5785,7 @@ function checkAuth() {
         document.getElementById('login-overlay').style.display = 'none';
         document.getElementById('main-app').style.display = 'flex';
 
-        protectLegacyGroqKey();
+        moveOldGroqKey();
 
         // Greeting and the name in the phone menu
         const firstName = appState.user.name.split(' ')[0];
@@ -7423,8 +7423,30 @@ function addMessage(text, isBot = true, report = null) {
 // The key is encrypted (AES-GCM) with a browser-generated key that can never be exported,
 // kept in this browser's IndexedDB. Saved data only holds the encrypted form, the page
 // never displays the key again, and it is only ever sent to api.groq.com.
+// It has its own place in storage, apart from the planner: every open tab saves its whole copy of
+// the planner, so a key kept in there was wiped by any tab opened before the key was added.
 const SECRET_DB_NAME = 'procrastinote-secrets';
-let groqKeyCache = null; // { email, key }: decrypted key for the logged-in user, in memory only
+const GROQ_KEYS_KEY = 'procrastinote_groq_keys'; // { email: { box (encrypted), hint (last 4 characters) } }
+let groqKeyCache = null; // { email, lock, key }: decrypted key for the logged-in user, in memory only
+
+function groqRecords() {
+    try { return JSON.parse(localStorage.getItem(GROQ_KEYS_KEY)) || {}; } catch (e) { return {}; }
+}
+
+function savedGroqRecord() {
+    return (appState.user?.email && groqRecords()[appState.user.email.toLowerCase()]) || null;
+}
+
+// record: null when the person removed their key, left out to forget the account
+function storeGroqRecord(email, record) {
+    const all = groqRecords();
+    if (record === undefined) delete all[email];
+    else all[email] = record;
+    localStorage.setItem(GROQ_KEYS_KEY, JSON.stringify(all));
+}
+
+// A key added or removed in another tab counts here straight away
+window.addEventListener('storage', e => { if (e.key === GROQ_KEYS_KEY) renderGroqKeyStatus(); });
 
 function openSecretDb() {
     return new Promise((resolve, reject) => {
@@ -7480,27 +7502,28 @@ async function decryptSecret(box, email) {
 // Save (string) or remove (empty) the logged-in user's Groq key
 async function setGroqKey(plain) {
     const email = appState.user.email.toLowerCase();
-    if (!plain) {
-        appState.groqKeyEnc = null;
-        appState.groqKeyHint = '';
-        groqKeyCache = null;
-    } else {
-        appState.groqKeyEnc = await encryptSecret(plain, email);
-        appState.groqKeyHint = plain.slice(-4);
-        groqKeyCache = { email, key: plain };
-    }
-    delete appState.groqKey; // never keep the readable copy
+    storeGroqRecord(email, plain ? { box: await encryptSecret(plain, email), hint: plain.slice(-4) } : null);
+    groqKeyCache = null;
+    forgetOldGroqKey();
+}
+
+// The places older versions kept the key in
+function forgetOldGroqKey() {
+    delete appState.groqKey;
+    delete appState.groqKeyEnc;
+    delete appState.groqKeyHint;
     saveState();
 }
 
 async function getGroqKey() {
     if (!appState.user) return '';
     const email = appState.user.email.toLowerCase();
-    if (groqKeyCache?.email === email) return groqKeyCache.key;
-    if (!appState.groqKeyEnc) return '';
+    const box = savedGroqRecord()?.box || appState.groqKeyEnc;
+    if (!box) return '';
+    if (groqKeyCache?.email === email && groqKeyCache.lock === box.data) return groqKeyCache.key;
     try {
-        const key = await decryptSecret(appState.groqKeyEnc, email);
-        groqKeyCache = { email, key };
+        const key = await decryptSecret(box, email);
+        groqKeyCache = { email, lock: box.data, key };
         return key;
     } catch (e) {
         // Browser data was cleared, so the lock is gone: the saved key can't be read anymore
@@ -7508,26 +7531,31 @@ async function getGroqKey() {
     }
 }
 
-// Older versions saved the key as readable text; encrypt it once
-async function protectLegacyGroqKey() {
-    if (!appState.user || !appState.groqKey) return;
+// Older versions saved the key with the planner, and before that as readable text: move it once
+async function moveOldGroqKey() {
+    if (!appState.user || !(appState.groqKey || appState.groqKeyEnc)) return;
+    const email = appState.user.email.toLowerCase();
     try {
-        await setGroqKey(appState.groqKey);
+        if (email in groqRecords()) forgetOldGroqKey(); // already moved, changed or removed since
+        else if (appState.groqKeyEnc) {
+            storeGroqRecord(email, { box: appState.groqKeyEnc, hint: appState.groqKeyHint || '' });
+            forgetOldGroqKey();
+        } else await setGroqKey(appState.groqKey);
     } catch (e) {
-        console.error('Could not encrypt the saved Groq key:', e.message);
+        console.error('Could not move the saved Groq key:', e.message);
     }
 }
 
 function renderGroqKeyStatus() {
     const status = document.getElementById('groq-key-status');
     const removeBtn = document.getElementById('btn-remove-ai-key');
-    const saved = !!(appState.groqKeyEnc || appState.groqKey);
+    const record = savedGroqRecord(), saved = !!(record || appState.groqKeyEnc || appState.groqKey);
     // The setup guide in the AI chat is only needed until a key is saved
     const guide = document.getElementById('ai-key-guide');
     if (guide) guide.hidden = saved || !!window.Classes?.hasAiKey?.();
     if (!status) return;
     status.innerText = saved
-        ? `A key is saved on this device${appState.groqKeyHint ? ` (ends in ••••${appState.groqKeyHint})` : ''}. It's encrypted and won't be shown again.`
+        ? `A key is saved on this device${record?.hint ? ` (ends in ••••${record.hint})` : ''}. It's encrypted and won't be shown again.`
         : 'No key saved.';
     if (removeBtn) removeBtn.style.display = saved ? '' : 'none';
 }

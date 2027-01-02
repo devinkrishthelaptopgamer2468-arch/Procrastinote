@@ -104,7 +104,7 @@ LearnAdd('science', {
                     'You are mostly carbon. So are petrol, sugar, paper and plastic. How can one element do so much?',
                     'Carbon has **4 electrons** in its outer shell and wants **8**. Giving away 4 is too hard, and so is taking 4. So it does something else: it **shares**.'
                 ],
-                see: { kind: 'scene', label: 'Carbon sharing electrons with four hydrogen atoms', button: 'Share electrons', before: 'Carbon needs 4 more electrons. Each hydrogen needs just 1.', after: 'Methane, CH₄. Each overlap is one shared pair: a covalent bond. Now everyone is satisfied.', atoms: [{ s: 'C', x: 300, y: 110, x2: 300, y2: 110, r: 36 }, { s: 'H', x: 140, y: 50, x2: 300, y2: 58, r: 22 }, { s: 'H', x: 460, y: 50, x2: 352, y2: 110, r: 22 }, { s: 'H', x: 140, y: 170, x2: 248, y2: 110, r: 22 }, { s: 'H', x: 460, y: 170, x2: 300, y2: 162, r: 22 }] },
+                see: { kind: 'dots', label: 'Electron dot structure of methane: carbon sharing a pair of electrons with each of four hydrogen atoms', button: 'Share electrons', before: 'Only the outer electrons are shown. Carbon has 4 and needs 8. Each hydrogen has 1 and needs 2.', after: 'Methane, CH₄. Each overlap holds one shared pair: a covalent bond. Count them: carbon now has 8, and every hydrogen has 2.', atoms: [['C', 0, 0, 0, 0], ['H', 0, -98, 0, -58], ['H', 98, 0, 58, 0], ['H', 0, 98, 0, 58], ['H', -98, 0, -58, 0]], bonds: [[0, 1], [0, 2], [0, 3], [0, 4]] },
                 ask: ['How many bonds does a carbon atom usually make?', ['2', '3', '4', '8'], 2, 'How many electrons was it missing?', 'It needs 4 more electrons, so it shares 4 pairs.']
             },
             {
@@ -113,7 +113,7 @@ LearnAdd('science', {
                     'Hydrogen atoms share **one** pair: a single bond. Oxygen needs 2 more electrons, so two oxygens share **two** pairs. Nitrogen needs 3, so they share **three**.',
                     'There are no ions here, so covalent compounds usually **don\'t conduct**. They also melt and boil easily.'
                 ],
-                see: { kind: 'flow', begin: 'Tap each molecule.', rows: [{ items: [{ name: 'H–H', formula: 'single', about: 'hydrogen. Each needs 1, so they share 1 pair.' }, { name: 'O=O', formula: 'double', about: 'oxygen. Each needs 2, so they share 2 pairs.' }, { name: 'N≡N', formula: 'triple', about: 'nitrogen. Each needs 3, so they share 3 pairs. This is a very strong bond.' }] }] },
+                see: { kind: 'dots', label: 'Pick a molecule', begin: 'Tap each molecule and watch the electrons. Only the outer ones are shown.', molecules: [{ name: 'Hydrogen, H₂', label: 'Electron dot structure of hydrogen: one shared pair', shell: { H: 40 }, atoms: [['H', -68, 0, -29, 0, 'dot'], ['H', 68, 0, 29, 0]], bonds: [[0, 1, 1]], before: 'Each hydrogen has 1 electron and needs 2.', after: 'They share 1 pair: a single bond, H–H. Now each one has 2.' }, { name: 'Oxygen, O₂', label: 'Electron dot structure of oxygen: two shared pairs', atoms: [['O', -78, 0, -37, 0], ['O', 78, 0, 37, 0, 'cross']], bonds: [[0, 1, 2]], before: 'Each oxygen has 6 outer electrons and needs 2 more.', after: 'They share 2 pairs: a double bond, O=O. Count all the ones touching one oxygen: 8.' }, { name: 'Nitrogen, N₂', label: 'Electron dot structure of nitrogen: three shared pairs', atoms: [['N', -78, 0, -37, 0], ['N', 78, 0, 37, 0, 'cross']], bonds: [[0, 1, 3]], before: 'Each nitrogen has 5 outer electrons and needs 3 more.', after: 'They share 3 pairs: a triple bond, N≡N. Each one has 8 now, and this bond is very strong.' }] },
                 ask: ['Chlorine has 7 outer electrons. Two chlorine atoms join with a', ['Single bond', 'Double bond', 'Triple bond', 'Ionic bond'], 0, 'How many does each one still need?', 'Each needs just 1, so they share one pair.']
             },
             {
@@ -122,7 +122,7 @@ LearnAdd('science', {
                     'Carbon\'s real superpower is joining **to itself**, again and again. This is **catenation**.',
                     'It can make long chains, branches or closed rings. Take four carbons: they can sit in a line or in a branch. Same formula, different shape. Those are **isomers**.'
                 ],
-                see: { kind: 'scene', label: 'Four carbon atoms rearranged', button: 'Rearrange them', before: 'Butane, C₄H₁₀: four carbons in a line. (Hydrogens are not shown.)', after: 'Still C₄H₁₀, but branched: 2-methylpropane. Butane has exactly these two isomers.', atoms: [[180, 110, 220, 134], [260, 110, 300, 134], [340, 110, 380, 134], [420, 110, 300, 62]].map(([x, y, x2, y2]) => ({ s: 'C', x, y, x2, y2, r: 40, c: '#B8C0CC' })) },
+                see: { kind: 'dots', label: 'Electron dot structures of butane and 2-methylpropane', button: 'Rearrange them', back: 'Back to a line', before: 'Butane, C₄H₁₀: four carbons in a line. Every overlap is a shared pair.', after: 'Still C₄H₁₀, but branched: 2-methylpropane. Every carbon still has 4 shared pairs. Butane has exactly these two isomers.', shell: { C: 42, H: 15 }, atoms: [['C', -108, 0, -72, 20], ['C', -36, 0, 0, 20], ['C', 36, 0, 72, 20], ['C', 108, 0, 0, -52], ['H', -154, 0, -118, 20], ['H', -108, -46, -72, -26], ['H', -108, 46, -72, 66], ['H', -36, -46, -46, -52], ['H', -36, 46, 0, 66], ['H', 36, -46, 72, -26], ['H', 36, 46, 72, 66], ['H', 108, -46, 0, -98], ['H', 108, 46, 118, 20], ['H', 154, 0, 46, -52]], from: [[0, 1], [1, 2], [2, 3], [0, 4], [0, 5], [0, 6], [1, 7], [1, 8], [2, 9], [2, 10], [3, 11], [3, 12], [3, 13]], bonds: [[0, 1], [1, 2], [1, 3], [0, 4], [0, 5], [0, 6], [1, 8], [2, 9], [2, 10], [2, 12], [3, 7], [3, 11], [3, 13]] },
                 ask: ['Isomers have the same', ['Shape', 'Structure', 'Name', 'Molecular formula'], 3, 'What stayed the same when the carbons moved?', 'Same atoms, so the same formula, but joined differently.']
             },
             {
@@ -158,7 +158,7 @@ LearnAdd('science', {
                     'An unsaturated molecule has room, so new atoms can simply **add** on. With a nickel catalyst, hydrogen adds to oil and makes solid ghee.',
                     'A saturated one is full. A new atom can only get in if another leaves: that is **substitution**. Watch chlorine do it in sunlight.'
                 ],
-                see: { kind: 'scene', label: 'Chlorine taking the place of a hydrogen in methane', button: 'Shine sunlight on it', before: 'Methane, CH₄, next to a chlorine molecule, Cl₂.', after: 'One Cl took hydrogen\'s place: CH₃Cl. The hydrogen left with the other Cl as HCl.', atoms: [['C', 190, 110, 190, 110], ['H', 190, 70, 190, 70], ['H', 150, 110, 150, 110], ['H', 190, 150, 190, 150], ['H', 230, 110, 412, 110], ['Cl', 370, 110, 236, 110], ['Cl', 416, 110, 452, 110]] },
+                see: { kind: 'dots', label: 'Electron dot structures: chlorine taking the place of a hydrogen in methane', button: 'Shine sunlight on it', back: 'Start again', before: 'Methane, CH₄, next to a chlorine molecule, Cl₂. All of them are already sharing pairs.', after: 'One Cl took hydrogen\'s place and shares a pair with carbon: CH₃Cl. The hydrogen left with the other Cl as HCl.', shell: { C: 42, H: 18 }, atoms: [['C', 0, 0, 0, 0], ['H', 0, -48, 0, -48], ['H', 0, 48, 0, 48], ['H', -48, 0, -48, 0], ['H', 48, 0, 187, 0], ['Cl', 150, 0, 70, 0], ['Cl', 220, 0, 235, 0]], from: [[0, 1], [0, 2], [0, 3], [0, 4], [5, 6]], bonds: [[0, 1], [0, 2], [0, 3], [0, 5], [4, 6]] },
                 ask: ['Turning vegetable oil into ghee is', ['Substitution', 'Combustion', 'Oxidation', 'Addition of hydrogen'], 3, 'Oil is unsaturated. It has room.', 'Hydrogen is added across the double bonds, so it is addition.']
             },
             {
@@ -174,9 +174,9 @@ LearnAdd('science', {
                 title: 'How soap works',
                 say: [
                     'Water can\'t wash off oil because the two won\'t mix. Soap makes the introduction, because it has **two ends**: a head that loves water and a tail that loves oil.',
-                    'Here each soap molecule is a head. Its tail points at the oil.'
+                    'Watch which end goes where.'
                 ],
-                see: { kind: 'scene', label: 'Soap molecules surrounding a drop of oil', button: 'Add soap and rub', before: 'A drop of oil on your shirt, and soap in the water.', after: 'The tails dug into the oil, and the heads face the water. This ball is a micelle. Now it rinses away.', atoms: [{ s: 'Oil', x: 300, y: 110, x2: 300, y2: 110, r: 34, c: '#F2D479' }, ...Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 2 * Math.PI; return { s: '', x: [100, 150, 90, 480, 520, 440, 190, 420, 130, 500][i], y: [50, 100, 160, 50, 110, 165, 170, 90, 75, 175][i], x2: Math.round(300 + Math.cos(a) * 62), y2: Math.round(110 + Math.sin(a) * 62), r: 14, c: '#7FC4FF' }; })] },
+                see: { kind: 'real', art: 'micelle', label: 'Soap molecules surrounding a drop of oil', button: 'Add soap and rub', before: 'A patch of oily dirt on your shirt, and soap in the water.', after: 'The tails dug into the oil, and the heads face the water. This ball is a micelle. Now it rinses away.' },
                 ask: ['Which end of a soap molecule goes into the oil?', ['The carbon tail', 'The ionic head', 'Both', 'Neither'], 0, 'Oil is made of carbon chains. Which end is like that?', 'Like mixes with like, so the carbon tail goes into oil.']
             },
             {

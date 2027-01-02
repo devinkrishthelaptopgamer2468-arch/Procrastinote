@@ -14513,6 +14513,128 @@ body.external-pip-body .pip-header {
     margin-left: auto;
 }
 
+.learn-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* One bar for each step. Tap one to go there */
+.learn-stops {
+    display: flex;
+    gap: 4px;
+}
+
+.learn-stops button {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 0;
+}
+
+.learn-stops span {
+    display: block;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--inset-hover);
+    transition: background-color 0.3s, transform 0.3s var(--ease-out);
+}
+
+.learn-stops .done span {
+    background: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.learn-stops .active span {
+    background: var(--accent);
+    transform: scaleY(1.5);
+}
+
+.learn-stops button:hover span {
+    transform: scaleY(1.7);
+}
+
+.learn-left {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.learn-left .learn-unit {
+    width: 100%;
+    border: 1px solid var(--hairline-strong);
+}
+
+
+.learn-keys-tip {
+    color: var(--text-3, var(--text-2));
+    font-size: 0.8rem;
+}
+
+.learn-step-nav { align-items: center; }
+
+@media (hover: none), (max-width: 820px) {
+    .learn-keys-tip { display: none; }
+
+    /* Back and Next stay in reach, beside the robot button */
+    .learn-step-nav {
+        position: sticky;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        z-index: 4;
+        flex-wrap: nowrap;
+        margin-right: 46px;
+        padding: 0.35rem;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 16px;
+        background: var(--surface-solid);
+    }
+
+    .learn-step-nav .btn:last-child { flex: 1; }
+
+    /* These two have their row of pages at the bottom */
+    :is([data-skin="trueblack"], [data-skin="blossom"]) .learn-step-nav {
+        bottom: calc(env(safe-area-inset-bottom) + 96px);
+    }
+}
+
+.learn-carry {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    margin: 0;
+    padding: 1.1rem 1.5rem;
+    border-color: var(--accent);
+    color: var(--text);
+    text-align: left;
+}
+
+.learn-carry > span {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.learn-carry small {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.learn-carry strong {
+    font-size: 1.15rem;
+}
+
+.learn-carry span span {
+    color: var(--text-2);
+    font-size: 0.9rem;
+}
+
+.learn-carry svg {
+    flex: none;
+    color: var(--accent);
+}
+
 /* The time left stays in view while you scroll the paper */
 .learn-paper-bar {
     position: sticky;
@@ -14880,7 +15002,7 @@ body.external-pip-body .pip-header {
         grid-column: 1;
     }
 
-    .learn-step:has(> #learn-see) > :is(.learn-muted, .learn-bar, .learn-step-nav) {
+    .learn-step:has(> #learn-see) > :is(.learn-muted, .learn-bar, .learn-stops, .learn-step-nav) {
         grid-column: 1 / -1;
     }
 

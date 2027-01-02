@@ -136,7 +136,7 @@ LearnAdd('science', {
                     'Put an iron nail in blue copper sulphate. Iron is above copper, so iron takes copper\'s place in the salt, and **copper is pushed out**.',
                     'The rule: a metal can only push out one that is **below** it.'
                 ],
-                see: { kind: 'scene', label: 'Iron pushing copper out of copper sulphate', button: 'Dip the nail in', before: 'Iron on the left. Copper is with sulphate on the right.', after: 'Iron took copper\'s place: Fe + CuSO₄ → FeSO₄ + Cu. Reddish copper coats the nail.', atoms: [['Fe', 150, 110, 358, 110], ['Cu', 360, 110, 160, 110], ['SO₄', 412, 110, 412, 110]] },
+                see: { kind: 'real', art: 'nail', label: 'An iron nail dipped in copper sulphate solution', button: 'Dip the nail in', before: 'A clean iron nail, and blue copper sulphate solution.', after: 'Iron is stronger, so it took copper\'s place: Fe + CuSO₄ → FeSO₄ + Cu. Reddish-brown copper coats the nail.' },
                 ask: ['You put a silver spoon in iron sulphate solution. What happens?', ['Iron coats the spoon', 'The spoon dissolves', 'It catches fire', 'Nothing'], 3, 'Is silver above or below iron?', 'Silver is far below iron, so it can\'t push iron out.']
             },
             {
@@ -154,7 +154,7 @@ LearnAdd('science', {
                     'Why do metals react with non-metals at all? Atoms are most stable with a **full outer shell**.',
                     'Sodium has one electron too many, and chlorine is one short. The answer is obvious: sodium **gives** it away. Now one is **+**, the other is **−**, and opposites attract.'
                 ],
-                see: { kind: 'scene', label: 'Sodium giving an electron to chlorine', button: 'Pass the electron', before: 'Sodium has 1 electron in its outer shell. Chlorine has 7.', after: 'Now Na⁺ and Cl⁻. Opposite charges pull them together. This is an ionic bond.', atoms: [{ s: 'Na', s2: 'Na⁺', x: 190, y: 110, x2: 252, y2: 110, r: 38, c: '#CDB4FF' }, { s: 'Cl', s2: 'Cl⁻', x: 400, y: 110, x2: 342, y2: 110, r: 44, c: '#A5E887' }, { s: 'e⁻', x: 242, y: 82, x2: 306, y2: 72, r: 12, c: '#FFD84D' }] },
+                see: { kind: 'real', art: 'electron', label: 'The electron shells of sodium and chlorine', button: 'Pass the electron', before: 'Sodium has 1 electron in its outer shell (the yellow one). Chlorine has 7 and needs 1 more.', after: 'Now Na⁺ and Cl⁻, and both outer shells have 8. Opposite charges pull them together. This is an ionic bond.' },
                 ask: ['Magnesium has 2 electrons in its outer shell. When it reacts with chlorine it becomes', ['Mg⁻', 'Mg⁺', 'Mg²⁺', 'Mg²⁻'], 2, 'It gives both away. Losing negative charge leaves it...', 'It loses two electrons, so two chlorine atoms each get one: MgCl₂.']
             },
             {
@@ -190,7 +190,7 @@ LearnAdd('science', {
                     'Extracted copper still has dirt in it. Electricity can move **only the copper** and leave the dirt behind.',
                     'Impure copper is the **anode (+)**. A thin pure strip is the **cathode (−)**. Watch where the copper goes.'
                 ],
-                see: { kind: 'scene', label: 'Copper moving from the impure block to the pure strip', button: 'Switch on the current', before: 'Left: impure copper with dirt (black). Right: a thin strip of pure copper.', after: 'Copper crossed over and built up on the pure strip. The dirt dropped down as anode mud.', atoms: [[110, 60, 442, 60], [110, 108, 442, 108], [110, 156, 442, 156], [158, 84, 110, 84], [158, 132, 110, 132]].map(([x, y, x2, y2]) => ({ s: 'Cu', x, y, x2, y2, r: 24, c: '#F0A868' })).concat([[158, 44, 130, 190], [82, 180, 160, 190], [158, 172, 190, 190]].map(([x, y, x2, y2]) => ({ s: '', x, y, x2, y2, r: 9, c: '#3B4252' })), [[490, 60], [490, 108], [490, 156]].map(([x, y]) => ({ s: 'Cu', x, y, x2: x, y2: y, r: 24, c: '#FFC089' }))) },
+                see: { kind: 'real', art: 'copperbath', label: 'Copper being purified by electrolysis', button: 'Switch on the current', before: 'Left, joined to +: a thick block of impure copper. Right, joined to −: a thin strip of pure copper.', after: 'Copper leaves the impure block as Cu²⁺, crosses over and builds up on the pure strip. The dirt drops down as anode mud.' },
                 ask: ['During refining, the cathode', ['Gets thinner', 'Dissolves', 'Gets thicker', 'Turns black'], 2, 'Where did the copper end up?', 'Pure copper settles on it, while the anode wears away.']
             },
             {

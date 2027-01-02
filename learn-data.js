@@ -151,7 +151,7 @@ window.LEARN_TOPICS = [
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 Science textbook, in our own words. These are practice questions, not real board questions.',
         files: [
-            'learn/science/pictures.css', 'learn/science/pictures.js', 'learn/science/1.js', 'learn/science/2.js', 'learn/science/3.js',
+            'learn/science/pictures.css', 'learn/science/pictures.js', 'learn/science/real.js', 'learn/science/lab.js', 'learn/science/1.js', 'learn/science/2.js', 'learn/science/3.js',
             'learn/science/4.js', 'learn/science/5.js', 'learn/science/6.js', 'learn/science/7.js', 'learn/science/8.js',
             'learn/science/9.js', 'learn/science/10.js', 'learn/science/11.js', 'learn/science/12.js', 'learn/science/13.js'
         ],

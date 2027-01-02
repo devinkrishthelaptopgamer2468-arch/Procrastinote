@@ -163,7 +163,7 @@ LearnAdd('science', {
                     'Most reactions follow a few patterns. The first is the simplest: two things join and make **one** thing. That is a **combination reaction**.',
                     'This one is used to make whitewash: quick lime (CaO) and water make slaked lime, Ca(OH)₂.'
                 ],
-                see: { kind: 'scene', label: 'Calcium oxide and water joining to make calcium hydroxide', button: 'Add the water', before: 'Two substances: CaO on the left and H₂O on the right.', after: 'Only one substance now: Ca(OH)₂. The mixture also gets very hot.', atoms: [['Ca', 150, 110, 300, 110], ['O', 198, 110, 252, 110], ['O', 400, 110, 348, 110], ['H', 368, 134, 212, 110], ['H', 432, 134, 388, 110]] },
+                see: { kind: 'real', art: 'lime', label: 'Water poured on quick lime in a beaker', button: 'Add the water', before: 'Two substances: lumps of quick lime, CaO, and some water, H₂O.', after: 'One new substance: CaO + H₂O → Ca(OH)₂, slaked lime. It boils and steams, because a lot of heat comes out.' },
                 ask: { q: 'Which one is a combination reaction?', options: ['CaCO₃ → CaO + CO₂', 'C + O₂ → CO₂', 'Fe + CuSO₄ → FeSO₄ + Cu', '2AgCl → 2Ag + Cl₂'], answer: 1, hint: 'Count the substances after the arrow.', why: 'Two substances go in and only one, CO₂, comes out.' }
             },
             {
@@ -172,7 +172,7 @@ LearnAdd('science', {
                     'Now run it backwards. **One** substance breaks into two or more: a **decomposition reaction**.',
                     'Things don\'t fall apart by themselves here. They need a push of energy: **heat**, **light** or **electricity**. Heat some limestone and see.'
                 ],
-                see: { kind: 'scene', label: 'Calcium carbonate breaking into calcium oxide and carbon dioxide', button: 'Heat it', before: 'One substance: limestone, CaCO₃.', after: 'Two substances: CaO (quick lime) stays behind, and CO₂ gas floats away.', atoms: [['Ca', 238, 110, 130, 110], ['C', 310, 110, 440, 110], ['O', 286, 68, 178, 110], ['O', 358, 110, 488, 110], ['O', 286, 152, 392, 110]] },
+                see: { kind: 'real', art: 'kiln', label: 'Limestone heated in a test tube', button: 'Heat it', before: 'One substance: a lump of limestone, CaCO₃.', after: 'Two substances: CaCO₃ → CaO + CO₂. Quick lime stays in the tube, and carbon dioxide gas leaves.' },
                 ask: { q: 'White silver chloride turns grey in sunlight. What gave the energy to break it up?', options: ['Heat from a burner', 'Electricity', 'Water', 'Light'], answer: 3, hint: 'It only had to be left in the sun.', why: 'Light splits it into silver, which looks grey, and chlorine. Old black and white photos used this.' }
             },
             {
@@ -181,7 +181,7 @@ LearnAdd('science', {
                     'Some metals are more **reactive**, which means they hold on to partners more strongly. Iron is more reactive than copper.',
                     'So when iron meets copper sulphate, it **pushes copper out and takes its partner**. This is a **displacement reaction**.'
                 ],
-                see: { kind: 'scene', label: 'Iron taking the place of copper in copper sulphate', button: 'Put the nail in', before: 'Iron is alone. Copper is with its partner, SO₄. The solution is blue.', after: 'Iron has taken SO₄. Copper is alone and settles on the nail as a brown layer, and the blue fades.', atoms: [['Fe', 130, 70, 340, 110], ['Cu', 368, 110, 150, 150], ['SO₄', 420, 110, 392, 110]] },
+                see: { kind: 'real', art: 'nail', label: 'An iron nail dipped in copper sulphate solution', button: 'Put the nail in', before: 'A clean iron nail, and blue copper sulphate solution.', after: 'Fe + CuSO₄ → FeSO₄ + Cu. Iron took copper\'s place. The copper settles on the nail as a brown layer, and the blue fades to pale green.' },
                 ask: { q: 'What happens if you put copper in iron sulphate solution?', options: ['Nothing', 'Copper pushes iron out', 'It explodes', 'It turns blue at once'], answer: 0, hint: 'Which one is stronger, iron or copper?', why: 'Copper is less reactive, so it can\'t push iron out.' }
             },
             {
@@ -190,7 +190,7 @@ LearnAdd('science', {
                     'This time **both** sides have partners, and they **swap**. That is a **double displacement reaction**.',
                     'If one of the new pairs can\'t dissolve in water, it drops out as a solid. That solid is called a **precipitate**.'
                 ],
-                see: { kind: 'scene', label: 'Sodium sulphate and barium chloride swapping partners', button: 'Mix them', before: 'Two clear solutions: Na₂SO₄ and BaCl₂.', after: 'Swapped! BaSO₄ can\'t dissolve, so it sinks as a white solid. NaCl stays dissolved.', atoms: [['Na', 92, 110, 340, 70], ['SO₄', 144, 110, 232, 160], ['Na', 196, 110, 440, 120], ['Cl', 382, 110, 388, 70], ['Ba', 430, 110, 180, 160], ['Cl', 478, 110, 488, 120]] },
+                see: { kind: 'real', art: 'precipitate', label: 'Two clear solutions poured together', button: 'Mix them', before: 'Two clear solutions: sodium sulphate and barium chloride.', after: 'Swapped! Na₂SO₄ + BaCl₂ → BaSO₄ + 2NaCl. BaSO₄ can\'t dissolve, so it sinks as a white solid. NaCl stays dissolved.' },
                 ask: { q: 'What is a precipitate?', options: ['A gas that bubbles out', 'A solid that won\'t dissolve', 'A kind of acid', 'A hot liquid'], answer: 1, hint: 'Look at what sank in the picture.', why: 'It forms in the liquid but can\'t dissolve, so you see it as a solid.' }
             },
             {
@@ -209,7 +209,7 @@ LearnAdd('science', {
                     'If one loses it, another must take it. So the two always happen together, and we call it a **redox reaction** (REDuction + OXidation).',
                     'With hydrogen it is the other way round: losing hydrogen is oxidation, and gaining it is reduction.'
                 ],
-                see: { kind: 'scene', label: 'Oxygen moving from copper oxide to hydrogen', button: 'Pass hydrogen over it', before: 'Copper has the oxygen: black copper oxide, CuO.', after: 'Hydrogen took the oxygen, so hydrogen was oxidised. Copper oxide lost it, so it was reduced to brown copper.', atoms: [['Cu', 150, 110, 150, 110], ['O', 198, 110, 400, 110], ['H', 410, 110, 368, 134], ['H', 444, 110, 432, 134]] },
+                see: { kind: 'real', art: 'cuo', label: 'Hydrogen passed over hot black copper oxide', button: 'Heat it and pass hydrogen', before: 'Black copper oxide, CuO, in a glass tube.', after: 'CuO + H₂ → Cu + H₂O. Hydrogen took the oxygen, so it was oxidised to water. Copper oxide lost it, so it was reduced to brown copper.' },
                 ask: { q: 'In ZnO + C → Zn + CO, what is oxidised?', options: ['Zinc oxide', 'Zinc', 'Oxygen', 'Carbon'], answer: 3, hint: 'Who has the oxygen at the end?', why: 'Carbon gains oxygen and becomes CO. Zinc oxide loses it, so it is reduced.' }
             },
             {
