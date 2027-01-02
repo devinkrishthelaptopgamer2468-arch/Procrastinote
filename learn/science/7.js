@@ -98,7 +98,7 @@ LearnAdd('science', {
                     'To make a new living thing, a cell must first copy its instructions: the **DNA**. But copying always brings in tiny mistakes, called **variations**.',
                     'That sounds bad. It is actually what saves a species. Heat up this water and see who is left.'
                 ],
-                see: { kind: 'scene', label: 'Bacteria in water that gets hot', button: 'Heat the water', before: 'A group of bacteria. They look alike, but two have a small variation (orange).', after: 'Most died, but the two that could stand heat survived. The species goes on because of them.', atoms: [[130, 60], [220, 90], [310, 55], [400, 90], [480, 60], [150, 150], [330, 150], [470, 155]].map(([x, y]) => ({ s: '', x, y, x2: x, y2: y, r: 20, k2: 0.01, c: '#8CD07A' })).concat([[240, 160], [400, 165]].map(([x, y], i) => ({ s: '', x, y, x2: 250 + i * 100, y2: 110, r: 20, k2: 1.4, c: '#F6A04D' }))) },
+                see: { kind: 'real', art: 'bacteria', label: 'Bacteria in water that gets hot', button: 'Heat the water', before: 'A group of bacteria. They look alike, but two have a small variation (orange).', after: 'Most died, but the two that could stand heat survived and made more. The species goes on because of them.' },
                 ask: ['Why is variation useful?', ['It makes copies faster', 'It keeps everyone identical', 'Some may survive when conditions change', 'It stops reproduction'], 2, 'Who was left after the heat?', 'If all were the same, one change could wipe out the whole species.']
             },
             {
@@ -107,13 +107,13 @@ LearnAdd('science', {
                     'Simple living things don\'t need a partner. An **Amoeba** copies its DNA and splits in two. That is **binary fission**.',
                     'Notice that the "parent" is gone. It has become its two children.'
                 ],
-                see: { kind: 'scene', label: 'An Amoeba splitting in two', button: 'Divide', before: 'One Amoeba. The dark spots are its nucleus, already copied.', after: 'Two Amoebae, each with its own nucleus. This took one parent and no mixing.', atoms: [{ s: '', x: 285, y: 110, x2: 200, y2: 110, r: 52, c: '#A7D8E8' }, { s: '', x: 315, y: 110, x2: 400, y2: 110, r: 52, c: '#A7D8E8' }, { s: '', x: 290, y: 100, x2: 200, y2: 108, r: 14, c: '#5B7FA8' }, { s: '', x: 312, y: 118, x2: 400, y2: 112, r: 14, c: '#5B7FA8' }] },
+                see: { kind: 'real', art: 'amoeba', label: 'An Amoeba splitting in two', button: 'Divide', before: 'One Amoeba. Its nucleus has already split in two.', after: 'Two Amoebae, each with its own nucleus. This took one parent and no mixing.' },
                 ask: ['Plasmodium splits into many cells at once. This is', ['Binary fission', 'Budding', 'Pollination', 'Multiple fission'], 3, 'Bi means two. What means many?', 'Many at once is multiple fission.']
             },
             {
                 title: 'Buds, bits, spores and cuttings',
                 say: ['There are other ways to do it alone. Which method is each of these using?'],
-                see: { kind: 'sort', groups: ['Budding', 'Fragmentation or regeneration', 'Vegetative', 'Spores'], items: [['Hydra grows a bump that drops off', 0, 'The bump is a bud.'], ['A cut Planaria becomes two worms', 1, 'Each piece grows what is missing.'], ['A potato\'s eye sprouts', 2, 'The potato is a stem.'], ['Mould appears on old bread', 3, 'Spores were floating in the air.'], ['Spirogyra snaps, and both parts grow', 1, 'It broke into fragments.'], ['A rose grows from a cut stem', 2, 'Gardeners do this a lot.'], ['Yeast makes a small bulge', 0, 'Another bud.']], done: 'All of these give young that are almost exact copies of one parent.' },
+                see: { kind: 'sort', art: 'budding', groups: ['Budding', 'Fragmentation or regeneration', 'Vegetative', 'Spores'], items: [['Hydra grows a bump that drops off', 0, 'The bump is a bud.'], ['A cut Planaria becomes two worms', 1, 'Each piece grows what is missing.'], ['A potato\'s eye sprouts', 2, 'The potato is a stem.'], ['Mould appears on old bread', 3, 'Spores were floating in the air.'], ['Spirogyra snaps, and both parts grow', 1, 'It broke into fragments.'], ['A rose grows from a cut stem', 2, 'Gardeners do this a lot.'], ['Yeast makes a small bulge', 0, 'Another bud.']], done: 'All of these give young that are almost exact copies of one parent.' },
                 ask: ['Why do farmers grow bananas from parts of the plant, not seeds?', ['Bananas have no useful seeds', 'It gives more variation', 'Seeds are too big', 'It needs insects'], 0, 'Have you ever seen a proper seed in a banana?', 'Vegetative propagation works for plants that have lost the ability to make seeds.']
             },
             {
@@ -122,7 +122,7 @@ LearnAdd('science', {
                     'Mixing two sets of DNA gives far more variety. But there is a problem: if each parent gave a full set, the amount would **double** every generation.',
                     'The answer is neat. Each gives only **half**.'
                 ],
-                see: { kind: 'scene', label: 'Two half sets making a full set', button: 'Join them', before: 'Two gametes. A human one has 23 chromosomes, which is half a set.', after: '23 + 23 = 46. The zygote has a full set, half from each parent.', atoms: [{ s: '23', x: 170, y: 110, x2: 268, y2: 110, r: 42, c: '#9CC4FF' }, { s: '23', x: 430, y: 110, x2: 332, y2: 110, r: 42, c: '#FFB3C1' }] },
+                see: { kind: 'real', art: 'zygote', label: 'A sperm joining an egg', button: 'Join them', before: 'Two gametes, a sperm and an egg. A human one has 23 chromosomes, which is half a set.', after: '23 + 23 = 46. The zygote has a full set, half from each parent.' },
                 ask: ['A species has 20 chromosomes in its body cells. How many are in each gamete?', ['40', '10', '20', '5'], 1, 'Each parent gives half.', '10 + 10 = 20, so the number stays the same.']
             },
             {
@@ -130,13 +130,13 @@ LearnAdd('science', {
                 say: [
                     'A flower is a plant\'s reproductive organ. The **stamen** is the male part: its **anther** makes pollen. The **pistil** is the female part: the **stigma** catches pollen, and the **ovary** holds the ovules.'
                 ],
-                see: { kind: 'sort', groups: ['Male (stamen)', 'Female (pistil)', 'Neither'], items: [['Anther', 0, 'It makes pollen.'], ['Stigma', 1, 'It is sticky, so it catches pollen.'], ['Petal', 2, 'It attracts insects.'], ['Ovary', 1, 'It holds the ovules.'], ['Filament', 0, 'It holds up the anther.'], ['Sepal', 2, 'It protects the bud.'], ['Style', 1, 'It joins the stigma to the ovary.']], done: 'A flower with both parts is bisexual (hibiscus). With only one, it is unisexual (papaya).' },
+                see: { kind: 'sort', art: 'flower', groups: ['Male (stamen)', 'Female (pistil)', 'Neither'], items: [['Anther', 0, 'It makes pollen.'], ['Stigma', 1, 'It is sticky, so it catches pollen.'], ['Petal', 2, 'It attracts insects.'], ['Ovary', 1, 'It holds the ovules.'], ['Filament', 0, 'It holds up the anther.'], ['Sepal', 2, 'It protects the bud.'], ['Style', 1, 'It joins the stigma to the ovary.']], done: 'A flower with both parts is bisexual (hibiscus). With only one, it is unisexual (papaya).' },
                 ask: ['Why is the stigma sticky?', ['To taste sweet', 'To hold water', 'To catch pollen', 'To protect the bud'], 2, 'What has to land on it?', 'Pollen sticks to it, which starts everything off.']
             },
             {
                 title: 'From pollen to fruit',
                 say: ['Pollen lands. Now what? The ovule is deep inside, so the pollen **grows a tube** to reach it. Follow the story to the fruit on your plate.'],
-                see: { kind: 'cycle', once: true, centre: 'From flower to fruit', button: 'A bee lands', items: [{ name: 'Pollination', about: 'pollen moves from an anther to a stigma.' }, { name: 'Pollen tube', about: 'it grows down through the style to the ovule.' }, { name: 'Fertilisation', about: 'the gametes join and make a zygote.' }, { name: 'Seed', about: 'the zygote becomes an embryo, and the ovule becomes a seed.' }, { name: 'Fruit', about: 'the ovary swells and ripens around the seeds.' }] },
+                see: { kind: 'real', art: 'pollen', once: true, centre: 'From flower to fruit', button: 'A bee lands', items: [{ name: 'Pollination', about: 'pollen moves from an anther to a stigma.' }, { name: 'Pollen tube', about: 'it grows down through the style to the ovule.' }, { name: 'Fertilisation', about: 'the gametes join and make a zygote.' }, { name: 'Seed', about: 'the zygote becomes an embryo, and the ovule becomes a seed.' }, { name: 'Fruit', about: 'the ovary swells and ripens around the seeds.' }] },
                 ask: ['When you eat a tomato, which part of the flower are you eating?', ['Stamen', 'Petals', 'Stigma', 'Ovary'], 3, 'What becomes the fruit?', 'The ovary ripens into the fruit, and the ovules inside are its seeds.']
             },
             {
@@ -145,7 +145,7 @@ LearnAdd('science', {
                     'At **puberty** the body starts making germ cells. In boys, the **testes** make sperms and the hormone **testosterone**.',
                     'Sperms need it slightly cooler than body temperature, so the testes hang outside in the scrotum. Tap along the path.'
                 ],
-                see: { kind: 'flow', begin: 'Tap each part, from the top.', rows: [{ items: [{ name: 'Testes', about: 'make sperms and testosterone.' }] }, { arrow: 'sperms travel along', items: [{ name: 'Vas deferens', about: 'the tube that carries them.' }] }, { arrow: 'fluid is added', items: [{ name: 'Seminal vesicles', about: 'add fluid that feeds the sperms.' }, { name: 'Prostate gland', about: 'adds fluid that makes it easier for them to move.' }] }, { arrow: 'and out through', items: [{ name: 'Urethra', about: 'a passage shared with urine.' }] }] },
+                see: { kind: 'real', art: 'male', begin: 'Tap each part, from the top.', button: 'Follow the path', once: true, items: [{ name: 'Testes', about: 'make sperms and testosterone.' }, { name: 'Vas deferens', about: 'the tube that carries them.' }, { name: 'Seminal vesicles', about: 'add fluid that feeds the sperms.' }, { name: 'Prostate gland', about: 'adds fluid that makes it easier for them to move.' }, { name: 'Urethra', about: 'a passage shared with urine.' }] },
                 ask: ['Testes are outside the body because sperms need', ['A lower temperature', 'More light', 'More food', 'Less oxygen'], 0, 'Is it warmer inside the body or outside?', 'It is slightly cooler in the scrotum.']
             },
             {
@@ -154,7 +154,7 @@ LearnAdd('science', {
                     'The **ovaries** release one egg each month. It travels along the **fallopian tube**. Meanwhile the **uterus** prepares a soft, thick lining, just in case.',
                     'If no egg is fertilised, the lining isn\'t needed and it is shed. That is **menstruation**, and it is completely normal.'
                 ],
-                see: { kind: 'cycle', centre: 'About once a month', button: 'Follow a month', items: [{ name: 'Lining grows', about: 'the uterus builds a thick, soft lining with a good blood supply.' }, { name: 'Egg released', about: 'an ovary releases one egg into the fallopian tube.' }, { name: 'Waiting', about: 'if it meets a sperm there, it is fertilised, and the embryo settles in the lining.' }, { name: 'Menstruation', about: 'if not, the lining breaks down and leaves as blood and mucus, for about 2 to 8 days.' }] },
+                see: { kind: 'real', art: 'female', centre: 'About once a month', button: 'Follow a month', items: [{ name: 'Lining grows', about: 'the uterus builds a thick, soft lining with a good blood supply.' }, { name: 'Egg released', about: 'an ovary releases one egg into the fallopian tube.' }, { name: 'Waiting', about: 'if it meets a sperm there, it is fertilised, and the embryo settles in the lining.' }, { name: 'Menstruation', about: 'if not, the lining breaks down and leaves as blood and mucus, for about 2 to 8 days.' }] },
                 ask: ['Where does fertilisation take place?', ['Uterus', 'Fallopian tube', 'Ovary', 'Cervix'], 1, 'Where was the egg waiting?', 'It happens in the fallopian tube. Then the embryo moves to the uterus.']
             },
             {
@@ -163,7 +163,7 @@ LearnAdd('science', {
                     'The embryo needs food and oxygen, but it can\'t eat or breathe. The **placenta** does both jobs. It has finger-like villi that sit in the mother\'s blood.',
                     'The two bloods don\'t mix. Things just pass across.'
                 ],
-                see: { kind: 'scene', label: 'Exchange across the placenta', button: 'Exchange', before: 'Left: the mother\'s blood with oxygen and glucose (G). Right: the embryo\'s blood with waste (W).', after: 'Oxygen and glucose crossed to the embryo, and its waste crossed to the mother.', atoms: [['O₂', 140, 60, 430, 60], ['G', 200, 105, 480, 105], ['O₂', 140, 155, 430, 155], ['W', 440, 80, 150, 80], ['W', 440, 140, 150, 140]].map(([s, x, y, x2, y2]) => ({ s, x, y, x2, y2, r: 21, c: { 'O₂': '#FF9A9A', G: '#FFC53D', W: '#C7A3E8' }[s] })) },
+                see: { kind: 'real', art: 'placenta', label: 'Exchange across the placenta', button: 'Exchange', before: 'The mother\'s blood flows past the placenta, full of oxygen and glucose (G). The embryo\'s blood has waste (W).', after: 'Oxygen and glucose crossed the thin wall to the embryo, and its waste crossed to the mother. The two bloods never mix.' },
                 ask: ['What does the placenta carry away from the embryo?', ['Oxygen', 'Glucose', 'Waste', 'Eggs'], 2, 'Which one moved the other way?', 'Waste goes into the mother\'s blood, and her body gets rid of it.']
             },
             {

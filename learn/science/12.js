@@ -125,7 +125,7 @@ LearnAdd('science', {
                     '**Overloading**: too many things on one socket, so the wires carry more than they can take. **Short circuit**: live touches neutral, and the current shoots up.',
                     'Both heat the wires and can start a fire. The **fuse** melts first.'
                 ],
-                see: { kind: 'cycle', once: true, centre: 'A fuse at work', button: 'Plug in one more heater', items: [{ name: 'Too much current', about: 'everything on this socket together draws more than the wires can carry.' }, { name: 'Wires heat up', about: 'heat grows with the square of the current.' }, { name: 'Fuse melts', about: 'it is thin and has a low melting point, so it goes first.' }, { name: 'Circuit breaks', about: 'no current, no fire. Find the problem before you replace the fuse.' }] },
+                see: { kind: 'real', art: 'fuse', once: true, centre: 'A fuse at work', button: 'Plug in one more heater', items: [{ name: 'Too much current', about: 'everything on this socket together draws more than the wires can carry.' }, { name: 'Wires heat up', about: 'heat grows with the square of the current.' }, { name: 'Fuse melts', about: 'it is thin and has a low melting point, so it goes first.' }, { name: 'Circuit breaks', about: 'no current, no fire. Find the problem before you replace the fuse.' }] },
                 ask: ['Someone replaces a fuse with thick copper wire. This is dangerous because it', ['Won\'t melt when it should', 'Has no colour', 'Is too expensive', 'Stops all current'], 0, 'What is a fuse meant to do?', 'Thick copper won\'t melt, so the house wiring burns instead.']
             }
         ],

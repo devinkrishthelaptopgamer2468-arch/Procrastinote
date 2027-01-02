@@ -87,7 +87,7 @@ LearnAdd('science', {
                     'Follow the food: grass, grasshopper, frog, snake, hawk. That line is a **food chain**, and each step is a **trophic level**.',
                     'In real life a frog eats many things and is eaten by many. Join all the chains and you get a **food web**.'
                 ],
-                see: { kind: 'cycle', centre: 'A food chain', button: 'Follow the food', items: [{ name: 'Grass', about: 'the producer. Every chain starts here.' }, { name: 'Grasshopper', about: 'a herbivore, the primary consumer.' }, { name: 'Frog', about: 'a small carnivore, the secondary consumer.' }, { name: 'Snake', about: 'a larger carnivore, the tertiary consumer.' }, { name: 'Bacteria', about: 'when anything dies, they return its materials to the soil for the grass.' }] },
+                see: { kind: 'real', art: 'foodchain', centre: 'A food chain', button: 'Follow the food', items: [{ name: 'Grass', about: 'the producer. Every chain starts here.' }, { name: 'Grasshopper', about: 'a herbivore, the primary consumer.' }, { name: 'Frog', about: 'a small carnivore, the secondary consumer.' }, { name: 'Snake', about: 'a larger carnivore, the tertiary consumer.' }, { name: 'Bacteria', about: 'when anything dies, they return its materials to the soil for the grass.' }] },
                 ask: ['A disease kills all the frogs. What happens first?', ['More grasshoppers, fewer snakes', 'More snakes', 'Fewer grasshoppers', 'Nothing'], 0, 'Who did the frogs eat, and who ate them?', 'Nothing eats the grasshoppers, and the snakes go hungry.']
             },
             {

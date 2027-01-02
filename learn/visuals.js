@@ -12,6 +12,7 @@
 //   layers  - build something up, part by part
 //   scale   - slide along a line of values or years and see what happens at each point
 //   cycle   - steps that go round in a ring
+//   dots    - electron dot structures: atoms that share electrons
 //   worked  - a sum worked out one line at a time, with the reason for each line
 // The movement itself is CSS (visuals.css), and it stops for people who ask their device for less motion.
 (function () {
@@ -119,6 +120,134 @@
             timer = setTimeout(react, calm() ? 0 : 1700);
         });
         place(false);
+    }
+
+    // ---------- Electron dot structures ----------
+    // Each atom is its outer shell with its outer electrons on it. Shells that overlap share the electrons in the overlap.
+    // atoms: [symbol, x, y, new x, new y, 'cross' (to tell two of the same element apart)]
+    // bonds: [[atom, atom, pairs], ...] after the button. from: the bonds before it, if some atoms start out joined
+    // shell: { C: 42 } changes how big the shells are
+    // molecules: [{ name, label, atoms, bonds, after }, ...] gives a button for each one, and begin: the first caption
+    const OUTER = { H: 1, C: 4, N: 5, O: 6, Cl: 7 };
+    const SHELL = { H: 26, C: 46, N: 50, O: 50, Cl: 42 };
+    const MARK = { H: 'cross', Cl: 'ring' };
+    const ELEMENT = { H: 'Hydrogen', C: 'Carbon', N: 'Nitrogen', O: 'Oxygen', Cl: 'Chlorine' };
+    const MARKS = { dot: '<circle r="4.2"></circle>', ring: '<circle r="3.6"></circle>', cross: '<path d="M-3.6 -3.6 L3.6 3.6 M3.6 -3.6 L-3.6 3.6"></path>' };
+
+    function dots(el, spec) {
+        const many = spec.molecules;
+        const list = (many || [spec]).map(m => {
+            const shell = { ...SHELL, ...m.shell };
+            const atoms = m.atoms.map(([s, x, y, x2, y2, mark]) => ({ s, r: shell[s], mark: mark || MARK[s] || 'dot', at: [[x, y], [x2, y2]] }));
+            return { ...m, atoms, joins: [m.from || m.bonds, m.bonds] };
+        });
+        // Where every atom's electrons are (measured from the atom), before (0) or after (1)
+        const electrons = (m, after) => {
+            const out = m.atoms.map(() => []), toward = m.atoms.map(() => 0);
+            m.lean[after] = toward;
+            m.joins[after].forEach(([i, j, pairs = 1]) => {
+                const a = m.atoms[i], b = m.atoms[j], [ax, ay] = a.at[after], [bx, by] = b.at[after];
+                const far = Math.hypot(bx - ax, by - ay), cos = (bx - ax) / far, sin = (by - ay) / far;
+                const shared = far < a.r + b.r, middle = (a.r + far - b.r) / 2;
+                toward[i] = Math.atan2(sin, cos);
+                toward[j] = toward[i] + Math.PI;
+                for (let k = 0; k < pairs; k++) {
+                    const row = (k - (pairs - 1) / 2) * 12.5;
+                    [[i, a, -1], [j, b, 1]].forEach(([n, atom, side]) => {
+                        // One pair sits across the overlap. Two or three pairs sit in rows.
+                        const across = shared && pairs === 1 ? side * 5.8 : row;
+                        const along = shared ? middle + (pairs === 1 ? 0 : side * 6) : n === i ? a.r : far - b.r;
+                        const x = ax + cos * along - sin * across, y = ay + sin * along + cos * across;
+                        out[n].push([x - atom.at[after][0], y - atom.at[after][1]]);
+                    });
+                }
+            });
+            // The ones that aren't shared sit in pairs round the rest of the shell
+            m.atoms.forEach((a, i) => {
+                const lone = (OUTER[a.s] - out[i].length) / 2, gap = 6.5 / a.r;
+                for (let k = 1; k <= lone; k++) {
+                    const angle = toward[i] + (k / (lone + 1)) * 2 * Math.PI;
+                    [angle - gap, angle + gap].forEach(at => out[i].push([Math.cos(at) * a.r, Math.sin(at) * a.r]));
+                }
+            });
+            return out;
+        };
+        list.forEach(m => {
+            m.lean = [];
+            const before = electrons(m, 0), after = electrons(m, 1);
+            // An atom's electrons are all alike, so each one goes to the nearest free place
+            m.dots = m.atoms.flatMap((a, i) => {
+                const free = after[i].slice();
+                return before[i].map(from => {
+                    const near = free.reduce((best, to, k) => (Math.hypot(to[0] - from[0], to[1] - from[1]) < Math.hypot(free[best][0] - from[0], free[best][1] - from[1]) ? k : best), 0);
+                    const to = free.splice(near, 1)[0];
+                    return { mark: a.mark, at: [from, to].map(([x, y], n) => [a.at[n][0] + x, a.at[n][1] + y]) };
+                });
+            });
+        });
+        // The overlap of two shells
+        const overlap = (m, [i, j], after) => {
+            const a = m.atoms[i], b = m.atoms[j], [ax, ay] = a.at[after], [bx, by] = b.at[after], far = Math.hypot(bx - ax, by - ay);
+            if (far >= a.r + b.r) return '';
+            const along = (far * far + a.r * a.r - b.r * b.r) / (2 * far), half = Math.sqrt(a.r * a.r - along * along);
+            return `<path transform="translate(${ax} ${ay}) rotate(${Math.atan2(by - ay, bx - ax) * 180 / Math.PI})" d="M${along} ${-half} A${a.r} ${a.r} 0 0 1 ${along} ${half} A${b.r} ${b.r} 0 0 1 ${along} ${-half} Z"></path>`;
+        };
+        const key = m => {
+            const kinds = [...new Map(m.atoms.map(a => [a.s + a.mark, a])).values()];
+            return kinds.map((a, i) => {
+                const twins = kinds.filter(k => k.s === a.s).length > 1;
+                return `<span><svg viewBox="-6 -6 12 12" aria-hidden="true"><g class="lv-electron ${a.mark}">${MARKS[a.mark]}</g></svg>${twins ? (i ? 'The other one' : `One ${ELEMENT[a.s].toLowerCase()} atom`) : ELEMENT[a.s]}'s electrons</span>`;
+            }).join('');
+        };
+        // One size for every molecule, so nothing jumps when you pick another
+        const edges = list.flatMap(m => m.atoms.flatMap(a => a.at.map(([x, y]) => [x - a.r, y - a.r, x + a.r, y + a.r])));
+        const [left, top] = [0, 1].map(n => Math.min(...edges.map(e => e[n])) - 8), [right, bottom] = [2, 3].map(n => Math.max(...edges.map(e => e[n])) + 8);
+        el.innerHTML = `
+            <svg class="lv-dots-board" viewBox="${left} ${top} ${right - left} ${bottom - top}" style="max-width:${Math.min(560, Math.round((right - left) * 1.5))}px" role="img"></svg>
+            <p class="lv-key"></p>
+            ${many ? modes(list.map((m, i) => [i, m.name]), spec.label) : `<div class="lv-controls"><button type="button" class="btn secondary-btn btn-sm lv-nudge">${escape(spec.button)}</button></div>`}
+            ${captionHtml(many ? spec.begin : spec.before)}`;
+        const svg = el.querySelector('svg');
+        let m, timer = null;
+        const place = after => {
+            const move = (things, name) => svg.querySelectorAll(name).forEach((g, i) => { g.style.transform = `translate(${things[i].at[after][0]}px,${things[i].at[after][1]}px)`; });
+            move(m.atoms, '.lv-shell');
+            // In a small atom the letter steps back from the shared pair
+            move(m.atoms.map((a, i) => ({ at: a.at.map(([x, y], n) => (a.r < 20 ? [x - Math.cos(m.lean[n][i]) * 4, y - Math.sin(m.lean[n][i]) * 4] : [x, y])) })), '.lv-symbol');
+            move(m.dots, '.lv-electron');
+            svg.classList.toggle('done', !!after);
+        };
+        const draw = molecule => {
+            m = molecule;
+            svg.setAttribute('aria-label', m.label || m.name);
+            svg.innerHTML = `
+                ${m.atoms.map(a => `<g class="lv-shell"><circle r="${a.r}" style="fill:${colourOf(a.s)}"></circle></g>`).join('')}
+                <g class="lv-shared was">${m.joins[0].map(j => overlap(m, j, 0)).join('')}</g>
+                <g class="lv-shared">${m.joins[1].map(j => overlap(m, j, 1)).join('')}</g>
+                ${m.atoms.map(a => `<g class="lv-symbol"><text dy="0.35em" style="font-size:${a.r < 20 ? 13 : a.r < 30 ? 16 : 20}px">${a.s}</text></g>`).join('')}
+                ${m.dots.map(d => `<g class="lv-electron ${d.mark}">${MARKS[d.mark]}</g>`).join('')}`;
+            el.querySelector('.lv-key').innerHTML = key(m);
+            place(0);
+        };
+        draw(list[0]);
+        if (many) {
+            onPick(el, i => {
+                clearTimeout(timer);
+                draw(list[i]);
+                say(el, list[i].before);
+                timer = setTimeout(() => { place(1); say(el, list[i].after); }, calm() ? 0 : 1100);
+            });
+            return;
+        }
+        const button = el.querySelector('button');
+        button.addEventListener('click', () => {
+            button.classList.remove('lv-nudge');
+            const after = !svg.classList.contains('done');
+            place(after ? 1 : 0);
+            button.textContent = after ? 'Pull them apart' : spec.button;
+            if (after && spec.back) button.textContent = spec.back;
+            say(el, after ? spec.after : spec.before);
+        });
     }
 
     // ---------- A test tube ----------
@@ -615,13 +744,20 @@
         show(b.dataset.pick);
     });
 
-    const KINDS = { scene, tube, balance, ph, rust, flow, heat, sort, layers, scale, cycle, worked };
+    const KINDS = { scene, tube, balance, ph, rust, flow, heat, sort, layers, scale, cycle, worked, dots };
     window.LearnVisuals = {
         mount(el, spec) {
             const box = document.createElement('div'); // a new box each time, so old listeners go with the old one
             box.className = `lv lv-${spec.kind}`;
             el.replaceChildren(box);
             KINDS[spec.kind]?.(box, spec);
+            // A drawing above it, for the kinds that are mostly words (science/real.js)
+            if (spec.art && spec.kind !== 'real' && window.LearnVisuals.art) {
+                const still = document.createElement('div');
+                still.className = 'lv-still';
+                window.LearnVisuals.art.still(still, spec.art);
+                el.prepend(still);
+            }
         },
         add(name, draw) { KINDS[name] = draw; },
         has: name => !!KINDS[name],

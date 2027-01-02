@@ -28,6 +28,7 @@
     const VIEW_KEY = 'procrastinote_learn_view'; // 'steps' if you'd rather do lessons step by step than watch them
     const TODAY_KEY = 'procrastinote_learn_today'; // the chapters your exam plan gave you today, so the list stays the same all day
     const DAILY_KEY = 'procrastinote_learn_daily'; // today's five questions, and where you are in them
+    const LAST_KEY = 'procrastinote_learn_last'; // the lesson you were in, for "Carry on" at the top of the page
     const SHARE_PREFIX = '📘 Study: '; // a class chat message starting with this gets an "Open in Learn" button
     const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 
@@ -49,6 +50,8 @@
         view: savedView(), // 'video' or 'steps': how lessons open
         film: null,       // { unit, at }: the part of the video you're on
         lesson: null,     // { unit, step }: where you are in a lesson
+        know: null,       // the quick checks of a chapter without its steps, see startKnow()
+        carry: undefined, // the step "Carry on" opens
         move: '',         // 'next' or 'back': which side the next step slides in from
         hidden: false,    // key words in the notes are covered
         deck: null,       // { unit, ids: cards still to go, total }
@@ -445,7 +448,7 @@
         const sixth = sixthNow();
         if (SIXTH.length && (!sixth || ui.askSixth)) return askSixthHtml();
         const mine = myTopics(), weak = weakSpots(mine).slice(0, 3);
-        return `<div class="learn-home">${planHtml()}
+        return `<div class="learn-home">${carryHtml()}${planHtml()}
         <div class="learn-side">${dailyCardHtml()}${weak.length ? `<section class="card learn-pane learn-weak-home"><h3 class="learn-title">Weak spots</h3>
             <p class="learn-muted">You get these wrong the most. Get more right, and they leave this list.</p>${weakHtml(weak, true)}</section>` : ''}</div>
         <div class="learn-topics">${mine.map(t => {
@@ -462,6 +465,31 @@
                 </button>`;
         }).join('')}</div>
         ${SIXTH.length ? `<p class="learn-muted learn-my-sixth">${sixth === 'none' ? 'Your 6th subject isn\'t here yet.' : `Your 6th subject is ${esc(TOPICS.find(t => t.id === sixth).title)}.`} <button type="button" class="learn-link" data-learn="ask-sixth">Change it</button></p>` : ''}</div>`;
+    }
+
+    // ---------- Carry on ----------
+    function savedPlace() {
+        try {
+            const p = JSON.parse(localStorage.getItem(LAST_KEY)), topic = p?.user === appState.user.email && myTopics().find(t => t.id === p.topic);
+            const unit = topic && unitOf(topic, p.unit);
+            return unit ? { ...p, topic, unit } : null;
+        } catch (e) { return null; }
+    }
+    // The step you're on, or the next chapter once you've finished one
+    function keepPlace(topic) {
+        const { unit, step } = ui.lesson, { steps } = lessonOf(topic, unit);
+        const next = step === steps.length && topic.units.slice(topic.units.indexOf(unitOf(topic, unit)) + 1).find(u => lessonOf(topic, u.id));
+        const place = { user: appState.user.email, topic: topic.id, unit: next ? next.id : unit, step: next ? 0 : step, of: next ? lessonOf(topic, next.id).steps.length : steps.length };
+        try {
+            if (step === steps.length && !next) localStorage.removeItem(LAST_KEY);
+            else localStorage.setItem(LAST_KEY, JSON.stringify(place));
+        } catch (e) { /* it just won't be remembered */ }
+    }
+    function carryHtml() {
+        const p = savedPlace();
+        return !p ? '' : `<button type="button" class="card learn-carry" data-learn="carry">
+            <span><small>${p.step ? 'Carry on' : 'Next chapter'}</small><strong>${esc(p.unit.title)}</strong><span>${esc(p.topic.title)}. ${p.step ? `Step ${p.step + 1} of ${p.of}` : `${p.of} short steps`}</span></span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
     }
 
     // ---------- Your exam plan ----------
@@ -725,6 +753,7 @@
     // ---------- Lessons ----------
     function lessonHtml(topic) {
         const unit = unitOf(topic, ui.unit);
+        if (unit && knowing(topic)) return knowHtml(topic, unit);
         return !unit ? lessonHomeHtml(topic) : lessonOf(topic, unit.id) ? !topic.films ? stepHtml(topic, unit) : viewsHtml(unit) + (ui.view === 'video' ? filmHtml(topic, unit) : stepHtml(topic, unit)) : `
             <h3 class="learn-title">${esc(unit.title)}</h3>
             <p class="learn-muted">There's no lesson for this one yet, but Exam prep has its notes and questions.</p>
@@ -812,8 +841,9 @@
     // Opens at the first step you haven't finished, or at the start once you've done them all
     function lessonPlace(topic, unit) {
         if (ui.lesson?.unit !== unit.id) {
-            const first = lessonOf(topic, unit.id).steps.findIndex(s => !has(topic, 'step', stepId(unit.id, s)));
-            ui.lesson = { unit: unit.id, step: Math.max(0, first) };
+            const { steps } = lessonOf(topic, unit.id), first = steps.findIndex(s => !has(topic, 'step', stepId(unit.id, s)));
+            ui.lesson = { unit: unit.id, step: ui.carry < steps.length ? ui.carry : Math.max(0, first) };
+            ui.carry = undefined;
         }
         return ui.lesson.step;
     }
@@ -837,16 +867,18 @@
                     <button type="button" class="btn ghost-btn" data-learn="step-first">Start again</button>
                 </div></div>`;
         }
-        const was = ui.move === 'next' ? at : ui.move === 'back' ? at + 2 : undefined;
         return `<div class="learn-step ${ui.move}">
-            <p class="learn-muted">Step ${at + 1} of ${steps.length}</p>
-            ${barHtml(at + 1, steps.length, 'Steps', was)}
+            <p class="learn-muted learn-step-top"><span>Step ${at + 1} of ${steps.length}</span>${knowable(topic, unit.id).length > 1 ? '<button type="button" class="learn-link" data-learn="know">Skip what I know</button>' : ''}</p>
+            <div class="learn-stops" role="group" aria-label="Steps">${steps.map((s, i) => {
+                const done = has(topic, 'step', stepId(unit.id, s));
+                return `<button type="button" class="${done ? 'done' : ''}${i === at ? ' active' : ''}" data-learn="step-go" data-id="${i}" ${i === at ? 'aria-current="step"' : ''} aria-label="Step ${i + 1}: ${plain(s.title)}${done ? ', done' : ''}" title="${plain(s.title)}"><span></span></button>`;
+            }).join('')}</div>
             <h3 class="learn-title learn-step-title" tabindex="-1">${esc(step.title)}</h3>
             <div class="learn-say">${saysHtml(step.say)}</div>
             ${step.see ? '<div id="learn-see"></div>' : ''}
             <section class="learn-check" id="learn-check" aria-label="Quick check"></section>
             <section class="learn-tutor" id="learn-tutor" aria-label="Ask about this step"></section>
-            <div class="learn-row learn-row-end learn-step-nav">${back}
+            <div class="learn-row learn-row-end learn-step-nav">${back}<span class="learn-keys-tip">Keys: 1 to 4 to answer, ← → to move</span>
                 <button type="button" class="btn secondary-btn" id="learn-step-next" data-learn="step-next">${at === steps.length - 1 ? 'Finish' : 'Next'}</button></div></div>`;
     }
 
@@ -856,6 +888,8 @@
         if (ui.move === 'next') window.LearnVisuals.celebrate(document.getElementById('learn-finished'), 60);
         const slip = document.getElementById('learn-slip');
         if (slip) window.LearnVisuals.mount(slip, { kind: 'slip', kinds: topic.slipKinds, items: ui.unit === 'all' ? shuffle(topic.slips).slice(0, MIXED_SLIPS) : inUnit(topic.slips, ui.unit) });
+        if (topic && ui.lesson && wayOf(topic) === 'lesson' && (check || document.getElementById('learn-finished'))) keepPlace(topic);
+        if (topic && document.getElementById('learn-know')) drawKnow(topic);
         if (!topic || !check) return;
         const lesson = lessonOf(topic, ui.lesson.unit), step = lesson.steps[ui.lesson.step];
         drawTutor(topic, unitOf(topic, ui.lesson.unit), step);
@@ -932,6 +966,98 @@
         };
     }
     const shownAnswer = q => q.answer.replace('~', '').split(/(?<=[a-z])\//i)[0]; // only the first of the words it takes
+
+    // ---------- Skip what I know ----------
+    // Only the quick checks of a chapter, one try each. A right answer ticks its step off, so what's left is what you need to learn
+    // ui.know: { topic, unit, list: [step numbers], got: [true, false, ...], at, said }
+    const knowing = topic => ui.know?.topic === topic.id && ui.know.unit === ui.unit;
+    const knowable = (topic, unitId) => lessonOf(topic, unitId).steps.map((s, i) => i)
+        .filter(i => { const s = lessonOf(topic, unitId).steps[i]; return s.ask && !has(topic, 'step', stepId(unitId, s)) && !/\bin the (\S+ )?picture\b/i.test(s.ask.q); });
+
+    function startKnow(topic) {
+        ui.know = { topic: topic.id, unit: ui.unit, list: knowable(topic, ui.unit), got: [], at: 0, said: null };
+        ui.move = 'next';
+        draw('[data-know], [data-typed]');
+        showPaneStart();
+    }
+
+    function knowHtml(topic, unit) {
+        const k = ui.know, { steps } = lessonOf(topic, unit.id);
+        if (k.at < k.list.length) {
+            return `<div class="learn-step ${ui.move}">
+                <p class="learn-muted learn-step-top"><span>Question ${k.at + 1} of ${k.list.length}</span><button type="button" class="learn-link" data-learn="know-stop">Back to the lesson</button></p>
+                ${barHtml(k.at + 1, k.list.length, 'Questions', ui.move ? k.at : undefined)}
+                <section class="learn-check" id="learn-know" aria-label="What you know"></section>
+                <div class="learn-row learn-row-end learn-step-nav"><span class="learn-keys-tip">Keys: 1 to 4 to answer, Enter for the next one</span>
+                    <button type="button" class="btn secondary-btn" id="learn-step-next" data-learn="know-next">I don't know</button></div></div>`;
+        }
+        const right = k.got.filter(Boolean).length, left = steps.map((s, i) => i).filter(i => !has(topic, 'step', stepId(unit.id, steps[i])));
+        return `<div class="learn-step ${ui.move}">
+            <h3 class="learn-title learn-step-title" tabindex="-1">You knew ${right} of ${k.list.length}</h3>
+            <p class="learn-muted">${left.length ? `${right ? 'Those steps are ticked off. ' : ''}${left.length === 1 ? 'This is the one' : `These ${left.length} are the ones`} to learn now.` : 'You know the whole chapter. Try it with exam questions.'}</p>
+            ${left.length ? `<div class="learn-left">${left.map(i => `<button type="button" class="learn-unit" data-learn="step-go" data-id="${i}"><span>${rich(steps[i].title)}</span></button>`).join('')}</div>` : ''}
+            <div class="learn-row learn-row-end">${left.length ? `<button type="button" class="btn primary-btn" data-learn="step-go" data-id="${left[0]}">Start with the first</button>` : '<button type="button" class="btn primary-btn" data-learn="lesson-quiz">Try the exam quiz</button>'}</div></div>`;
+    }
+
+    function drawKnow(topic) {
+        const k = ui.know, box = document.getElementById('learn-know'), next = document.getElementById('learn-step-next');
+        const step = lessonOf(topic, k.unit).steps[k.list[k.at]], { ask } = step, answered = k.got.length > k.at, right = k.got[k.at];
+        box.innerHTML = `<h4>${rich(ask.q)}</h4>
+            ${ask.typed ? answered ? k.said ? triedHtml([{ text: k.said, right }]) : '' : onPaper + typeHtml()
+                : `<div class="learn-options">${ask.options.map((option, i) => {
+                    const state = !answered ? '' : i === ask.answer ? ' right' : i === k.said ? ' wrong' : '';
+                    return `<button type="button" class="learn-option${state}" data-know="${i}" ${answered ? 'disabled' : ''}><span class="learn-letter">${'abcdef'[i]}</span><span>${rich(option)}</span>${state ? `<span class="learn-verdict">${i === ask.answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
+                }).join('')}</div>`}
+            <div role="status">${answered ? `<p class="learn-note"><strong>${right ? 'That\'s it.' : ask.typed ? `It's ${rich(shownAnswer(ask))}.` : 'You\'ll learn this one.'}</strong> ${rich(ask.why || '')}</p>` : ''}</div>`;
+        next.textContent = !answered ? 'I don\'t know' : k.at === k.list.length - 1 ? 'See what\'s left' : 'Next';
+        next.classList.toggle('primary-btn', answered);
+        next.classList.toggle('secondary-btn', !answered);
+        const answer = (said, ok) => {
+            k.said = said;
+            k.got[k.at] = ok;
+            if (ok) {
+                mark(topic, 'step', stepId(k.unit, step), true);
+                window.LearnVisuals.celebrate(box);
+                if (lessonDone(topic, k.unit)) finishLesson(topic, k.unit);
+            }
+            drawnFrom = drawnOf(); // the page already shows this, so saving needn't redraw it
+            drawKnow(topic);
+            next.focus({ preventScroll: true });
+        };
+        box.onclick = e => {
+            const option = e.target.closest('[data-know]');
+            if (option && !option.disabled) answer(Number(option.dataset.know), Number(option.dataset.know) === ask.answer);
+        };
+        box.onsubmit = e => {
+            e.preventDefault();
+            e.stopPropagation(); // onSubmit is for the quiz
+            const text = box.querySelector('input').value.trim(), r = text && window.LearnCheck.answer(ask, text);
+            if (!r) return;
+            if (r.unread) box.querySelector('[role="status"]').innerHTML = `<p class="learn-note">${rich(r.say)}</p>`;
+            else answer(text, r.right);
+        };
+    }
+
+    function nextKnow(topic) {
+        const k = ui.know;
+        if (k.got.length === k.at) { // "I don't know": show the answer first
+            k.got.push(false);
+            k.said = null;
+            drawKnow(topic);
+            document.getElementById('learn-step-next').focus({ preventScroll: true });
+            return;
+        }
+        k.at++;
+        k.said = null;
+        ui.move = 'next';
+        draw(k.at === k.list.length ? '.learn-step-title' : '[data-know], [data-typed]');
+        showPaneStart();
+    }
+
+    function finishLesson(topic, unitId) {
+        mark(topic, 'through', unitId, true);
+        chapterReady(topic, unitId);
+    }
 
     // ---------- Ask about this step ----------
     const ASKS = ['Explain it more simply', 'Give me an example', 'Why is this true?'];
@@ -1627,11 +1753,32 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
             case 'step-next': {
                 const { steps } = lessonOf(topic, ui.lesson.unit);
                 mark(topic, 'step', stepId(ui.lesson.unit, steps[ui.lesson.step]), true);
-                if (ui.lesson.step === steps.length - 1) {
-                    mark(topic, 'through', ui.lesson.unit, true);
-                    chapterReady(topic, ui.lesson.unit);
-                }
+                if (ui.lesson.step === steps.length - 1) finishLesson(topic, ui.lesson.unit);
                 goToStep(topic, ui.lesson.step + 1);
+                break;
+            }
+            case 'step-go':
+                ui.know = null;
+                lessonPlace(topic, unitOf(topic, ui.unit));
+                goToStep(topic, Number(id));
+                break;
+            case 'know':
+                startKnow(topic);
+                break;
+            case 'know-next':
+                nextKnow(topic);
+                break;
+            case 'know-stop':
+                ui.know = ui.lesson = null; // opens at the first step that's left
+                draw('.learn-step-title');
+                showPaneStart();
+                break;
+            case 'carry': {
+                const p = savedPlace();
+                if (!p) break;
+                ui.carry = p.step;
+                setView('steps');
+                go({ topic: p.topic.id, id: p.unit.id, what: 'lesson' });
                 break;
             }
             case 'step-back':
@@ -1788,6 +1935,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
 
     function openUnit(id) {
         ui.unit = id;
+        ui.know = null;
         ui.lesson = null; // picking a chapter opens its lesson where you left off
         if (ui.quiz?.mistakes) ui.quiz = null;
         draw(`.learn-units [data-id="${id}"]`);
@@ -1851,7 +1999,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
     // A chapter from the plan or the weak spots. what: 'lesson', 'quiz' or 'paper'
     function go({ topic, id, what, part }) {
         if (what === 'lesson') setWay('lesson');
-        ui.lesson = null;
+        ui.lesson = ui.know = null;
         if (ui.quiz?.mistakes) ui.quiz = null;
         ui.part = '';
         open(topic, id, what === 'lesson' ? '' : what, part);
@@ -1918,6 +2066,17 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
             e.preventDefault();
             toggleWord(e.target);
         }
+    });
+    // In a lesson, and in the quiz: 1 to 4 pick an answer. ← and → move between steps
+    document.addEventListener('keydown', e => {
+        if (!isOpen() || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"], .learn-film, #learn-film')) return;
+        const next = document.getElementById('learn-step-next'), quiz = topicNow() && wayOf(topicNow()) === 'exam' && ui.tab === 'quiz' || ui.daily;
+        if (!next && !quiz) return;
+        if (/^[1-6]$/.test(e.key)) root().querySelectorAll('.learn-pane .learn-option')[e.key - 1]?.click();
+        else if (e.key === 'ArrowRight' && next?.dataset.learn === 'step-next' && !e.target.closest?.('#learn-see')) next.click();
+        else if (e.key === 'ArrowLeft' && next && !e.target.closest?.('#learn-see')) root().querySelector('[data-learn="step-back"]')?.click();
+        else return;
+        e.preventDefault();
     });
     menuButton?.addEventListener('click', e => {
         checkUser();

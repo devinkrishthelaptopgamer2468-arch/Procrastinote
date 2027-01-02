@@ -127,7 +127,7 @@ LearnAdd('science', {
                 say: [
                     'T isn\'t magic. A **gene** is a stretch of DNA that tells the cell how to build one **protein**. The protein then does the work.'
                 ],
-                see: { kind: 'flow', begin: 'Tap each step, from the top.', rows: [{ items: [{ name: 'Gene T', about: 'the instructions for a certain enzyme (a protein).' }] }, { arrow: 'is read to build', items: [{ name: 'A good enzyme', about: 'it helps make growth hormone. The changed gene t gives an enzyme that works poorly.' }] }, { arrow: 'which makes', items: [{ name: 'Plenty of growth hormone', about: 'with t, there would be only a little.' }] }, { arrow: 'so you get', items: [{ name: 'A tall plant', about: 'and with only t, a short one.' }] }] },
+                see: { kind: 'real', art: 'genechain', begin: 'Tap each step, from the top.', button: 'Play it', once: true, items: [{ name: 'Gene T', about: 'the instructions for a certain enzyme (a protein).' }, { name: 'A good enzyme', about: 'it helps make growth hormone. The changed gene t gives an enzyme that works poorly.' }, { name: 'Plenty of growth hormone', about: 'with t, there would be only a little.' }, { name: 'A tall plant', about: 'and with only t, a short one.' }] },
                 ask: ['A gene is a set of instructions for making', ['A protein', 'A whole plant', 'Water', 'A chromosome'], 0, 'What did the gene tell the cell to build?', 'One gene, one protein. The protein leads to the trait.']
             },
             {
@@ -136,7 +136,7 @@ LearnAdd('science', {
                     'One of your 23 pairs of chromosomes decides sex. Girls have **XX** and boys have **XY**.',
                     'Every egg carries an X. A sperm carries **either X or Y**. So whose cell decides? And is it anyone\'s "fault"?'
                 ],
-                see: { kind: 'scene', label: 'A sperm with X or Y meeting an egg', button: 'Which sperm gets there?', before: 'An egg always has X. Two sperms: one with X, one with Y. The chance is equal.', after: 'This time Y got there first: XY, a boy. If X had, it would be XX, a girl.', atoms: [{ s: 'X', x: 400, y: 110, x2: 340, y2: 110, r: 46, c: '#FFB3C1' }, { s: 'X', x: 150, y: 60, x2: 170, y2: 52, r: 24, c: '#FFD9E0' }, { s: 'Y', x: 150, y: 160, x2: 280, y2: 110, r: 24, c: '#9CC4FF' }] },
+                see: { kind: 'real', art: 'xy', label: 'A sperm with X or Y meeting an egg', button: 'Which sperm gets there?', before: 'An egg always has X. Two sperms: one with X, one with Y. The chance is equal.', after: 'This time Y got there first: XY, a boy. If X had, it would be XX, a girl.' },
                 ask: ['A couple has three daughters. The chance that the next child is a boy is', ['100%', '50%', '25%', '0%'], 1, 'Does a coin remember its last toss?', 'Half the sperms carry Y every time, whatever came before.']
             }
         ],
