@@ -1,7 +1,8 @@
 // --- Learn page ---
-// Ready-made topics to study, in two ways:
+// Ready-made topics to study, in three ways:
 // - Learn it: lessons that explain one idea at a time, with moving pictures (learn/visuals.js). In
 //   subjects with films: true, each one can also be watched like a video (learn/video.js)
+// - Learn deeply: every point of the chapter, one small bit at a time (the subjects with deep: in learn-data.js)
 // - Exam prep: notes whose key words you can hide, flashcards, a quiz that remembers your
 //   mistakes, written questions you mark yourself, and a timed practice paper
 // - On its first page: a plan for your exams (learn-plan.js), five questions a day, and your weak spots
@@ -24,7 +25,7 @@
     const SEEN_KEY = 'procrastinote_learn_seen'; // question id -> when you last had it, so a quiz starts with the ones you haven't had
     const MIXED_SLIPS = 10; // the same for the sums with a mistake in them
     const PAPER_KEY = 'procrastinote_learn_paper'; // a paper you're in the middle of, so a reload doesn't lose it
-    const WAY_KEY = 'procrastinote_learn_way'; // 'lesson' or 'exam': how you studied last time on this device
+    const WAY_KEY = 'procrastinote_learn_way'; // 'lesson', 'deep' or 'exam': how you studied last time on this device
     const VIEW_KEY = 'procrastinote_learn_view'; // 'steps' if you'd rather do lessons step by step than watch them
     const TODAY_KEY = 'procrastinote_learn_today'; // the chapters your exam plan gave you today, so the list stays the same all day
     const DAILY_KEY = 'procrastinote_learn_daily'; // today's five questions, and where you are in them
@@ -33,7 +34,7 @@
     const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 
     function savedWay() {
-        try { return localStorage.getItem(WAY_KEY) === 'exam' ? 'exam' : 'lesson'; } catch (e) { return 'lesson'; }
+        try { const way = localStorage.getItem(WAY_KEY); return ['deep', 'exam'].includes(way) ? way : 'lesson'; } catch (e) { return 'lesson'; }
     }
 
     function savedView() {
@@ -51,6 +52,7 @@
         film: null,       // { unit, at }: the part of the video you're on
         lesson: null,     // { unit, step }: where you are in a lesson
         know: null,       // the quick checks of a chapter without its steps, see startKnow()
+        deep: null,       // where you are in Learn deeply, see goDeep()
         carry: undefined, // the step "Carry on" opens
         move: '',         // 'next' or 'back': which side the next step slides in from
         hidden: false,    // key words in the notes are covered
@@ -112,7 +114,7 @@
     // A subject with parts (History, Geography...) gets each part's name above its first chapter
     const partAt = (list, i) => (list[i].part && list[i].part !== list[i - 1]?.part ? list[i].part : '');
     const hasLessons = topic => topic.units.some(u => lessonOf(topic, u.id));
-    const wayOf = topic => (hasLessons(topic) ? ui.way : 'exam');
+    const wayOf = topic => (!hasLessons(topic) ? 'exam' : ui.way === 'deep' && !topic.deep ? 'lesson' : ui.way);
     const stepId = (unitId, step) => `${unitId}-${idOf(step.title)}`;
     const stepsDone = (topic, unitId) => lessonOf(topic, unitId).steps.filter(s => has(topic, 'step', stepId(unitId, s))).length;
     const lessonDone = (topic, unitId) => !!lessonOf(topic, unitId) && stepsDone(topic, unitId) === lessonOf(topic, unitId).steps.length;
@@ -142,7 +144,7 @@
     }
 
     // ---------- Loading a subject ----------
-    TOPICS.forEach(t => Object.assign(t, { state: 'new', cards: [], questions: [], written: [], lessons: {} }));
+    TOPICS.forEach(t => Object.assign(t, { state: 'new', cards: [], questions: [], written: [], lessons: {}, deeper: {} }));
 
     // A step's question can be written short: [question, options, answer, hint, why], or [question, answer, hint, why, slips]
     // if you type the answer
@@ -174,6 +176,9 @@
         ['essentials', 'paper'].forEach(k => { if (part[k]) topic[k] = part[k]; });
         Object.entries(part.lessons || {}).forEach(([unit, lesson]) => { topic.lessons[unit] = readLesson(lesson); });
     };
+
+    // And the ones in a deep folder call this (see "Learn deeply")
+    window.LearnDeep = (topicId, unitId, parts) => { TOPICS.find(t => t.id === topicId).deeper[unitId] = parts; };
 
     // Sums with a mistake in them (learn/maths/slips.js). Every lesson ends with one to find
     function addSlips(topic, { slipKinds, slips }) {
@@ -228,6 +233,7 @@
     const wayArt = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const WAY_ART = {
         lesson: wayArt('<path d="M9 18h6M10 21h4M8 14.5a6 6 0 1 1 8 0c-.8.8-1 1.5-1 3H9c0-1.5-.2-2.2-1-3z"/><path class="ray" d="M12 1v1.6M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11h1.7M20.800 11h1.700"/>'),
+        deep: wayArt('<path d="M12 7c-2-1.600-4.700-2.200-8-2v13c3.300-.2 6 .4 8 2 2-1.600 4.700-2.200 8-2V5c-3.300-.2-6 .4-8 2zM12 7v13"/><path class="ray" d="M7 9.500h2M7 12.500h2M15 9.500h2M15 12.500h2"/>'),
         exam: wayArt('<path class="line" d="M4 20.500h15"/><path class="pen" d="M9 17.500l.8-3.800L17.500 6l3 3-7.700 7.700z"/>')
     };
 
@@ -243,7 +249,7 @@
     // appState.learn = { 'food-production:known:1x2y': 1, ... }: one flat list, so what you do on two
     // devices is merged item by item. Kinds: done (unit learned), known (card),
     // wrong (question), step (lesson step finished), seen (video watched to the end), through (lesson finished),
-    // last (your newest answers in a chapter, like '110111'), in and ready (chapters of an exam, see "Your exam plan").
+    // last (your newest answers in a chapter, like '110111'), deep and gap (see "Learn deeply"), in and ready (chapters of an exam, see "Your exam plan").
     function progress() {
         if (!appState.learn || typeof appState.learn !== 'object' || Array.isArray(appState.learn)) appState.learn = {};
         return appState.learn;
@@ -413,7 +419,7 @@
         const exam = wayOf(topic) === 'exam';
         return {
             page: topic.id,
-            way: exam ? 1 : 0,
+            way: exam ? 1 : wayOf(topic) === 'deep' ? 0.5 : 0,
             tab: exam ? Object.keys(TABS).indexOf(ui.tab) : 0,
             unit: topic.units.findIndex(u => u.id === ui.unit) + (ui.part ? 100 * (1 + partsOf(topic).indexOf(ui.part)) : 0),
             view: !exam && ui.view === 'steps' ? 1 : 0,
@@ -487,8 +493,10 @@
     }
     function carryHtml() {
         const p = savedPlace();
-        return !p ? '' : `<button type="button" class="card learn-carry" data-learn="carry">
-            <span><small>${p.step ? 'Carry on' : 'Next chapter'}</small><strong>${esc(p.unit.title)}</strong><span>${esc(p.topic.title)}. ${p.step ? `Step ${p.step + 1} of ${p.of}` : `${p.of} short steps`}</span></span>
+        if (!p) return '';
+        const deep = p.way === 'deep', word = deep ? 'part' : 'step';
+        return `<button type="button" class="card learn-carry" data-learn="carry">
+            <span><small>${p.step ? 'Carry on' : 'Next chapter'}${deep ? ', slowly' : ''}</small><strong>${esc(p.unit.title)}</strong><span>${esc(p.topic.title)}. ${p.step ? `${deep ? 'Part' : 'Step'} ${p.step + 1} of ${p.of}` : `${p.of} ${deep ? '' : 'short '}${word}s`}</span></span>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
     }
 
@@ -719,7 +727,7 @@
     }
 
     function topicHtml(topic) {
-        const lesson = wayOf(topic) === 'lesson';
+        const way = wayOf(topic), lesson = way !== 'exam';
         // A fixed paper covers every unit, and once a paper has started there's nothing to pick
         const wide = !lesson && ui.tab === 'paper' && (!topic.paper.make || ui.paper?.topic === topic.id);
         const parts = partsOf(topic), units = [{ id: 'all', short: ui.part ? `All of ${ui.part}` : `All ${unitWord(topic)}s` }, ...unitsNow(topic)];
@@ -732,17 +740,18 @@
                 <div class="learn-head-text"><h3>${esc(topic.title)}</h3><p>${esc(topic.about)}</p></div>
                 <button type="button" class="btn secondary-btn btn-sm" data-learn="share">Share to a class</button>
             </div>
-            ${hasLessons(topic) ? `<div class="learn-ways" role="group" aria-label="How to study">
-                <button type="button" class="learn-way${lesson ? ' active' : ''}" aria-pressed="${lesson}" data-learn="way" data-id="lesson"><strong>Learn it</strong><span>Slowly, with pictures</span>${WAY_ART.lesson}</button>
-                <button type="button" class="learn-way${lesson ? '' : ' active'}" aria-pressed="${!lesson}" data-learn="way" data-id="exam"><strong>Exam prep</strong><span>Key points and practice</span>${WAY_ART.exam}</button>
-            </div>` : ''}
+            ${hasLessons(topic) ? `<div class="learn-ways${topic.deep ? ' three' : ''}" role="group" aria-label="How to study">${[
+                ['lesson', 'Learn it', topic.deep ? 'The main ideas, with pictures' : 'Slowly, with pictures'],
+                ...(topic.deep ? [['deep', 'Learn deeply', 'Every point, slowly']] : []),
+                ['exam', 'Exam prep', 'Key points and practice']
+            ].map(([id, name, about]) => `<button type="button" class="learn-way${way === id ? ' active' : ''}" aria-pressed="${way === id}" data-learn="way" data-id="${id}"><strong>${name}</strong><span>${about}</span>${WAY_ART[id]}</button>`).join('')}</div>` : ''}
             ${parts.length && !(wide && ui.paper?.topic === topic.id) ? `<div class="learn-row learn-modes learn-pick-part" role="group" aria-label="Part of ${esc(topic.title)}">${['', ...parts].map(p =>
                 `<button type="button" class="learn-mode${ui.part === p ? ' active' : ''}" aria-pressed="${ui.part === p}" data-learn="part" data-id="${esc(p)}">${esc(p || 'Everything')}</button>`).join('')}</div>` : ''}
             ${lesson ? '' : `<div class="cls-tabs learn-tabs">${tabsOf(topic).map(([id, label]) =>
                 `<button type="button" class="cls-tab${id === ui.tab ? ' active' : ''}" aria-pressed="${id === ui.tab}" data-learn="tab" data-id="${id}">${label}</button>`).join('')}</div>`}
             <div class="learn-layout${wide ? ' no-units' : ''}">
                 ${wide ? '' : `<nav class="card learn-units" aria-label="${unitWord(topic)}s">${units.map((u, i) => {
-                    const done = u.id !== 'all' && (lesson ? lessonDone(topic, u.id) : has(topic, 'done', u.id));
+                    const done = u.id !== 'all' && (way === 'deep' ? deepDone(topic, u.id) === topic.deep[u.id] : lesson ? lessonDone(topic, u.id) : has(topic, 'done', u.id));
                     return `${partAt(units, i) ? `<span class="learn-part">${esc(partAt(units, i))}</span>` : ''}<button type="button" class="learn-unit${u.id === ui.unit ? ' active' : ''}" aria-pressed="${u.id === ui.unit}" data-learn="unit" data-id="${esc(u.id)}">
                         <span>${esc(u.short)}</span>${done ? '<small class="learn-tick" aria-label="learned">✓</small>' : u.marks ? `<small>${plural(u.marks, 'mark')}</small>` : ''}</button>`;
                 }).join('')}</nav>`}
@@ -753,6 +762,7 @@
     // ---------- Lessons ----------
     function lessonHtml(topic) {
         const unit = unitOf(topic, ui.unit);
+        if (wayOf(topic) === 'deep') return !unit ? deepHomeHtml(topic) : deepHtml(topic, unit);
         if (unit && knowing(topic)) return knowHtml(topic, unit);
         return !unit ? lessonHomeHtml(topic) : lessonOf(topic, unit.id) ? !topic.films ? stepHtml(topic, unit) : viewsHtml(unit) + (ui.view === 'video' ? filmHtml(topic, unit) : stepHtml(topic, unit)) : `
             <h3 class="learn-title">${esc(unit.title)}</h3>
@@ -890,6 +900,7 @@
         if (slip) window.LearnVisuals.mount(slip, { kind: 'slip', kinds: topic.slipKinds, items: ui.unit === 'all' ? shuffle(topic.slips).slice(0, MIXED_SLIPS) : inUnit(topic.slips, ui.unit) });
         if (topic && ui.lesson && wayOf(topic) === 'lesson' && (check || document.getElementById('learn-finished'))) keepPlace(topic);
         if (topic && document.getElementById('learn-know')) drawKnow(topic);
+        if (topic && ui.deep && wayOf(topic) === 'deep' && ui.unit !== 'all') mountDeep(topic);
         if (!topic || !check) return;
         const lesson = lessonOf(topic, ui.lesson.unit), step = lesson.steps[ui.lesson.step];
         drawTutor(topic, unitOf(topic, ui.lesson.unit), step);
@@ -1057,6 +1068,237 @@
     function finishLesson(topic, unitId) {
         mark(topic, 'through', unitId, true);
         chapterReady(topic, unitId);
+    }
+
+    // ---------- Learn deeply ----------
+    // Every point of a chapter, one small bit at a time, at your own speed. The parts are in <deepIn>/<chapter>.js and load
+    // when you open the chapter; learn-data.js says how many each has (deep: { '5': 17 }). A part:
+    //   { title, see: a picture, or the number of a Learn it step to borrow its picture, read: [bits], tell: [what to explain, [points]] }
+    // A bit is a paragraph, or one of
+    //   ['Think', question, answer]             you think first, then see it
+    //   ['Example', text], ['Careful', text]    ['List', text, item, item, ...]   ['Order', text, step, step, ...]
+    //   ['Words', [word, meaning], ...]         ['Table', [headings], [row], ...] ['Equation', equation, what it says]
+    //   ['Lab', name, what you do, what you see, what it tells you]
+    //   ['Check', question, [options], which is right, why]
+    // Progress: 'deep' is a part you finished. 'gap' is a point you left out when you explained it, '<part>~<point>'.
+    const deepId = (unitId, part) => `${unitId}-${idOf(part.title)}`;
+    const deepDone = (topic, unitId) => Math.min(topic.deep[unitId] || 0, Object.keys(progress()).filter(k => k.startsWith(`${topic.id}:deep:${unitId}-`)).length);
+    const gapId = (unitId, part, point) => `${deepId(unitId, part)}~${idOf(point)}`;
+    const gapsOf = (topic, unitId) => topic.deeper[unitId].flatMap(part => part.tell[1].filter(p => has(topic, 'gap', gapId(unitId, part, p))).map(point => ({ part, point })));
+    const plainBit = bit => (typeof bit === 'string' ? bit : bit.slice(1).flat(2).filter(x => typeof x === 'string').join('. '));
+
+    function deepHomeHtml(topic) {
+        return `<h3 class="learn-title">Know all of it</h3>
+            <p class="learn-muted">Every point in the chapter, one small bit at a time. You go on when you're ready, and after each part you explain it back. Take a chapter over a few days.</p>
+            ${partGroups(topic).map(([part, units]) => `<h4 class="learn-part-name">${esc(part)}</h4><div class="learn-lessons">${units.filter(u => topic.deep[u.id]).map(u => {
+                const total = topic.deep[u.id], done = deepDone(topic, u.id);
+                return `<button type="button" class="learn-lesson" data-learn="unit" data-id="${esc(u.id)}"><strong>${esc(u.title)}</strong>
+                    ${barHtml(done, total, 'Parts done')}<span>${done === total ? 'All of it done. Go through it again' : done ? `${done} of ${total} parts done. Carry on` : `${total} parts. Start`}</span></button>`;
+            }).join('')}</div>`).join('')}`;
+    }
+
+    // ui.deep: { topic, unit, part, shown: how many bits you can see, stage: 'read', 'say' or 'points', open: { bit: true } for
+    // thoughts you've turned over, tries: { bit: [options picked] }, said: { point: true }, warm: a question from an earlier part }
+    function goDeep(topic, part, keep) {
+        const parts = topic.deeper[ui.unit];
+        if (!keep) ui.move = part > (ui.deep?.part ?? -1) ? 'next' : 'back';
+        const earlier = parts.slice(0, part).flatMap(p => p.read.filter(b => b[0] === 'Check')), missed = earlier.filter(b => ui.deep?.missed?.has(b));
+        const from = missed.length ? missed : earlier;
+        ui.deep = {
+            topic: topic.id, unit: ui.unit, part, shown: 1, stage: 'read', open: {}, tries: {}, said: {}, missed: ui.deep?.unit === ui.unit ? ui.deep.missed : new Set(),
+            warm: part < parts.length && from.length ? from[Math.floor(Math.random() * from.length)] : null
+        };
+        draw('.learn-step-title');
+        showPaneStart();
+    }
+    const bitsOf = (d, part) => (d.warm ? [['Earlier', ...d.warm.slice(1)], ...part.read] : part.read);
+
+    function deepHtml(topic, unit) {
+        const parts = topic.deeper[unit.id];
+        if (!topic.deep[unit.id]) return '<p class="learn-muted">This chapter isn\'t here yet.</p>';
+        if (!parts) {
+            const src = `${topic.deepIn}/${unit.id}.js`;
+            loadFile(src).then(() => { ui.deep = null; }, () => { ui.deep = { failed: unit.id }; }).then(() => { if (isOpen() && ui.topic === topic.id && ui.unit === unit.id) draw(); });
+            return ui.deep?.failed === unit.id ? '<p>This chapter didn\'t load. Check your internet, then pick it again.</p>' : openingHtml;
+        }
+        if (ui.deep?.unit !== unit.id || ui.deep.topic !== topic.id) {
+            const first = parts.findIndex(p => !has(topic, 'deep', deepId(unit.id, p))), at = ui.carry < parts.length ? ui.carry : Math.max(0, first);
+            ui.carry = undefined;
+            ui.deep = { topic: topic.id, unit: unit.id, part: at, shown: 1, stage: 'read', open: {}, tries: {}, said: {}, missed: new Set(), warm: null };
+        }
+        const d = ui.deep, part = parts[d.part];
+        if (d.all) return deepAllHtml(topic, unit, parts);
+        if (!part) return deepEndHtml(topic, unit, parts);
+        return `<div class="learn-step learn-deep ${ui.move}">
+            <p class="learn-muted learn-step-top"><span>Part ${d.part + 1} of ${parts.length}</span><button type="button" class="learn-link" data-learn="deep-all">Every point</button></p>
+            <div class="learn-stops" role="group" aria-label="Parts">${parts.map((p, i) => {
+                const done = has(topic, 'deep', deepId(unit.id, p));
+                return `<button type="button" class="${done ? 'done' : ''}${i === d.part ? ' active' : ''}" data-learn="deep-go" data-id="${i}" ${i === d.part ? 'aria-current="step"' : ''} aria-label="Part ${i + 1}: ${plain(p.title)}${done ? ', done' : ''}" title="${plain(p.title)}"><span></span></button>`;
+            }).join('')}</div>
+            <h3 class="learn-title learn-step-title" tabindex="-1">${rich(part.title)}</h3>
+            ${part.see ? '<div id="learn-see"></div>' : ''}
+            <div class="learn-say" id="learn-bits" aria-live="polite"></div>
+            <section class="learn-tutor" id="learn-tutor" aria-label="Ask about this part"></section>
+            <div class="learn-row learn-row-end learn-step-nav">${d.part ? '<button type="button" class="btn ghost-btn" data-learn="deep-back">Back</button>' : ''}<span class="learn-keys-tip" id="learn-bits-left"></span>
+                <button type="button" class="btn primary-btn" id="learn-step-next" data-learn="deep-next">Go on</button></div></div>`;
+    }
+
+    const BIT_NAMES = { Think: 'Think first', Example: 'For example', Careful: 'Careful', Words: 'Words to know', Lab: 'Try it in the lab', Equation: 'As an equation', Check: 'Quick check', Earlier: 'From an earlier part' };
+    function bitHtml(bit, i, d) {
+        const [kind, a, ...rest] = typeof bit === 'string' ? ['Text', bit] : bit;
+        const lines = list => list.map(x => `<li>${bold(x)}</li>`).join('');
+        const tries = d.tries[i] || [], answer = rest[1], over = tries.includes(answer);
+        const inside = {
+            Text: () => `<p>${bold(a)}</p>`,
+            Think: () => `<p class="learn-q">${bold(a)}</p>${d.open[i] ? `<p class="learn-answer">${bold(rest[0])}</p>` : ''}`,
+            Example: () => `<p>${bold(a)}</p>`,
+            Careful: () => `<p>${bold(a)}</p>`,
+            List: () => `<p>${bold(a)}</p><ul class="learn-points">${lines(rest)}</ul>`,
+            Order: () => `<p>${bold(a)}</p><ol class="learn-order">${lines(rest)}</ol>`,
+            Words: () => `<dl>${[a, ...rest].map(([word, meaning]) => `<dt>${rich(word)}</dt><dd>${bold(meaning)}</dd>`).join('')}</dl>`,
+            Table: () => `<div class="learn-table"><table><thead><tr>${a.map(c => `<th>${bold(c)}</th>`).join('')}</tr></thead><tbody>${rest.map(row => `<tr>${row.map(c => `<td>${bold(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+            Equation: () => `<p class="learn-eq">${rich(a)}</p>${rest[0] ? `<p>${bold(rest[0])}</p>` : ''}`,
+            Lab: () => `<p class="learn-q">${bold(a)}</p><dl>${['Do', 'See', 'So'].map((name, k) => (rest[k] ? `<dt>${name}</dt><dd>${bold(rest[k])}</dd>` : '')).join('')}</dl>`,
+            Check: () => `<p class="learn-q">${bold(a)}</p><div class="learn-options">${rest[0].map((option, k) => {
+                const state = !tries.includes(k) ? '' : k === answer ? ' right' : ' wrong old';
+                return `<button type="button" class="learn-option${state}" data-deep-check="${i}" data-option="${k}" ${over || state ? 'disabled' : ''}><span class="learn-letter">${'abcdef'[k]}</span><span>${rich(option)}</span>${state ? `<span class="learn-verdict">${k === answer ? '✓ Yes' : '✗ Not this one'}</span>` : ''}</button>`;
+            }).join('')}</div><div role="status">${over ? `<p class="learn-note">${bold(rest[2])}</p>` : tries.length ? '<p class="learn-note">Not that one. Read the last few bits again, then try another.</p>' : ''}</div>`
+        };
+        return `<div class="learn-bit ${kind.toLowerCase()}" data-bit="${i}">${BIT_NAMES[kind] ? `<h4>${BIT_NAMES[kind]}</h4>` : ''}${inside[kind === 'Earlier' ? 'Check' : kind]()}</div>`;
+    }
+
+    // Is the last bit you see still waiting for you? 'think' or 'check'
+    function deepWaits(d, bits) {
+        const i = d.shown - 1, [kind, , , answer] = Array.isArray(bits[i]) ? bits[i] : [];
+        return kind === 'Think' && !d.open[i] ? 'think' : (kind === 'Check' || kind === 'Earlier') && !d.tries[i]?.includes(answer) ? 'check' : '';
+    }
+
+    const sayHtml = (topic, unit, part, d) => `
+        <section class="learn-bit learn-said"><h4>Now you explain it</h4><p class="learn-q">${bold(part.tell[0])}</p>
+            ${d.stage === 'say' ? `<p class="learn-muted">Say it out loud, write it on paper, or type it here. Try not to look back.</p>
+                <textarea rows="5" data-answer="deep-${deepId(unit.id, part)}" aria-label="Your explanation" placeholder="In your own words">${esc(ui.answers[`deep-${deepId(unit.id, part)}`] || '')}</textarea>
+                <button type="button" class="learn-link" data-learn="deep-look">${d.look ? 'Hide it again' : 'Let me look at it again'}</button>`
+                : `<p class="learn-muted">Tick the points you said. Leave the ones you missed, and they come back at the end.</p>
+                <div class="learn-ticks">${part.tell[1].map((p, i) => `<label><input type="checkbox" data-deep-point="${i}" ${d.said[i] ? 'checked' : ''}><span>${bold(p)}</span></label>`).join('')}</div>`}</section>`;
+
+    function mountDeep(topic) {
+        const d = ui.deep, unit = unitOf(topic, ui.unit), parts = topic.deeper[unit.id], part = parts?.[d.part], box = document.getElementById('learn-bits');
+        if (!parts) return;
+        if (!d.all) keepDeep(topic, unit, parts);
+        if (!part || !box) {
+            if (!part && ui.move === 'next') window.LearnVisuals.celebrate(document.getElementById('learn-finished'), 60);
+            return;
+        }
+        const see = document.getElementById('learn-see'), spec = typeof part.see === 'number' ? lessonOf(topic, unit.id).steps[part.see - 1].see : part.see;
+        if (see) window.LearnVisuals.mount(see, spec);
+        drawTutor(topic, unit, { title: part.title, say: part.read.map(plainBit) });
+        drawBits(topic);
+        box.onclick = e => {
+            const option = e.target.closest('[data-deep-check]');
+            if (!option || option.disabled) return;
+            const i = Number(option.dataset.deepCheck), bits = bitsOf(d, part), bit = bits[i], picked = Number(option.dataset.option);
+            (d.tries[i] ||= []).push(picked);
+            if (picked !== bit[3]) d.missed.add(i || !d.warm ? bit : d.warm);
+            redoBit(i, bits);
+            if (picked === bit[3]) window.LearnVisuals.celebrate(box.querySelector(`[data-bit="${i}"]`), 14);
+            (picked === bit[3] ? document.getElementById('learn-step-next') : box.querySelector(`[data-bit="${i}"] .learn-option:not(:disabled)`)).focus({ preventScroll: true });
+        };
+    }
+
+    function redoBit(i, bits) {
+        document.querySelector(`#learn-bits [data-bit="${i}"]`).outerHTML = bitHtml(bits[i], i, ui.deep);
+        deepButton(bits);
+    }
+
+    // All the bits you've opened so far, and then your explanation with the bits put away
+    function drawBits(topic) {
+        const d = ui.deep, unit = unitOf(topic, d.unit), part = topic.deeper[d.unit][d.part], bits = bitsOf(d, part), box = document.getElementById('learn-bits');
+        const reading = d.stage === 'read';
+        box.innerHTML = (reading || d.look ? bits.slice(0, reading ? d.shown : bits.length).map((b, i) => bitHtml(b, i, d)).join('') : '') + (reading ? '' : sayHtml(topic, unit, part, d));
+        deepButton(bits);
+    }
+
+    function deepButton(bits) {
+        const d = ui.deep, next = document.getElementById('learn-step-next'), waits = d.stage === 'read' && deepWaits(d, bits);
+        next.textContent = d.stage === 'say' ? 'Show me the points' : d.stage === 'points' ? 'Finish this part' : waits === 'think' ? 'Show me' : waits === 'check' ? 'I don\'t know' : d.shown < bits.length ? 'Go on' : 'Now I explain it';
+        next.classList.toggle('primary-btn', waits !== 'check');
+        next.classList.toggle('secondary-btn', waits === 'check');
+        document.getElementById('learn-bits-left').textContent = d.stage === 'read' ? `Bit ${d.shown} of ${bits.length}` : '';
+    }
+
+    function nextDeep(topic) {
+        const d = ui.deep, parts = topic.deeper[d.unit], part = parts[d.part], bits = bitsOf(d, part), box = document.getElementById('learn-bits'), i = d.shown - 1;
+        const waits = d.stage === 'read' && deepWaits(d, bits);
+        if (waits === 'think') {
+            d.open[i] = true;
+            redoBit(i, bits);
+            showBit(box.lastElementChild);
+        } else if (waits === 'check') {
+            (d.tries[i] ||= []).push(bits[i][3]);
+            d.missed.add(i || !d.warm ? bits[i] : d.warm);
+            redoBit(i, bits);
+            showBit(box.lastElementChild);
+        } else if (d.stage === 'read' && d.shown < bits.length) {
+            box.insertAdjacentHTML('beforeend', bitHtml(bits[d.shown], d.shown, d));
+            d.shown++;
+            box.lastElementChild.classList.add('fresh');
+            deepButton(bits);
+            showBit(box.lastElementChild);
+        } else if (d.stage !== 'points') {
+            d.stage = d.stage === 'read' ? 'say' : 'points';
+            d.look = false;
+            drawBits(topic);
+            box.lastElementChild.classList.add('fresh');
+            showPaneStart();
+            if (d.stage === 'say') box.querySelector('textarea').focus({ preventScroll: true });
+        } else {
+            part.tell[1].forEach((p, k) => mark(topic, 'gap', gapId(d.unit, part, p), !d.said[k]));
+            mark(topic, 'deep', deepId(d.unit, part), true);
+            if (deepDone(topic, d.unit) === topic.deep[d.unit]) finishLesson(topic, d.unit);
+            goDeep(topic, d.part + 1);
+        }
+    }
+
+    // Scrolls just enough to see the newest bit, above the buttons
+    function showBit(bit) {
+        const r = bit.getBoundingClientRect(), bar = (document.querySelector('.app-topbar')?.getBoundingClientRect().bottom || 0) + 16;
+        const low = innerHeight - 130, by = Math.min(r.bottom - low, r.top - bar);
+        if (r.bottom > low) window.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+
+    function deepEndHtml(topic, unit, parts) {
+        const gaps = gapsOf(topic, unit.id), left = parts.map((p, i) => i).filter(i => !has(topic, 'deep', deepId(unit.id, parts[i])));
+        const next = topic.units.slice(topic.units.indexOf(unit) + 1).find(u => topic.deep[u.id]);
+        return `<div class="learn-step ${ui.move}" id="learn-finished">
+            <h3 class="learn-title learn-step-title" tabindex="-1">${left.length ? `You still have ${plural(left.length, 'part')} to go` : `You've learned all of ${esc(unit.title)}`}</h3>
+            ${left.length ? `<div class="learn-left">${left.map(i => `<button type="button" class="learn-unit" data-learn="deep-go" data-id="${i}"><span>${rich(parts[i].title)}</span></button>`).join('')}</div>` : ''}
+            ${gaps.length ? `<h4>${plural(gaps.length, 'point')} you left out</h4><p class="learn-muted">Cover each one, say it, and tick it once you can.</p>
+                <div class="learn-ticks">${gaps.map(({ part, point }) => `<label><input type="checkbox" data-deep-gap="${esc(gapId(unit.id, part, point))}"><span>${bold(point)}</span></label>`).join('')}</div>`
+                : left.length ? '' : '<p class="learn-muted">You didn\'t leave out a single point. Come back in a few days and explain it all again. That\'s what makes it stay.</p>'}
+            <div class="learn-row learn-row-end"><button type="button" class="btn primary-btn" data-learn="lesson-quiz">Try the exam quiz</button>
+                ${next ? `<button type="button" class="btn secondary-btn" data-learn="unit" data-id="${esc(next.id)}">Next: ${esc(next.title)}</button>` : ''}
+                <button type="button" class="btn ghost-btn" data-learn="deep-all">Every point</button></div></div>`;
+    }
+
+    // Every point of the chapter on one page, so nothing is missed
+    function deepAllHtml(topic, unit, parts) {
+        return `<p class="learn-muted learn-step-top"><span>${deepDone(topic, unit.id)} of ${plural(parts.length, 'part')} done</span><button type="button" class="learn-link" data-learn="deep-all">Back to where I was</button></p>
+            <h3 class="learn-title">Every point in ${esc(unit.title)}</h3>
+            <div class="learn-all">${parts.map((part, i) => {
+                const done = has(topic, 'deep', deepId(unit.id, part));
+                return `<section><h4><button type="button" class="learn-link" data-learn="deep-go" data-id="${i}">${i + 1}. ${rich(part.title)}</button></h4><ul>${part.tell[1].map(p => {
+                    const gap = has(topic, 'gap', gapId(unit.id, part, p));
+                    return `<li class="${gap ? 'gap' : done ? 'known' : ''}"><span aria-label="${gap ? 'You left this out' : done ? 'Known' : 'Not yet'}">${gap ? '!' : done ? '✓' : ''}</span><div>${bold(p)}</div></li>`;
+                }).join('')}</ul></section>`;
+            }).join('')}</div>`;
+    }
+
+    function keepDeep(topic, unit, parts) {
+        const { part } = ui.deep, next = part === parts.length && topic.units.slice(topic.units.indexOf(unit) + 1).find(u => topic.deep[u.id]);
+        try {
+            if (part === parts.length && !next) localStorage.removeItem(LAST_KEY);
+            else localStorage.setItem(LAST_KEY, JSON.stringify({ user: appState.user.email, way: 'deep', topic: topic.id, unit: next ? next.id : unit.id, step: next ? 0 : part, of: next ? topic.deep[next.id] : parts.length }));
+        } catch (e) { /* it just won't be remembered */ }
     }
 
     // ---------- Ask about this step ----------
@@ -1776,13 +2018,38 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
             case 'carry': {
                 const p = savedPlace();
                 if (!p) break;
+                if (p.way === 'deep') {
+                    setWay('deep');
+                    go({ topic: p.topic.id, id: p.unit.id, what: 'deep' });
+                    if (p.topic.deeper[p.unit.id]) goDeep(p.topic, p.step);
+                    else ui.carry = p.step;
+                    break;
+                }
                 ui.carry = p.step;
                 setView('steps');
                 go({ topic: p.topic.id, id: p.unit.id, what: 'lesson' });
                 break;
             }
-            case 'step-back':
-                goToStep(topic, ui.lesson.step - 1);
+            case 'deep-next':
+                nextDeep(topic);
+                break;
+            case 'deep-back':
+                goDeep(topic, ui.deep.part - 1);
+                break;
+            case 'deep-go':
+                goDeep(topic, Number(id));
+                break;
+            case 'deep-look':
+                ui.deep.look = !ui.deep.look;
+                drawBits(topic);
+                root().querySelector('[data-learn="deep-look"]').focus();
+                break;
+            case 'deep-all':
+                ui.deep.all = !ui.deep.all;
+                draw('.learn-step-top .learn-link');
+                showPaneStart();
+                break;
+            case 'step-back':                goToStep(topic, ui.lesson.step - 1);
                 break;
             case 'step-first':
                 goToStep(topic, 0);
@@ -1800,7 +2067,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
             case 'part':
                 ui.part = id;
                 ui.unit = 'all';
-                ui.lesson = ui.deck = ui.quiz = null;
+                ui.lesson = ui.deep = ui.deck = ui.quiz = null;
                 draw(`[data-learn="part"][data-id="${id}"]`);
                 break;
             case 'view':
@@ -1936,7 +2203,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
     function openUnit(id) {
         ui.unit = id;
         ui.know = null;
-        ui.lesson = null; // picking a chapter opens its lesson where you left off
+        ui.lesson = ui.deep = null; // picking a chapter opens its lesson where you left off
         if (ui.quiz?.mistakes) ui.quiz = null;
         draw(`.learn-units [data-id="${id}"]`);
         showPaneStart();
@@ -1949,7 +2216,12 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
     }
 
     function onInput(e) {
-        const { answer, paperAnswer, tick: point, typed, work, planUnit } = e.target.dataset;
+        const { answer, paperAnswer, tick: point, typed, work, planUnit, deepPoint, deepGap } = e.target.dataset;
+        if (deepPoint) ui.deep.said[deepPoint] = e.target.checked;
+        if (deepGap) {
+            mark(topicNow(), 'gap', deepGap, !e.target.checked);
+            drawnFrom = drawnOf(); // stays in the list until you leave, in case you ticked it by mistake
+        }
         if (planUnit) pickChapter(e.target);
         if (typed !== undefined || work !== undefined) tidyBox(e.target);
         if (typed?.startsWith('paper')) {
@@ -1999,10 +2271,10 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
     // A chapter from the plan or the weak spots. what: 'lesson', 'quiz' or 'paper'
     function go({ topic, id, what, part }) {
         if (what === 'lesson') setWay('lesson');
-        ui.lesson = ui.know = null;
+        ui.lesson = ui.know = ui.deep = null;
         if (ui.quiz?.mistakes) ui.quiz = null;
         ui.part = '';
-        open(topic, id, what === 'lesson' ? '' : what, part);
+        open(topic, id, ['lesson', 'deep'].includes(what) ? '' : what, part);
         toTop();
     }
 
@@ -2013,7 +2285,7 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
         if (ui.daily) leaveDaily();
         if (topic) {
             if (ui.topic !== topic.id) {
-                ui.deck = ui.quiz = ui.lesson = null; // these belong to the topic you left
+                ui.deck = ui.quiz = ui.lesson = ui.deep = null; // these belong to the topic you left
                 ui.part = '';
             }
             if (ui.part && unitOf(topic, unitId) && unitOf(topic, unitId).part !== ui.part) ui.part = '';
@@ -2072,8 +2344,8 @@ The step says: ${flat(step.say.join(' '))}`].filter(Boolean).join('\n').slice(0,
         if (!isOpen() || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"], .learn-film, #learn-film')) return;
         const next = document.getElementById('learn-step-next'), quiz = topicNow() && wayOf(topicNow()) === 'exam' && ui.tab === 'quiz' || ui.daily;
         if (!next && !quiz) return;
-        if (/^[1-6]$/.test(e.key)) root().querySelectorAll('.learn-pane .learn-option')[e.key - 1]?.click();
-        else if (e.key === 'ArrowRight' && next?.dataset.learn === 'step-next' && !e.target.closest?.('#learn-see')) next.click();
+        if (/^[1-6]$/.test(e.key)) root().querySelectorAll(document.getElementById('learn-bits') ? '.learn-bit:last-child .learn-option' : '.learn-pane .learn-option')[e.key - 1]?.click();
+        else if (e.key === 'ArrowRight' && ['step-next', 'deep-next'].includes(next?.dataset.learn) && !e.target.closest?.('#learn-see')) next.click();
         else if (e.key === 'ArrowLeft' && next && !e.target.closest?.('#learn-see')) root().querySelector('[data-learn="step-back"]')?.click();
         else return;
         e.preventDefault();

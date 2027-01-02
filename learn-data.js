@@ -24,6 +24,8 @@
 // handsOn: true is for Maths: it asks for a pen and paper, its answers are typed, and it has the Fix
 // mistakes tab (learn/maths/slips.js). For written answers you type your working, to have it checked.
 // sixth: true is for the subjects only some people take. The page asks which one is yours and shows only that.
+// deep: the chapters that have a Learn deeply way, with how many parts each has. Their files are in the folder deepIn and
+// load when the chapter is opened (learn.js explains how to write one).
 // pickPart: true lets you pick one part of a subject (each chapter has a part). Put a part's chapters next to each other.
 // paper.make builds a new practice paper each time from the chapters' own questions. A subject can have a fixed
 // paper in its file instead.
@@ -150,6 +152,8 @@ window.LEARN_TOPICS = [
         pickPart: true,
         unitWord: 'chapter',
         sources: 'Written from the NCERT Class 10 Science textbook, in our own words. These are practice questions, not real board questions.',
+        deepIn: 'learn/science/deep',
+        deep: { '1': 11, '2': 13, '3': 13, '4': 14, '5': 24, '6': 15, '7': 15, '8': 11, '9': 16, '10': 10, '11': 12, '12': 8, '13': 9 },
         files: [
             'learn/science/pictures.css', 'learn/science/pictures.js', 'learn/science/real.js', 'learn/science/lab.js', 'learn/science/1.js', 'learn/science/2.js', 'learn/science/3.js',
             'learn/science/4.js', 'learn/science/5.js', 'learn/science/6.js', 'learn/science/7.js', 'learn/science/8.js',

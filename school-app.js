@@ -669,7 +669,16 @@ const EXAM_SUBJECT_WORDS = [...SUBJECT_LIST.filter(s => !['Sixth Subject', 'Libr
     'Maths', 'Math', 'Science', 'Social Studies', 'SST', 'Computer Science', 'Computer Applications',
     'Information Technology', 'Economics', 'Accountancy', 'Business Studies', 'Geography', 'History',
     'Civics', 'EVS', 'Physical Education', 'Malayalam', 'Telugu', 'Kannada', 'Urdu', 'German', 'Spanish', 'Art'];
-const EXAM_SUBJECT_ALIASES = { maths: 'Mathematics', math: 'Mathematics', sst: 'Social Science', 'social studies': 'Social Science' };
+const EXAM_SUBJECT_ALIASES = { maths: 'Mathematics', math: 'Mathematics', sst: 'Social Science', 'social studies': 'Social Science', sci: 'Science' };
+const SCIENCES = ['Physics', 'Chemistry', 'Biology'];
+
+// The subjects to pick from for an exam or marks. Up to Class 10, Science is one paper, so it takes the place of
+// Physics, Chemistry and Biology. Classes 11 and 12 write them separately. ("11th Grade", "Grade 12" and "12 A" all count)
+function examSubjects() {
+    const list = SUBJECT_LIST.filter(s => s !== 'Sixth Subject');
+    if (/\b(11|12|xi|xii)(th)?\b/i.test(appState.user?.class || '')) return list;
+    return [list[0], 'Science', ...list.slice(1).filter(s => !SCIENCES.includes(s))];
+}
 const MONTH_INDEX = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
 
 // "maths" -> "Mathematics", "CHEMISTRY" -> "Chemistry", unknown names keep their own spelling
@@ -716,6 +725,9 @@ function findDateInLine(line) {
 }
 
 function findSubjectInLine(line) {
+    // "Science (Physics, Chemistry, Biology)" is one Science exam
+    const plain = line.replace(/\b(?:computer|social|political|home|data)\s+science\b/gi, '');
+    if (SCIENCES.filter(s => new RegExp(s, 'i').test(line)).length > 1 || /\bscience\b/i.test(plain)) return 'Science';
     // Longest names first, so "Computer Science" wins over "Science"
     const words = [...EXAM_SUBJECT_WORDS].sort((a, b) => b.length - a.length);
     const hit = words.find(s => new RegExp(`(^|[^a-z])${s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}([^a-z]|$)`, 'i').test(line));
@@ -763,7 +775,8 @@ async function parseExamTimetableWithAI(text) {
     const today = formatDateString(new Date());
     const reply = await callGroq(
         `Today is ${today}. Below is the text of a school exam timetable, read from a photo or PDF, so it may have reading mistakes.\n` +
-        `List every exam in it. Use these subject names when one fits: ${SUBJECT_LIST.join(', ')}. ` +
+        `List every exam in it. Use these subject names when one fits: ${examSubjects().join(', ')}. ` +
+        'A Science exam is one exam called Science, even if its portions name physics, chemistry and biology. Write Physics, Chemistry or Biology only if the timetable gives that subject its own exam. ' +
         'Dates are usually day first (12/11 is 12 November). If a date has no year, use the next such date from about two months ago on. ' +
         'Leave out holidays and study leave days. Keep portions/syllabus short (under 150 characters) or empty.\n' +
         'Answer with JSON only, no other words, in exactly this shape:\n' +
@@ -1247,7 +1260,7 @@ function renderExamsPage() {
     if (!container) return;
     const seriesNames = [...new Set((appState.exams || []).map(e => e.series).filter(Boolean))];
     document.getElementById('exam-series-names').innerHTML = seriesNames.map(s => `<option value="${escapeHTML(s)}"></option>`).join('');
-    document.getElementById('exam-subject-names').innerHTML = SUBJECT_LIST.filter(s => s !== 'Sixth Subject')
+    document.getElementById('exam-subject-names').innerHTML = examSubjects()
         .map(s => `<option value="${escapeHTML(s)}"></option>`).join('');
 
     const today = formatDateString(new Date());
@@ -8149,15 +8162,16 @@ document.getElementById('btn-save-ai-key')?.addEventListener('click', async () =
 document.getElementById('btn-remove-ai-key')?.addEventListener('click', async () => {
     await keyWork;
     const everywhere = keyFollowsAccount() && !!accountKey?.data;
-    if (!confirm(everywhere ? 'Remove your Groq key from your account and all your devices?' : 'Remove your saved Groq key from this device?')) return;
-    if (everywhere) {
-        let removed = true;
-        await queueKeyWork(() => setAccountKey({ at: nextKeyTime(), gone: true }).catch(e => { removed = false; throw e; }));
-        if (!removed) return alert('Your account couldn\'t be reached, so your key is still there. Check your internet and try again.');
-    }
-    await setGroqKey('');
-    document.getElementById('groq-api-key').value = '';
-    alert("Key removed.");
+    showConfirm(everywhere ? 'Remove your Groq key from your account and all your devices?' : 'Remove your saved Groq key from this device?', async () => {
+        if (everywhere) {
+            let removed = true;
+            await queueKeyWork(() => setAccountKey({ at: nextKeyTime(), gone: true }).catch(e => { removed = false; throw e; }));
+            if (!removed) return alert('Your account couldn\'t be reached, so your key is still there. Check your internet and try again.');
+        }
+        await setGroqKey('');
+        document.getElementById('groq-api-key').value = '';
+        alert("Key removed.");
+    }, { title: 'Remove your key?', confirmLabel: 'Remove' });
 });
 
 // Ticking or unticking "Use the same key on all my devices" counts straight away

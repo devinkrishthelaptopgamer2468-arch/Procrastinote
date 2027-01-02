@@ -362,19 +362,9 @@
 
 .learn-type input,
 .learn-work textarea {
-    width: 100%;
     min-width: 0;
-    padding: 0.7rem 0.9rem;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
     font-size: 1.1rem;
 }
-
-.learn-type input:focus,
-.learn-work textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .learn-type .btn { flex: none; }
 
 .learn-keys { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }

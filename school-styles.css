@@ -230,6 +230,14 @@ img, svg {
     background-color: var(--text-3);
 }
 
+/* Firefox has its own way to style them. Chrome would drop the styles above if it got this too. */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--hairline-strong) transparent;
+    }
+}
+
 .visually-hidden {
     position: absolute !important;
     width: 1px;
@@ -705,7 +713,7 @@ label {
 }
 
 input[type="text"], input[type="email"], input[type="password"], input[type="date"],
-input[type="number"], input[type="time"] {
+input[type="number"], input[type="time"], input[type="url"], input[type="tel"], input[type="search"], textarea, select {
     width: 100%;
     padding: 0.78rem 0.95rem;
     background: var(--field);
@@ -720,11 +728,72 @@ input::placeholder, textarea::placeholder {
     color: var(--text-3);
 }
 
-input:focus {
+input:focus, textarea:focus, select:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-ring);
     background: var(--surface-solid);
+}
+
+textarea {
+    line-height: 1.55;
+    resize: vertical;
+}
+
+/* Boxes with a list (pickers.js draws the list): the same small arrow in every theme */
+select, input[data-list], input[list] {
+    --arrow-x: 0.95rem;
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: calc(var(--arrow-x) + 1.4rem);
+    background-image:
+        linear-gradient(45deg, transparent 42%, var(--text-3) 42%, var(--text-3) 62%, transparent 62%),
+        linear-gradient(-45deg, transparent 42%, var(--text-3) 42%, var(--text-3) 62%, transparent 62%) !important;
+    background-position: right calc(var(--arrow-x) + 4.5px) center, right var(--arrow-x) center !important;
+    background-size: 5.5px 5.5px !important;
+    background-repeat: no-repeat !important;
+}
+
+select {
+    cursor: url('hand.svg') 12 1, pointer;
+    text-overflow: ellipsis;
+}
+
+select option, select optgroup {
+    background: var(--surface-solid);
+    color: var(--text);
+}
+
+/* No browser-made arrows in number boxes, and no browser colour on boxes it filled in for you */
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--text);
+    transition: background-color 600000s 0s, color 600000s 0s;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 0.8rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface-strong);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator,
@@ -767,6 +836,70 @@ input[type="date"], input[type="time"] {
 
 .picker-pop.is-time {
     width: 264px;
+}
+
+/* A list to pick from: looks like the other dropdowns (.custom-select-options) */
+.picker-pop.is-list {
+    width: auto;
+    padding: 6px;
+    border-radius: 14px;
+}
+
+.picker-list {
+    display: grid;
+    gap: 2px;
+    max-height: 300px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.picker-group {
+    padding: 0.5rem 0.75rem 0.2rem;
+    color: var(--text-3);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.picker-item {
+    position: relative;
+    width: 100%;
+    padding: 0.6rem 2rem 0.6rem 0.75rem;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.picker-item:hover:not(:disabled),
+.picker-item:focus,
+.picker-item.on {
+    outline: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.picker-item.selected {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.picker-item.selected::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0.8rem;
+    width: 5px;
+    height: 10px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-62%) rotate(45deg);
+}
+
+.picker-item:disabled {
+    opacity: 0.45;
 }
 
 .picker-head {
@@ -1000,6 +1133,50 @@ input[type="checkbox"]:not(.visually-hidden):checked {
 
 input[type="checkbox"]:not(.visually-hidden):checked::after {
     transform: scale(1);
+}
+
+/* Round ones, where only one can be picked */
+input[type="radio"]:not(.visually-hidden) {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin: 0;
+    border: 1.6px solid var(--hairline-strong);
+    border-radius: 50%;
+    background: var(--field);
+    display: inline-grid;
+    place-content: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: url('hand.svg') 12 1, pointer;
+}
+
+input[type="radio"]:not(.visually-hidden):hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+input[type="radio"]:not(.visually-hidden)::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform 0.3s var(--ease-spring);
+}
+
+input[type="radio"]:not(.visually-hidden):checked {
+    border-color: var(--accent);
+}
+
+input[type="radio"]:not(.visually-hidden):checked::after {
+    transform: scale(1);
+}
+
+input[type="radio"]:not(.visually-hidden):disabled {
+    opacity: 0.45;
 }
 
 /* Range slider */
@@ -5548,8 +5725,10 @@ li.completing .done-check {
 
 .nb-folder-pick select,
 .nb-bulk-move {
+    --arrow-x: 0.35rem;
+    width: auto;
     max-width: 150px;
-    padding: 0.38rem 0.3rem;
+    padding: 0.38rem 1.35rem 0.38rem 0.3rem;
     border: 0;
     background: transparent;
     color: var(--text);
@@ -5561,8 +5740,9 @@ li.completing .done-check {
 
 
 .nb-bulk-move {
+    --arrow-x: 0.5rem;
     max-width: 120px;
-    padding: 0.28rem 0.4rem;
+    padding: 0.28rem 1.5rem 0.28rem 0.5rem;
     border-radius: 8px;
     background: var(--surface-solid);
     border: 1px solid var(--hairline);
@@ -5825,6 +6005,10 @@ li.completing .done-check {
     margin: auto;
 }
 
+.notebook-empty svg {
+    margin-inline: auto;
+}
+
 #notebook-active-view {
     flex: 1;
     flex-direction: column;
@@ -6003,6 +6187,7 @@ li.completing .done-check {
     resize: none;
     border: none;
     outline: none;
+    box-shadow: none;
     background: transparent;
     font-family: var(--font-sans);
     font-size: 1.02rem;
@@ -6214,7 +6399,9 @@ li.completing .done-check {
 }
 
 .nb-sort {
-    padding: 0.35rem 0.1rem;
+    --arrow-x: 0.3rem;
+    width: auto;
+    padding: 0.35rem 1.3rem 0.35rem 0.1rem;
     border: 0;
     background: transparent;
     color: var(--text-2);
@@ -6222,11 +6409,6 @@ li.completing .done-check {
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-}
-
-.nb-sort option {
-    background: var(--surface-solid);
-    color: var(--text);
 }
 
 .nb-item-click-target p {
@@ -8759,24 +8941,6 @@ body.external-pip-body .pip-header {
     margin-top: 1rem;
 }
 
-.classes-dialog-body textarea {
-    width: 100%;
-    padding: 0.78rem 0.95rem;
-    background: var(--field);
-    color: var(--text);
-    border: 1px solid var(--field-border);
-    border-radius: 12px;
-    font: inherit;
-    font-size: 0.95rem;
-    resize: vertical;
-}
-
-.classes-dialog-body textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-ring);
-}
-
 .cls-board-top .cls-hint {
     flex: 1;
     margin: 0;
@@ -8838,22 +9002,6 @@ body.external-pip-body .pip-header {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
     gap: 0.5rem;
     margin-bottom: 0.25rem;
-}
-
-.cls-select {
-    width: 100%;
-    padding: 0.78rem 0.95rem;
-    background: var(--field);
-    color: var(--text);
-    border: 1px solid var(--field-border);
-    border-radius: 12px;
-    font-size: 0.95rem;
-}
-
-.cls-select:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-ring);
 }
 
 .cls-hw-list,
@@ -9122,13 +9270,6 @@ body.external-pip-body .pip-header {
 
 .cls-size-pick .cls-pick {
     border: 1px solid var(--hairline-strong);
-}
-
-.cls-pick input[type="radio"] {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-    accent-color: var(--accent);
 }
 
 .cls-pick:has(input:checked) {
@@ -11429,7 +11570,7 @@ body.external-pip-body .pip-header {
 }
 
 [data-skin="classic"] :is(input[type="text"], input[type="email"], input[type="password"], input[type="date"],
-    input[type="number"], input[type="time"], textarea) {
+    input[type="number"], input[type="time"], input[type="url"], input[type="tel"], input[type="search"], textarea, .cls-select) {
     border-radius: 6px;
 }
 
@@ -14072,7 +14213,6 @@ body.external-pip-body .pip-header {
     margin: 0;
     padding: 0.6rem;
     overflow-y: auto;
-    scrollbar-width: thin;
 }
 
 .learn-part {
@@ -14527,6 +14667,128 @@ body.external-pip-body .pip-header {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+}
+
+/* Learn deeply: one bit at a time */
+.learn-deep .learn-stops { gap: 3px; }
+#learn-bits { scroll-margin-top: 90px; }
+
+.learn-bit {
+    margin: 0 0 1.1rem;
+    padding-left: 1.1rem;
+    border-left: 3px solid var(--hairline-strong);
+    transition: border-color 0.4s;
+}
+
+.learn-bit:last-child { border-left-color: var(--accent); }
+.learn-bit.fresh { animation: learn-in 0.5s var(--ease-out) backwards; --dy: 1; }
+.learn-bit :is(p, dl, ul, ol, .learn-table) { margin: 0.45rem 0; }
+.learn-bit > :last-child { margin-bottom: 0; }
+
+.learn-bit h4 {
+    margin: 0 0 0.25rem;
+    color: var(--accent);
+    font-size: 0.85rem;
+}
+
+.learn-bit.careful h4 { color: var(--warning, #F5B544); }
+.learn-bit .learn-options { margin: 0.8rem 0; }
+.learn-bit .learn-answer { animation: learn-in 0.5s var(--ease-out) backwards; }
+
+.learn-bit dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    font-size: 1.02rem;
+    line-height: 1.6;
+}
+
+.learn-bit dt { font-weight: 700; }
+.learn-bit dd { margin: 0; }
+
+.learn-order {
+    padding-left: 1.5rem;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    list-style: decimal;
+}
+
+.learn-order li { margin: 0.4rem 0; }
+.learn-bit .learn-points { font-size: 1.02rem; }
+
+.learn-say .learn-eq {
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    background: var(--inset);
+    font-size: 1.15rem;
+    font-weight: 600;
+    overflow-x: auto;
+}
+
+.learn-said textarea {
+    display: block;
+    width: 100%;
+    margin: 0.7rem 0;
+    resize: vertical;
+}
+
+.learn-all {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.learn-all section {
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    background: var(--inset);
+}
+
+.learn-all h4 { margin: 0 0 0.5rem; }
+
+.learn-pane .learn-all ul {
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.learn-pane .learn-all li {
+    display: grid;
+    grid-template-columns: 1.3rem minmax(0, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.35rem 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    line-height: 1.55;
+}
+
+.learn-pane .learn-all li::before { display: none; }
+
+.learn-all li > span {
+    display: grid;
+    width: 1.3rem;
+    height: 1.3rem;
+    place-items: center;
+    border: 1.5px solid var(--hairline-strong);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.learn-all .known > span { border-color: var(--success); color: var(--success); }
+.learn-all .gap > span { border-color: var(--danger); color: var(--danger); }
+
+.learn-ways.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 760px) {
+    .learn-ways.three { gap: 0.5rem; }
+    .learn-ways.three .learn-way { padding: 0.75rem 0.4rem; text-align: center; }
+    .learn-ways.three .learn-way strong { font-size: 0.92rem; }
+    .learn-ways.three .learn-way :is(span, svg) { display: none; }
 }
 
 /* One bar for each step. Tap one to go there */
@@ -15025,6 +15287,14 @@ body.external-pip-body .pip-header {
 
     .learn-step > .learn-check {
         margin-top: 0.5rem;
+    }
+
+    .learn-deep:not(:has(> #learn-see)) > :is(#learn-bits, .learn-tutor) {
+        max-width: 900px;
+    }
+
+    .learn-all {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .learn-step .lv {
